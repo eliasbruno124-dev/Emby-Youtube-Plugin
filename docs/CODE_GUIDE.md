@@ -96,7 +96,7 @@ innerhalb von Embys eigenen Abfragen, die bereits eine Datenbankverbindung halte
 und ein eigener Lookup dort holte eine zweite Verbindung, was mit wartendem
 Schreiber alle Bibliotheksanfragen dauerhaft blockierte (frische Installation).
 Aus demselben Grund liest der View-Hook die Elternkette über den `IDataContext`
-von `GetUserViews` (Abfrage nach `ItemIds`) statt über `GetItemById`; die DTO-Hooks
+von `GetUserViews` (`GetItemById(id, IDataContext)`) statt über eine zweite Verbindung; die DTO-Hooks
 haben keinen Kontext und nutzen weiter `GetItemById` (im Speicherabzug vom
 29.11.2026 nicht unter den wartenden Threads).
 Aufgelöst wird die ID beim Start und, solange der Kanal noch fehlt, durch einen

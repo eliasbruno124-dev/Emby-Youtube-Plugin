@@ -57,7 +57,8 @@ namespace Emby.YouTubePlugin
             ArgumentNullException.ThrowIfNull(dto);
             Configure(library.GetType(), views.GetType(), dto.GetType(),
                 (query, context, cancellation) => library.GetItemList(query, context!, cancellation),
-                id => library.GetItemById(id), channelId, authorize);
+                (id, context) => context == null ? library.GetItemById(id) : library.GetItemById(id, context),
+                channelId, authorize);
             return IsReady;
         }
 
@@ -65,7 +66,7 @@ namespace Emby.YouTubePlugin
         // the production adapter against the installed server's real types.
         internal static void Configure(Type libraryType, Type viewsType, Type dtoType,
             Func<InternalItemsQuery, IDataContext?, CancellationToken, BaseItem[]> read,
-            Func<long, BaseItem?> lookup, Func<long> channelId, Func<string, long, bool> authorize)
+            Func<long, IDataContext?, BaseItem?> lookup, Func<long> channelId, Func<string, long, bool> authorize)
         {
             ArgumentNullException.ThrowIfNull(read);
             ArgumentNullException.ThrowIfNull(lookup);
@@ -324,13 +325,14 @@ namespace Emby.YouTubePlugin
         }
 
         // GetUserViews runs while its caller holds a pooled reader connection
-        // (__3). A second connection from GetItemById waits behind a queued
+        // (__3). A context-free GetItemById takes a second one and waits behind a queued
         // writer, the writer waits for the readers: the server stalled at 0 %
-        // CPU (dump 2026-11-29: 64 of 72 waiting threads in this hook).
-        private static void ViewsPostfix(User __1, ref Folder[] __result, IDataContext? __3, CancellationToken __4)
+        // CPU (dump 2026-11-29: 64 of 72 waiting threads in this hook). The
+        // ancestors are therefore read through __3, as Emby's UserRootFolder does.
+        private static void ViewsPostfix(User __1, ref Folder[] __result, IDataContext? __3)
         {
             if (__1?.InternalId > 0 && __result != null)
-                __result = __result.Where(item => CanSee(item, __1.InternalId, __3, __4)).ToArray();
+                __result = __result.Where(item => CanSee(item, __1.InternalId, __3)).ToArray();
         }
 
         private static void OneDtoPrefix(ref BaseItem __0, User __2)
@@ -349,7 +351,7 @@ namespace Emby.YouTubePlugin
                 __0 = __0.Where(item => CanSee(item, __2.InternalId)).Select(RequestItem).ToArray();
         }
 
-        internal static bool CanSee(BaseItem? item, long userId, IDataContext? context = null, CancellationToken cancellation = default)
+        internal static bool CanSee(BaseItem? item, long userId, IDataContext? context = null)
         {
             var state = _state;
             if (item == null || userId <= 0) return true;
@@ -374,25 +376,13 @@ namespace Emby.YouTubePlugin
                 // the foreign-tree shortcut.
                 if (cursor.ParentId <= 0)
                     return !providerHint || channel > 0 && cursor is Folder && !LooksGuarded(cursor.ExternalId);
-                cursor = Parent(state, cursor.ParentId, context, cancellation);
+                cursor = state.Lookup(cursor.ParentId, context);
             }
             if (channel > 0 && cursor?.InternalId == channel)
                 return guarded.All(externalId => Allowed(state, externalId, userId));
             // Missing or cyclic ancestry only fails closed with an actual
             // provider prefix on this item or one of its observed ancestors.
             return !providerHint;
-        }
-
-        // Inside a query hook the ancestor read must reuse the running query's
-        // connection; GetItemById would open another one (see ViewsPostfix).
-        private static BaseItem? Parent(State state, long id, IDataContext? context, CancellationToken cancellation)
-        {
-            if (context == null) return state.Lookup(id);
-            return state.Read(new InternalItemsQuery
-            {
-                ItemIds = new[] { id }, GroupByPresentationUniqueKey = false,
-                EnableTotalRecordCount = false, ForceOriginalFolders = true
-            }, context, cancellation).FirstOrDefault(item => item.InternalId == id);
         }
 
         private static bool LooksGuarded(string? id) => id?.StartsWith(Prefix, StringComparison.Ordinal) == true
@@ -479,7 +469,7 @@ namespace Emby.YouTubePlugin
             var cursor = item;
             var seen = new HashSet<long>();
             while (cursor != null && cursor.InternalId != channel && seen.Add(cursor.InternalId))
-                cursor = cursor.ParentId > 0 ? state.Lookup(cursor.ParentId) : null;
+                cursor = cursor.ParentId > 0 ? state.Lookup(cursor.ParentId, null) : null;
             if (channel <= 0 || cursor?.InternalId != channel) return item;
             // Counts on cached BaseItem instances carry no UserId. The native
             // DTO service must recompute them on a request-local instance.
@@ -499,7 +489,7 @@ namespace Emby.YouTubePlugin
 
         private sealed record State(Type LibraryType, Type ViewsType, Type DtoType,
             Func<InternalItemsQuery, IDataContext?, CancellationToken, BaseItem[]> Read,
-            Func<long, BaseItem?> Lookup, Func<long> ChannelId, Func<string, long, bool> Authorize)
+            Func<long, IDataContext?, BaseItem?> Lookup, Func<long> ChannelId, Func<string, long, bool> Authorize)
         {
             // 0 unknown, 1 initially absent, 2 observed/emission scheduled (sticky).
             internal int Presence;
