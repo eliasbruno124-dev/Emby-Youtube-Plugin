@@ -67,7 +67,7 @@
     },
     {
       "path": "DECISIONS.md",
-      "sha256": "6f9f625109652f7bffff3d254c8c75c79cf9faa4a6e3b6bb180aed96dbe35d96"
+      "sha256": "acd3a79f49692be4345adafb32ab5c1a492ed454e5865763d06b60c2e00d4254"
     },
     {
       "path": "DashboardYouTubePlayerInterceptor.cs",
@@ -83,7 +83,7 @@
     },
     {
       "path": "Emby.YouTubePlugin.csproj",
-      "sha256": "2bec1b696bc7910e1dc212966fba3d38b33bb1d7586243c4f7323f29549fe75e"
+      "sha256": "3428ee61224baf5f037e776ff129621bb6000d33d76f9f172119ea038413727d"
     },
     {
       "path": "EmbyPatchSafety.cs",
@@ -223,7 +223,7 @@
     },
     {
       "path": "YouTubeChannel.DirectPlayback.cs",
-      "sha256": "e0ce8737494d2914ea55ac9b7ae8559f4bd34d7b2e2b96ba9d393ed55cda701e"
+      "sha256": "2a59d800125ecba40247f23e196dcc2a853565bf0859ff464ecbe6c63f28bc0e"
     },
     {
       "path": "YouTubeChannel.Enrichment.cs",
@@ -423,7 +423,7 @@
     },
     {
       "path": "docs/CODE_GUIDE.md",
-      "sha256": "0f528f37134a9aa0453ac9e042cd6f7464e66685a9a56c81aba7eca7df6ef5fa"
+      "sha256": "fcd15f4bfa7f4de4a8b88abf7c65131aa732513c1f6b0bc56c4eb35df69b1cc4"
     },
     {
       "path": "docs/CODE_MAP_MAINTENANCE.md",
@@ -435,7 +435,7 @@
     },
     {
       "path": "docs/code-map.flows.json",
-      "sha256": "f0ff2d1184aeda969e9b1701547eaa5a2130bfd4128a86ae03baf081b895162a"
+      "sha256": "e086122658762bafa61fd2540c4d30858333ff9965ec1a1bab3775c8a59cbdbe"
     },
     {
       "path": "docs/screenshots/.gitkeep",
@@ -505,17 +505,17 @@
   "outputs": [
     {
       "path": "docs/CODE_MAP.md",
-      "sha256": "4cebe35d4021a431c138a3ab8af230656cdf1da02d9707ea9b2fef7ffa9e404c"
+      "sha256": "0989eae4df5f740f3dd92508933e95147a650442f932af6ccce0b2df530d3e09"
     },
     {
       "path": "docs/code-map.json",
-      "sha256": "274c917077a7d64dc193fc5380ab3283c7ed35d38c34db3792196847ce62e857"
+      "sha256": "386c855882f76ba3a50eeab625a329ecdf57fbc2c79d3a3b54a9a70d7f73a76d"
     }
   ],
   "parsers": {
     "csharp": {
       "engine": "Roslyn syntax tree (not semantic binding)",
-      "version": "4.8.0.0",
+      "version": "4.11.0.0",
       "languageVersion": "Latest supported by recorded Roslyn version"
     },
     "javascript": {
