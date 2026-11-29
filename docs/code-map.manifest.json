@@ -79,7 +79,7 @@
     },
     {
       "path": "Emby.YouTubePlugin.csproj",
-      "sha256": "ded4f6dc3143038b3438cafe41e9c75e0fab6d5c647d46475d4406c304a791e7"
+      "sha256": "bdce76123772791a59652ca94add39caef6c8dd5362d835f80339795ace8fd3b"
     },
     {
       "path": "EmbyPatchSafety.cs",
@@ -159,7 +159,7 @@
     },
     {
       "path": "PlaybackIntentInterceptor.cs",
-      "sha256": "c07b11c6a9e3bca02590de1e7c521a79140f21739ca32837321ab263853e10e9"
+      "sha256": "214f4ade4ac805654bb8460498edecc1ccdf8b82e7a6bc1bb41c69945b84aa63"
     },
     {
       "path": "Plugin.cs",
@@ -501,17 +501,17 @@
   "outputs": [
     {
       "path": "docs/CODE_MAP.md",
-      "sha256": "6ae570a364b0c55f3952bf64c657e92979fb705da01196f55894f5a150aa3bf2"
+      "sha256": "9cfe2ba5e7e2330a7d9adea0c3088719ecb314d33432e6b7ed534ed01df3dbca"
     },
     {
       "path": "docs/code-map.json",
-      "sha256": "f3f9d4517b15d236fff5a49e9b074069c93f246e580b523357a97797c032de35"
+      "sha256": "81e4034ec5acfef87efba6f800cf180e8f5e020664703cbd164c9f2f833cfb53"
     }
   ],
   "parsers": {
     "csharp": {
       "engine": "Roslyn syntax tree (not semantic binding)",
-      "version": "4.11.0.0",
+      "version": "4.8.0.0",
       "languageVersion": "Latest supported by recorded Roslyn version"
     },
     "javascript": {
