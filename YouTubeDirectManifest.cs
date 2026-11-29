@@ -30,6 +30,22 @@ namespace Emby.YouTubePlugin
     {
         internal const int MaximumMasterBytes = 512 * 1024;
 
+        // A master that announces key material (for example FairPlay
+        // #EXT-X-SESSION-KEY with skd://) has encrypted renditions this path
+        // can never play. Callers may then use the video's unencrypted
+        // adaptive formats; nothing here or there decrypts anything.
+        internal static bool IsProtected(string text)
+        {
+            foreach (var raw in text.Replace("\r", "", StringComparison.Ordinal).Split('\n'))
+            {
+                var line = raw.Trim();
+                if (line.StartsWith("#EXT-X-SESSION-KEY:", StringComparison.Ordinal)
+                    || line.StartsWith("#EXT-X-KEY:", StringComparison.Ordinal))
+                    return true;
+            }
+            return false;
+        }
+
         internal static YouTubeHlsSelection Select(
             string text, Uri masterUri, int maximumHeight, Func<string, Uri> validateUri,
             string? requiredVideoCodec = null, int? maximumBitrate = null, string? requiredAudioCodec = null)

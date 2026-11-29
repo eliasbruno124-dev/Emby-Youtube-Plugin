@@ -84,7 +84,10 @@ namespace Emby.YouTubePlugin
                 MediaSourceInfo source;
                 // Managed player responses expose a real master URL separately,
                 // not fabricated per-height HLS formats. Once advertised, a bad
-                // or denied master must fail, never trigger another route.
+                // or denied master must fail, never trigger another route. The
+                // one exception is a master with key material (DRM): its
+                // renditions cannot play here at all, so the unencrypted
+                // adaptive formats of the same video are used instead.
                 Uri? masterUri = null;
                 bool managedMaster = metadata.TryGetProperty("hls_manifest_url", out var masterValue)
                     && masterValue.ValueKind != JsonValueKind.Null;
@@ -104,6 +107,7 @@ namespace Emby.YouTubePlugin
                 bool hookFree = !YouTubeDirectSeekCompatibility.Available && YouTubeDirectSeekCompatibility.PermanentlyUnavailable;
                 if (hookFree && masterUri == null)
                     throw new InvalidOperationException("Direct playback without native hooks needs an HLS source.");
+                string master = string.Empty;
                 if (masterUri != null)
                 {
                     stage = "HLS input compatibility";
@@ -113,7 +117,20 @@ namespace Emby.YouTubePlugin
                         YouTubeDirectManifest.MaximumMasterBytes, cancellationToken).ConfigureAwait(false);
                     if (bytes.Length > YouTubeDirectManifest.MaximumMasterBytes)
                         throw new InvalidOperationException("HLS master exceeds its limit.");
-                    var master = new UTF8Encoding(false, true).GetString(bytes);
+                    master = new UTF8Encoding(false, true).GetString(bytes);
+                    if (YouTubeDirectManifest.IsProtected(master))
+                    {
+                        stage = "protected HLS master";
+                        // The adaptive route needs the native hooks for its
+                        // separate audio input; without them there is no route.
+                        if (hookFree)
+                            throw new InvalidOperationException("Protected HLS master and no native hooks for adaptive formats.");
+                        YouTubeChannel.LogPublic("[YT] HLS master of " + videoId + " is DRM-protected; using unencrypted adaptive formats.");
+                        masterUri = null;
+                    }
+                }
+                if (masterUri != null)
+                {
                     stage = "HLS master selection";
                     var advertised = YouTubeDirectManifest.Select(master, masterUri, maximumHeight,
                         YouTubeDirectHttp.ValidateMediaUri, requiredVideoCodec: "h264");
