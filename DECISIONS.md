@@ -10,6 +10,8 @@ Ursache: `UserViewsService.Get` öffnet einen Lese-Kontext (`GetReadDataContext`
 
 Entscheidung: `ViewsPostfix` nimmt den `IDataContext` und das `CancellationToken` von `GetUserViews` mit (Harmony-Parameter `__3`/`__4`, per Index, weil 4.11 Namen verschleiert). `CanSee` liest die Eltern dann mit `GetItemList(ItemIds = [id])` über genau diesen Kontext. Ohne Kontext (DTO-Hooks, Studios-Pfad) bleibt es bei `GetItemById`. Die DTO-Hooks haben keinen Kontext-Parameter. In Embys API (4.10.2 dekompiliert: `ItemsService`, `UserLibraryService`) entstehen die DTOs erst nach dem `using` des Lese-Kontexts, und im Speicherabzug war kein DTO-Hook unter den Wartenden. Für alle denkbaren Aufrufer ist das nicht bewiesen.
 
+Ergebnis: Ich habe denselben Lasttest gefahren, also einen Neustart und danach 8 parallele Schleifen über Views, Items, Suche und Studios mit zwei Nutzern. Mit 2.1.0.4 hing der Server in 10 von 10 Runden auf 4.10.2 und in 10 von 10 auf 4.11.0.20. Mit 2.1.0.5 hing er in 0 von 15 Runden auf 4.10.2 und in 0 von 15 auf 4.11.0.20. Die Views beider Nutzer und die Leck-Prüfung waren identisch: Der persönliche Ordner erscheint nur beim Besitzer. Trailer und ein Kanalvideo starten auf beiden Versionen ohne Versatz.
+
 Verworfen:
 - Ergebnis von `GetItemById` im Plugin zwischenspeichern: Die Prüfung verzichtet bewusst auf Caches, damit neue Ordner und geänderte Rechte sofort gelten (siehe Kopf von `YouTubePersonalVisibility`). Ein leerer Cache nach dem Neustart wäre außerdem genau der Moment des Hängers.
 - `IItemRepository.GetItemByIdInTransaction(id, context)`: nicht im SDK 4.9.1.90 und damit eine zusätzliche Bindung an interne Schnittstellen. `GetItemList` mit Kontext nutzt der Hook ohnehin schon.
