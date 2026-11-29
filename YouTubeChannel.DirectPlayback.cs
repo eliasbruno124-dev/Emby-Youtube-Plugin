@@ -84,7 +84,10 @@ namespace Emby.YouTubePlugin
                 MediaSourceInfo source;
                 // Managed player responses expose a real master URL separately,
                 // not fabricated per-height HLS formats. Once advertised, a bad
-                // or denied master must fail, never trigger another route.
+                // or denied master must fail, never trigger another route. The
+                // one exception is a master with key material (DRM): its
+                // renditions cannot play here at all, so the unencrypted
+                // adaptive formats of the same video are used instead.
                 Uri? masterUri = null;
                 bool managedMaster = metadata.TryGetProperty("hls_manifest_url", out var masterValue)
                     && masterValue.ValueKind != JsonValueKind.Null;
@@ -104,6 +107,7 @@ namespace Emby.YouTubePlugin
                 bool hookFree = !YouTubeDirectSeekCompatibility.Available && YouTubeDirectSeekCompatibility.PermanentlyUnavailable;
                 if (hookFree && masterUri == null)
                     throw new InvalidOperationException("Direct playback without native hooks needs an HLS source.");
+                string master = string.Empty;
                 if (masterUri != null)
                 {
                     stage = "HLS input compatibility";
@@ -113,7 +117,20 @@ namespace Emby.YouTubePlugin
                         YouTubeDirectManifest.MaximumMasterBytes, cancellationToken).ConfigureAwait(false);
                     if (bytes.Length > YouTubeDirectManifest.MaximumMasterBytes)
                         throw new InvalidOperationException("HLS master exceeds its limit.");
-                    var master = new UTF8Encoding(false, true).GetString(bytes);
+                    master = new UTF8Encoding(false, true).GetString(bytes);
+                    if (YouTubeDirectManifest.IsProtected(master))
+                    {
+                        stage = "protected HLS master";
+                        // The adaptive route needs the native hooks for its
+                        // separate audio input; without them there is no route.
+                        if (hookFree)
+                            throw new InvalidOperationException("Protected HLS master and no native hooks for adaptive formats.");
+                        YouTubeChannel.LogPublic("[YT] HLS master of " + videoId + " is DRM-protected; using unencrypted adaptive formats.");
+                        masterUri = null;
+                    }
+                }
+                if (masterUri != null)
+                {
                     stage = "HLS master selection";
                     var advertised = YouTubeDirectManifest.Select(master, masterUri, maximumHeight,
                         YouTubeDirectHttp.ValidateMediaUri, requiredVideoCodec: "h264");
@@ -467,7 +484,8 @@ namespace Emby.YouTubePlugin
             PropertyInfo ResolutionWidth, PropertyInfo ResolutionHeight, PropertyInfo SupportedCodecs,
             PropertyInfo OriginalAudioStream, PropertyInfo BaseRequest, PropertyInfo StaticRequest,
             MethodInfo TargetFrameRate, PropertyInfo Output0, PropertyInfo OutputVideo,
-            PropertyInfo VideoOptions, PropertyInfo OutputFrameRate, PropertyInfo SelectedAudioStreams);
+            PropertyInfo VideoOptions, PropertyInfo OutputFrameRate, PropertyInfo SelectedAudioStreams,
+            PropertyInfo AllowVideoCopy);
 
         internal static void Start()
         {
@@ -518,6 +536,8 @@ namespace Emby.YouTubePlugin
                     var setup = ExactStaticMethod(builder, "SetupInput", command, state);
                     var resolutionLimits = ExactStaticMethod(FindType(encoder + "EncodingHelpers"),
                         "ApplyCodecResolutionLimits", state, typeof(int?), typeof(int?), resolution);
+                    stage = "video copy signature";
+                    var videoCopy = ExactStaticMethod(FindType(encoder + "EncodingHelpers"), "TryVideoStreamCopy", state);
                     stage = "audio signatures";
                     var outputStream = FindType(encoder + "OutputStreamInfo");
                     stage = "audio channel signature";
@@ -616,14 +636,15 @@ namespace Emby.YouTubePlugin
                         Property(outputStream, "OriginalStream", typeof(MediaStream)),
                         baseRequest, Property(baseRequest.PropertyType, "Static", typeof(bool)), frameRateSelector,
                         output0, outputVideo, videoOptions, Property(videoOptions.PropertyType, "r", typeof(string), true),
-                        Property(state, "AudioStreams", outputStream.MakeArrayType()));
+                        Property(state, "AudioStreams", outputStream.MakeArrayType()),
+                        Property(baseRequest.PropertyType, "AllowVideoStreamCopy", typeof(bool), true));
                     if (http.GetConstructor(Type.EmptyTypes) == null
                         || !binding.Protocol.PropertyType.IsAssignableFrom(http)
                         || !typeof(IEnumerable).IsAssignableFrom(binding.Inputs.PropertyType)
                         || !typeof(IEnumerable).IsAssignableFrom(binding.SelectedAudioStreams.PropertyType))
                         throw new InvalidOperationException();
                     stage = "protected targets";
-                    EmbyPatchSafety.RequirePatchable(new MethodBase?[] { map, setup, resolutionLimits, frameRateSelector,
+                    EmbyPatchSafety.RequirePatchable(new MethodBase?[] { map, setup, resolutionLimits, videoCopy, frameRateSelector,
                         videoArguments, audioChannels, audioSelector, segmentPolicy }.Concat(codecSelectors));
                     stage = "Harmony load";
                     var assembly = EmbeddedDependencyLoader.LoadHarmonyAssembly();
@@ -651,6 +672,7 @@ namespace Emby.YouTubePlugin
                     Add(map, nameof(MapStreamsPostfix));
                     Add(setup, nameof(SetupInputPostfix));
                     Add(resolutionLimits, nameof(CodecResolutionPostfix));
+                    Add(videoCopy, nameof(RequireVideoEncodePrefix), true);
                     foreach (var codecSelector in codecSelectors) Add(codecSelector, nameof(PreferH264Prefix), true);
                     Add(frameRateSelector, nameof(FrameRatePostfix));
                     Add(videoArguments, videoArgumentsCallback);
@@ -802,6 +824,35 @@ namespace Emby.YouTubePlugin
             var rate = numerator / denominator;
             return double.IsFinite(rate) && rate > 0 ? rate : null;
         }
+        // A separate audio input seeks exactly while copied video starts at the
+        // previous keyframe, so Apply refuses copy for it. Make Emby encode
+        // instead, the same way its own ForceTranscoding demand does. Channel
+        // videos already ask for this in PlaybackInfo; native trailers do not
+        // pass that request path. Sources without external audio keep the
+        // native copy decision.
+        private static void RequireVideoEncodePrefix(object __0)
+        {
+            var binding = _binding;
+            if (binding == null) return;
+            var source = binding.Source.GetValue(__0) as MediaSourceInfo;
+            if (!IsCanonicalDirectSource(source)
+                || source!.MediaStreams?.Any(s => s.Type == MediaStreamType.Audio && s.IsExternal) != true) return;
+            try
+            {
+                if (source.Protocol == MediaProtocol.Http)
+                    YouTubeDirectPlayback.RequireOwnedMediaUri(source.Path);
+                else if (source.Protocol == MediaProtocol.File && string.Equals(source.Container, "hls", StringComparison.OrdinalIgnoreCase))
+                    YouTubeDirectPlayback.RequireOwnedManifestPath(source.Path);
+                else return;
+                var request = binding.BaseRequest.GetValue(__0) ?? throw new InvalidOperationException();
+                binding.AllowVideoCopy.SetValue(request, false);
+            }
+            catch
+            {
+                throw new InvalidOperationException("Native YouTube video encoding requirement could not be applied.");
+            }
+        }
+
         private static void PreferH264Prefix(object __0)
         {
             var binding = _binding;

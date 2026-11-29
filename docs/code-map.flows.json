@@ -104,7 +104,7 @@
     {
       "id": "direct-av-output",
       "title": "Native YouTube audio/video compatibility",
-      "summary": "Exact native hooks prefer client-advertised H264 and, for known mono/stereo or unknown layout, existing AAC on independently validated plugin-owned sources. Preferences use local cloned arrays. An output-only channel cap prevents native unknown-layout six-channel fallback while preserving lower bounds, known multichannel, copy eligibility and truthful source metadata. Missing runtime signatures fail visibly; lazy interface assembly resolution is handled at signature binding. Actual encoded frames, audio channels, timeline and unaffected ordinary media require tests separate from source-map freshness.",
+      "summary": "Exact native hooks prefer client-advertised H264 and, for known mono/stereo or unknown layout, existing AAC on independently validated plugin-owned sources. Preferences use local cloned arrays. An output-only channel cap prevents native unknown-layout six-channel fallback while preserving lower bounds, known multichannel and truthful source metadata. Video copy stays eligible except for plugin-owned sources with a separate audio input: a TryVideoStreamCopy prefix clears AllowVideoStreamCopy there, because copied video seeks to the previous keyframe while the separate audio seeks exactly. Missing runtime signatures fail visibly; lazy interface assembly resolution is handled at signature binding. Actual encoded frames, audio channels, timeline and unaffected ordinary media require tests separate from source-map freshness.",
       "sources": [
         "YouTubeChannel.DirectPlayback.cs",
         "YouTubeDirectQualityPolicy.cs",

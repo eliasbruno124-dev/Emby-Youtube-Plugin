@@ -115,6 +115,10 @@ namespace Emby.YouTubePlugin
                     {
                         var data = new PlayerResponse.StreamData(entry);
                         if (string.IsNullOrEmpty(Text(entry, "url")) || !string.IsNullOrEmpty(data.Signature)) continue;
+                        // Only unencrypted representations are usable. A format
+                        // with DRM families is skipped, never decrypted.
+                        var drm = Property(entry, "drmFamilies");
+                        if (drm.ValueKind == JsonValueKind.Array && drm.GetArrayLength() > 0) continue;
                         if (data.Itag is not int itag || itag <= 0 || data.ContentLength is not long length || length <= 0) continue;
                         var uri = YouTubeDirectHttp.ValidateMediaUri(data.Url ?? throw Failure());
                         ValidateLength(uri, length);
