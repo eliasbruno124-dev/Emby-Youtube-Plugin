@@ -79,7 +79,7 @@
     },
     {
       "path": "Emby.YouTubePlugin.csproj",
-      "sha256": "bdce76123772791a59652ca94add39caef6c8dd5362d835f80339795ace8fd3b"
+      "sha256": "6e38579723db34aa880211088791393d8c72712d946b9308bdd090894c5a5589"
     },
     {
       "path": "EmbyPatchSafety.cs",
@@ -505,7 +505,7 @@
     },
     {
       "path": "docs/code-map.json",
-      "sha256": "81e4034ec5acfef87efba6f800cf180e8f5e020664703cbd164c9f2f833cfb53"
+      "sha256": "6e9f60b862babe5bc0667db865830f62059490036b9bb96ed547841dadbe8634"
     }
   ],
   "parsers": {
