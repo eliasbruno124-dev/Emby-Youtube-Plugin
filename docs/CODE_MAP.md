@@ -4,7 +4,7 @@ Generated syntax inventory. Start with [the reviewed change guide](CODE_GUIDE.md
 
 Run `node tools/code-map.mjs check` before trusting this snapshot. A generated map is not a compiler-bound call graph or a runtime capability test.
 
-Scope: 125 files; 10520 syntax declarations/HTML anchors.
+Scope: 125 files; 10531 syntax declarations/HTML anchors.
 
 C# includes namespace/type/member/local/parameter declarations and anonymous functions. JavaScript includes functions, classes/methods, bindings and parameters. HTML records IDs, script/style blocks and resource references. Compiler-synthesized members and external Emby bundle code are not repository declarations.
 
@@ -106,7 +106,7 @@ C# constant JavaScript payload coordinates point to the owning constant; decoded
 | [YouTubePersonalRequestContext.cs](#file-5a4637d17f32c0fe) | Plugin Compile source (SDK default) | 19 |
 | [YouTubePersonalService.cs](#file-cdd49be2d7ae99e3) | Plugin Compile source (SDK default) | 91 |
 | [YouTubePersonalStartup.cs](#file-e29c28a293aed316) | Plugin Compile source (SDK default) | 12 |
-| [YouTubePersonalVisibility.cs](#file-3c3889e240a93fde) | Plugin Compile source (SDK default) | 246 |
+| [YouTubePersonalVisibility.cs](#file-3c3889e240a93fde) | Plugin Compile source (SDK default) | 257 |
 | [YouTubeRequestBackoff.cs](#file-7a9c7096d206cd40) | Plugin Compile source (SDK default) | 27 |
 | [YouTubeRootMaterialization.cs](#file-d83451aba3d200d0) | Plugin Compile source (SDK default) | 115 |
 | [YouTubeRootMigration.cs](#file-9330046d20e24a92) | Plugin Compile source (SDK default) | 81 |
@@ -821,7 +821,7 @@ EmbeddedResource; 67506 bytes.
 <a id="file-be5c3eb56c8a1eeb"></a>
 ## [DECISIONS.md](../DECISIONS.md)
 
-Documentation/resource; 6315 bytes; 46 lines.
+Documentation/resource; 9174 bytes; 59 lines.
 
 <a id="file-d1ed9d5e47f4e374"></a>
 ## [DashboardYouTubePlayerInterceptor.cs](../DashboardYouTubePlayerInterceptor.cs)
@@ -10101,10 +10101,10 @@ Plugin Compile source (SDK default); 1209 bytes; 30 lines.
 <a id="file-3c3889e240a93fde"></a>
 ## [YouTubePersonalVisibility.cs](../YouTubePersonalVisibility.cs)
 
-Plugin Compile source (SDK default); 28246 bytes; 492 lines.
+Plugin Compile source (SDK default); 29362 bytes; 508 lines.
 
 <details>
-<summary>All 246 declarations / anchors</summary>
+<summary>All 257 declarations / anchors</summary>
 
 | Kind | Owner / name | Source |
 |---|---|---|
@@ -10280,80 +10280,91 @@ Plugin Compile source (SDK default); 28246 bytes; 492 lines.
 | iteration-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.GuardQuery.folder | [309:13](../YouTubePersonalVisibility.cs#L309) |
 | local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.GuardQuery.folder.cursor | [311:21](../YouTubePersonalVisibility.cs#L311) |
 | local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.GuardQuery.folder.seen | [312:21](../YouTubePersonalVisibility.cs#L312) |
-| method | Emby.YouTubePlugin.YouTubePersonalVisibility.ViewsPostfix | [326:9](../YouTubePersonalVisibility.cs#L326) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.ViewsPostfix.__1 | [326:42](../YouTubePersonalVisibility.cs#L326) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.ViewsPostfix.__result | [326:52](../YouTubePersonalVisibility.cs#L326) |
-| anonymous-function | Emby.YouTubePlugin.YouTubePersonalVisibility.ViewsPostfix.anonymous@19061 | [329:43](../YouTubePersonalVisibility.cs#L329) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.ViewsPostfix.anonymous@19061.item | [329:43](../YouTubePersonalVisibility.cs#L329) |
-| method | Emby.YouTubePlugin.YouTubePersonalVisibility.OneDtoPrefix | [332:9](../YouTubePersonalVisibility.cs#L332) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.OneDtoPrefix.__0 | [332:42](../YouTubePersonalVisibility.cs#L332) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.OneDtoPrefix.__2 | [332:60](../YouTubePersonalVisibility.cs#L332) |
-| method | Emby.YouTubePlugin.YouTubePersonalVisibility.ManyDtoPrefix | [342:9](../YouTubePersonalVisibility.cs#L342) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.ManyDtoPrefix.__0 | [342:43](../YouTubePersonalVisibility.cs#L342) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.ManyDtoPrefix.__2 | [342:63](../YouTubePersonalVisibility.cs#L342) |
-| anonymous-function | Emby.YouTubePlugin.YouTubePersonalVisibility.ManyDtoPrefix.anonymous@19638 | [345:33](../YouTubePersonalVisibility.cs#L345) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.ManyDtoPrefix.anonymous@19638.item | [345:33](../YouTubePersonalVisibility.cs#L345) |
-| method | Emby.YouTubePlugin.YouTubePersonalVisibility.CanSee | [348:9](../YouTubePersonalVisibility.cs#L348) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.CanSee.item | [348:37](../YouTubePersonalVisibility.cs#L348) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.CanSee.userId | [348:53](../YouTubePersonalVisibility.cs#L348) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.CanSee.state | [350:17](../YouTubePersonalVisibility.cs#L350) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.CanSee.channel | [353:18](../YouTubePersonalVisibility.cs#L353) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.CanSee.guarded | [354:17](../YouTubePersonalVisibility.cs#L354) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.CanSee.providerHint | [355:18](../YouTubePersonalVisibility.cs#L355) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.CanSee.seen | [356:17](../YouTubePersonalVisibility.cs#L356) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.CanSee.cursor | [357:17](../YouTubePersonalVisibility.cs#L357) |
-| anonymous-function | Emby.YouTubePlugin.YouTubePersonalVisibility.CanSee.anonymous@21432 | [376:36](../YouTubePersonalVisibility.cs#L376) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.CanSee.anonymous@21432.externalId | [376:36](../YouTubePersonalVisibility.cs#L376) |
-| method | Emby.YouTubePlugin.YouTubePersonalVisibility.LooksGuarded | [382:9](../YouTubePersonalVisibility.cs#L382) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.LooksGuarded.id | [382:42](../YouTubePersonalVisibility.cs#L382) |
-| method | Emby.YouTubePlugin.YouTubePersonalVisibility.IsGuarded | [386:9](../YouTubePersonalVisibility.cs#L386) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.IsGuarded.item | [386:39](../YouTubePersonalVisibility.cs#L386) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.IsGuarded.channel | [386:54](../YouTubePersonalVisibility.cs#L386) |
-| method | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios | [398:9](../YouTubePersonalVisibility.cs#L398) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.library | [398:51](../YouTubePersonalVisibility.cs#L398) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.channel | [398:76](../YouTubePersonalVisibility.cs#L398) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.cancellation | [398:90](../YouTubePersonalVisibility.cs#L398) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.folders | [401:17](../YouTubePersonalVisibility.cs#L401) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.own | [412:17](../YouTubePersonalVisibility.cs#L412) |
-| anonymous-function | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.own.anonymous@23834 | [412:37](../YouTubePersonalVisibility.cs#L412) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.own.anonymous@23834.folder | [412:37](../YouTubePersonalVisibility.cs#L412) |
-| pattern-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.own.anonymous@23834.inner | [413:90](../YouTubePersonalVisibility.cs#L413) |
-| anonymous-function | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.own.anonymous@24111 | [415:25](../YouTubePersonalVisibility.cs#L415) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.own.anonymous@24111.folder | [415:25](../YouTubePersonalVisibility.cs#L415) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.videos | [417:17](../YouTubePersonalVisibility.cs#L417) |
-| anonymous-function | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.videos.anonymous@24477 | [421:36](../YouTubePersonalVisibility.cs#L421) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.videos.anonymous@24477.video | [421:36](../YouTubePersonalVisibility.cs#L421) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.names | [422:17](../YouTubePersonalVisibility.cs#L422) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.cleared | [423:17](../YouTubePersonalVisibility.cs#L423) |
-| iteration-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.video | [424:13](../YouTubePersonalVisibility.cs#L424) |
-| iteration-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.video.name | [428:17](../YouTubePersonalVisibility.cs#L428) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.removed | [433:17](../YouTubePersonalVisibility.cs#L433) |
-| iteration-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.name | [434:13](../YouTubePersonalVisibility.cs#L434) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.name.studios | [437:21](../YouTubePersonalVisibility.cs#L437) |
-| iteration-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.name.studio | [439:17](../YouTubePersonalVisibility.cs#L439) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.name.studio.users | [442:25](../YouTubePersonalVisibility.cs#L442) |
-| field | Emby.YouTubePlugin.YouTubePersonalVisibility.ShallowCopy | [457:44](../YouTubePersonalVisibility.cs#L457) |
-| method | Emby.YouTubePlugin.YouTubePersonalVisibility.RequestItem | [458:9](../YouTubePersonalVisibility.cs#L458) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.RequestItem.item | [458:45](../YouTubePersonalVisibility.cs#L458) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RequestItem.state | [460:17](../YouTubePersonalVisibility.cs#L460) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RequestItem.channel | [462:17](../YouTubePersonalVisibility.cs#L462) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RequestItem.cursor | [463:17](../YouTubePersonalVisibility.cs#L463) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RequestItem.seen | [464:17](../YouTubePersonalVisibility.cs#L464) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RequestItem.copy | [470:17](../YouTubePersonalVisibility.cs#L470) |
-| method | Emby.YouTubePlugin.YouTubePersonalVisibility.Allowed | [477:9](../YouTubePersonalVisibility.cs#L477) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.Allowed.state | [477:37](../YouTubePersonalVisibility.cs#L477) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.Allowed.externalId | [477:50](../YouTubePersonalVisibility.cs#L477) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.Allowed.userId | [477:69](../YouTubePersonalVisibility.cs#L477) |
-| catch-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.Allowed.error | [481:19](../YouTubePersonalVisibility.cs#L481) |
-| type | Emby.YouTubePlugin.YouTubePersonalVisibility.State | [484:9](../YouTubePersonalVisibility.cs#L484) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.State.LibraryType | [484:37](../YouTubePersonalVisibility.cs#L484) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.State.ViewsType | [484:55](../YouTubePersonalVisibility.cs#L484) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.State.DtoType | [484:71](../YouTubePersonalVisibility.cs#L484) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.State.Read | [485:13](../YouTubePersonalVisibility.cs#L485) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.State.Lookup | [486:13](../YouTubePersonalVisibility.cs#L486) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.State.ChannelId | [486:43](../YouTubePersonalVisibility.cs#L486) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.State.Authorize | [486:65](../YouTubePersonalVisibility.cs#L486) |
-| field | Emby.YouTubePlugin.YouTubePersonalVisibility.State.Presence | [489:26](../YouTubePersonalVisibility.cs#L489) |
+| method | Emby.YouTubePlugin.YouTubePersonalVisibility.ViewsPostfix | [330:9](../YouTubePersonalVisibility.cs#L330) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.ViewsPostfix.__1 | [330:42](../YouTubePersonalVisibility.cs#L330) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.ViewsPostfix.__result | [330:52](../YouTubePersonalVisibility.cs#L330) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.ViewsPostfix.__3 | [330:75](../YouTubePersonalVisibility.cs#L330) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.ViewsPostfix.__4 | [330:94](../YouTubePersonalVisibility.cs#L330) |
+| anonymous-function | Emby.YouTubePlugin.YouTubePersonalVisibility.ViewsPostfix.anonymous@19411 | [333:43](../YouTubePersonalVisibility.cs#L333) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.ViewsPostfix.anonymous@19411.item | [333:43](../YouTubePersonalVisibility.cs#L333) |
+| method | Emby.YouTubePlugin.YouTubePersonalVisibility.OneDtoPrefix | [336:9](../YouTubePersonalVisibility.cs#L336) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.OneDtoPrefix.__0 | [336:42](../YouTubePersonalVisibility.cs#L336) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.OneDtoPrefix.__2 | [336:60](../YouTubePersonalVisibility.cs#L336) |
+| method | Emby.YouTubePlugin.YouTubePersonalVisibility.ManyDtoPrefix | [346:9](../YouTubePersonalVisibility.cs#L346) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.ManyDtoPrefix.__0 | [346:43](../YouTubePersonalVisibility.cs#L346) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.ManyDtoPrefix.__2 | [346:63](../YouTubePersonalVisibility.cs#L346) |
+| anonymous-function | Emby.YouTubePlugin.YouTubePersonalVisibility.ManyDtoPrefix.anonymous@19998 | [349:33](../YouTubePersonalVisibility.cs#L349) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.ManyDtoPrefix.anonymous@19998.item | [349:33](../YouTubePersonalVisibility.cs#L349) |
+| method | Emby.YouTubePlugin.YouTubePersonalVisibility.CanSee | [352:9](../YouTubePersonalVisibility.cs#L352) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.CanSee.item | [352:37](../YouTubePersonalVisibility.cs#L352) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.CanSee.userId | [352:53](../YouTubePersonalVisibility.cs#L352) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.CanSee.context | [352:66](../YouTubePersonalVisibility.cs#L352) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.CanSee.cancellation | [352:96](../YouTubePersonalVisibility.cs#L352) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.CanSee.state | [354:17](../YouTubePersonalVisibility.cs#L354) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.CanSee.channel | [357:18](../YouTubePersonalVisibility.cs#L357) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.CanSee.guarded | [358:17](../YouTubePersonalVisibility.cs#L358) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.CanSee.providerHint | [359:18](../YouTubePersonalVisibility.cs#L359) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.CanSee.seen | [360:17](../YouTubePersonalVisibility.cs#L360) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.CanSee.cursor | [361:17](../YouTubePersonalVisibility.cs#L361) |
+| anonymous-function | Emby.YouTubePlugin.YouTubePersonalVisibility.CanSee.anonymous@21888 | [380:36](../YouTubePersonalVisibility.cs#L380) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.CanSee.anonymous@21888.externalId | [380:36](../YouTubePersonalVisibility.cs#L380) |
+| method | Emby.YouTubePlugin.YouTubePersonalVisibility.Parent | [388:9](../YouTubePersonalVisibility.cs#L388) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.Parent.state | [388:41](../YouTubePersonalVisibility.cs#L388) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.Parent.id | [388:54](../YouTubePersonalVisibility.cs#L388) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.Parent.context | [388:63](../YouTubePersonalVisibility.cs#L388) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.Parent.cancellation | [388:86](../YouTubePersonalVisibility.cs#L388) |
+| anonymous-function | Emby.YouTubePlugin.YouTubePersonalVisibility.Parent.anonymous@22754 | [395:54](../YouTubePersonalVisibility.cs#L395) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.Parent.anonymous@22754.item | [395:54](../YouTubePersonalVisibility.cs#L395) |
+| method | Emby.YouTubePlugin.YouTubePersonalVisibility.LooksGuarded | [398:9](../YouTubePersonalVisibility.cs#L398) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.LooksGuarded.id | [398:42](../YouTubePersonalVisibility.cs#L398) |
+| method | Emby.YouTubePlugin.YouTubePersonalVisibility.IsGuarded | [402:9](../YouTubePersonalVisibility.cs#L402) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.IsGuarded.item | [402:39](../YouTubePersonalVisibility.cs#L402) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.IsGuarded.channel | [402:54](../YouTubePersonalVisibility.cs#L402) |
+| method | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios | [414:9](../YouTubePersonalVisibility.cs#L414) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.library | [414:51](../YouTubePersonalVisibility.cs#L414) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.channel | [414:76](../YouTubePersonalVisibility.cs#L414) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.cancellation | [414:90](../YouTubePersonalVisibility.cs#L414) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.folders | [417:17](../YouTubePersonalVisibility.cs#L417) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.own | [428:17](../YouTubePersonalVisibility.cs#L428) |
+| anonymous-function | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.own.anonymous@24950 | [428:37](../YouTubePersonalVisibility.cs#L428) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.own.anonymous@24950.folder | [428:37](../YouTubePersonalVisibility.cs#L428) |
+| pattern-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.own.anonymous@24950.inner | [429:90](../YouTubePersonalVisibility.cs#L429) |
+| anonymous-function | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.own.anonymous@25227 | [431:25](../YouTubePersonalVisibility.cs#L431) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.own.anonymous@25227.folder | [431:25](../YouTubePersonalVisibility.cs#L431) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.videos | [433:17](../YouTubePersonalVisibility.cs#L433) |
+| anonymous-function | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.videos.anonymous@25593 | [437:36](../YouTubePersonalVisibility.cs#L437) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.videos.anonymous@25593.video | [437:36](../YouTubePersonalVisibility.cs#L437) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.names | [438:17](../YouTubePersonalVisibility.cs#L438) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.cleared | [439:17](../YouTubePersonalVisibility.cs#L439) |
+| iteration-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.video | [440:13](../YouTubePersonalVisibility.cs#L440) |
+| iteration-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.video.name | [444:17](../YouTubePersonalVisibility.cs#L444) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.removed | [449:17](../YouTubePersonalVisibility.cs#L449) |
+| iteration-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.name | [450:13](../YouTubePersonalVisibility.cs#L450) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.name.studios | [453:21](../YouTubePersonalVisibility.cs#L453) |
+| iteration-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.name.studio | [455:17](../YouTubePersonalVisibility.cs#L455) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RepairPersonalStudios.name.studio.users | [458:25](../YouTubePersonalVisibility.cs#L458) |
+| field | Emby.YouTubePlugin.YouTubePersonalVisibility.ShallowCopy | [473:44](../YouTubePersonalVisibility.cs#L473) |
+| method | Emby.YouTubePlugin.YouTubePersonalVisibility.RequestItem | [474:9](../YouTubePersonalVisibility.cs#L474) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.RequestItem.item | [474:45](../YouTubePersonalVisibility.cs#L474) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RequestItem.state | [476:17](../YouTubePersonalVisibility.cs#L476) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RequestItem.channel | [478:17](../YouTubePersonalVisibility.cs#L478) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RequestItem.cursor | [479:17](../YouTubePersonalVisibility.cs#L479) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RequestItem.seen | [480:17](../YouTubePersonalVisibility.cs#L480) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.RequestItem.copy | [486:17](../YouTubePersonalVisibility.cs#L486) |
+| method | Emby.YouTubePlugin.YouTubePersonalVisibility.Allowed | [493:9](../YouTubePersonalVisibility.cs#L493) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.Allowed.state | [493:37](../YouTubePersonalVisibility.cs#L493) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.Allowed.externalId | [493:50](../YouTubePersonalVisibility.cs#L493) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.Allowed.userId | [493:69](../YouTubePersonalVisibility.cs#L493) |
+| catch-variable | Emby.YouTubePlugin.YouTubePersonalVisibility.Allowed.error | [497:19](../YouTubePersonalVisibility.cs#L497) |
+| type | Emby.YouTubePlugin.YouTubePersonalVisibility.State | [500:9](../YouTubePersonalVisibility.cs#L500) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.State.LibraryType | [500:37](../YouTubePersonalVisibility.cs#L500) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.State.ViewsType | [500:55](../YouTubePersonalVisibility.cs#L500) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.State.DtoType | [500:71](../YouTubePersonalVisibility.cs#L500) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.State.Read | [501:13](../YouTubePersonalVisibility.cs#L501) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.State.Lookup | [502:13](../YouTubePersonalVisibility.cs#L502) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.State.ChannelId | [502:43](../YouTubePersonalVisibility.cs#L502) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalVisibility.State.Authorize | [502:65](../YouTubePersonalVisibility.cs#L502) |
+| field | Emby.YouTubePlugin.YouTubePersonalVisibility.State.Presence | [505:26](../YouTubePersonalVisibility.cs#L505) |
 
 </details>
 
@@ -11475,7 +11486,7 @@ Plugin Compile source (SDK default); 4535 bytes; 92 lines.
 <a id="file-8a63fe1dcd96b301"></a>
 ## [docs/CODE_GUIDE.md](../docs/CODE_GUIDE.md)
 
-Documentation/resource; 70735 bytes; 374 lines.
+Documentation/resource; 71023 bytes; 378 lines.
 
 <a id="file-24c05485c45ad84d"></a>
 ## [docs/CODE_MAP_MAINTENANCE.md](../docs/CODE_MAP_MAINTENANCE.md)

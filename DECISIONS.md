@@ -2,6 +2,19 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
+## 2026-11-29: View-Hook liest Elternordner über die laufende Datenbankverbindung (2.1.0.5)
+
+Anlass: Seltener Server-Hänger. Bibliotheksanfragen (`/Views`, `/Items`, `/Studios`) blieben bei 0 % CPU stehen, nur `/System/Info` antwortete. Auf Wegwerf-Emby 4.10.2 (nur dieses Plugin) und 4.11.0.20 (mit MediathekOrder, NativeFixes und ModelCompat) ließ er sich mit Neustart plus 8 parallelen Abfrageschleifen jeweils in der ersten Runde auslösen. Belegt per Speicherabzug (createdump, `dotnet-dump clrstack -all`): Auf 4.10.2 warteten 72 Threads auf eine Verbindung, 64 davon in `ViewsPostfix → CanSee → LibraryManager.GetItemById`; auf 4.11.0.20 dasselbe Muster. Der frühere Verdacht `GuardQuery` stimmte nicht: Seine Threads waren dort nur Wartende mit `IDataContext = null` (aus `GetStudios`), keine Halter.
+
+Ursache: `UserViewsService.Get` öffnet einen Lese-Kontext (`GetReadDataContext`) und reicht ihn bis `UserViewManager.GetUserViews(…, IDataContext, …)` durch. `CanSee` ging dort die Elternkette mit `GetItemById` ab, und das holt eine zweite Lese-Verbindung. Embys Pool (`PooledDatabaseConnectionManager`) gibt einem Schreiber erst Zugriff, wenn er alle Lese-Verbindungen eingesammelt hat (`WaitForWriteAccess` nimmt jede einzeln). Ein Schreiber, der nach dem Neustart wartet (zum Beispiel `SetNamedValue` am Ende geplanter Aufgaben), nimmt die freien Verbindungen. Die View-Anfragen halten den Rest und warten auf eine zweite. Damit wartet jeder auf jeden, dauerhaft. Das ist dieselbe Fehlerklasse wie beim Kanal-ID-Lookup in `GuardQuery` (2.0.13), nur im View-Hook.
+
+Entscheidung: `ViewsPostfix` nimmt den `IDataContext` und das `CancellationToken` von `GetUserViews` mit (Harmony-Parameter `__3`/`__4`, per Index, weil 4.11 Namen verschleiert). `CanSee` liest die Eltern dann mit `GetItemList(ItemIds = [id])` über genau diesen Kontext. Ohne Kontext (DTO-Hooks, Studios-Pfad) bleibt es bei `GetItemById`. Die DTO-Hooks haben keinen Kontext-Parameter. In Embys API (4.10.2 dekompiliert: `ItemsService`, `UserLibraryService`) entstehen die DTOs erst nach dem `using` des Lese-Kontexts, und im Speicherabzug war kein DTO-Hook unter den Wartenden. Für alle denkbaren Aufrufer ist das nicht bewiesen.
+
+Verworfen:
+- Ergebnis von `GetItemById` im Plugin zwischenspeichern: Die Prüfung verzichtet bewusst auf Caches, damit neue Ordner und geänderte Rechte sofort gelten (siehe Kopf von `YouTubePersonalVisibility`). Ein leerer Cache nach dem Neustart wäre außerdem genau der Moment des Hängers.
+- `IItemRepository.GetItemByIdInTransaction(id, context)`: nicht im SDK 4.9.1.90 und damit eine zusätzliche Bindung an interne Schnittstellen. `GetItemList` mit Kontext nutzt der Hook ohnehin schon.
+- Die Sichtprüfung der Views ganz in `GuardQuery` verlegen: Das ändert die Semantik (fremde Wurzeln, verwaiste Präfixe) mehr als nötig.
+
 ## 2026-11-29: HLS-Segmente über den Loopback-Server statt direkt durch Embys ffmpeg (2.1.0.4)
 
 Anlass: Im Regressionstest von 2.1.0.3 (Wegwerf 4.10.2 und 4.11.0.20) war das Spulen auf 5:00 in etwa 4 von 30 Läufen versetzt, Bild gegen Ton 1,7 bis 4,7 s. Ursache aus den ffmpeg-Logs: Embys ffmpeg scheitert gelegentlich am TLS-Handshake zu einzelnen YouTube-Segmenten (`mbedtls_ssl_handshake returned -0x6e/-0x7100`, „Failed to open segment 61 of playlist 0“). Sein HLS-Reader überspringt ein solches Segment still. Beim Video mit getrenntem Audioeingang springt dann nur das Bild weiter.

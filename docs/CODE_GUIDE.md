@@ -95,6 +95,10 @@ Kanal-ID. Die Hooks lesen die Kanal-ID ausschließlich aus einem Cache: sie lauf
 innerhalb von Embys eigenen Abfragen, die bereits eine Datenbankverbindung halten,
 und ein eigener Lookup dort holte eine zweite Verbindung, was mit wartendem
 Schreiber alle Bibliotheksanfragen dauerhaft blockierte (frische Installation).
+Aus demselben Grund liest der View-Hook die Elternkette über den `IDataContext`
+von `GetUserViews` (Abfrage nach `ItemIds`) statt über `GetItemById`; die DTO-Hooks
+haben keinen Kontext und nutzen weiter `GetItemById` (im Speicherabzug vom
+29.11.2026 nicht unter den wartenden Threads).
 Aufgelöst wird die ID beim Start und, solange der Kanal noch fehlt, durch einen
 Hintergrund-Poll; bis dahin bleiben Items mit Providerpräfix gesperrt. Unmarkierte verwaiste Raw-Items sind
 ohne Herkunftsnachweis nicht als YouTube-Inhalt klassifizierbar und passieren.
