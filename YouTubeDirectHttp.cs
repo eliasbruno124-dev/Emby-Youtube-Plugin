@@ -21,7 +21,11 @@ namespace Emby.YouTubePlugin
     {
         private const int MaximumPayloadBytes = 4 * 1024 * 1024;
         internal const int MaximumMediaPlaylistBytes = 16 * 1024 * 1024;
+        internal const int MaximumSegmentBytes = 64 * 1024 * 1024;
         private static readonly SemaphoreSlim RequestSlots = new(4, 4);
+        // Segments of running playbacks: separate from the small metadata
+        // slots, so a playlist or caption request never waits behind media.
+        private static readonly SemaphoreSlim SegmentSlots = new(8, 8);
         private static int _pendingRequests;
         private static readonly HttpClient Client = CreateClient();
         private static readonly HttpClient RangeClient = CreateClient(false);
@@ -74,6 +78,90 @@ namespace Emby.YouTubePlugin
             Uri uri, IReadOnlyDictionary<string, string> headers, int maximumBytes,
             CancellationToken cancellationToken) =>
             FetchMediaPlaylistAsync(uri, headers, maximumBytes, cancellationToken, Client);
+
+        // One HLS media segment for the loopback segment proxy, streamed as it
+        // arrives. offset > 0 continues an interrupted transfer by byte range.
+        // begin receives the remaining length (null if unknown) once the
+        // upstream answer is accepted and returns the client stream. The
+        // caller retries; this method makes exactly one bounded attempt.
+        internal static async Task StreamSegmentAsync(Uri uri, IReadOnlyDictionary<string, string> headers, long offset,
+            Func<long?, Stream> begin, Action<int> written, CancellationToken cancellationToken)
+        {
+            if (uri == null || offset < 0) throw Failure("Invalid YouTube segment URL.");
+            var current = ValidateMediaUri(uri.OriginalString);
+            ValidateHeaders(headers);
+            bool acquired = false;
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            // Connection and the first bytes must arrive quickly; the stall
+            // timer restarts with every received block.
+            deadline.CancelAfter(TimeSpan.FromSeconds(10));
+            try
+            {
+                await SegmentSlots.WaitAsync(deadline.Token).ConfigureAwait(false);
+                acquired = true;
+                for (int redirect = 0; redirect <= 3; redirect++)
+                {
+                    using var request = new HttpRequestMessage(HttpMethod.Get, current);
+                    foreach (var header in headers)
+                        if (!request.Headers.TryAddWithoutValidation(header.Key, header.Value))
+                            throw Failure("Invalid YouTube headers.");
+                    request.Headers.AcceptEncoding.Add(new StringWithQualityHeaderValue("identity"));
+                    if (offset > 0) request.Headers.Range = new RangeHeaderValue(offset, null);
+                    using var response = await RangeClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead,
+                        deadline.Token).ConfigureAwait(false);
+                    if (IsRedirect(response.StatusCode))
+                    {
+                        if (redirect == 3 || response.Headers.Location == null)
+                            throw Failure("YouTube redirect limit exceeded.");
+                        current = ValidateMediaUri(new Uri(current, response.Headers.Location).AbsoluteUri);
+                        continue;
+                    }
+                    var range = response.Content.Headers.ContentRange;
+                    if (response.StatusCode != (offset > 0 ? HttpStatusCode.PartialContent : HttpStatusCode.OK)
+                        || offset > 0 && (range == null || range.Unit != "bytes" || range.From != offset)
+                        || response.Content.Headers.ContentLength > MaximumSegmentBytes
+                        || response.Content.Headers.ContentEncoding.Any(value => !value.Equals("identity", StringComparison.OrdinalIgnoreCase)))
+                        throw Failure("YouTube segment response was unsuccessful.");
+                    long? expected = response.Content.Headers.ContentLength;
+                    using var body = await response.Content.ReadAsStreamAsync(deadline.Token).ConfigureAwait(false);
+                    var buffer = new byte[64 * 1024];
+                    int read = await body.ReadAsync(buffer, deadline.Token).ConfigureAwait(false);
+                    if (read == 0) throw Failure("YouTube returned an empty segment.");
+                    var output = begin(expected);
+                    long received = 0;
+                    while (read > 0)
+                    {
+                        received += read;
+                        if (offset + received > MaximumSegmentBytes) throw Failure("YouTube segment exceeded its size limit.");
+                        try { await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false); }
+                        catch (Exception error) { throw new SegmentClientException(error); }
+                        written(read);
+                        deadline.CancelAfter(TimeSpan.FromSeconds(10));
+                        read = await body.ReadAsync(buffer, deadline.Token).ConfigureAwait(false);
+                    }
+                    // A short body is a broken transfer, not a smaller segment.
+                    if (expected.HasValue && received != expected.Value)
+                        throw Failure("YouTube returned an incomplete segment.");
+                    return;
+                }
+                throw Failure("YouTube redirect limit exceeded.");
+            }
+            catch (SegmentClientException) { throw; }
+            catch (OperationCanceledException)
+            {
+                if (cancellationToken.IsCancellationRequested)
+                    throw new OperationCanceledException("YouTube segment request canceled.", cancellationToken);
+                throw Failure("YouTube segment request timed out.");
+            }
+            catch (Exception) { throw Failure("YouTube segment request failed."); }
+            finally { if (acquired) SegmentSlots.Release(); }
+        }
+
+        // The reader (ffmpeg) went away; retrying upstream would be pointless.
+        internal sealed class SegmentClientException : InvalidOperationException
+        {
+            internal SegmentClientException(Exception inner) : base("Segment client disconnected.", inner) { }
+        }
 
         internal static Dictionary<string, string> CopyHeaders(IReadOnlyDictionary<string, string> headers)
         {

@@ -67,7 +67,7 @@
     },
     {
       "path": "DECISIONS.md",
-      "sha256": "acd3a79f49692be4345adafb32ab5c1a492ed454e5865763d06b60c2e00d4254"
+      "sha256": "74562cfbdfaf6d148773249e0e6023668852950edfb0927db9e2e5ed13159a1b"
     },
     {
       "path": "DashboardYouTubePlayerInterceptor.cs",
@@ -83,7 +83,7 @@
     },
     {
       "path": "Emby.YouTubePlugin.csproj",
-      "sha256": "3428ee61224baf5f037e776ff129621bb6000d33d76f9f172119ea038413727d"
+      "sha256": "4b2e2a7be7dacf778196d5bfef2771edbe8530de781bc0dad0b6231b1a8aafef"
     },
     {
       "path": "EmbyPatchSafety.cs",
@@ -223,7 +223,7 @@
     },
     {
       "path": "YouTubeChannel.DirectPlayback.cs",
-      "sha256": "2a59d800125ecba40247f23e196dcc2a853565bf0859ff464ecbe6c63f28bc0e"
+      "sha256": "e45be308f13de80d2c50a0045a44193513ba6bd96df2ce7ac41ea88e62c9ff5e"
     },
     {
       "path": "YouTubeChannel.Enrichment.cs",
@@ -283,7 +283,7 @@
     },
     {
       "path": "YouTubeDirectHttp.cs",
-      "sha256": "56f09830366fc5627719287d313efe6c6abbfc52a4e733a28645f1e4c1d23c30"
+      "sha256": "38cad9e883e56c42344ab903e1221b3967a2c5d7453e7689e7a10e1682333642"
     },
     {
       "path": "YouTubeDirectManifest.cs",
@@ -303,7 +303,7 @@
     },
     {
       "path": "YouTubeDirectRangeProxy.cs",
-      "sha256": "bf01ec7a04d871c309d52744dbe2a44ecc27690f7cba0722ba5e4d18ebc608e7"
+      "sha256": "64bb867f9471392c02559613bc5f984d7723128151303044c564fe054e5c7313"
     },
     {
       "path": "YouTubeDirectSubtitles.cs",
@@ -423,7 +423,7 @@
     },
     {
       "path": "docs/CODE_GUIDE.md",
-      "sha256": "fcd15f4bfa7f4de4a8b88abf7c65131aa732513c1f6b0bc56c4eb35df69b1cc4"
+      "sha256": "8fec2962fdde98c9d08030146f536a5dd2672d49f77b7a8e42d3a56c06765927"
     },
     {
       "path": "docs/CODE_MAP_MAINTENANCE.md",
@@ -435,7 +435,7 @@
     },
     {
       "path": "docs/code-map.flows.json",
-      "sha256": "e086122658762bafa61fd2540c4d30858333ff9965ec1a1bab3775c8a59cbdbe"
+      "sha256": "45e7275e212b0cdcd07f3fec2a8d6bd0c6ee8102f363ddc42039e8364ec25074"
     },
     {
       "path": "docs/screenshots/.gitkeep",
@@ -505,11 +505,11 @@
   "outputs": [
     {
       "path": "docs/CODE_MAP.md",
-      "sha256": "0989eae4df5f740f3dd92508933e95147a650442f932af6ccce0b2df530d3e09"
+      "sha256": "7628889029b69c0dda43d81e8d106491b52eb9418f97fd6c028e981c8f29b97c"
     },
     {
       "path": "docs/code-map.json",
-      "sha256": "386c855882f76ba3a50eeab625a329ecdf57fbc2c79d3a3b54a9a70d7f73a76d"
+      "sha256": "9f60fc00d99d41259c3ab53dcf6e6c295b4a9fbb063017397272438ba8ca294f"
     }
   ],
   "parsers": {

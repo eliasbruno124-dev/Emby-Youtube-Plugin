@@ -2,6 +2,19 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
+## 2026-11-29: HLS-Segmente über den Loopback-Server statt direkt durch Embys ffmpeg (2.1.0.4)
+
+Anlass: Im Regressionstest von 2.1.0.3 (Wegwerf 4.10.2 und 4.11.0.20) war das Spulen auf 5:00 in etwa 4 von 30 Läufen versetzt, Bild gegen Ton 1,7 bis 4,7 s. Ursache aus den ffmpeg-Logs: Embys ffmpeg scheitert gelegentlich am TLS-Handshake zu einzelnen YouTube-Segmenten (`mbedtls_ssl_handshake returned -0x6e/-0x7100`, „Failed to open segment 61 of playlist 0“). Sein HLS-Reader überspringt ein solches Segment still. Beim Video mit getrenntem Audioeingang springt dann nur das Bild weiter.
+
+Entscheidung: Die privaten Wrapper-Manifeste verweisen auf `YouTubeDirectRangeProxy` (`/hlsm/…`). Der Proxy liest YouTubes Media-Playlist, prüft jede Segment-URL mit `ValidateMediaUri`, benennt Segmente nach ihrer Mediensequenz um und reicht sie mit .NET durch (eigene Slots, 10 s ohne Daten = Abbruch, bis zu drei Versuche mit 0,4 s und 1,5 s Pause; nach einem Abbruch mitten im Segment geht es per Range-Anfrage ab dem erreichten Byte weiter). Eine erste Fassung puffert jedes Segment ganz; im Test brauchten zwei Segmente je 8 s, Emby wartete 15 s auf die erste Ausgabe und brach mit 500 ab. Durchreichen ist auch schneller als vorher (Start meist 1–2 s statt 3–4 s). Scheitert ein Segment endgültig, steht das im Log; ffmpeg erhält 502. Ob es dann überspringt, entscheidet weiter ffmpeg. Fertige Listen (VOD) werden 10 Minuten wiederverwendet, Live-Listen jedes Mal neu gelesen. Werbung, Schlüssel oder DRM berührt das nicht: Es werden dieselben Segmente geladen, `EXT-X-KEY` bleibt ein Fehler.
+
+Ergebnis (durchreichende Fassung): 60 von 60 Spul-Läufen auf 5:00 (je 30 auf 4.10.2 und 4.11.0.20) ohne Versatz (0,02 s), 0 Wiederholungen nötig, 0 „Failed to open segment“, kein 500 aus diesem Weg. Der Wiederholungs-Pfad selbst wurde im Test nie ausgelöst. Der .NET-TLS-Stack hatte das Problem also gar nicht; die Wiederholung ist nur noch Absicherung.
+
+Verworfen:
+- ffmpeg-Optionen wie `seg_max_retry`: Embys ffmpeg-Build kennt sie nicht (`-h demuxer=hls` zeigt nur `seg_format_options`).
+- Neustart der Umrechnung nach einem übersprungenen Segment: erkennt den Fehler erst, wenn der Versatz schon ausgeliefert ist.
+- Den ganzen Medienstrom über den Range-Proxy (wie beim adaptiven Weg): ändert den bewährten HLS-Weg mehr als nötig.
+
 ## 2026-11-29: Eigene Quellen mit getrennter Tonspur werden immer umgerechnet (2.1.0.3)
 
 Nachtrag zum DRM-Ausweg darunter. Im Test auf Wegwerf-Emby 4.10.2 brach 2.1.0.2 beim Stalker-Trailer bei normaler Bitrate (h264, 8 Mbit) mit HTTP 500 ab: „Native YouTube audio/video input synchronization could not be verified.“ Ursache: Emby wollte das Video kopieren, und `YouTubeDirectSeekCompatibility.Apply` lehnt `copy` bei getrennter Tonspur bewusst ab (kopiertes Video startet beim Suchen am vorherigen Keyframe, der getrennte Ton exakt, das ergibt Versatz). Derselbe Fehler trifft auch normale YouTube-Trailer über den HLS-Master mit eigener Audiogruppe, schon seit 2.0.14.2: Kanalvideos setzen `AllowVideoStreamCopy=false` in PlaybackInfo, native Trailer laufen nicht über diese Erkennung.
