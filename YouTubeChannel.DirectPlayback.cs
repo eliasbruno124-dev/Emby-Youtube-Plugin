@@ -168,7 +168,7 @@ namespace Emby.YouTubePlugin
                     }
                     else
                     {
-                    var manifestPath = await StoreManifestAsync(selected.VideoContent ?? selected.Content, cancellationToken).ConfigureAwait(false);
+                    var manifestPath = await StoreManifestAsync(LoopbackMediaPlaylists(selected.VideoContent ?? selected.Content, headers), cancellationToken).ConfigureAwait(false);
                     stage = "HLS source metadata";
                     source = new MediaSourceInfo
                     {
@@ -190,7 +190,7 @@ namespace Emby.YouTubePlugin
                         {
                             Type = MediaStreamType.Audio, Index = YouTubeAudioTracks.Index(track.Key), Codec = selected.AudioCodec,
                             IsExternal = true, Protocol = MediaProtocol.File,
-                            Path = await StoreManifestAsync(track.Content, cancellationToken).ConfigureAwait(false),
+                            Path = await StoreManifestAsync(LoopbackMediaPlaylists(track.Content, headers), cancellationToken).ConfigureAwait(false),
                             Channels = track.Channels, Language = track.Language, IsDefault = track.IsDefault,
                             Title = track.Name, DisplayTitle = track.Name
                         });
@@ -346,6 +346,18 @@ namespace Emby.YouTubePlugin
         }
         private static int? BitsPerSecond(double? kbps) => kbps is > 0 and < 2147483 ? (int)Math.Ceiling(kbps.Value * 1000) : null;
         private static Dictionary<string, string> Headers(JsonElement value) => YouTubeDirectHttp.ReadHeaders(value.TryGetProperty("http_headers", out var h) ? h : default);
+
+        // ffmpeg's HLS reader skips a segment it cannot open. With separate
+        // audio that shifts the video against the sound, so the media
+        // playlists are read through the loopback proxy, which retries.
+        private static string LoopbackMediaPlaylists(string content, IReadOnlyDictionary<string, string> headers)
+        {
+            var lines = content.Split('\n');
+            for (int i = 0; i < lines.Length; i++)
+                if (lines[i].Length > 0 && !lines[i].StartsWith('#'))
+                    lines[i] = YouTubeDirectRangeProxy.RegisterMediaPlaylist(YouTubeDirectHttp.ValidateMediaUri(lines[i]), headers);
+            return string.Join('\n', lines);
+        }
 
         private static async Task<string> StoreManifestAsync(string content, CancellationToken cancellationToken)
         {
@@ -1018,7 +1030,7 @@ namespace Emby.YouTubePlugin
                     throw new InvalidOperationException();
                 var primaryOptions = binding.Options.GetValue(primary) ?? throw new InvalidOperationException();
                 if (hls) binding.InputOptions.Single(p => p.Name == "protocol_whitelist")
-                    .SetValue(primaryOptions, "file,https,tls,tcp,crypto");
+                    .SetValue(primaryOptions, "file,http,https,tls,tcp,crypto");
                 var advertised = source.MediaStreams?.Where(s => s.Type == MediaStreamType.Audio).ToArray()
                     ?? Array.Empty<MediaStream>();
                 if (!advertised.Any(track => track.IsExternal)) return;

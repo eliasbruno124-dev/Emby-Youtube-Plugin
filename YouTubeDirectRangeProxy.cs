@@ -31,6 +31,13 @@ namespace Emby.YouTubePlugin
         private static readonly Regex FormatId = new("\\A[A-Za-z0-9_.-]{1,80}\\z", RegexOptions.CultureInvariant);
         private static readonly Regex CapabilityPath = new("\\A/media/[0-9a-f]{64}\\z", RegexOptions.CultureInvariant);
         private static readonly Regex PlaylistPath = new("\\A/hls/[0-9a-f]{64}\\.m3u8\\z", RegexOptions.CultureInvariant);
+        private static readonly Regex MediaPlaylistPath = new("\\A/hlsm/[0-9a-f]{64}\\.m3u8\\z", RegexOptions.CultureInvariant);
+        private static readonly Regex SegmentPath = new("\\A/hlss/([0-9a-f]{64})/([0-9]{1,12})\\.(ts|m4s|mp4|aac)\\z", RegexOptions.CultureInvariant);
+        private const int MaximumMediaPlaylists = 512;
+        private const int MaximumSegmentsPerPlaylist = 20000;
+        // A failed segment would otherwise be skipped by ffmpeg's HLS reader:
+        // the video input jumps ahead while the separate audio input does not.
+        private static readonly TimeSpan[] SegmentRetryDelays = { TimeSpan.FromMilliseconds(400), TimeSpan.FromSeconds(1.5) };
         private const int MaximumPlaylists = 512;
         private const int MaximumPlaylistBytes = 256 * 1024;
         private static Server? _server;
@@ -42,6 +49,9 @@ namespace Emby.YouTubePlugin
             YouTubeDirectHttp.GetRangeBytesAsync;
         private static Func<string, CancellationToken, Task<YouTubeResolvedVideo>> _resolve = YouTubeStreamResolver.ResolveAsync;
         private static Action<string> _invalidate = YouTubeStreamResolver.Invalidate;
+        private static Func<Uri, IReadOnlyDictionary<string, string>, CancellationToken, Task<byte[]>> _fetchMediaPlaylist =
+            (uri, headers, cancellation) => YouTubeDirectHttp.GetMediaPlaylistBytesAsync(uri, headers,
+                YouTubeDirectHttp.MaximumMediaPlaylistBytes, cancellation);
 
         internal static Task<string> RegisterAsync(YouTubeResolvedVideo video, JsonElement format,
             IReadOnlyDictionary<string, string> headers, CancellationToken cancellationToken)
@@ -70,6 +80,21 @@ namespace Emby.YouTubePlugin
                 if (_shutdown) throw Failure();
                 _server ??= Server.Start();
                 return _server.RegisterPlaylist(Encoding.UTF8.GetBytes(content));
+            }
+        }
+
+        // Hooked HLS: the private wrapper manifest points here instead of at
+        // YouTube's media playlist. The loopback copy names each segment by
+        // its media sequence number and fetches it with bounded retries.
+        internal static string RegisterMediaPlaylist(Uri upstream, IReadOnlyDictionary<string, string> headers)
+        {
+            var uri = YouTubeDirectHttp.ValidateMediaUri(upstream?.AbsoluteUri ?? "");
+            var copy = YouTubeDirectHttp.CopyHeaders(headers ?? new Dictionary<string, string>());
+            lock (Gate)
+            {
+                if (_shutdown) throw Failure();
+                _server ??= Server.Start();
+                return _server.RegisterMediaPlaylist(uri, copy);
             }
         }
 
@@ -241,6 +266,21 @@ namespace Emby.YouTubePlugin
 
         private static InvalidOperationException Failure() => new("YouTube local media transport is unavailable.");
 
+        private sealed class MediaPlaylist
+        {
+            internal MediaPlaylist(Uri upstream, IReadOnlyDictionary<string, string> headers, string token)
+            { Upstream = upstream; Headers = headers; Token = token; }
+            internal Uri Upstream { get; }
+            internal IReadOnlyDictionary<string, string> Headers { get; }
+            internal string Token { get; }
+            internal object Sync { get; } = new();
+            // Playback keeps a capability alive; eviction and expiry follow use.
+            internal DateTime LastAccessUtc = DateTime.UtcNow;
+            internal byte[]? Body;
+            internal DateTime FetchedUtc;
+            internal readonly Dictionary<long, Uri> Segments = new();
+        }
+
         private sealed record Identity(string VideoId, string FormatId, long Length, string VideoCodec,
             string AudioCodec, string Extension, string Language, int? Width, int? Height, int? Channels, int? SampleRate);
         private sealed record Snapshot(Identity Identity, Uri Uri, IReadOnlyDictionary<string, string> Headers, DateTime ExpiresUtc);
@@ -267,6 +307,7 @@ namespace Emby.YouTubePlugin
             private readonly CancellationTokenSource _stop = new();
             private readonly Dictionary<string, Entry> _entries = new(StringComparer.Ordinal);
             private readonly Dictionary<string, (byte[] Body, DateTime CreatedUtc)> _playlists = new(StringComparer.Ordinal);
+            private readonly Dictionary<string, MediaPlaylist> _mediaPlaylists = new(StringComparer.Ordinal);
             private readonly HashSet<HttpListenerContext> _contexts = new();
             private readonly string _origin;
             private bool _stopped;
@@ -343,6 +384,170 @@ namespace Emby.YouTubePlugin
                 }
             }
 
+            // Same upstream playlist, same capability: the wrapper manifest
+            // (stored under its content hash) stays identical across starts.
+            internal string RegisterMediaPlaylist(Uri upstream, IReadOnlyDictionary<string, string> headers)
+            {
+                lock (_gate)
+                {
+                    if (_stopped) throw Failure();
+                    Prune();
+                    var known = _mediaPlaylists.Values.FirstOrDefault(m => m.Upstream.AbsoluteUri == upstream.AbsoluteUri
+                        && m.Headers.Count == headers.Count && m.Headers.All(h => headers.TryGetValue(h.Key, out var v) && v == h.Value));
+                    if (known != null) { known.LastAccessUtc = DateTime.UtcNow; return _origin + "/hlsm/" + known.Token + ".m3u8"; }
+                    if (_mediaPlaylists.Count >= MaximumMediaPlaylists)
+                        _mediaPlaylists.Remove(_mediaPlaylists.Values.OrderBy(m => m.LastAccessUtc).First().Token);
+                    string token;
+                    do { token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant(); }
+                    while (_mediaPlaylists.ContainsKey(token));
+                    _mediaPlaylists.Add(token, new MediaPlaylist(upstream, headers, token));
+                    return _origin + "/hlsm/" + token + ".m3u8";
+                }
+            }
+
+            private async Task<byte[]> MediaPlaylistBodyAsync(MediaPlaylist playlist, CancellationToken cancellation)
+            {
+                lock (playlist.Sync)
+                    if (playlist.Body != null && playlist.FetchedUtc.AddMinutes(10) > DateTime.UtcNow) return playlist.Body;
+                byte[]? raw = null;
+                for (int attempt = 0; raw == null; attempt++)
+                {
+                    try { raw = await _fetchMediaPlaylist(playlist.Upstream, playlist.Headers, cancellation).ConfigureAwait(false); }
+                    catch (Exception) when (attempt < SegmentRetryDelays.Length && !cancellation.IsCancellationRequested)
+                    { await Task.Delay(SegmentRetryDelays[attempt], cancellation).ConfigureAwait(false); }
+                }
+                var text = Encoding.UTF8.GetString(raw).Replace("\r", "", StringComparison.Ordinal);
+                var output = new StringBuilder();
+                var segments = new Dictionary<long, Uri>();
+                long sequence = 0;
+                bool ended = false;
+                foreach (var rawLine in text.Split('\n'))
+                {
+                    var line = rawLine.Trim();
+                    if (line.Length == 0) continue;
+                    if (line.StartsWith("#EXT-X-KEY:", StringComparison.Ordinal)
+                        || line.StartsWith("#EXT-X-SESSION-KEY:", StringComparison.Ordinal)
+                        || line.StartsWith("#EXT-X-DEFINE:", StringComparison.Ordinal))
+                        throw Failure();
+                    // Init sections and byte ranges are not mapped here: such a
+                    // list is passed on unchanged (absolute URIs), as before.
+                    if (line.StartsWith("#EXT-X-MAP:", StringComparison.Ordinal)
+                        || line.StartsWith("#EXT-X-BYTERANGE:", StringComparison.Ordinal))
+                        return Passthrough(playlist, text);
+                    if (line.StartsWith("#EXT-X-MEDIA-SEQUENCE:", StringComparison.Ordinal)
+                        && (!long.TryParse(line.Substring(22), NumberStyles.None, CultureInfo.InvariantCulture, out sequence)
+                            || sequence > 999_999_999_000)) throw Failure();
+                    if (line == "#EXT-X-ENDLIST") ended = true;
+                    if (line.StartsWith('#')) { output.Append(line).Append('\n'); continue; }
+                    if (segments.Count >= MaximumSegmentsPerPlaylist) throw Failure();
+                    var segment = YouTubeDirectHttp.ValidateMediaUri(new Uri(playlist.Upstream, line).AbsoluteUri);
+                    var name = segment.AbsolutePath.ToLowerInvariant();
+                    string extension = name.EndsWith(".m4s", StringComparison.Ordinal) ? "m4s"
+                        : name.EndsWith(".mp4", StringComparison.Ordinal) ? "mp4"
+                        : name.EndsWith(".aac", StringComparison.Ordinal) ? "aac" : "ts";
+                    long number = sequence + segments.Count;
+                    segments[number] = segment;
+                    output.Append(_origin).Append("/hlss/").Append(playlist.Token).Append('/')
+                        .Append(number.ToString(CultureInfo.InvariantCulture)).Append('.').Append(extension).Append('\n');
+                }
+                if (segments.Count == 0 || !text.StartsWith("#EXTM3U", StringComparison.Ordinal)) throw Failure();
+                var body = Encoding.UTF8.GetBytes(output.ToString());
+                lock (playlist.Sync)
+                {
+                    foreach (var segment in segments) playlist.Segments[segment.Key] = segment.Value;
+                    // Live playlists keep only their recent window.
+                    if (playlist.Segments.Count > MaximumSegmentsPerPlaylist)
+                        foreach (var old in playlist.Segments.Keys.OrderBy(k => k).Take(playlist.Segments.Count - MaximumSegmentsPerPlaylist).ToArray())
+                            playlist.Segments.Remove(old);
+                    // Only a finished (VOD) list is reused; a live list is read anew.
+                    playlist.Body = ended ? body : null;
+                    playlist.FetchedUtc = DateTime.UtcNow;
+                }
+                return body;
+            }
+
+            private static byte[] Passthrough(MediaPlaylist playlist, string text)
+            {
+                var output = new StringBuilder();
+                foreach (var rawLine in text.Split('\n'))
+                {
+                    var line = rawLine.Trim();
+                    if (line.Length == 0) continue;
+                    if (line.StartsWith('#'))
+                    {
+                        if (line.StartsWith("#EXT-X-KEY:", StringComparison.Ordinal)
+                            || line.StartsWith("#EXT-X-SESSION-KEY:", StringComparison.Ordinal)
+                            || line.StartsWith("#EXT-X-DEFINE:", StringComparison.Ordinal)
+                            || line.Contains("URI=", StringComparison.Ordinal) && !line.StartsWith("#EXT-X-MAP:", StringComparison.Ordinal))
+                            throw Failure();
+                        if (line.StartsWith("#EXT-X-MAP:", StringComparison.Ordinal))
+                        {
+                            var attributes = YouTubeDirectManifest.ParseAttributes(line.Substring(11));
+                            if (!attributes.TryGetValue("URI", out var mapUri)) throw Failure();
+                            line = "#EXT-X-MAP:URI=\"" + YouTubeDirectHttp.ValidateMediaUri(new Uri(playlist.Upstream, mapUri).AbsoluteUri).AbsoluteUri + "\""
+                                + (attributes.TryGetValue("BYTERANGE", out var range) && range.All(c => char.IsDigit(c) || c == '@') ? ",BYTERANGE=\"" + range + "\"" : "");
+                        }
+                        output.Append(line).Append('\n');
+                        continue;
+                    }
+                    output.Append(YouTubeDirectHttp.ValidateMediaUri(new Uri(playlist.Upstream, line).AbsoluteUri).AbsoluteUri).Append('\n');
+                }
+                lock (playlist.Sync) { playlist.Body = null; playlist.FetchedUtc = DateTime.UtcNow; }
+                return Encoding.UTF8.GetBytes(output.ToString());
+            }
+
+            // Streams the segment to ffmpeg as it arrives (no added start-up
+            // delay). A transfer that breaks continues from the received byte
+            // by range request; a failure before the first byte starts over.
+            private static async Task StreamSegmentAsync(MediaPlaylist playlist, long number, HttpListenerContext context,
+                bool head, Action commit, CancellationToken cancellation)
+            {
+                Uri? upstream;
+                lock (playlist.Sync) playlist.Segments.TryGetValue(number, out upstream);
+                if (upstream == null) throw new KeyNotFoundException();
+                var response = context.Response;
+                Stream? output = null;
+                long sent = 0;
+                long? total = null;
+                Stream Begin(long? remaining)
+                {
+                    if (output != null)
+                    {
+                        if (total.HasValue && (!remaining.HasValue || sent + remaining.Value != total.Value)) throw Failure();
+                        return output;
+                    }
+                    response.StatusCode = 200;
+                    response.KeepAlive = false;
+                    response.ContentType = upstream.AbsolutePath.EndsWith(".aac", StringComparison.OrdinalIgnoreCase) ? "audio/aac" : "video/mp2t";
+                    response.Headers["Cache-Control"] = "no-store";
+                    response.Headers["X-Content-Type-Options"] = "nosniff";
+                    total = remaining;
+                    if (remaining.HasValue) response.ContentLength64 = remaining.Value; else response.SendChunked = true;
+                    commit();
+                    output = head ? Stream.Null : response.OutputStream;
+                    return output;
+                }
+                for (int attempt = 0; ; attempt++)
+                {
+                    try
+                    {
+                        await YouTubeDirectHttp.StreamSegmentAsync(upstream, playlist.Headers, sent, Begin,
+                            count => sent += count, cancellation).ConfigureAwait(false);
+                        if (attempt > 0) YouTubeChannel.LogPublic("[YT] HLS segment loaded on attempt " + (attempt + 1).ToString(CultureInfo.InvariantCulture) + ".");
+                        response.Close();
+                        return;
+                    }
+                    catch (YouTubeDirectHttp.SegmentClientException) { throw; }
+                    catch (Exception) when (attempt < SegmentRetryDelays.Length && !cancellation.IsCancellationRequested)
+                    { await Task.Delay(SegmentRetryDelays[attempt], cancellation).ConfigureAwait(false); }
+                    catch (Exception) when (!cancellation.IsCancellationRequested)
+                    {
+                        YouTubeChannel.LogPublic("[YT] HLS segment failed after " + (SegmentRetryDelays.Length + 1).ToString(CultureInfo.InvariantCulture) + " attempts.");
+                        throw;
+                    }
+                }
+            }
+
             internal bool Owns(string value)
             {
                 lock (_gate)
@@ -364,6 +569,8 @@ namespace Emby.YouTubePlugin
             {
                 foreach (var key in _playlists.Where(p => p.Value.CreatedUtc.AddHours(12) <= DateTime.UtcNow).Select(p => p.Key).ToArray())
                     _playlists.Remove(key);
+                foreach (var key in _mediaPlaylists.Values.Where(m => m.LastAccessUtc.AddHours(12) <= DateTime.UtcNow).Select(m => m.Token).ToArray())
+                    _mediaPlaylists.Remove(key);
                 foreach (var entry in _entries.Values.Where(e => e.ActiveRequests == 0
                     && e.Renewal?.IsCompleted != false && e.CreatedUtc.AddHours(12) <= DateTime.UtcNow).ToArray())
                     _entries.Remove(entry.Token);
@@ -405,6 +612,42 @@ namespace Emby.YouTubePlugin
                     { Reject(context, 400); return; }
                     if (request.HttpMethod is not ("GET" or "HEAD")) { Reject(context, 405); return; }
                     string path = request.RawUrl ?? "";
+                    var segmentMatch = SegmentPath.Match(path);
+                    if (MediaPlaylistPath.IsMatch(path) || segmentMatch.Success)
+                    {
+                        MediaPlaylist? media;
+                        lock (_gate)
+                        {
+                            Prune();
+                            _mediaPlaylists.TryGetValue(segmentMatch.Success ? segmentMatch.Groups[1].Value : path.Substring(6, 64), out media);
+                            if (_stopped) media = null;
+                            if (media != null) media.LastAccessUtc = DateTime.UtcNow;
+                        }
+                        if (media == null) { Reject(context, 404); return; }
+                        if (segmentMatch.Success)
+                        {
+                            try
+                            {
+                                await StreamSegmentAsync(media, long.Parse(segmentMatch.Groups[2].Value, CultureInfo.InvariantCulture),
+                                    context, request.HttpMethod == "HEAD", () => committed = true, deadline.Token).ConfigureAwait(false);
+                            }
+                            catch (KeyNotFoundException) { Reject(context, 404); }
+                            return;
+                        }
+                        var payload = await MediaPlaylistBodyAsync(media, deadline.Token).ConfigureAwait(false);
+                        var mediaResponse = context.Response;
+                        mediaResponse.StatusCode = 200;
+                        mediaResponse.KeepAlive = false;
+                        mediaResponse.ContentType = "application/vnd.apple.mpegurl";
+                        mediaResponse.ContentLength64 = payload.Length;
+                        mediaResponse.Headers["Cache-Control"] = "no-store";
+                        mediaResponse.Headers["X-Content-Type-Options"] = "nosniff";
+                        committed = true;
+                        if (request.HttpMethod == "GET")
+                            await mediaResponse.OutputStream.WriteAsync(payload.AsMemory(), deadline.Token).ConfigureAwait(false);
+                        mediaResponse.Close();
+                        return;
+                    }
                     if (PlaylistPath.IsMatch(path))
                     {
                         byte[]? body = null;
@@ -517,6 +760,7 @@ namespace Emby.YouTubePlugin
                     _stopped = true;
                     contexts = _contexts.ToArray();
                     _entries.Clear();
+                    _mediaPlaylists.Clear();
                 }
                 try { _stop.Cancel(); } catch (Exception) { }
                 try { _listener.Abort(); _listener.Close(); } catch (Exception) { }
