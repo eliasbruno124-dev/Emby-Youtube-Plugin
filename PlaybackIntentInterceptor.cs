@@ -133,14 +133,20 @@ namespace Emby.YouTubePlugin
 
                     // Clients may use GET or POST PlaybackInfo depending on app
                     // and Emby version. Patch both shapes when they exist.
+                    // Emby 4.11.0.20 renamed the request DTOs: GET takes
+                    // GetPlaybackInfoLegacy, POST takes GetPlaybackInfo.
                     if (PatchPublicMethod(harmony, prefix, postfix, mediaInfoServiceType, "Get",
-                            "Emby.Server.MediaEncoding.Api.GetPlaybackInfo"))
+                            "Emby.Server.MediaEncoding.Api.GetPlaybackInfo")
+                        || PatchPublicMethod(harmony, prefix, postfix, mediaInfoServiceType, "Get",
+                            "Emby.Server.MediaEncoding.Api.GetPlaybackInfoLegacy"))
                     {
                         patched++;
                     }
 
                     if (PatchPublicMethod(harmony, prefix, postfix, mediaInfoServiceType, "Post",
-                            "Emby.Server.MediaEncoding.Api.GetPostedPlaybackInfo"))
+                            "Emby.Server.MediaEncoding.Api.GetPostedPlaybackInfo")
+                        || PatchPublicMethod(harmony, prefix, postfix, mediaInfoServiceType, "Post",
+                            "Emby.Server.MediaEncoding.Api.GetPlaybackInfo"))
                     {
                         patched++;
                     }
