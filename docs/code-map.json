@@ -370,10 +370,10 @@
     },
     {
       "path": "AGENTS.md",
-      "sha256": "6af2cb9724313e934ec9ec16db07f568917e62187649e140711c4b8b4d66abb8",
-      "bytes": 1921,
+      "sha256": "38ce6fdb165902606abc5d2a0b289284f4787c998269bb84880fa9bd67ccd8b9",
+      "bytes": 3099,
       "anchor": "file-a54ff182c7e8acf5",
-      "lines": 13,
+      "lines": 31,
       "buildRole": "Documentation/resource",
       "symbols": [],
       "resources": []
