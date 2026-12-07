@@ -156,7 +156,7 @@ Repository support; 102 bytes.
 <a id="file-a54ff182c7e8acf5"></a>
 ## [AGENTS.md](../AGENTS.md)
 
-Documentation/resource; 1921 bytes; 13 lines.
+Documentation/resource; 3099 bytes; 31 lines.
 
 <a id="file-3fbcb901338e79fb"></a>
 ## [ChannelContentFlags.cs](../ChannelContentFlags.cs)
