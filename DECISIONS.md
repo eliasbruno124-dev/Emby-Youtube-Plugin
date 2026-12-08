@@ -2,6 +2,28 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
+## 2026-12-08: Optionale Google-Anmeldung über den OAuth-Gerätefluss
+
+Anlass: Nutzer wollen ihre eigenen YouTube-Abos, Playlists und „Mag ich“-Videos sehen, ohne Kanäle von Hand unter **My YouTube** einzutragen. Bisher galt „keine Google-Anmeldung“ (README); das ist eine bewusste neue Richtung, daher standardmäßig aus.
+
+Entscheidung:
+- Gerätefluss („TV and Limited Input devices“, `oauth2.googleapis.com/device/code` und `/token`). Ein Heimserver hat keine öffentliche Redirect-URL; beim Gerätefluss gibt der Nutzer einen Code auf `google.com/device` ein, der Server fragt im Abstand von `interval` nach (`slow_down` erhöht um 5 s). Google erlaubt für diesen Fluss ausdrücklich `youtube.readonly` (Liste „Allowed scopes“ der Google-Doku). Nur dieser Lese-Scope wird angefragt.
+- Jeder Admin legt einen eigenen OAuth-Client im Projekt seines API-Schlüssels an, wie heute den Schlüssel. Client-ID und -Geheimnis stehen in der Plugin-Konfiguration; das Geheimnis dieses Client-Typs gilt laut Google nicht als geheim, wird aber wie der API-Schlüssel von keiner Nutzer-API zurückgegeben. Der Zustimmungsbildschirm muss auf „In production“ stehen: Im Status „Testing“ laufen Refresh-Tokens nach 7 Tagen ab.
+- Das Refresh-Token liegt im vorhandenen verschlüsselten Profilspeicher (`YouTubePersonalProfiles.SetGoogleAccount`, neue optionale Felder, Dokumentversion bleibt 1). Zugriffstoken nur im Speicher, Erneuerung 5 Minuten vor Ablauf. `invalid_grant` markiert die Anmeldung als abgelaufen statt sie zu löschen; die Seite fordert zur neuen Anmeldung auf.
+- Ein Ordner „My YouTube account“ je angemeldetem Nutzer mit Abos, Playlists und „Mag ich“ (IDs `personal_x_<scope>_acct_…`). Er ist immer nur für den Besitzer sichtbar, auch im Modus `Shared`: Kontodaten sind privat. Videos darin tragen kein Studio (wie bei eigenen Abos). Die Anfragen laufen in einem `YouTubePersonalRequestContext` mit Bearer-Token; damit gelten Cache-Namespace pro Nutzer und „kein Plattencache“ unverändert. Bestehende Ordnerbauer (`GetStandardFolderAsync`, `LoadMediaFolderAsync`) werden mit dem Platzhalterschlüssel `oauth` wiederverwendet, den `GetJsonAsync` durch den `Authorization`-Header ersetzt.
+- Konfigurationshash und Wurzel-Stempel ändern sich nur, wenn die Anmeldung eingeschaltet bzw. ein Konto verbunden ist; bestehende Installationen werden beim Update nicht neu aufgebaut.
+
+Belegt ist nur, was der Code tut; nicht belegt ist ein Lauf gegen Google und Emby. Beim Schreiben war kein .NET-SDK installiert, der Build wurde nicht ausgeführt.
+
+Verworfen:
+- Loopback-Redirect (`http://127.0.0.1:<port>`): Der Browser des Nutzers läuft nicht auf dem NAS, der Redirect erreicht den Server nicht.
+- Copy-Paste-Code („out-of-band“, `urn:ietf:wg:oauth:2.0:oob`): von Google 2022 abgeschaltet.
+- Redirect auf die Emby-URL: setzt eine feste, bei Google eingetragene HTTPS-Adresse voraus, die Heimserver meist nicht haben.
+- Ein mitgelieferter OAuth-Client des Plugin-Autors: Alle Installationen teilten sich Quota und Verifizierung; Google verlangt für sensible Scopes eine Prüfung des Herausgebers.
+- Scope `youtube` (Schreibzugriff): nicht nötig und ein größeres Risiko bei einem gestohlenen Token.
+- „Später ansehen“ und Verlauf: Die API liefert für `WL`/`HL` seit 2016 leere Listen (Revision History, 2016 und 2020). Es gibt keinen Ordner dafür; der vorhandene Weg über eine kopierte Playlist (`WatchLaterPlaylist`) bleibt.
+- Abos automatisch in die persönliche Kanalliste übernehmen: würde die 100-Kanäle-Grenze und die Shared/OwnUser-Regeln vermischen; der getrennte private Ordner ist einfacher zu prüfen.
+
 ## 2026-11-29: View-Hook liest Elternordner über die laufende Datenbankverbindung (2.1.0.5)
 
 Anlass: Seltener Server-Hänger. Bibliotheksanfragen (`/Views`, `/Items`, `/Studios`) blieben bei 0 % CPU stehen, nur `/System/Info` antwortete. Auf Wegwerf-Emby 4.10.2 (nur dieses Plugin) und 4.11.0.20 (mit MediathekOrder, NativeFixes und ModelCompat) ließ er sich mit Neustart plus 8 parallelen Abfrageschleifen jeweils in der ersten Runde auslösen. Belegt per Speicherabzug (createdump, `dotnet-dump clrstack -all`): Auf 4.10.2 warteten 72 Threads auf eine Verbindung, 64 davon in `ViewsPostfix → CanSee → LibraryManager.GetItemById`; auf 4.11.0.20 dasselbe Muster. Der frühere Verdacht `GuardQuery` stimmte nicht: Seine Threads waren dort nur Wartende mit `IDataContext = null` (aus `GetStudios`), keine Halter.

@@ -24,7 +24,11 @@ define(['baseView', 'emby-input', 'emby-button'], function (BaseView) {
             if (!api || typeof api.getCurrentUserId !== 'function' || typeof api.ajax !== 'function' || typeof api.getUrl !== 'function') return null;
             const userId = normalizeUserId(api.getCurrentUserId());
             if (!/^[a-f0-9]{32}$/.test(userId)) return null;
-            return { api: api, userId: userId, url: api.getUrl('YouTubePlugin/MySettings') };
+            return {
+                api: api, userId: userId, url: api.getUrl('YouTubePlugin/MySettings'),
+                googleSignInUrl: api.getUrl('YouTubePlugin/MySettings/GoogleSignIn'),
+                googleSignOutUrl: api.getUrl('YouTubePlugin/MySettings/GoogleSignOut')
+            };
         } catch (error) {
             return null;
         }
@@ -43,6 +47,21 @@ define(['baseView', 'emby-input', 'emby-button'], function (BaseView) {
         return value.charAt(0) === '@' ? value.toLowerCase() : value;
     }
 
+    const googleStates = ['Disabled', 'NotConfigured', 'SignedOut', 'Pending', 'SignedIn', 'SignInExpired', 'Denied', 'Expired', 'Failed'];
+
+    function optionalText(value, max) {
+        return value === null || value === undefined || (typeof value === 'string' && value.length <= max);
+    }
+
+    function googleDeviceUrl(value) {
+        // Show only Google's own device page as a link.
+        try {
+            const url = new URL(String(value || ''));
+            if (url.protocol === 'https:' && (url.hostname === 'google.com' || url.hostname.endsWith('.google.com'))) return url.href;
+        } catch (error) { /* fall through */ }
+        return 'https://www.google.com/device';
+    }
+
     function readSettings(payload, expectedUserId) {
         if (typeof payload === 'string') payload = JSON.parse(payload);
         if (!payload || normalizeUserId(payload.UserId) !== expectedUserId
@@ -51,7 +70,10 @@ define(['baseView', 'emby-input', 'emby-button'], function (BaseView) {
             || typeof payload.EnablePersonalApiKeys !== 'boolean'
             || typeof payload.EnablePersonalSubscriptions !== 'boolean'
             || (payload.PersonalChannelVisibility !== 'OwnUser' && payload.PersonalChannelVisibility !== 'Shared')
-            || !Array.isArray(payload.Channels) || payload.Channels.length > 100 || !payload.Channels.every(validChannel)) {
+            || !Array.isArray(payload.Channels) || payload.Channels.length > 100 || !payload.Channels.every(validChannel)
+            || typeof payload.EnableGoogleSignIn !== 'boolean' || googleStates.indexOf(payload.GoogleState) < 0
+            || !optionalText(payload.GoogleAccountName, 200) || !optionalText(payload.GoogleUserCode, 64)
+            || !optionalText(payload.GoogleVerificationUrl, 200) || !Number.isSafeInteger(payload.GoogleExpiresInSeconds)) {
             throw new Error('Invalid personal settings response');
         }
         // Keep only the public contract, even if a faulty server includes extra fields.
@@ -61,7 +83,13 @@ define(['baseView', 'emby-input', 'emby-button'], function (BaseView) {
             Channels: Array.from(new Set(payload.Channels)),
             EnablePersonalApiKeys: payload.EnablePersonalApiKeys,
             EnablePersonalSubscriptions: payload.EnablePersonalSubscriptions,
-            PersonalChannelVisibility: payload.PersonalChannelVisibility
+            PersonalChannelVisibility: payload.PersonalChannelVisibility,
+            EnableGoogleSignIn: payload.EnableGoogleSignIn,
+            GoogleState: payload.GoogleState,
+            GoogleAccountName: payload.GoogleAccountName || '',
+            GoogleUserCode: payload.GoogleUserCode || '',
+            GoogleVerificationUrl: googleDeviceUrl(payload.GoogleVerificationUrl),
+            GoogleExpiresInSeconds: payload.GoogleExpiresInSeconds
         };
     }
 
@@ -85,6 +113,7 @@ define(['baseView', 'emby-input', 'emby-button'], function (BaseView) {
 
         onPause() {
             this.active = false;
+            this.stopGooglePoll();
             this.sequence++;
             this.reset();
             if (super.onPause) super.onPause.apply(this, arguments);
@@ -103,6 +132,62 @@ define(['baseView', 'emby-input', 'emby-button'], function (BaseView) {
                 this.saveKey();
             });
             field(view, 'btnClearPersonalKey').addEventListener('click', () => this.saveData({ ClearApiKey: true }));
+            field(view, 'btnGoogleSignIn').addEventListener('click', () => this.googleAction('googleSignInUrl'));
+            field(view, 'btnGoogleSignOut').addEventListener('click', () => this.googleAction('googleSignOutUrl'));
+        }
+
+        stopGooglePoll() {
+            if (this.googleTimer) clearTimeout(this.googleTimer);
+            this.googleTimer = null;
+        }
+
+        // While a sign-in is pending the server polls Google; the page only
+        // re-reads its own settings every 5 seconds to show the result.
+        scheduleGooglePoll() {
+            this.stopGooglePoll();
+            if (!this.active || !this.settings || this.settings.GoogleState !== 'Pending') return;
+            const identity = this.identity;
+            const sequence = this.sequence;
+            this.googleTimer = setTimeout(() => {
+                this.googleTimer = null;
+                if (!this.isCurrent(identity, sequence) || this.busy) return;
+                identity.api.ajax({ type: 'GET', url: identity.url, dataType: 'json' }).then(payload => {
+                    if (!this.isCurrent(identity, sequence) || this.busy) return;
+                    this.settings = readSettings(payload, identity.userId);
+                    this.render();
+                    this.scheduleGooglePoll();
+                }).catch(() => {
+                    if (this.isCurrent(identity, sequence)) this.scheduleGooglePoll();
+                });
+            }, 5000);
+        }
+
+        googleAction(urlName) {
+            const identity = this.identity;
+            if (!this.isCurrent(identity, this.sequence) || !this.settings || this.busy) return Promise.resolve();
+            const sequence = ++this.sequence;
+            this.busy = true;
+            this.stopGooglePoll();
+            this.render();
+            text(this.view, 'youtubePersonalStatus', urlName === 'googleSignInUrl' ? 'Contacting Google…' : 'Signing out…');
+            return Promise.resolve().then(() => {
+                if (!this.isCurrent(identity, sequence)) return null;
+                return identity.api.ajax({ type: 'POST', url: identity[urlName], data: '{}', contentType: 'application/json', dataType: 'json' });
+            }).then(payload => {
+                if (!this.isCurrent(identity, sequence)) return;
+                this.settings = readSettings(payload, identity.userId);
+                this.busy = false;
+                this.render();
+                text(this.view, 'youtubePersonalStatus', urlName === 'googleSignInUrl' ? '' : 'Signed out.');
+                this.scheduleGooglePoll();
+            }).catch(error => {
+                if (!this.isCurrent(identity, sequence)) return;
+                this.reset();
+                const status = Number(error && (error.status || error.statusCode));
+                text(this.view, 'youtubePersonalStatus', status === 502
+                    ? 'Google did not accept the sign-in request. Ask your administrator to check the OAuth client.'
+                    : 'Could not change your Google sign-in. Reopen this page to retry.');
+            });
         }
 
         clearKey() {
@@ -139,6 +224,7 @@ define(['baseView', 'emby-input', 'emby-button'], function (BaseView) {
                 ? 'Your key is private. Without one, the server key is used.'
                 : 'Personal API keys are disabled by your administrator. Saved keys are kept but not used.');
             text(view, 'personalKeyStatus', !settings ? '' : settings.HasApiKey ? 'A personal key is saved.' : 'No personal key saved.');
+            this.renderGoogle();
             text(view, 'personalChannelPolicy', !settings ? '' : !settings.EnablePersonalSubscriptions
                 ? 'Personal channels are disabled by your administrator. Your saved list is kept.'
                 : settings.PersonalChannelVisibility === 'Shared'
@@ -173,6 +259,44 @@ define(['baseView', 'emby-input', 'emby-button'], function (BaseView) {
             });
         }
 
+        renderGoogle() {
+            const view = this.view;
+            const settings = this.settings;
+            const section = field(view, 'personalGoogleSection');
+            section.hidden = !settings || (!settings.EnableGoogleSignIn && settings.GoogleState === 'Disabled' && !settings.GoogleAccountName);
+            const state = settings ? settings.GoogleState : '';
+            const pending = state === 'Pending';
+            const signedIn = state === 'SignedIn' || state === 'SignInExpired';
+            const canSignIn = !!settings && !this.busy && (state === 'SignedOut' || state === 'SignInExpired'
+                || state === 'Denied' || state === 'Expired' || state === 'Failed' || pending);
+            field(view, 'btnGoogleSignIn').disabled = !canSignIn;
+            field(view, 'btnGoogleSignIn').querySelector('span').textContent = pending ? 'Get a new code'
+                : signedIn ? 'Sign in again' : 'Sign in with Google';
+            // Signing out stays possible after the administrator disabled the feature.
+            field(view, 'btnGoogleSignOut').disabled = !settings || this.busy || !(signedIn || settings.GoogleAccountName);
+            const messages = {
+                Disabled: 'Google sign-in is disabled by your administrator. A saved sign-in is kept but not used.',
+                NotConfigured: 'Google sign-in is enabled, but your administrator has not finished the OAuth client setup.',
+                SignedOut: 'Not signed in. Sign in to see your subscriptions, playlists and liked videos in a private "My YouTube account" folder.',
+                Pending: '',
+                SignedIn: 'Signed in' + (settings && settings.GoogleAccountName ? ' as ' + settings.GoogleAccountName : '') + '. Your "My YouTube account" folder is visible only to you.',
+                SignInExpired: 'Google no longer accepts this sign-in (revoked, unused for six months or the server\'s OAuth client changed). Sign in again.',
+                Denied: 'The sign-in was declined at Google.',
+                Expired: 'The code expired before it was entered. Request a new code.',
+                Failed: 'The sign-in failed. Try again, or ask your administrator to check the server log.'
+            };
+            text(view, 'personalGoogleStatus', settings ? messages[state] || '' : '');
+            const code = field(view, 'personalGoogleCode');
+            code.hidden = !pending;
+            if (pending) {
+                const link = field(view, 'personalGoogleLink');
+                link.href = settings.GoogleVerificationUrl;
+                link.textContent = settings.GoogleVerificationUrl.replace(/^https:\/\//, '');
+                text(view, 'personalGoogleUserCode', settings.GoogleUserCode);
+                text(view, 'personalGoogleExpiry', 'The code is valid for about ' + Math.max(1, Math.round(settings.GoogleExpiresInSeconds / 60)) + ' minutes. This page updates when you are done.');
+            }
+        }
+
         loadData() {
             const sequence = ++this.sequence;
             this.reset();
@@ -198,6 +322,7 @@ define(['baseView', 'emby-input', 'emby-button'], function (BaseView) {
                 this.clearKey();
                 this.render();
                 text(this.view, 'youtubePersonalStatus', '');
+                this.scheduleGooglePoll();
             }).catch(() => {
                 if (!this.isCurrent(identity, sequence)) return;
                 this.reset();

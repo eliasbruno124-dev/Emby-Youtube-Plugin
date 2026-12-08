@@ -121,9 +121,10 @@ Personal channels use the user's enabled key when present, otherwise the server
 key; common channels use the server key. A failing personal key does not silently
 fall back to the server key.
 
-These are plugin-managed subscriptions, with no Google account sign-in or
-automatic import of your YouTube account's subscriptions. See
-[personal settings](docs/PERSONAL_YOUTUBE.md) for details and client limitations.
+These are plugin-managed subscriptions. Separately, an administrator can allow
+an optional, read-only **Google sign-in** that shows a user's own subscriptions,
+playlists and liked videos in a private folder; see [Google sign-in](docs/GOOGLE_SIGNIN.md).
+See [personal settings](docs/PERSONAL_YOUTUBE.md) for details and client limitations.
 
 ## Quota
 
@@ -152,7 +153,7 @@ separate.
 - Video information comes from the official YouTube Data API v3.
 - Audio tracks, subtitles and chapters are available when the video has them; how you pick them depends on the Emby app.
 - Resume and player cleanup depend on the Emby client. Bundled players may not use the server-side fixes.
-- There is no Google sign-in and no access to private YouTube data. Personal API keys and channel lists are set under **My YouTube**.
+- Google sign-in is optional, read-only and off by default ([details](docs/GOOGLE_SIGNIN.md)). Watch Later and watch history are not available through YouTube's API. Personal API keys and channel lists are set under **My YouTube**.
 - Tested with Emby Server 4.9.1, 4.10.2 and 4.11 (beta) on Linux/Docker.
 - After updating, restart Emby. If the web app still looks outdated, clear its browser cache.
 

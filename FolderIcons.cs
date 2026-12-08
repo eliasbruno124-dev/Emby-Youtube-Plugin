@@ -18,6 +18,10 @@ namespace Emby.YouTubePlugin
         public static readonly string Shorts = Cdn + "26A1.png";   // ⚡
         public static readonly string Live = Cdn + "1F534.png";  // 🔴
         public static readonly string Search = Cdn + "1F50D.png";  // 🔍
+        public static readonly string Account = Cdn + "1F464.png";  // 👤
+        public static readonly string Subscriptions = Cdn + "1F514.png";  // 🔔
+        public static readonly string Playlists = Cdn + "1F4C3.png";  // 📃
+        public static readonly string Liked = Cdn + "1F44D.png";  // 👍
 
         // YouTube videoCategoryId -> icon URL.
         private static readonly Dictionary<string, string> CategoryMap = new()

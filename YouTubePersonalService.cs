@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
+using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Threading;
@@ -22,6 +23,14 @@ public sealed class SaveYouTubePersonalSettings : IRequiresRequestStream, IRetur
     public Stream RequestStream { get; set; } = null!;
 }
 
+[Route("/YouTubePlugin/MySettings/GoogleSignIn", "POST")]
+[Authenticated]
+public sealed class StartYouTubeGoogleSignIn : IReturn<YouTubePersonalSettingsView> { }
+
+[Route("/YouTubePlugin/MySettings/GoogleSignOut", "POST")]
+[Authenticated]
+public sealed class YouTubeGoogleSignOut : IReturn<YouTubePersonalSettingsView> { }
+
 public sealed class YouTubePersonalSettingsView
 {
     public Guid UserId { get; set; }
@@ -31,6 +40,14 @@ public sealed class YouTubePersonalSettingsView
     public bool EnablePersonalApiKeys { get; set; }
     public bool EnablePersonalSubscriptions { get; set; }
     public string PersonalChannelVisibility { get; set; } = "OwnUser";
+    // Google sign-in. GoogleState: Disabled, NotConfigured, SignedOut, Pending,
+    // SignedIn, SignInExpired, Denied, Expired or Failed. Tokens are never returned.
+    public bool EnableGoogleSignIn { get; set; }
+    public string GoogleState { get; set; } = "Disabled";
+    public string? GoogleAccountName { get; set; }
+    public string? GoogleUserCode { get; set; }
+    public string? GoogleVerificationUrl { get; set; }
+    public int GoogleExpiresInSeconds { get; set; }
 }
 
 public sealed class YouTubePersonalService : IService, IRequiresRequest
@@ -110,17 +127,54 @@ public sealed class YouTubePersonalService : IService, IRequiresRequest
         }
     });
 
+    public Task<object> Post(StartYouTubeGoogleSignIn request) => Respond(async () =>
+    {
+        var owner = Owner();
+        var config = Configuration();
+        if (!YouTubeGoogleAuth.IsConfigured(config))
+            throw new Failure(HttpStatusCode.Forbidden, "CapabilityDisabled", "Google sign-in is disabled.");
+        try { await YouTubeGoogleAuth.StartAsync(owner, config, Request.CancellationToken).ConfigureAwait(false); }
+        catch (Exception error) when (error is HttpRequestException or JsonException or InvalidDataException
+            || error is TaskCanceledException && !Request.CancellationToken.IsCancellationRequested)
+        {
+            YouTubeChannel.LogPublic("[YT] Google sign-in could not start (" + error.GetType().Name + ").");
+            throw new Failure(HttpStatusCode.BadGateway, "GoogleUnavailable",
+                "Google did not accept the sign-in request. Check the OAuth client ID and secret.");
+        }
+        lock (YouTubePersonalProfiles.SyncRoot)
+            return View(Store().Get(owner), Configuration());
+    });
+
+    public Task<object> Post(YouTubeGoogleSignOut request) => Respond(() =>
+    {
+        var owner = Owner();
+        Request.CancellationToken.ThrowIfCancellationRequested();
+        lock (YouTubePersonalProfiles.SyncRoot)
+        {
+            // Signing out stays possible while the admin toggle is off.
+            YouTubeGoogleAuth.SignOut(owner, Store());
+            return Task.FromResult(View(Store().Get(owner), Configuration()));
+        }
+    });
+
     private static YouTubePersonalProfiles Store() => YouTubePersonalProfiles.Current
         ?? throw new Failure(HttpStatusCode.ServiceUnavailable, "SettingsUnavailable", "Personal settings are unavailable.");
     private static PluginConfiguration Configuration() => Plugin.Instance?.Options
         ?? throw new Failure(HttpStatusCode.ServiceUnavailable, "SettingsUnavailable", "Personal settings are unavailable.");
-    private static YouTubePersonalSettingsView View(YouTubePersonalProfiles.Snapshot profile, PluginConfiguration config) => new()
+    private static YouTubePersonalSettingsView View(YouTubePersonalProfiles.Snapshot profile, PluginConfiguration config)
     {
-        UserId = profile.UserId, Revision = profile.Revision, HasApiKey = profile.ApiKey != null,
-        Channels = profile.Channels, EnablePersonalApiKeys = config.EnablePersonalApiKeys,
-        EnablePersonalSubscriptions = config.EnablePersonalSubscriptions,
-        PersonalChannelVisibility = config.PersonalChannelVisibility == "Shared" ? "Shared" : "OwnUser"
-    };
+        var google = YouTubeGoogleAuth.GetStatus(profile, config);
+        return new()
+        {
+            UserId = profile.UserId, Revision = profile.Revision, HasApiKey = profile.ApiKey != null,
+            Channels = profile.Channels, EnablePersonalApiKeys = config.EnablePersonalApiKeys,
+            EnablePersonalSubscriptions = config.EnablePersonalSubscriptions,
+            PersonalChannelVisibility = config.PersonalChannelVisibility == "Shared" ? "Shared" : "OwnUser",
+            EnableGoogleSignIn = config.EnableGoogleSignIn, GoogleState = google.State,
+            GoogleAccountName = google.AccountName, GoogleUserCode = google.UserCode,
+            GoogleVerificationUrl = google.VerificationUrl, GoogleExpiresInSeconds = google.ExpiresInSeconds
+        };
+    }
 
     private sealed class Input
     {

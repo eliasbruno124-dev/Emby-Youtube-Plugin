@@ -438,6 +438,32 @@
                     </div>
 
                     <div class="paper-card">
+                        <h2 style="margin-top: 0;">Google Sign-In</h2>
+                        <div class="checkboxGroup">
+                            <div>
+                                <label class="checkboxContainer">
+                                    <input is="emby-checkbox" id="chkEnableGoogleSignIn" type="checkbox" />
+                                    <span>Allow users to sign in with Google</span>
+                                </label>
+                                <div class="fieldDescription">Each user can connect their own YouTube account under My YouTube and gets a private folder with their subscriptions, playlists and liked videos. Read-only. Off by default.</div>
+                            </div>
+                        </div>
+                        <div class="inputContainer">
+                            <label class="inputLabel inputLabelUnfocused" for="txtGoogleOAuthClientId">OAuth Client ID</label>
+                            <input is="emby-input" id="txtGoogleOAuthClientId" type="text" autocomplete="off" spellcheck="false" maxlength="220" />
+                        </div>
+                        <div class="inputContainer">
+                            <label class="inputLabel inputLabelUnfocused" for="txtGoogleOAuthClientSecret">OAuth Client Secret</label>
+                            <input is="emby-input" id="txtGoogleOAuthClientSecret" type="password" autocomplete="off" spellcheck="false" maxlength="200" />
+                            <div class="fieldDescription">
+                                In the same Google Cloud project as your API key: create an OAuth client of type <strong>TV and Limited Input devices</strong>,
+                                add the scope <code>youtube.readonly</code> to the consent screen and set its publishing status to <strong>In production</strong>.
+                                In <em>Testing</em>, Google ends every sign-in after 7 days. Account requests count against this project's daily quota.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="paper-card">
                         <h2 style="margin-top: 0;">Content</h2>
                         <div class="settingsStack">
                             <div class="inputContainer">

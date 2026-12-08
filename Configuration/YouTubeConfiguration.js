@@ -727,6 +727,9 @@ define([
                     setChecked(view, 'chkEnablePersonalApiKeys', config.EnablePersonalApiKeys === true);
                     setChecked(view, 'chkEnablePersonalSubscriptions', config.EnablePersonalSubscriptions === true);
                     setValue(view, 'selectPersonalChannelVisibility', config.PersonalChannelVisibility === 'Shared' ? 'Shared' : 'OwnUser');
+                    setChecked(view, 'chkEnableGoogleSignIn', config.EnableGoogleSignIn === true);
+                    setValue(view, 'txtGoogleOAuthClientId', config.GoogleOAuthClientId);
+                    setValue(view, 'txtGoogleOAuthClientSecret', config.GoogleOAuthClientSecret);
                     this.savedItems = uniqueEntries(splitEntries(config.SavedItems));
                     this.watchLaterItems = uniqueEntries(splitEntries(config.WatchLaterPlaylist));
                     this.syncEntryFields(view);
@@ -801,6 +804,14 @@ define([
             config.EnablePersonalApiKeys = checked(view, 'chkEnablePersonalApiKeys');
             config.EnablePersonalSubscriptions = checked(view, 'chkEnablePersonalSubscriptions');
             config.PersonalChannelVisibility = value(view, 'selectPersonalChannelVisibility') === 'Shared' ? 'Shared' : 'OwnUser';
+            config.EnableGoogleSignIn = checked(view, 'chkEnableGoogleSignIn');
+            config.GoogleOAuthClientId = value(view, 'txtGoogleOAuthClientId').trim();
+            config.GoogleOAuthClientSecret = value(view, 'txtGoogleOAuthClientSecret').trim();
+            if (config.GoogleOAuthClientId && !/^[A-Za-z0-9._-]{1,180}\.apps\.googleusercontent\.com$/.test(config.GoogleOAuthClientId)) {
+                setStatus(view, 'The OAuth client ID must end in .apps.googleusercontent.com.');
+                showToast('error', 'Invalid Google OAuth client ID');
+                return;
+            }
             this.syncEntryFields(view);
             config.SavedItems = this.savedItems.join(', ');
             config.WatchLaterPlaylist = this.watchLaterItems.join(', ');

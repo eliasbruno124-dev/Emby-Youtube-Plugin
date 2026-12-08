@@ -54,11 +54,17 @@ public partial class YouTubeChannel
                 }
             }
         }
+        AddAccountRoots(items, snapshot);
         YouTubeChannelProvenance.EnsureCurrent(hash, revision);
     }
 
     private async Task<ChannelItemResult> GetPersonalItemsAsync(string id, PluginConfiguration config, CancellationToken ct)
     {
+        if (YouTubePersonalCatalog.TryParse(id, out var accountScope, out var accountInner)
+            && accountInner.StartsWith(AccountMarker, StringComparison.Ordinal))
+            return YouTubePersonalVisibility.IsReady
+                ? await GetAccountItemsAsync(accountScope, accountInner.Substring(AccountMarker.Length), config, ct).ConfigureAwait(false)
+                : new ChannelItemResult { Items = new List<ChannelItemInfo>() };
         if (!YouTubePersonalCatalog.TryParse(id, out var scope, out var inner)
             || !YouTubePersonalVisibility.IsReady
             || (config.PersonalChannelVisibility == "OwnUser") != inner.StartsWith("own_", StringComparison.Ordinal))
@@ -314,13 +320,38 @@ internal static class YouTubePersonalCatalog
                 || config.EnablePersonalSubscriptions && profile.Channels.Length > 0)).ToArray();
     }
 
+    // Profiles of enabled users signed in with Google. Kept apart from
+    // ActiveProfiles: account folders are always private to their owner and
+    // take no part in the Shared/OwnUser channel layout.
+    internal static YouTubePersonalProfiles.Snapshot[] AccountProfiles(PluginConfiguration config)
+    {
+        if (!YouTubeGoogleAuth.IsConfigured(config)) return Array.Empty<YouTubePersonalProfiles.Snapshot>();
+        var users = _users?.GetUserList(new UserQuery()) ?? Array.Empty<User>();
+        var enabled = users.Where(user => !_users!.GetUserPolicy(user).IsDisabled).Select(user => user.Id).ToHashSet();
+        return Volatile.Read(ref _profiles).Where(profile => enabled.Contains(profile.UserId)
+            && YouTubeGoogleAuth.HasAccount(profile, config)).ToArray();
+    }
+
+    internal static bool IsAccountCurrent(YouTubePersonalProfiles.Snapshot original, string configurationHash, long catalogRevision)
+    {
+        if (_lifetime == null || _lifetime.IsCancellationRequested) return false;
+        if (catalogRevision != Interlocked.Read(ref Revision)) return false;
+        var config = Plugin.Instance?.Options;
+        if (config == null || PluginEntryPoint.ComputeConfigHash(config) != configurationHash) return false;
+        var user = _users?.GetUserList(new UserQuery()).FirstOrDefault(candidate => candidate.Id == original.UserId);
+        if (user == null || _users!.GetUserPolicy(user).IsDisabled) return false;
+        return Volatile.Read(ref _profiles).Any(profile => profile.UserId == original.UserId
+            && profile.ScopeId == original.ScopeId && profile.Revision == original.Revision
+            && YouTubeGoogleAuth.HasAccount(profile, config));
+    }
+
     internal static string[] SharedChannels(PluginConfiguration config) =>
         config.EnablePersonalSubscriptions && config.PersonalChannelVisibility == "Shared"
             ? ActiveProfiles(config).SelectMany(profile => profile.Channels).Distinct(StringComparer.Ordinal).ToArray()
             : Array.Empty<string>();
 
     internal static bool HasContentFor(PluginConfiguration config, Guid userId) =>
-        ActiveProfiles(config).Any(profile => config.PersonalChannelVisibility == "OwnUser"
+        AccountProfiles(config).Any(profile => profile.UserId == userId) || ActiveProfiles(config).Any(profile => config.PersonalChannelVisibility == "OwnUser"
             ? profile.UserId == userId && config.EnablePersonalSubscriptions && profile.Channels.Length > 0
             : profile.UserId == userId && config.EnablePersonalApiKeys && !string.IsNullOrWhiteSpace(profile.ApiKey)
                 || config.EnablePersonalSubscriptions && profile.Channels.Length > 0);
@@ -335,8 +366,11 @@ internal static class YouTubePersonalCatalog
             return YouTubeChannelProvenance.SharedAllowed(sharedToken, config);
         if (externalId.StartsWith("channel_x_", StringComparison.Ordinal))
             return YouTubeChannelProvenance.LegacyAllowed(externalId, config);
-        if (!TryParse(externalId, out var scope, out var inner)
-            || (config.PersonalChannelVisibility == "OwnUser") != inner.StartsWith("own_", StringComparison.Ordinal)) return false;
+        if (!TryParse(externalId, out var scope, out var inner)) return false;
+        if (inner.StartsWith(YouTubeChannel.AccountMarker, StringComparison.Ordinal))
+            return Volatile.Read(ref _profiles).Any(profile => profile.ScopeId == scope && profile.UserId == user.Id
+                && YouTubeGoogleAuth.HasAccount(profile, config));
+        if ((config.PersonalChannelVisibility == "OwnUser") != inner.StartsWith("own_", StringComparison.Ordinal)) return false;
         var own = config.PersonalChannelVisibility == "OwnUser";
         var contribution = "";
         if (own && (!config.EnablePersonalSubscriptions || !TryParseOwn(inner, out contribution, out _))) return false;
@@ -413,6 +447,7 @@ internal static class YouTubePersonalCatalog
     {
         YouTubeChannelProvenance.Reset();
         YouTubePersonalProfiles.Changed -= ProfilesChanged;
+        YouTubeGoogleAuth.Shutdown();
         var lifetime = Interlocked.Exchange(ref _lifetime, null);
         lifetime?.Cancel();
         lifetime?.Dispose();

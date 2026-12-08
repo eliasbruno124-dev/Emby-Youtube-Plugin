@@ -40,10 +40,17 @@ internal sealed class YouTubePersonalProfiles
         public long Revision { get; set; }
         public string[] Channels { get; set; } = Array.Empty<string>();
         public string? ApiKey { get; set; }
+        // Google sign-in (YouTubeGoogleAuth). Optional fields: stores written
+        // before the feature existed load unchanged with all three null.
+        public string? GoogleRefreshToken { get; set; }
+        public string? GoogleAccountName { get; set; }
+        public string? GoogleChannelId { get; set; }
         internal Snapshot Copy() => new()
         {
             UserId = UserId, ScopeId = ScopeId, Revision = Revision,
-            Channels = Channels.ToArray(), ApiKey = ApiKey
+            Channels = Channels.ToArray(), ApiKey = ApiKey,
+            GoogleRefreshToken = GoogleRefreshToken, GoogleAccountName = GoogleAccountName,
+            GoogleChannelId = GoogleChannelId
         };
     }
 
@@ -171,6 +178,44 @@ internal sealed class YouTubePersonalProfiles
         return result;
     }
 
+    /// <summary>Stores or (with a null token) removes the user's Google sign-in.</summary>
+    internal Snapshot SetGoogleAccount(Guid userId, string? refreshToken, string? accountName, string? channelId)
+    {
+        RequireUser(userId);
+        if (refreshToken != null && !ValidGoogleAccount(refreshToken, accountName, channelId))
+            throw new ArgumentException("Invalid Google account update.");
+        Snapshot result;
+        lock (SyncRoot)
+        {
+            ValidateFiles();
+            _profiles.TryGetValue(userId, out var old);
+            if (refreshToken == null && old?.GoogleRefreshToken == null)
+                return old?.Copy() ?? new Snapshot { UserId = userId };
+            if (old == null && _profiles.Count >= MaxProfiles) throw StorageError();
+            var updated = old?.Copy() ?? new Snapshot
+            {
+                UserId = userId, ScopeId = Guid.NewGuid().ToString("N")
+            };
+            updated.Revision = checked(updated.Revision + 1);
+            updated.GoogleRefreshToken = refreshToken;
+            updated.GoogleAccountName = refreshToken == null ? null : accountName;
+            updated.GoogleChannelId = refreshToken == null ? null : channelId;
+            var next = new Dictionary<Guid, Snapshot>(_profiles) { [userId] = updated };
+            try { Persist(next); }
+            catch { _writeFailed = true; throw; } // see Update
+            _profiles = next;
+            result = updated.Copy();
+        }
+        foreach (var handler in Changed?.GetInvocationList() ?? Array.Empty<Delegate>())
+            try { ((Action)handler)(); } catch { /* Refresh is best-effort; never log private state. */ }
+        return result;
+    }
+
+    private static bool ValidGoogleAccount(string token, string? name, string? channelId) =>
+        token.Length is >= 1 and <= 2048 && token.All(c => c > 32 && c < 127)
+        && (name == null || name.Length <= 200)
+        && (channelId == null || ChannelId.IsMatch(channelId));
+
     internal static void ValidateChannels(string[] channels)
     {
         if (channels.Length > MaxChannels) throw new ArgumentException("Invalid channel list.");
@@ -247,7 +292,9 @@ internal sealed class YouTubePersonalProfiles
                 if (profile == null || profile.UserId == Guid.Empty || profile.Revision <= 0 || profile.Channels == null
                     || !Guid.TryParseExact(profile.ScopeId, "N", out var scope) || scope == Guid.Empty
                     || profile.ScopeId != scope.ToString("N") || !scopes.Add(profile.ScopeId)
-                    || profile.ApiKey != null && !ValidKey(profile.ApiKey) || !result.TryAdd(profile.UserId, profile))
+                    || profile.ApiKey != null && !ValidKey(profile.ApiKey)
+                    || profile.GoogleRefreshToken != null && !ValidGoogleAccount(profile.GoogleRefreshToken, profile.GoogleAccountName, profile.GoogleChannelId)
+                    || !result.TryAdd(profile.UserId, profile))
                     throw StorageError();
                 ValidateChannels(profile.Channels);
             }

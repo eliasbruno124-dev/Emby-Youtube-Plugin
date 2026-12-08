@@ -14,6 +14,15 @@ namespace Emby.YouTubePlugin
 
         public string PersonalChannelVisibility { get; set; } = "OwnUser";
 
+        // Optional Google sign-in (OAuth device flow, youtube.readonly). Off by
+        // default. The admin creates a "TV and Limited Input devices" OAuth
+        // client in their own Google Cloud project; see docs/GOOGLE_SIGNIN.md.
+        public bool EnableGoogleSignIn { get; set; }
+
+        public string GoogleOAuthClientId { get; set; } = "";
+
+        public string GoogleOAuthClientSecret { get; set; } = "";
+
         public string SavedItems { get; set; } = "";
 
         public string WatchLaterPlaylist { get; set; } = "";

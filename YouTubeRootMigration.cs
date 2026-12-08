@@ -62,6 +62,9 @@ internal static class YouTubeRootMigration
         if (YouTubePersonalCatalog.TryParse(id, out _, out var inner))
         {
             if (inner == "root") return Plugin.Instance?.Options.PersonalChannelVisibility == "Shared";
+            // Google sign-in root, private to its owner in both layouts.
+            if (inner == YouTubeChannel.AccountMarker + "root")
+                return Plugin.Instance?.Options is { } options && YouTubeGoogleAuth.IsConfigured(options);
             if (Plugin.Instance?.Options.PersonalChannelVisibility != "OwnUser"
                 || !YouTubePersonalCatalog.TryParseOwn(inner, out _, out id)) return false;
         }
@@ -89,14 +92,21 @@ internal static class YouTubeRootMigration
                 Channels = profile.Channels.Select(YouTubeChannelProvenance.Token).Distinct(StringComparer.Ordinal)
                     .OrderBy(value => value, StringComparer.Ordinal).ToArray()
             }).ToArray();
+        // Signed-in accounts add one root each. Hashed only when present, so
+        // installations without Google sign-in keep their existing stamp.
+        var accounts = YouTubePersonalCatalog.AccountProfiles(snapshot).Select(profile => profile.ScopeId + ":" + profile.Revision)
+            .OrderBy(value => value, StringComparer.Ordinal).ToArray();
         if (hash != PluginEntryPoint.ComputeConfigHash(snapshot) || hash != PluginEntryPoint.ComputeConfigHash(config)
             || revision != Interlocked.Read(ref YouTubePersonalCatalog.Revision)
             || adminIdentity != YouTubeAdminProvenance.IdentityRevision(snapshot))
             throw new OperationCanceledException("Root policy changed while capturing its revision.");
         // Hashes only in the stamp: no key, profile or channel list is persisted.
         // Catalog.Revision is a process epoch and deliberately not in stable.
-        var stable = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
-        { FormatRevision, ChannelFormat = YouTubeChannel.ChannelDataRevision, ContentHash = hash, AdminIdentity = adminIdentity, Profiles = profiles }))).ToLowerInvariant();
+        var stampBytes = JsonSerializer.SerializeToUtf8Bytes(new
+        { FormatRevision, ChannelFormat = YouTubeChannel.ChannelDataRevision, ContentHash = hash, AdminIdentity = adminIdentity, Profiles = profiles });
+        if (accounts.Length > 0)
+            stampBytes = stampBytes.Concat(System.Text.Encoding.UTF8.GetBytes("|accounts|" + string.Join(",", accounts))).ToArray();
+        var stable = Convert.ToHexString(SHA256.HashData(stampBytes)).ToLowerInvariant();
         return new YouTubeRootLayout(stable, stable + ":" + revision);
     }
 
