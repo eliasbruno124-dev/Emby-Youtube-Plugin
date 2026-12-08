@@ -67,15 +67,15 @@
     },
     {
       "path": "DECISIONS.md",
-      "sha256": "563bbee0cba9291d2cfcc17ad3de596e96c783093b36f6f2b3aeddf2ae3429d3"
+      "sha256": "be8d654cd2765c48dd3eb74f45da819766c68b11369c00966995afccc2fada7f"
     },
     {
       "path": "DashboardYouTubePlayerInterceptor.cs",
-      "sha256": "c1e70c424b9273ec8ff40246e5ee2009110da5c808293500f5cef16960cfe561"
+      "sha256": "f2c4149f67833107231c7ecfe6f88a44590d9023e79b99298de4929b8303f199"
     },
     {
       "path": "EmbeddedDependencyLoader.cs",
-      "sha256": "894579e40db3d381c41ecf37eeb98fc1f65cd7bf81ae05b0ddbc627b81465c2e"
+      "sha256": "bfbdc261428cd86b4f209e228691d89806f501fe579d24964bd0cd019f8dad36"
     },
     {
       "path": "Emby-Youtube-Plugin.sln",
@@ -83,7 +83,7 @@
     },
     {
       "path": "Emby.YouTubePlugin.csproj",
-      "sha256": "7a27ea4df59d806e8306a5e926e867ca1e44bdaf1df50cfc1d6b56e21a4114d5"
+      "sha256": "d4df0e53b573b931928f56e235872aed5d6b97660565d39322dec0561fcda2ee"
     },
     {
       "path": "EmbyPatchSafety.cs",
@@ -96,6 +96,10 @@
     {
       "path": "GuideImageService.cs",
       "sha256": "e2995a6522eace5134e7fd54e59ba38aad8b13cf92b3e94d11d28aeebaf3535d"
+    },
+    {
+      "path": "HarmonyNativeHelper.cs",
+      "sha256": "24ee8da5b06836ffc6fb20ac2692f013bba4193f89e7e27563c6212459e29eb4"
     },
     {
       "path": "LICENSE",
@@ -162,12 +166,16 @@
       "sha256": "b5a11b417de45ad1e2d0c32a07028d48697fe80069f5d16a3a0e7c2b5afb0090"
     },
     {
+      "path": "NativeLibC.cs",
+      "sha256": "c956cd439e66533d16f7d3c891346713abc916114f652e77d1b459c9c25f74e1"
+    },
+    {
       "path": "PlaybackIntentInterceptor.cs",
-      "sha256": "214f4ade4ac805654bb8460498edecc1ccdf8b82e7a6bc1bb41c69945b84aa63"
+      "sha256": "103c37c798f0198ca71cdd88c891449b33c075541c0857b8eeec186642da5661"
     },
     {
       "path": "Plugin.cs",
-      "sha256": "4bb86288b834aefd991f7bdc903dc826cda6431c4769cdab3a0303b33069d37e"
+      "sha256": "cde8fa0a01d012305cb7e6c24f24e20f8008798f383b72dc9ed993d689e4a62b"
     },
     {
       "path": "PluginConfiguration.cs",
@@ -359,7 +367,7 @@
     },
     {
       "path": "YouTubeMusicBrowse.cs",
-      "sha256": "55b0795be12fbb7249e666f0cfa97ce39d81b8c0cdcaad8ca18f4b28ed31c4a0"
+      "sha256": "ca8c01bfb3be2262ac4a87d5bdac0c7acdb2387089ca157d8d9b0302535f044c"
     },
     {
       "path": "YouTubeMusicCatalog.cs",
@@ -371,7 +379,7 @@
     },
     {
       "path": "YouTubePersonalProfiles.cs",
-      "sha256": "b47328985f29536859d039637c13b1811e9bb60d49444e561d6168852e8e71d4"
+      "sha256": "014c8834eaa7f768228395132e8b5abc8bacfdd8b1ee4536720644ddc2959eb7"
     },
     {
       "path": "YouTubePersonalRequestContext.cs",
@@ -383,7 +391,7 @@
     },
     {
       "path": "YouTubePersonalStartup.cs",
-      "sha256": "bd27b9d41aa2f24ba40d41580677352872adaab0b6d7537b808de2a3c0f0f50a"
+      "sha256": "e6b6d71c70d3c26ab62b7a2c486aff05e4814ad0d3cd395718ea4672a2c2d1ee"
     },
     {
       "path": "YouTubePersonalVisibility.cs",
@@ -431,7 +439,7 @@
     },
     {
       "path": "docs/CODE_GUIDE.md",
-      "sha256": "926405f3111be375ce2c8dbc3bc8b76448f5fe7da87be26319cba7bbd703539a"
+      "sha256": "d7d2688b71ff17686b8fccd0c24e0be32b3962322e6b463b01af5d99719f3514"
     },
     {
       "path": "docs/CODE_MAP_MAINTENANCE.md",
@@ -447,7 +455,7 @@
     },
     {
       "path": "docs/code-map.flows.json",
-      "sha256": "65b751e63fa14c53819c9cd1b405ed8ef5d62ab31a78a8eaaa0b50e9060b3615"
+      "sha256": "f584478f284f0f923a58d0e7cea781856faee5f6aaa262829239201e721dfc88"
     },
     {
       "path": "docs/screenshots/.gitkeep",
@@ -521,11 +529,11 @@
   "outputs": [
     {
       "path": "docs/CODE_MAP.md",
-      "sha256": "329e15c8f1359f3af8b807ec8263c247393f2fce09f8cb9de1e95c0d25d59b74"
+      "sha256": "ac4d662fc37858a2edc9fe626a72d1459d6f9a010c00871dc6c8d478b211a459"
     },
     {
       "path": "docs/code-map.json",
-      "sha256": "1028d00781234b38f9de1b2e6646b77d4cc2c05811ad42489a7d217b42a6845c"
+      "sha256": "52f8fe51bb2574fe32a4d116d64b4667651f940b0f27deb6ce9b3024dae84de4"
     }
   ],
   "parsers": {

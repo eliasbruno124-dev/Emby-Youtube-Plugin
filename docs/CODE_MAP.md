@@ -4,7 +4,7 @@ Generated syntax inventory. Start with [the reviewed change guide](CODE_GUIDE.md
 
 Run `node tools/code-map.mjs check` before trusting this snapshot. A generated map is not a compiler-bound call graph or a runtime capability test.
 
-Scope: 129 files; 10977 syntax declarations/HTML anchors.
+Scope: 131 files; 11068 syntax declarations/HTML anchors.
 
 C# includes namespace/type/member/local/parameter declarations and anonymous functions. JavaScript includes functions, classes/methods, bindings and parameters. HTML records IDs, script/style blocks and resource references. Compiler-synthesized members and external Emby bundle code are not repository declarations.
 
@@ -30,12 +30,13 @@ C# constant JavaScript payload coordinates point to the owning constant; decoded
 | [Configuration/guide/step8.png](#file-7e925ff01358802b) | EmbeddedResource | 0 |
 | [DECISIONS.md](#file-be5c3eb56c8a1eeb) | Documentation/resource | 0 |
 | [DashboardYouTubePlayerInterceptor.cs](#file-d1ed9d5e47f4e374) | Plugin Compile source (SDK default) | 269 |
-| [EmbeddedDependencyLoader.cs](#file-07323f6dc3f3a1d5) | Plugin Compile source (SDK default) | 23 |
+| [EmbeddedDependencyLoader.cs](#file-07323f6dc3f3a1d5) | Plugin Compile source (SDK default) | 24 |
 | [Emby-Youtube-Plugin.sln](#file-8194c8953ddc1453) | Build definition | 0 |
 | [Emby.YouTubePlugin.csproj](#file-8c9377fd54ef39d4) | Build definition | 0 |
 | [EmbyPatchSafety.cs](#file-851e782cbdb64f12) | Plugin Compile source (SDK default) | 63 |
 | [FolderIcons.cs](#file-072a7f211747c67e) | Plugin Compile source (SDK default) | 19 |
 | [GuideImageService.cs](#file-24d40baec16f6f30) | Plugin Compile source (SDK default) | 18 |
+| [HarmonyNativeHelper.cs](#file-cd0469414a48dc6c) | Plugin Compile source (SDK default) | 61 |
 | [LICENSE](#file-c693279643b8cd5d) | Repository support | 0 |
 | [ManagedResolver/Compatibility.cs](#file-813f15c5a6f705bb) | Plugin Compile source (SDK default) | 64 |
 | [ManagedResolver/Integration.md](#file-69aa28ead9070c54) | Documentation/resource | 0 |
@@ -52,8 +53,9 @@ C# constant JavaScript payload coordinates point to the owning constant; decoded
 | [ManagedResolver/vendored/Utils/UrlEx.cs](#file-e3e506b64848f0af) | Plugin Compile source (SDK default) | 36 |
 | [ManagedResolver/vendored/Videos/VideoController.cs](#file-3d45031c9e99dad6) | Plugin Compile source (SDK default) | 28 |
 | [ManagedResolver/vendored/Videos/VideoId.cs](#file-c4d93fe674f77ff2) | Plugin Compile source (SDK default) | 40 |
+| [NativeLibC.cs](#file-5ab7f5b41165c720) | Plugin Compile source (SDK default) | 15 |
 | [PlaybackIntentInterceptor.cs](#file-6ff472c354325e8c) | Plugin Compile source (SDK default) | 499 |
-| [Plugin.cs](#file-5a2f4e90167632d0) | Plugin Compile source (SDK default) | 82 |
+| [Plugin.cs](#file-5a2f4e90167632d0) | Plugin Compile source (SDK default) | 81 |
 | [PluginConfiguration.cs](#file-224cbfdbaba3a683) | Plugin Compile source (SDK default) | 114 |
 | [PluginEntryPoint.cs](#file-d27f2eafc5169b60) | Plugin Compile source (SDK default) | 730 |
 | [PluginFileLog.cs](#file-adad5fbc257fb6bf) | Plugin Compile source (SDK default) | 19 |
@@ -104,10 +106,10 @@ C# constant JavaScript payload coordinates point to the owning constant; decoded
 | [YouTubeMusicBrowse.cs](#file-4440da943efed19e) | Plugin Compile source (SDK default) | 205 |
 | [YouTubeMusicCatalog.cs](#file-fadb1fab6ec4f8f7) | Plugin Compile source (SDK default) | 257 |
 | [YouTubeMusicGenres.cs](#file-e640b5bdb19c5bed) | Plugin Compile source (SDK default) | 89 |
-| [YouTubePersonalProfiles.cs](#file-d3f3b55a76e60278) | Plugin Compile source (SDK default) | 248 |
+| [YouTubePersonalProfiles.cs](#file-d3f3b55a76e60278) | Plugin Compile source (SDK default) | 262 |
 | [YouTubePersonalRequestContext.cs](#file-5a4637d17f32c0fe) | Plugin Compile source (SDK default) | 28 |
 | [YouTubePersonalService.cs](#file-cdd49be2d7ae99e3) | Plugin Compile source (SDK default) | 122 |
-| [YouTubePersonalStartup.cs](#file-e29c28a293aed316) | Plugin Compile source (SDK default) | 12 |
+| [YouTubePersonalStartup.cs](#file-e29c28a293aed316) | Plugin Compile source (SDK default) | 13 |
 | [YouTubePersonalVisibility.cs](#file-3c3889e240a93fde) | Plugin Compile source (SDK default) | 249 |
 | [YouTubeRequestBackoff.cs](#file-7a9c7096d206cd40) | Plugin Compile source (SDK default) | 27 |
 | [YouTubeRootMaterialization.cs](#file-d83451aba3d200d0) | Plugin Compile source (SDK default) | 115 |
@@ -879,12 +881,12 @@ EmbeddedResource; 67506 bytes.
 <a id="file-be5c3eb56c8a1eeb"></a>
 ## [DECISIONS.md](../DECISIONS.md)
 
-Documentation/resource; 15924 bytes; 97 lines.
+Documentation/resource; 19824 bytes; 122 lines.
 
 <a id="file-d1ed9d5e47f4e374"></a>
 ## [DashboardYouTubePlayerInterceptor.cs](../DashboardYouTubePlayerInterceptor.cs)
 
-Plugin Compile source (SDK default); 67258 bytes; 1169 lines.
+Plugin Compile source (SDK default); 67271 bytes; 1169 lines.
 
 <details>
 <summary>All 269 declarations / anchors</summary>
@@ -916,8 +918,8 @@ Plugin Compile source (SDK default); 67258 bytes; 1169 lines.
 | catch-variable | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.Install.ex | [85:23](../DashboardYouTubePlayerInterceptor.cs#L85) |
 | method | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.Uninstall | [92:9](../DashboardYouTubePlayerInterceptor.cs#L92) |
 | local-variable | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.Uninstall.unpatchAll | [98:25](../DashboardYouTubePlayerInterceptor.cs#L98) |
-| anonymous-function | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.Uninstall.unpatchAll.anonymous@4510 | [99:41](../DashboardYouTubePlayerInterceptor.cs#L99) |
-| parameter | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.Uninstall.unpatchAll.anonymous@4510.m | [99:41](../DashboardYouTubePlayerInterceptor.cs#L99) |
+| anonymous-function | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.Uninstall.unpatchAll.anonymous@4523 | [99:41](../DashboardYouTubePlayerInterceptor.cs#L99) |
+| parameter | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.Uninstall.unpatchAll.anonymous@4523.m | [99:41](../DashboardYouTubePlayerInterceptor.cs#L99) |
 | catch-variable | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.Uninstall.ex | [106:23](../DashboardYouTubePlayerInterceptor.cs#L106) |
 | method | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.GetDashboardResourcePrefix | [113:9](../DashboardYouTubePlayerInterceptor.cs#L113) |
 | parameter | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.GetDashboardResourcePrefix.__instance | [113:56](../DashboardYouTubePlayerInterceptor.cs#L113) |
@@ -967,8 +969,8 @@ Plugin Compile source (SDK default); 67258 bytes; 1169 lines.
 | parameter | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.TryReadEmbeddedPlayer.content | [284:51](../DashboardYouTubePlayerInterceptor.cs#L284) |
 | local-variable | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.TryReadEmbeddedPlayer.assembly | [289:21](../DashboardYouTubePlayerInterceptor.cs#L289) |
 | local-variable | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.TryReadEmbeddedPlayer.resourceName | [290:21](../DashboardYouTubePlayerInterceptor.cs#L290) |
-| anonymous-function | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.TryReadEmbeddedPlayer.resourceName.anonymous@12287 | [291:37](../DashboardYouTubePlayerInterceptor.cs#L291) |
-| parameter | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.TryReadEmbeddedPlayer.resourceName.anonymous@12287.name | [291:37](../DashboardYouTubePlayerInterceptor.cs#L291) |
+| anonymous-function | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.TryReadEmbeddedPlayer.resourceName.anonymous@12300 | [291:37](../DashboardYouTubePlayerInterceptor.cs#L291) |
+| parameter | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.TryReadEmbeddedPlayer.resourceName.anonymous@12300.name | [291:37](../DashboardYouTubePlayerInterceptor.cs#L291) |
 | local-variable | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.TryReadEmbeddedPlayer.stream | [295:27](../DashboardYouTubePlayerInterceptor.cs#L295) |
 | local-variable | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.TryReadEmbeddedPlayer.buffer | [299:27](../DashboardYouTubePlayerInterceptor.cs#L299) |
 | catch-variable | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.TryReadEmbeddedPlayer.ex | [304:19](../DashboardYouTubePlayerInterceptor.cs#L304) |
@@ -1152,11 +1154,11 @@ Plugin Compile source (SDK default); 67258 bytes; 1169 lines.
 | parameter | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.InvokeHarmonyPatch.original | [1136:64](../DashboardYouTubePlayerInterceptor.cs#L1136) |
 | parameter | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.InvokeHarmonyPatch.prefix | [1136:85](../DashboardYouTubePlayerInterceptor.cs#L1136) |
 | local-variable | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.InvokeHarmonyPatch.patchMethod | [1139:17](../DashboardYouTubePlayerInterceptor.cs#L1139) |
-| anonymous-function | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.InvokeHarmonyPatch.patchMethod.anonymous@66173 | [1141:33](../DashboardYouTubePlayerInterceptor.cs#L1141) |
-| parameter | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.InvokeHarmonyPatch.patchMethod.anonymous@66173.m | [1141:33](../DashboardYouTubePlayerInterceptor.cs#L1141) |
-| local-variable | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.InvokeHarmonyPatch.patchMethod.anonymous@66173.parameters | [1146:25](../DashboardYouTubePlayerInterceptor.cs#L1146) |
-| anonymous-function | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.InvokeHarmonyPatch.patchMethod.anonymous@66173.anonymous@66524 | [1149:46](../DashboardYouTubePlayerInterceptor.cs#L1149) |
-| parameter | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.InvokeHarmonyPatch.patchMethod.anonymous@66173.anonymous@66524.p | [1149:46](../DashboardYouTubePlayerInterceptor.cs#L1149) |
+| anonymous-function | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.InvokeHarmonyPatch.patchMethod.anonymous@66186 | [1141:33](../DashboardYouTubePlayerInterceptor.cs#L1141) |
+| parameter | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.InvokeHarmonyPatch.patchMethod.anonymous@66186.m | [1141:33](../DashboardYouTubePlayerInterceptor.cs#L1141) |
+| local-variable | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.InvokeHarmonyPatch.patchMethod.anonymous@66186.parameters | [1146:25](../DashboardYouTubePlayerInterceptor.cs#L1146) |
+| anonymous-function | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.InvokeHarmonyPatch.patchMethod.anonymous@66186.anonymous@66537 | [1149:46](../DashboardYouTubePlayerInterceptor.cs#L1149) |
+| parameter | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.InvokeHarmonyPatch.patchMethod.anonymous@66186.anonymous@66537.p | [1149:46](../DashboardYouTubePlayerInterceptor.cs#L1149) |
 | local-variable | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.InvokeHarmonyPatch.patchParameters | [1155:17](../DashboardYouTubePlayerInterceptor.cs#L1155) |
 | local-variable | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.InvokeHarmonyPatch.args | [1156:17](../DashboardYouTubePlayerInterceptor.cs#L1156) |
 | local-variable | Emby.YouTubePlugin.DashboardYouTubePlayerInterceptor.InvokeHarmonyPatch.i | [1158:22](../DashboardYouTubePlayerInterceptor.cs#L1158) |
@@ -1166,10 +1168,10 @@ Plugin Compile source (SDK default); 67258 bytes; 1169 lines.
 <a id="file-07323f6dc3f3a1d5"></a>
 ## [EmbeddedDependencyLoader.cs](../EmbeddedDependencyLoader.cs)
 
-Plugin Compile source (SDK default); 3407 bytes; 88 lines.
+Plugin Compile source (SDK default); 3967 bytes; 97 lines.
 
 <details>
-<summary>All 23 declarations / anchors</summary>
+<summary>All 24 declarations / anchors</summary>
 
 | Kind | Owner / name | Source |
 |---|---|---|
@@ -1180,22 +1182,23 @@ Plugin Compile source (SDK default); 3407 bytes; 88 lines.
 | field | Emby.YouTubePlugin.EmbeddedDependencyLoader._registered | [18:28](../EmbeddedDependencyLoader.cs#L18) |
 | field | Emby.YouTubePlugin.EmbeddedDependencyLoader._harmonyAssembly | [19:34](../EmbeddedDependencyLoader.cs#L19) |
 | method | Emby.YouTubePlugin.EmbeddedDependencyLoader.Register | [21:9](../EmbeddedDependencyLoader.cs#L21) |
-| method | Emby.YouTubePlugin.EmbeddedDependencyLoader.LoadHarmonyAssembly | [32:9](../EmbeddedDependencyLoader.cs#L32) |
-| method | Emby.YouTubePlugin.EmbeddedDependencyLoader.ResolveFromAppDomain | [41:9](../EmbeddedDependencyLoader.cs#L41) |
-| parameter | Emby.YouTubePlugin.EmbeddedDependencyLoader.ResolveFromAppDomain.sender | [41:55](../EmbeddedDependencyLoader.cs#L41) |
-| parameter | Emby.YouTubePlugin.EmbeddedDependencyLoader.ResolveFromAppDomain.args | [41:71](../EmbeddedDependencyLoader.cs#L41) |
-| method | Emby.YouTubePlugin.EmbeddedDependencyLoader.ResolveFromLoadContext | [46:9](../EmbeddedDependencyLoader.cs#L46) |
-| parameter | Emby.YouTubePlugin.EmbeddedDependencyLoader.ResolveFromLoadContext.context | [46:57](../EmbeddedDependencyLoader.cs#L46) |
-| parameter | Emby.YouTubePlugin.EmbeddedDependencyLoader.ResolveFromLoadContext.assemblyName | [46:86](../EmbeddedDependencyLoader.cs#L46) |
-| method | Emby.YouTubePlugin.EmbeddedDependencyLoader.Resolve | [51:9](../EmbeddedDependencyLoader.cs#L51) |
-| parameter | Emby.YouTubePlugin.EmbeddedDependencyLoader.Resolve.assemblyName | [51:42](../EmbeddedDependencyLoader.cs#L51) |
-| local-variable | Emby.YouTubePlugin.EmbeddedDependencyLoader.Resolve.requested | [56:17](../EmbeddedDependencyLoader.cs#L56) |
-| local-variable | Emby.YouTubePlugin.EmbeddedDependencyLoader.Resolve.alreadyLoaded | [62:17](../EmbeddedDependencyLoader.cs#L62) |
-| anonymous-function | Emby.YouTubePlugin.EmbeddedDependencyLoader.Resolve.alreadyLoaded.anonymous@2347 | [63:33](../EmbeddedDependencyLoader.cs#L63) |
-| parameter | Emby.YouTubePlugin.EmbeddedDependencyLoader.Resolve.alreadyLoaded.anonymous@2347.a | [63:33](../EmbeddedDependencyLoader.cs#L63) |
-| local-variable | Emby.YouTubePlugin.EmbeddedDependencyLoader.Resolve.executingAssembly | [70:17](../EmbeddedDependencyLoader.cs#L70) |
-| local-variable | Emby.YouTubePlugin.EmbeddedDependencyLoader.Resolve.resource | [71:23](../EmbeddedDependencyLoader.cs#L71) |
-| local-variable | Emby.YouTubePlugin.EmbeddedDependencyLoader.Resolve.buffer | [78:23](../EmbeddedDependencyLoader.cs#L78) |
+| method | Emby.YouTubePlugin.EmbeddedDependencyLoader.LoadHarmonyAssembly | [34:9](../EmbeddedDependencyLoader.cs#L34) |
+| local-variable | Emby.YouTubePlugin.EmbeddedDependencyLoader.LoadHarmonyAssembly.harmony | [40:17](../EmbeddedDependencyLoader.cs#L40) |
+| method | Emby.YouTubePlugin.EmbeddedDependencyLoader.ResolveFromAppDomain | [47:9](../EmbeddedDependencyLoader.cs#L47) |
+| parameter | Emby.YouTubePlugin.EmbeddedDependencyLoader.ResolveFromAppDomain.sender | [47:55](../EmbeddedDependencyLoader.cs#L47) |
+| parameter | Emby.YouTubePlugin.EmbeddedDependencyLoader.ResolveFromAppDomain.args | [47:71](../EmbeddedDependencyLoader.cs#L47) |
+| method | Emby.YouTubePlugin.EmbeddedDependencyLoader.ResolveFromLoadContext | [52:9](../EmbeddedDependencyLoader.cs#L52) |
+| parameter | Emby.YouTubePlugin.EmbeddedDependencyLoader.ResolveFromLoadContext.context | [52:57](../EmbeddedDependencyLoader.cs#L52) |
+| parameter | Emby.YouTubePlugin.EmbeddedDependencyLoader.ResolveFromLoadContext.assemblyName | [52:86](../EmbeddedDependencyLoader.cs#L52) |
+| method | Emby.YouTubePlugin.EmbeddedDependencyLoader.Resolve | [57:9](../EmbeddedDependencyLoader.cs#L57) |
+| parameter | Emby.YouTubePlugin.EmbeddedDependencyLoader.Resolve.assemblyName | [57:42](../EmbeddedDependencyLoader.cs#L57) |
+| local-variable | Emby.YouTubePlugin.EmbeddedDependencyLoader.Resolve.requested | [62:17](../EmbeddedDependencyLoader.cs#L62) |
+| local-variable | Emby.YouTubePlugin.EmbeddedDependencyLoader.Resolve.alreadyLoaded | [68:17](../EmbeddedDependencyLoader.cs#L68) |
+| anonymous-function | Emby.YouTubePlugin.EmbeddedDependencyLoader.Resolve.alreadyLoaded.anonymous@2707 | [69:33](../EmbeddedDependencyLoader.cs#L69) |
+| parameter | Emby.YouTubePlugin.EmbeddedDependencyLoader.Resolve.alreadyLoaded.anonymous@2707.a | [69:33](../EmbeddedDependencyLoader.cs#L69) |
+| local-variable | Emby.YouTubePlugin.EmbeddedDependencyLoader.Resolve.executingAssembly | [76:17](../EmbeddedDependencyLoader.cs#L76) |
+| local-variable | Emby.YouTubePlugin.EmbeddedDependencyLoader.Resolve.resource | [77:23](../EmbeddedDependencyLoader.cs#L77) |
+| local-variable | Emby.YouTubePlugin.EmbeddedDependencyLoader.Resolve.buffer | [84:23](../EmbeddedDependencyLoader.cs#L84) |
 
 </details>
 
@@ -1345,6 +1348,80 @@ Plugin Compile source (SDK default); 1950 bytes; 57 lines.
 | method | Emby.YouTubePlugin.GuideImageService.SetResponse | [50:9](../GuideImageService.cs#L50) |
 | parameter | Emby.YouTubePlugin.GuideImageService.SetResponse.contentType | [50:34](../GuideImageService.cs#L50) |
 | parameter | Emby.YouTubePlugin.GuideImageService.SetResponse.statusCode | [50:54](../GuideImageService.cs#L50) |
+
+</details>
+
+<a id="file-cd0469414a48dc6c"></a>
+## [HarmonyNativeHelper.cs](../HarmonyNativeHelper.cs)
+
+Plugin Compile source (SDK default); 9110 bytes; 180 lines.
+
+<details>
+<summary>All 61 declarations / anchors</summary>
+
+| Kind | Owner / name | Source |
+|---|---|---|
+| namespace | Emby.YouTubePlugin | [6:1](../HarmonyNativeHelper.cs#L6) |
+| type | Emby.YouTubePlugin.HarmonyNativeHelper | [21:5](../HarmonyNativeHelper.cs#L21) |
+| field | Emby.YouTubePlugin.HarmonyNativeHelper.Gate | [23:40](../HarmonyNativeHelper.cs#L23) |
+| field | Emby.YouTubePlugin.HarmonyNativeHelper._done | [24:29](../HarmonyNativeHelper.cs#L24) |
+| method | Emby.YouTubePlugin.HarmonyNativeHelper.EnsureLoaded | [26:9](../HarmonyNativeHelper.cs#L26) |
+| parameter | Emby.YouTubePlugin.HarmonyNativeHelper.EnsureLoaded.harmony | [26:43](../HarmonyNativeHelper.cs#L26) |
+| parameter | Emby.YouTubePlugin.HarmonyNativeHelper.EnsureLoaded.dataPath | [26:62](../HarmonyNativeHelper.cs#L26) |
+| parameter | Emby.YouTubePlugin.HarmonyNativeHelper.EnsureLoaded.log | [26:80](../HarmonyNativeHelper.cs#L26) |
+| catch-variable | Emby.YouTubePlugin.HarmonyNativeHelper.EnsureLoaded.error | [38:23](../HarmonyNativeHelper.cs#L38) |
+| method | Emby.YouTubePlugin.HarmonyNativeHelper.TryEnsure | [46:9](../HarmonyNativeHelper.cs#L46) |
+| parameter | Emby.YouTubePlugin.HarmonyNativeHelper.TryEnsure.harmony | [46:39](../HarmonyNativeHelper.cs#L46) |
+| parameter | Emby.YouTubePlugin.HarmonyNativeHelper.TryEnsure.dataPath | [46:57](../HarmonyNativeHelper.cs#L46) |
+| parameter | Emby.YouTubePlugin.HarmonyNativeHelper.TryEnsure.log | [46:75](../HarmonyNativeHelper.cs#L46) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.TryEnsure.any | [48:32](../HarmonyNativeHelper.cs#L48) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.TryEnsure.tripleType | [49:17](../HarmonyNativeHelper.cs#L49) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.TryEnsure.linuxType | [50:17](../HarmonyNativeHelper.cs#L50) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.TryEnsure.helperType | [51:17](../HarmonyNativeHelper.cs#L51) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.TryEnsure.archType | [52:17](../HarmonyNativeHelper.cs#L52) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.TryEnsure.systemType | [53:17](../HarmonyNativeHelper.cs#L53) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.TryEnsure.runtimeType | [54:17](../HarmonyNativeHelper.cs#L54) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.TryEnsure.current | [58:17](../HarmonyNativeHelper.cs#L58) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.TryEnsure.lazyCurrent | [59:17](../HarmonyNativeHelper.cs#L59) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.TryEnsure.systemProperty | [60:17](../HarmonyNativeHelper.cs#L60) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.TryEnsure.archProperty | [61:17](../HarmonyNativeHelper.cs#L61) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.TryEnsure.createSystem | [62:17](../HarmonyNativeHelper.cs#L62) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.TryEnsure.createArch | [63:17](../HarmonyNativeHelper.cs#L63) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.TryEnsure.createRuntime | [64:17](../HarmonyNativeHelper.cs#L64) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.TryEnsure.ctor | [65:17](../HarmonyNativeHelper.cs#L65) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.TryEnsure.lazyCurrentLock | [66:17](../HarmonyNativeHelper.cs#L66) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.TryEnsure.cache | [67:17](../HarmonyNativeHelper.cs#L67) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.TryEnsure.create | [68:17](../HarmonyNativeHelper.cs#L68) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.TryEnsure.system | [84:17](../HarmonyNativeHelper.cs#L84) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.TryEnsure.arch | [87:17](../HarmonyNativeHelper.cs#L87) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.TryEnsure.runtime | [90:17](../HarmonyNativeHelper.cs#L90) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.TryEnsure.triple | [91:17](../HarmonyNativeHelper.cs#L91) |
+| method | Emby.YouTubePlugin.HarmonyNativeHelper.Install | [103:9](../HarmonyNativeHelper.cs#L103) |
+| parameter | Emby.YouTubePlugin.HarmonyNativeHelper.Install.harmony | [103:37](../HarmonyNativeHelper.cs#L103) |
+| parameter | Emby.YouTubePlugin.HarmonyNativeHelper.Install.dataPath | [103:55](../HarmonyNativeHelper.cs#L103) |
+| parameter | Emby.YouTubePlugin.HarmonyNativeHelper.Install.cache | [103:73](../HarmonyNativeHelper.cs#L103) |
+| parameter | Emby.YouTubePlugin.HarmonyNativeHelper.Install.create | [103:90](../HarmonyNativeHelper.cs#L103) |
+| parameter | Emby.YouTubePlugin.HarmonyNativeHelper.Install.system | [104:13](../HarmonyNativeHelper.cs#L104) |
+| parameter | Emby.YouTubePlugin.HarmonyNativeHelper.Install.arch | [104:28](../HarmonyNativeHelper.cs#L104) |
+| parameter | Emby.YouTubePlugin.HarmonyNativeHelper.Install.log | [104:42](../HarmonyNativeHelper.cs#L104) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.Install.resource | [106:17](../HarmonyNativeHelper.cs#L106) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.Install.directory | [110:17](../HarmonyNativeHelper.cs#L110) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.Install.file | [112:17](../HarmonyNativeHelper.cs#L112) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.Install.source | [113:24](../HarmonyNativeHelper.cs#L113) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.Install.target | [117:27](../HarmonyNativeHelper.cs#L117) |
+| method | Emby.YouTubePlugin.HarmonyNativeHelper.Call | [133:9](../HarmonyNativeHelper.cs#L133) |
+| parameter | Emby.YouTubePlugin.HarmonyNativeHelper.Call.method | [133:37](../HarmonyNativeHelper.cs#L133) |
+| parameter | Emby.YouTubePlugin.HarmonyNativeHelper.Call.target | [133:56](../HarmonyNativeHelper.cs#L133) |
+| parameter | Emby.YouTubePlugin.HarmonyNativeHelper.Call.args | [133:72](../HarmonyNativeHelper.cs#L133) |
+| catch-variable | Emby.YouTubePlugin.HarmonyNativeHelper.Call.error | [136:19](../HarmonyNativeHelper.cs#L136) |
+| method | Emby.YouTubePlugin.HarmonyNativeHelper.TmpIsNoExec | [144:9](../HarmonyNativeHelper.cs#L144) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.TmpIsNoExec.bestPoint | [148:25](../HarmonyNativeHelper.cs#L148) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.TmpIsNoExec.bestNoExec | [149:21](../HarmonyNativeHelper.cs#L149) |
+| iteration-variable | Emby.YouTubePlugin.HarmonyNativeHelper.TmpIsNoExec.line | [150:17](../HarmonyNativeHelper.cs#L150) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.TmpIsNoExec.line.fields | [153:25](../HarmonyNativeHelper.cs#L153) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.TmpIsNoExec.line.point | [156:25](../HarmonyNativeHelper.cs#L156) |
+| local-variable | Emby.YouTubePlugin.HarmonyNativeHelper.TmpIsNoExec.line.covers | [157:25](../HarmonyNativeHelper.cs#L157) |
+| method | Emby.YouTubePlugin.HarmonyNativeHelper.RuntimeResource | [169:9](../HarmonyNativeHelper.cs#L169) |
 
 </details>
 
@@ -1888,10 +1965,38 @@ Plugin Compile source (SDK default); 3892 bytes; 111 lines.
 
 </details>
 
+<a id="file-5ab7f5b41165c720"></a>
+## [NativeLibC.cs](../NativeLibC.cs)
+
+Plugin Compile source (SDK default); 2530 bytes; 64 lines.
+
+<details>
+<summary>All 15 declarations / anchors</summary>
+
+| Kind | Owner / name | Source |
+|---|---|---|
+| namespace | Emby.YouTubePlugin | [5:1](../NativeLibC.cs#L5) |
+| type | Emby.YouTubePlugin.NativeLibC | [15:5](../NativeLibC.cs#L15) |
+| field | Emby.YouTubePlugin.NativeLibC.LinuxCandidates | [17:42](../NativeLibC.cs#L17) |
+| field | Emby.YouTubePlugin.NativeLibC.MacCandidates | [18:42](../NativeLibC.cs#L18) |
+| method | Emby.YouTubePlugin.NativeLibC.Register | [20:9](../NativeLibC.cs#L20) |
+| parameter | Emby.YouTubePlugin.NativeLibC.Register.assembly | [20:39](../NativeLibC.cs#L20) |
+| method | Emby.YouTubePlugin.NativeLibC.Describe | [40:9](../NativeLibC.cs#L40) |
+| parameter | Emby.YouTubePlugin.NativeLibC.Describe.error | [40:41](../NativeLibC.cs#L40) |
+| method | Emby.YouTubePlugin.NativeLibC.Resolve | [47:9](../NativeLibC.cs#L47) |
+| parameter | Emby.YouTubePlugin.NativeLibC.Resolve.libraryName | [47:39](../NativeLibC.cs#L47) |
+| parameter | Emby.YouTubePlugin.NativeLibC.Resolve.assembly | [47:59](../NativeLibC.cs#L47) |
+| parameter | Emby.YouTubePlugin.NativeLibC.Resolve.searchPath | [47:78](../NativeLibC.cs#L47) |
+| pattern-variable | Emby.YouTubePlugin.NativeLibC.Resolve.handle | [52:82](../NativeLibC.cs#L52) |
+| local-variable | Emby.YouTubePlugin.NativeLibC.Resolve.candidates | [55:17](../NativeLibC.cs#L55) |
+| iteration-variable | Emby.YouTubePlugin.NativeLibC.Resolve.candidate | [56:13](../NativeLibC.cs#L56) |
+
+</details>
+
 <a id="file-6ff472c354325e8c"></a>
 ## [PlaybackIntentInterceptor.cs](../PlaybackIntentInterceptor.cs)
 
-Plugin Compile source (SDK default); 79003 bytes; 1732 lines.
+Plugin Compile source (SDK default); 79016 bytes; 1732 lines.
 
 <details>
 <summary>All 499 declarations / anchors</summary>
@@ -1955,8 +2060,8 @@ Plugin Compile source (SDK default); 79003 bytes; 1732 lines.
 | catch-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.Install.ex | [174:23](../PlaybackIntentInterceptor.cs#L174) |
 | method | Emby.YouTubePlugin.PlaybackIntentInterceptor.Uninstall | [181:9](../PlaybackIntentInterceptor.cs#L181) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.Uninstall.unpatchAll | [189:25](../PlaybackIntentInterceptor.cs#L189) |
-| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.Uninstall.unpatchAll.anonymous@9459 | [190:41](../PlaybackIntentInterceptor.cs#L190) |
-| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.Uninstall.unpatchAll.anonymous@9459.m | [190:41](../PlaybackIntentInterceptor.cs#L190) |
+| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.Uninstall.unpatchAll.anonymous@9472 | [190:41](../PlaybackIntentInterceptor.cs#L190) |
+| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.Uninstall.unpatchAll.anonymous@9472.m | [190:41](../PlaybackIntentInterceptor.cs#L190) |
 | catch-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.Uninstall.ex | [198:23](../PlaybackIntentInterceptor.cs#L198) |
 | method | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryConsume | [205:9](../PlaybackIntentInterceptor.cs#L205) |
 | parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryConsume.userId | [205:41](../PlaybackIntentInterceptor.cs#L205) |
@@ -1978,8 +2083,8 @@ Plugin Compile source (SDK default); 79003 bytes; 1732 lines.
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryConsumeCore.normalizedUserId | [234:17](../PlaybackIntentInterceptor.cs#L234) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryConsumeCore.normalizedItemId | [235:17](../PlaybackIntentInterceptor.cs#L235) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryConsumeCore.normalizedDeviceId | [236:17](../PlaybackIntentInterceptor.cs#L236) |
-| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryConsumeCore.anonymous@11555 | [241:41](../PlaybackIntentInterceptor.cs#L241) |
-| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryConsumeCore.anonymous@11555.candidate | [241:41](../PlaybackIntentInterceptor.cs#L241) |
+| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryConsumeCore.anonymous@11568 | [241:41](../PlaybackIntentInterceptor.cs#L241) |
+| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryConsumeCore.anonymous@11568.candidate | [241:41](../PlaybackIntentInterceptor.cs#L241) |
 | iteration-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryConsumeCore.kvp | [263:13](../PlaybackIntentInterceptor.cs#L263) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryConsumeCore.kvp.candidate | [265:21](../PlaybackIntentInterceptor.cs#L265) |
 | method | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryConsumeKey | [287:9](../PlaybackIntentInterceptor.cs#L287) |
@@ -2003,13 +2108,13 @@ Plugin Compile source (SDK default); 79003 bytes; 1732 lines.
 | parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.InvokeHarmonyPatch.prefix | [342:85](../PlaybackIntentInterceptor.cs#L342) |
 | parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.InvokeHarmonyPatch.postfix | [342:100](../PlaybackIntentInterceptor.cs#L342) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.InvokeHarmonyPatch.patchMethod | [345:17](../PlaybackIntentInterceptor.cs#L345) |
-| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.InvokeHarmonyPatch.patchMethod.anonymous@15635 | [347:33](../PlaybackIntentInterceptor.cs#L347) |
-| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.InvokeHarmonyPatch.patchMethod.anonymous@15635.m | [347:33](../PlaybackIntentInterceptor.cs#L347) |
-| local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.InvokeHarmonyPatch.patchMethod.anonymous@15635.parameters | [352:25](../PlaybackIntentInterceptor.cs#L352) |
-| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.InvokeHarmonyPatch.patchMethod.anonymous@15635.anonymous@15986 | [355:46](../PlaybackIntentInterceptor.cs#L355) |
-| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.InvokeHarmonyPatch.patchMethod.anonymous@15635.anonymous@15986.p | [355:46](../PlaybackIntentInterceptor.cs#L355) |
-| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.InvokeHarmonyPatch.patchMethod.anonymous@15635.anonymous@16105 | [356:46](../PlaybackIntentInterceptor.cs#L356) |
-| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.InvokeHarmonyPatch.patchMethod.anonymous@15635.anonymous@16105.p | [356:46](../PlaybackIntentInterceptor.cs#L356) |
+| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.InvokeHarmonyPatch.patchMethod.anonymous@15648 | [347:33](../PlaybackIntentInterceptor.cs#L347) |
+| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.InvokeHarmonyPatch.patchMethod.anonymous@15648.m | [347:33](../PlaybackIntentInterceptor.cs#L347) |
+| local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.InvokeHarmonyPatch.patchMethod.anonymous@15648.parameters | [352:25](../PlaybackIntentInterceptor.cs#L352) |
+| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.InvokeHarmonyPatch.patchMethod.anonymous@15648.anonymous@15999 | [355:46](../PlaybackIntentInterceptor.cs#L355) |
+| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.InvokeHarmonyPatch.patchMethod.anonymous@15648.anonymous@15999.p | [355:46](../PlaybackIntentInterceptor.cs#L355) |
+| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.InvokeHarmonyPatch.patchMethod.anonymous@15648.anonymous@16118 | [356:46](../PlaybackIntentInterceptor.cs#L356) |
+| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.InvokeHarmonyPatch.patchMethod.anonymous@15648.anonymous@16118.p | [356:46](../PlaybackIntentInterceptor.cs#L356) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.InvokeHarmonyPatch.patchParameters | [362:17](../PlaybackIntentInterceptor.cs#L362) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.InvokeHarmonyPatch.args | [363:17](../PlaybackIntentInterceptor.cs#L363) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.InvokeHarmonyPatch.i | [365:22](../PlaybackIntentInterceptor.cs#L365) |
@@ -2030,13 +2135,13 @@ Plugin Compile source (SDK default); 79003 bytes; 1732 lines.
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.PreferNativeYouTubeAudio.i | [419:22](../PlaybackIntentInterceptor.cs#L419) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.PreferNativeYouTubeAudio.candidate | [421:21](../PlaybackIntentInterceptor.cs#L421) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.PreferNativeYouTubeAudio.codecs | [426:21](../PlaybackIntentInterceptor.cs#L426) |
-| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.PreferNativeYouTubeAudio.codecs.anonymous@19190 | [426:69](../PlaybackIntentInterceptor.cs#L426) |
-| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.PreferNativeYouTubeAudio.codecs.anonymous@19190.c | [426:69](../PlaybackIntentInterceptor.cs#L426) |
-| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.PreferNativeYouTubeAudio.anonymous@19247 | [427:32](../PlaybackIntentInterceptor.cs#L427) |
-| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.PreferNativeYouTubeAudio.anonymous@19247.c | [427:32](../PlaybackIntentInterceptor.cs#L427) |
+| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.PreferNativeYouTubeAudio.codecs.anonymous@19203 | [426:69](../PlaybackIntentInterceptor.cs#L426) |
+| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.PreferNativeYouTubeAudio.codecs.anonymous@19203.c | [426:69](../PlaybackIntentInterceptor.cs#L426) |
+| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.PreferNativeYouTubeAudio.anonymous@19260 | [427:32](../PlaybackIntentInterceptor.cs#L427) |
+| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.PreferNativeYouTubeAudio.anonymous@19260.c | [427:32](../PlaybackIntentInterceptor.cs#L427) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.PreferNativeYouTubeAudio.index | [428:21](../PlaybackIntentInterceptor.cs#L428) |
-| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.PreferNativeYouTubeAudio.index.anonymous@19330 | [428:53](../PlaybackIntentInterceptor.cs#L428) |
-| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.PreferNativeYouTubeAudio.index.anonymous@19330.c | [428:53](../PlaybackIntentInterceptor.cs#L428) |
+| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.PreferNativeYouTubeAudio.index.anonymous@19343 | [428:53](../PlaybackIntentInterceptor.cs#L428) |
+| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.PreferNativeYouTubeAudio.index.anonymous@19343.c | [428:53](../PlaybackIntentInterceptor.cs#L428) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.PreferNativeYouTubeAudio.copy | [431:21](../PlaybackIntentInterceptor.cs#L431) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.PreferNativeYouTubeAudio.local | [439:17](../PlaybackIntentInterceptor.cs#L439) |
 | method | Emby.YouTubePlugin.PlaybackIntentInterceptor.SanitizeYouTubePlaybackInfoRequest | [444:9](../PlaybackIntentInterceptor.cs#L444) |
@@ -2117,9 +2222,9 @@ Plugin Compile source (SDK default); 79003 bytes; 1732 lines.
 | pattern-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.DefaultInitialNativeSubtitlesOff.original | [698:65](../PlaybackIntentInterceptor.cs#L698) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.DefaultInitialNativeSubtitlesOff.clone | [700:17](../PlaybackIntentInterceptor.cs#L700) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.DefaultInitialNativeSubtitlesOff.sources | [701:17](../PlaybackIntentInterceptor.cs#L701) |
-| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.DefaultInitialNativeSubtitlesOff.sources.anonymous@34737 | [701:84](../PlaybackIntentInterceptor.cs#L701) |
-| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.DefaultInitialNativeSubtitlesOff.sources.anonymous@34737.source | [701:84](../PlaybackIntentInterceptor.cs#L701) |
-| local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.DefaultInitialNativeSubtitlesOff.sources.anonymous@34737.local | [710:21](../PlaybackIntentInterceptor.cs#L710) |
+| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.DefaultInitialNativeSubtitlesOff.sources.anonymous@34750 | [701:84](../PlaybackIntentInterceptor.cs#L701) |
+| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.DefaultInitialNativeSubtitlesOff.sources.anonymous@34750.source | [701:84](../PlaybackIntentInterceptor.cs#L701) |
+| local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.DefaultInitialNativeSubtitlesOff.sources.anonymous@34750.local | [710:21](../PlaybackIntentInterceptor.cs#L710) |
 | method | Emby.YouTubePlugin.PlaybackIntentInterceptor.CapturePlaybackInfo | [721:9](../PlaybackIntentInterceptor.cs#L721) |
 | parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.CapturePlaybackInfo.service | [721:70](../PlaybackIntentInterceptor.cs#L721) |
 | parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.CapturePlaybackInfo.requestDto | [721:86](../PlaybackIntentInterceptor.cs#L721) |
@@ -2216,19 +2321,19 @@ Plugin Compile source (SDK default); 79003 bytes; 1732 lines.
 | parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.ResolveBaseItem.library | [1152:50](../PlaybackIntentInterceptor.cs#L1152) |
 | parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.ResolveBaseItem.itemId | [1152:75](../PlaybackIntentInterceptor.cs#L1152) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.ResolveBaseItem.methods | [1156:17](../PlaybackIntentInterceptor.cs#L1156) |
-| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.ResolveBaseItem.methods.anonymous@57279 | [1158:24](../PlaybackIntentInterceptor.cs#L1158) |
-| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.ResolveBaseItem.methods.anonymous@57279.m | [1158:24](../PlaybackIntentInterceptor.cs#L1158) |
+| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.ResolveBaseItem.methods.anonymous@57292 | [1158:24](../PlaybackIntentInterceptor.cs#L1158) |
+| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.ResolveBaseItem.methods.anonymous@57292.m | [1158:24](../PlaybackIntentInterceptor.cs#L1158) |
 | pattern-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.ResolveBaseItem.numericId | [1161:99](../PlaybackIntentInterceptor.cs#L1161) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.ResolveBaseItem.longMethod | [1163:21](../PlaybackIntentInterceptor.cs#L1163) |
-| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.ResolveBaseItem.longMethod.anonymous@57551 | [1163:57](../PlaybackIntentInterceptor.cs#L1163) |
-| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.ResolveBaseItem.longMethod.anonymous@57551.m | [1163:57](../PlaybackIntentInterceptor.cs#L1163) |
+| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.ResolveBaseItem.longMethod.anonymous@57564 | [1163:57](../PlaybackIntentInterceptor.cs#L1163) |
+| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.ResolveBaseItem.longMethod.anonymous@57564.m | [1163:57](../PlaybackIntentInterceptor.cs#L1163) |
 | pattern-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.ResolveBaseItem.guidId | [1168:47](../PlaybackIntentInterceptor.cs#L1168) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.ResolveBaseItem.guidMethod | [1170:21](../PlaybackIntentInterceptor.cs#L1170) |
-| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.ResolveBaseItem.guidMethod.anonymous@57884 | [1170:57](../PlaybackIntentInterceptor.cs#L1170) |
-| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.ResolveBaseItem.guidMethod.anonymous@57884.m | [1170:57](../PlaybackIntentInterceptor.cs#L1170) |
+| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.ResolveBaseItem.guidMethod.anonymous@57897 | [1170:57](../PlaybackIntentInterceptor.cs#L1170) |
+| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.ResolveBaseItem.guidMethod.anonymous@57897.m | [1170:57](../PlaybackIntentInterceptor.cs#L1170) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.ResolveBaseItem.stringMethod | [1175:17](../PlaybackIntentInterceptor.cs#L1175) |
-| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.ResolveBaseItem.stringMethod.anonymous@58143 | [1175:55](../PlaybackIntentInterceptor.cs#L1175) |
-| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.ResolveBaseItem.stringMethod.anonymous@58143.m | [1175:55](../PlaybackIntentInterceptor.cs#L1175) |
+| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.ResolveBaseItem.stringMethod.anonymous@58156 | [1175:55](../PlaybackIntentInterceptor.cs#L1175) |
+| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.ResolveBaseItem.stringMethod.anonymous@58156.m | [1175:55](../PlaybackIntentInterceptor.cs#L1175) |
 | method | Emby.YouTubePlugin.PlaybackIntentInterceptor.ExtractYouTubeVideoId | [1182:9](../PlaybackIntentInterceptor.cs#L1182) |
 | parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.ExtractYouTubeVideoId.value | [1182:54](../PlaybackIntentInterceptor.cs#L1182) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.ExtractYouTubeVideoId.match | [1187:17](../PlaybackIntentInterceptor.cs#L1187) |
@@ -2238,10 +2343,10 @@ Plugin Compile source (SDK default); 79003 bytes; 1732 lines.
 | parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.PatchYouTubeUrl.includePlayerHints | [1194:13](../PlaybackIntentInterceptor.cs#L1194) |
 | pattern-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.PatchYouTubeUrl.uri | [1197:67](../PlaybackIntentInterceptor.cs#L1197) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.PatchYouTubeUrl.queryParts | [1203:17](../PlaybackIntentInterceptor.cs#L1203) |
-| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.PatchYouTubeUrl.queryParts.anonymous@59191 | [1205:24](../PlaybackIntentInterceptor.cs#L1205) |
-| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.PatchYouTubeUrl.queryParts.anonymous@59191.p | [1205:24](../PlaybackIntentInterceptor.cs#L1205) |
-| local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.PatchYouTubeUrl.queryParts.anonymous@59191.keyEnd | [1207:25](../PlaybackIntentInterceptor.cs#L1207) |
-| local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.PatchYouTubeUrl.queryParts.anonymous@59191.key | [1208:25](../PlaybackIntentInterceptor.cs#L1208) |
+| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.PatchYouTubeUrl.queryParts.anonymous@59204 | [1205:24](../PlaybackIntentInterceptor.cs#L1205) |
+| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.PatchYouTubeUrl.queryParts.anonymous@59204.p | [1205:24](../PlaybackIntentInterceptor.cs#L1205) |
+| local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.PatchYouTubeUrl.queryParts.anonymous@59204.keyEnd | [1207:25](../PlaybackIntentInterceptor.cs#L1207) |
+| local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.PatchYouTubeUrl.queryParts.anonymous@59204.key | [1208:25](../PlaybackIntentInterceptor.cs#L1208) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.PatchYouTubeUrl.secondsText | [1233:21](../PlaybackIntentInterceptor.cs#L1233) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.PatchYouTubeUrl.builder | [1238:17](../PlaybackIntentInterceptor.cs#L1238) |
 | method | Emby.YouTubePlugin.PlaybackIntentInterceptor.SetStringProperty | [1246:9](../PlaybackIntentInterceptor.cs#L1246) |
@@ -2309,14 +2414,14 @@ Plugin Compile source (SDK default); 79003 bytes; 1732 lines.
 | parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.TrySetRequestCollectionValue.value | [1436:91](../PlaybackIntentInterceptor.cs#L1436) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.TrySetRequestCollectionValue.collectionType | [1443:21](../PlaybackIntentInterceptor.cs#L1443) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.TrySetRequestCollectionValue.indexer | [1444:21](../PlaybackIntentInterceptor.cs#L1444) |
-| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.TrySetRequestCollectionValue.indexer.anonymous@68080 | [1446:37](../PlaybackIntentInterceptor.cs#L1446) |
-| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.TrySetRequestCollectionValue.indexer.anonymous@68080.p | [1446:37](../PlaybackIntentInterceptor.cs#L1446) |
-| local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.TrySetRequestCollectionValue.indexer.anonymous@68080.indexParameters | [1448:29](../PlaybackIntentInterceptor.cs#L1448) |
+| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.TrySetRequestCollectionValue.indexer.anonymous@68093 | [1446:37](../PlaybackIntentInterceptor.cs#L1446) |
+| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.TrySetRequestCollectionValue.indexer.anonymous@68093.p | [1446:37](../PlaybackIntentInterceptor.cs#L1446) |
+| local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.TrySetRequestCollectionValue.indexer.anonymous@68093.indexParameters | [1448:29](../PlaybackIntentInterceptor.cs#L1448) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.TrySetRequestCollectionValue.current | [1455:25](../PlaybackIntentInterceptor.cs#L1455) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.TrySetRequestCollectionValue.setMethod | [1466:21](../PlaybackIntentInterceptor.cs#L1466) |
-| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.TrySetRequestCollectionValue.setMethod.anonymous@69003 | [1468:37](../PlaybackIntentInterceptor.cs#L1468) |
-| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.TrySetRequestCollectionValue.setMethod.anonymous@69003.m | [1468:37](../PlaybackIntentInterceptor.cs#L1468) |
-| local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.TrySetRequestCollectionValue.setMethod.anonymous@69003.parameters | [1473:29](../PlaybackIntentInterceptor.cs#L1473) |
+| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.TrySetRequestCollectionValue.setMethod.anonymous@69016 | [1468:37](../PlaybackIntentInterceptor.cs#L1468) |
+| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.TrySetRequestCollectionValue.setMethod.anonymous@69016.m | [1468:37](../PlaybackIntentInterceptor.cs#L1468) |
+| local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.TrySetRequestCollectionValue.setMethod.anonymous@69016.parameters | [1473:29](../PlaybackIntentInterceptor.cs#L1473) |
 | method | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryConsumeCompatibleKey | [1493:9](../PlaybackIntentInterceptor.cs#L1493) |
 | parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryConsumeCompatibleKey.key | [1494:13](../PlaybackIntentInterceptor.cs#L1494) |
 | parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryConsumeCompatibleKey.deviceId | [1495:13](../PlaybackIntentInterceptor.cs#L1495) |
@@ -2328,14 +2433,14 @@ Plugin Compile source (SDK default); 79003 bytes; 1732 lines.
 | pattern-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryRemoveRequestCollectionValue.dictionary | [1534:47](../PlaybackIntentInterceptor.cs#L1534) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryRemoveRequestCollectionValue.collectionType | [1543:21](../PlaybackIntentInterceptor.cs#L1543) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryRemoveRequestCollectionValue.indexer | [1544:21](../PlaybackIntentInterceptor.cs#L1544) |
-| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryRemoveRequestCollectionValue.indexer.anonymous@71766 | [1546:37](../PlaybackIntentInterceptor.cs#L1546) |
-| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryRemoveRequestCollectionValue.indexer.anonymous@71766.p | [1546:37](../PlaybackIntentInterceptor.cs#L1546) |
-| local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryRemoveRequestCollectionValue.indexer.anonymous@71766.indexParameters | [1548:29](../PlaybackIntentInterceptor.cs#L1548) |
+| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryRemoveRequestCollectionValue.indexer.anonymous@71779 | [1546:37](../PlaybackIntentInterceptor.cs#L1546) |
+| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryRemoveRequestCollectionValue.indexer.anonymous@71779.p | [1546:37](../PlaybackIntentInterceptor.cs#L1546) |
+| local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryRemoveRequestCollectionValue.indexer.anonymous@71779.indexParameters | [1548:29](../PlaybackIntentInterceptor.cs#L1548) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryRemoveRequestCollectionValue.current | [1553:21](../PlaybackIntentInterceptor.cs#L1553) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryRemoveRequestCollectionValue.removeMethod | [1557:21](../PlaybackIntentInterceptor.cs#L1557) |
-| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryRemoveRequestCollectionValue.removeMethod.anonymous@72395 | [1559:37](../PlaybackIntentInterceptor.cs#L1559) |
-| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryRemoveRequestCollectionValue.removeMethod.anonymous@72395.m | [1559:37](../PlaybackIntentInterceptor.cs#L1559) |
-| local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryRemoveRequestCollectionValue.removeMethod.anonymous@72395.parameters | [1564:29](../PlaybackIntentInterceptor.cs#L1564) |
+| anonymous-function | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryRemoveRequestCollectionValue.removeMethod.anonymous@72408 | [1559:37](../PlaybackIntentInterceptor.cs#L1559) |
+| parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryRemoveRequestCollectionValue.removeMethod.anonymous@72408.m | [1559:37](../PlaybackIntentInterceptor.cs#L1559) |
+| local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.TryRemoveRequestCollectionValue.removeMethod.anonymous@72408.parameters | [1564:29](../PlaybackIntentInterceptor.cs#L1564) |
 | method | Emby.YouTubePlugin.PlaybackIntentInterceptor.IsLikelyIosClient | [1582:9](../PlaybackIntentInterceptor.cs#L1582) |
 | parameter | Emby.YouTubePlugin.PlaybackIntentInterceptor.IsLikelyIosClient.request | [1582:47](../PlaybackIntentInterceptor.cs#L1582) |
 | local-variable | Emby.YouTubePlugin.PlaybackIntentInterceptor.IsLikelyIosClient.deviceName | [1584:17](../PlaybackIntentInterceptor.cs#L1584) |
@@ -2403,10 +2508,10 @@ Plugin Compile source (SDK default); 79003 bytes; 1732 lines.
 <a id="file-5a2f4e90167632d0"></a>
 ## [Plugin.cs](../Plugin.cs)
 
-Plugin Compile source (SDK default); 13627 bytes; 300 lines.
+Plugin Compile source (SDK default); 13673 bytes; 300 lines.
 
 <details>
-<summary>All 82 declarations / anchors</summary>
+<summary>All 81 declarations / anchors</summary>
 
 | Kind | Owner / name | Source |
 |---|---|---|
@@ -2443,44 +2548,43 @@ Plugin Compile source (SDK default); 13627 bytes; 300 lines.
 | constructor | Emby.YouTubePlugin.Plugin.Plugin | [38:9](../Plugin.cs#L38) |
 | parameter | Emby.YouTubePlugin.Plugin.Plugin.applicationPaths | [39:13](../Plugin.cs#L39) |
 | parameter | Emby.YouTubePlugin.Plugin.Plugin.xmlSerializer | [40:13](../Plugin.cs#L40) |
-| method | Emby.YouTubePlugin.Plugin.ResolveService | [49:9](../Plugin.cs#L49) |
-| type-parameter | Emby.YouTubePlugin.Plugin.ResolveService.T | [49:43](../Plugin.cs#L49) |
-| parameter | Emby.YouTubePlugin.Plugin.ResolveService.host | [49:46](../Plugin.cs#L49) |
-| local-variable | Emby.YouTubePlugin.Plugin.ResolveService.resolve | [55:21](../Plugin.cs#L55) |
-| anonymous-function | Emby.YouTubePlugin.Plugin.ResolveService.resolve.anonymous@2527 | [57:37](../Plugin.cs#L57) |
-| parameter | Emby.YouTubePlugin.Plugin.ResolveService.resolve.anonymous@2527.m | [57:37](../Plugin.cs#L57) |
-| catch-variable | Emby.YouTubePlugin.Plugin.ResolveService.ex | [60:19](../Plugin.cs#L60) |
-| method | Emby.YouTubePlugin.Plugin.InitializeApplicationHost | [67:9](../Plugin.cs#L67) |
-| parameter | Emby.YouTubePlugin.Plugin.InitializeApplicationHost.applicationHost | [67:56](../Plugin.cs#L67) |
-| method | Emby.YouTubePlugin.Plugin.TryInitLogger | [73:9](../Plugin.cs#L73) |
-| parameter | Emby.YouTubePlugin.Plugin.TryInitLogger.applicationHost | [73:43](../Plugin.cs#L73) |
-| local-variable | Emby.YouTubePlugin.Plugin.TryInitLogger.factory | [83:17](../Plugin.cs#L83) |
-| property | Emby.YouTubePlugin.Plugin.Options | [89:9](../Plugin.cs#L89) |
-| property | Emby.YouTubePlugin.Plugin.ThumbImageFormat | [91:9](../Plugin.cs#L91) |
-| method | Emby.YouTubePlugin.Plugin.GetPages | [93:9](../Plugin.cs#L93) |
-| method | Emby.YouTubePlugin.Plugin.SaveConfiguration | [128:9](../Plugin.cs#L128) |
-| local-variable | Emby.YouTubePlugin.Plugin.SaveConfiguration.contentChanged | [139:17](../Plugin.cs#L139) |
-| catch-variable | Emby.YouTubePlugin.Plugin.SaveConfiguration.ex | [150:19](../Plugin.cs#L150) |
-| catch-variable | Emby.YouTubePlugin.Plugin.SaveConfiguration.ex | [166:19](../Plugin.cs#L166) |
-| catch-variable | Emby.YouTubePlugin.Plugin.SaveConfiguration.ex | [169:19](../Plugin.cs#L169) |
-| anonymous-function | Emby.YouTubePlugin.Plugin.SaveConfiguration.anonymous@7970 | [175:49](../Plugin.cs#L175) |
-| catch-variable | Emby.YouTubePlugin.Plugin.SaveConfiguration.anonymous@7970.ex | [178:23](../Plugin.cs#L178) |
-| method | Emby.YouTubePlugin.Plugin.GetPluginInfo | [182:9](../Plugin.cs#L182) |
-| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.info | [184:17](../Plugin.cs#L184) |
-| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.assemblyDir | [185:17](../Plugin.cs#L185) |
-| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.thumbPath | [186:17](../Plugin.cs#L186) |
-| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.imageTag | [190:21](../Plugin.cs#L190) |
-| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.pngBytes | [196:21](../Plugin.cs#L196) |
-| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.imageDataUrl | [197:21](../Plugin.cs#L197) |
-| method | Emby.YouTubePlugin.Plugin.GetThumbImage | [204:9](../Plugin.cs#L204) |
-| local-variable | Emby.YouTubePlugin.Plugin.GetThumbImage.type | [206:17](../Plugin.cs#L206) |
-| local-variable | Emby.YouTubePlugin.Plugin.GetThumbImage.stream | [207:17](../Plugin.cs#L207) |
-| method | Emby.YouTubePlugin.Plugin.InitializePaths | [211:9](../Plugin.cs#L211) |
-| parameter | Emby.YouTubePlugin.Plugin.InitializePaths.applicationPaths | [211:45](../Plugin.cs#L211) |
-| local-variable | Emby.YouTubePlugin.Plugin.InitializePaths.candidate | [217:21](../Plugin.cs#L217) |
-| local-variable | Emby.YouTubePlugin.Plugin.InitializePaths.cacheDir | [221:21](../Plugin.cs#L221) |
-| catch-variable | Emby.YouTubePlugin.Plugin.InitializePaths.ex | [225:19](../Plugin.cs#L225) |
-| catch-variable | Emby.YouTubePlugin.Plugin.InitializePaths.error | [230:19](../Plugin.cs#L230) |
+| method | Emby.YouTubePlugin.Plugin.ResolveService | [51:9](../Plugin.cs#L51) |
+| type-parameter | Emby.YouTubePlugin.Plugin.ResolveService.T | [51:43](../Plugin.cs#L51) |
+| parameter | Emby.YouTubePlugin.Plugin.ResolveService.host | [51:46](../Plugin.cs#L51) |
+| local-variable | Emby.YouTubePlugin.Plugin.ResolveService.resolve | [57:21](../Plugin.cs#L57) |
+| anonymous-function | Emby.YouTubePlugin.Plugin.ResolveService.resolve.anonymous@2655 | [59:37](../Plugin.cs#L59) |
+| parameter | Emby.YouTubePlugin.Plugin.ResolveService.resolve.anonymous@2655.m | [59:37](../Plugin.cs#L59) |
+| catch-variable | Emby.YouTubePlugin.Plugin.ResolveService.ex | [62:19](../Plugin.cs#L62) |
+| method | Emby.YouTubePlugin.Plugin.InitializeApplicationHost | [69:9](../Plugin.cs#L69) |
+| parameter | Emby.YouTubePlugin.Plugin.InitializeApplicationHost.applicationHost | [69:56](../Plugin.cs#L69) |
+| method | Emby.YouTubePlugin.Plugin.TryInitLogger | [75:9](../Plugin.cs#L75) |
+| parameter | Emby.YouTubePlugin.Plugin.TryInitLogger.applicationHost | [75:43](../Plugin.cs#L75) |
+| local-variable | Emby.YouTubePlugin.Plugin.TryInitLogger.factory | [85:17](../Plugin.cs#L85) |
+| property | Emby.YouTubePlugin.Plugin.Options | [91:9](../Plugin.cs#L91) |
+| property | Emby.YouTubePlugin.Plugin.ThumbImageFormat | [93:9](../Plugin.cs#L93) |
+| method | Emby.YouTubePlugin.Plugin.GetPages | [95:9](../Plugin.cs#L95) |
+| method | Emby.YouTubePlugin.Plugin.SaveConfiguration | [130:9](../Plugin.cs#L130) |
+| local-variable | Emby.YouTubePlugin.Plugin.SaveConfiguration.contentChanged | [141:17](../Plugin.cs#L141) |
+| catch-variable | Emby.YouTubePlugin.Plugin.SaveConfiguration.ex | [152:19](../Plugin.cs#L152) |
+| catch-variable | Emby.YouTubePlugin.Plugin.SaveConfiguration.ex | [168:19](../Plugin.cs#L168) |
+| catch-variable | Emby.YouTubePlugin.Plugin.SaveConfiguration.ex | [171:19](../Plugin.cs#L171) |
+| anonymous-function | Emby.YouTubePlugin.Plugin.SaveConfiguration.anonymous@8098 | [177:49](../Plugin.cs#L177) |
+| catch-variable | Emby.YouTubePlugin.Plugin.SaveConfiguration.anonymous@8098.ex | [180:23](../Plugin.cs#L180) |
+| method | Emby.YouTubePlugin.Plugin.GetPluginInfo | [184:9](../Plugin.cs#L184) |
+| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.info | [186:17](../Plugin.cs#L186) |
+| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.assemblyDir | [187:17](../Plugin.cs#L187) |
+| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.thumbPath | [188:17](../Plugin.cs#L188) |
+| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.imageTag | [192:21](../Plugin.cs#L192) |
+| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.pngBytes | [198:21](../Plugin.cs#L198) |
+| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.imageDataUrl | [199:21](../Plugin.cs#L199) |
+| method | Emby.YouTubePlugin.Plugin.GetThumbImage | [206:9](../Plugin.cs#L206) |
+| local-variable | Emby.YouTubePlugin.Plugin.GetThumbImage.type | [208:17](../Plugin.cs#L208) |
+| local-variable | Emby.YouTubePlugin.Plugin.GetThumbImage.stream | [209:17](../Plugin.cs#L209) |
+| method | Emby.YouTubePlugin.Plugin.InitializePaths | [213:9](../Plugin.cs#L213) |
+| parameter | Emby.YouTubePlugin.Plugin.InitializePaths.applicationPaths | [213:45](../Plugin.cs#L213) |
+| local-variable | Emby.YouTubePlugin.Plugin.InitializePaths.candidate | [219:21](../Plugin.cs#L219) |
+| local-variable | Emby.YouTubePlugin.Plugin.InitializePaths.cacheDir | [223:21](../Plugin.cs#L223) |
+| catch-variable | Emby.YouTubePlugin.Plugin.InitializePaths.ex | [227:19](../Plugin.cs#L227) |
 | method | Emby.YouTubePlugin.Plugin.NormalizeConfiguration | [236:9](../Plugin.cs#L236) |
 | parameter | Emby.YouTubePlugin.Plugin.NormalizeConfiguration.config | [236:52](../Plugin.cs#L236) |
 | method | Emby.YouTubePlugin.Plugin.NormalizeSort | [269:9](../Plugin.cs#L269) |
@@ -9529,7 +9633,7 @@ Plugin Compile source (SDK default); 23356 bytes; 346 lines.
 <a id="file-4440da943efed19e"></a>
 ## [YouTubeMusicBrowse.cs](../YouTubeMusicBrowse.cs)
 
-Plugin Compile source (SDK default); 28124 bytes; 539 lines.
+Plugin Compile source (SDK default); 28111 bytes; 539 lines.
 
 <details>
 <summary>All 205 declarations / anchors</summary>
@@ -9643,11 +9747,11 @@ Plugin Compile source (SDK default); 28124 bytes; 539 lines.
 | local-variable | Emby.YouTubePlugin.YouTubeMusicBrowse.LoadBeforeTransaction.externalId | [256:21](../YouTubeMusicBrowse.cs#L256) |
 | local-variable | Emby.YouTubePlugin.YouTubeMusicBrowse.LoadBeforeTransaction.id | [264:21](../YouTubeMusicBrowse.cs#L264) |
 | iteration-variable | Emby.YouTubePlugin.YouTubeMusicBrowse.LoadBeforeTransaction.old | [268:21](../YouTubeMusicBrowse.cs#L268) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.LoadBeforeTransaction.old.anonymous@14769 | [268:55](../YouTubeMusicBrowse.cs#L268) |
-| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.LoadBeforeTransaction.old.anonymous@14769.pair | [268:55](../YouTubeMusicBrowse.cs#L268) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.LoadBeforeTransaction.old.anonymous@14830 | [268:116](../YouTubeMusicBrowse.cs#L268) |
-| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.LoadBeforeTransaction.old.anonymous@14830.pair | [268:116](../YouTubeMusicBrowse.cs#L268) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.LoadBeforeTransaction.anonymous@15011 | [271:31](../YouTubeMusicBrowse.cs#L271) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.LoadBeforeTransaction.old.anonymous@14756 | [268:55](../YouTubeMusicBrowse.cs#L268) |
+| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.LoadBeforeTransaction.old.anonymous@14756.pair | [268:55](../YouTubeMusicBrowse.cs#L268) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.LoadBeforeTransaction.old.anonymous@14817 | [268:116](../YouTubeMusicBrowse.cs#L268) |
+| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.LoadBeforeTransaction.old.anonymous@14817.pair | [268:116](../YouTubeMusicBrowse.cs#L268) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.LoadBeforeTransaction.anonymous@14998 | [271:31](../YouTubeMusicBrowse.cs#L271) |
 | catch-variable | Emby.YouTubePlugin.YouTubeMusicBrowse.LoadBeforeTransaction.error | [274:19](../YouTubeMusicBrowse.cs#L274) |
 | method | Emby.YouTubePlugin.YouTubeMusicBrowse.OpenPrefix | [287:9](../YouTubeMusicBrowse.cs#L287) |
 | parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.OpenPrefix.__instance | [287:40](../YouTubeMusicBrowse.cs#L287) |
@@ -9656,7 +9760,7 @@ Plugin Compile source (SDK default); 28124 bytes; 539 lines.
 | local-variable | Emby.YouTubePlugin.YouTubeMusicBrowse.OpenPrefix.id | [301:21](../YouTubeMusicBrowse.cs#L301) |
 | pattern-variable | Emby.YouTubePlugin.YouTubeMusicBrowse.OpenPrefix.handled | [304:76](../YouTubeMusicBrowse.cs#L304) |
 | local-variable | Emby.YouTubePlugin.YouTubeMusicBrowse.OpenPrefix.folder | [305:21](../YouTubeMusicBrowse.cs#L305) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.OpenPrefix.anonymous@17170 | [306:30](../YouTubeMusicBrowse.cs#L306) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.OpenPrefix.anonymous@17157 | [306:30](../YouTubeMusicBrowse.cs#L306) |
 | catch-variable | Emby.YouTubePlugin.YouTubeMusicBrowse.OpenPrefix.error | [308:19](../YouTubeMusicBrowse.cs#L308) |
 | method | Emby.YouTubePlugin.YouTubeMusicBrowse.MarkWanted | [315:9](../YouTubeMusicBrowse.cs#L315) |
 | parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.MarkWanted.ids | [315:40](../YouTubeMusicBrowse.cs#L315) |
@@ -9666,12 +9770,12 @@ Plugin Compile source (SDK default); 28124 bytes; 539 lines.
 | iteration-variable | Emby.YouTubePlugin.YouTubeMusicBrowse.MarkWanted.id | [322:17](../YouTubeMusicBrowse.cs#L322) |
 | pattern-variable | Emby.YouTubePlugin.YouTubeMusicBrowse.MarkWanted.id.mark | [324:57](../YouTubeMusicBrowse.cs#L324) |
 | iteration-variable | Emby.YouTubePlugin.YouTubeMusicBrowse.MarkWanted.old | [337:21](../YouTubeMusicBrowse.cs#L337) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.MarkWanted.old.anonymous@18451 | [337:56](../YouTubeMusicBrowse.cs#L337) |
-| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.MarkWanted.old.anonymous@18451.pair | [337:56](../YouTubeMusicBrowse.cs#L337) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.MarkWanted.old.anonymous@18485 | [337:90](../YouTubeMusicBrowse.cs#L337) |
-| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.MarkWanted.old.anonymous@18485.pair | [337:90](../YouTubeMusicBrowse.cs#L337) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.MarkWanted.old.anonymous@18582 | [338:73](../YouTubeMusicBrowse.cs#L338) |
-| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.MarkWanted.old.anonymous@18582.pair | [338:73](../YouTubeMusicBrowse.cs#L338) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.MarkWanted.old.anonymous@18438 | [337:56](../YouTubeMusicBrowse.cs#L337) |
+| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.MarkWanted.old.anonymous@18438.pair | [337:56](../YouTubeMusicBrowse.cs#L337) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.MarkWanted.old.anonymous@18472 | [337:90](../YouTubeMusicBrowse.cs#L337) |
+| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.MarkWanted.old.anonymous@18472.pair | [337:90](../YouTubeMusicBrowse.cs#L337) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.MarkWanted.old.anonymous@18569 | [338:73](../YouTubeMusicBrowse.cs#L338) |
+| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.MarkWanted.old.anonymous@18569.pair | [338:73](../YouTubeMusicBrowse.cs#L338) |
 | method | Emby.YouTubePlugin.YouTubeMusicBrowse.SectionOpened | [345:9](../YouTubeMusicBrowse.cs#L345) |
 | parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.SectionOpened.section | [345:43](../YouTubeMusicBrowse.cs#L345) |
 | parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.SectionOpened.externalId | [345:59](../YouTubeMusicBrowse.cs#L345) |
@@ -9684,42 +9788,42 @@ Plugin Compile source (SDK default); 28124 bytes; 539 lines.
 | parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.FillAsync.folder | [366:46](../YouTubeMusicBrowse.cs#L366) |
 | parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.FillAsync.id | [366:63](../YouTubeMusicBrowse.cs#L366) |
 | local-variable | Emby.YouTubePlugin.YouTubeMusicBrowse.FillAsync.gate | [368:17](../YouTubeMusicBrowse.cs#L368) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.FillAsync.gate.anonymous@19710 | [368:64](../YouTubeMusicBrowse.cs#L368) |
-| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.FillAsync.gate.anonymous@19710._ | [368:64](../YouTubeMusicBrowse.cs#L368) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.FillAsync.anonymous@19838 | [370:40](../YouTubeMusicBrowse.cs#L370) |
-| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.FillAsync.anonymous@19838._ | [370:41](../YouTubeMusicBrowse.cs#L370) |
-| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.FillAsync.anonymous@19838.running | [370:44](../YouTubeMusicBrowse.cs#L370) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.FillAsync.gate.anonymous@19697 | [368:64](../YouTubeMusicBrowse.cs#L368) |
+| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.FillAsync.gate.anonymous@19697._ | [368:64](../YouTubeMusicBrowse.cs#L368) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.FillAsync.anonymous@19825 | [370:40](../YouTubeMusicBrowse.cs#L370) |
+| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.FillAsync.anonymous@19825._ | [370:41](../YouTubeMusicBrowse.cs#L370) |
+| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.FillAsync.anonymous@19825.running | [370:44](../YouTubeMusicBrowse.cs#L370) |
 | local-variable | Emby.YouTubePlugin.YouTubeMusicBrowse.FillAsync.started | [374:21](../YouTubeMusicBrowse.cs#L374) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.FillAsync.anonymous@20482 | [380:71](../YouTubeMusicBrowse.cs#L380) |
-| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.FillAsync.anonymous@20482._ | [380:71](../YouTubeMusicBrowse.cs#L380) |
-| catch-variable | Emby.YouTubePlugin.YouTubeMusicBrowse.FillAsync.anonymous@20482.error | [383:27](../YouTubeMusicBrowse.cs#L383) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.FillAsync.anonymous@20469 | [380:71](../YouTubeMusicBrowse.cs#L380) |
+| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.FillAsync.anonymous@20469._ | [380:71](../YouTubeMusicBrowse.cs#L380) |
+| catch-variable | Emby.YouTubePlugin.YouTubeMusicBrowse.FillAsync.anonymous@20469.error | [383:27](../YouTubeMusicBrowse.cs#L383) |
 | catch-variable | Emby.YouTubePlugin.YouTubeMusicBrowse.FillAsync.error | [387:19](../YouTubeMusicBrowse.cs#L387) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.FillAsync.anonymous@21246 | [394:44](../YouTubeMusicBrowse.cs#L394) |
-| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.FillAsync.anonymous@21246._ | [394:45](../YouTubeMusicBrowse.cs#L394) |
-| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.FillAsync.anonymous@21246.running | [394:48](../YouTubeMusicBrowse.cs#L394) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.FillAsync.anonymous@21233 | [394:44](../YouTubeMusicBrowse.cs#L394) |
+| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.FillAsync.anonymous@21233._ | [394:45](../YouTubeMusicBrowse.cs#L394) |
+| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.FillAsync.anonymous@21233.running | [394:48](../YouTubeMusicBrowse.cs#L394) |
 | method | Emby.YouTubePlugin.YouTubeMusicBrowse.RemoveDuplicates | [401:9](../YouTubeMusicBrowse.cs#L401) |
 | parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.RemoveDuplicates.folder | [401:46](../YouTubeMusicBrowse.cs#L401) |
 | local-variable | Emby.YouTubePlugin.YouTubeMusicBrowse.RemoveDuplicates.library | [403:17](../YouTubeMusicBrowse.cs#L403) |
 | local-variable | Emby.YouTubePlugin.YouTubeMusicBrowse.RemoveDuplicates.extra | [405:17](../YouTubeMusicBrowse.cs#L405) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.RemoveDuplicates.extra.anonymous@21833 | [406:24](../YouTubeMusicBrowse.cs#L406) |
-| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.RemoveDuplicates.extra.anonymous@21833.item | [406:24](../YouTubeMusicBrowse.cs#L406) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.RemoveDuplicates.extra.anonymous@21906 | [407:26](../YouTubeMusicBrowse.cs#L407) |
-| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.RemoveDuplicates.extra.anonymous@21906.item | [407:26](../YouTubeMusicBrowse.cs#L407) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.RemoveDuplicates.extra.anonymous@21983 | [408:29](../YouTubeMusicBrowse.cs#L408) |
-| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.RemoveDuplicates.extra.anonymous@21983.group | [408:29](../YouTubeMusicBrowse.cs#L408) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.RemoveDuplicates.extra.anonymous@21983.anonymous@22006 | [408:52](../YouTubeMusicBrowse.cs#L408) |
-| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.RemoveDuplicates.extra.anonymous@21983.anonymous@22006.item | [408:52](../YouTubeMusicBrowse.cs#L408) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.RemoveDuplicates.extra.anonymous@21820 | [406:24](../YouTubeMusicBrowse.cs#L406) |
+| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.RemoveDuplicates.extra.anonymous@21820.item | [406:24](../YouTubeMusicBrowse.cs#L406) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.RemoveDuplicates.extra.anonymous@21893 | [407:26](../YouTubeMusicBrowse.cs#L407) |
+| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.RemoveDuplicates.extra.anonymous@21893.item | [407:26](../YouTubeMusicBrowse.cs#L407) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.RemoveDuplicates.extra.anonymous@21970 | [408:29](../YouTubeMusicBrowse.cs#L408) |
+| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.RemoveDuplicates.extra.anonymous@21970.group | [408:29](../YouTubeMusicBrowse.cs#L408) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.RemoveDuplicates.extra.anonymous@21970.anonymous@21993 | [408:52](../YouTubeMusicBrowse.cs#L408) |
+| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.RemoveDuplicates.extra.anonymous@21970.anonymous@21993.item | [408:52](../YouTubeMusicBrowse.cs#L408) |
 | iteration-variable | Emby.YouTubePlugin.YouTubeMusicBrowse.RemoveDuplicates.item | [410:13](../YouTubeMusicBrowse.cs#L410) |
 | method | Emby.YouTubePlugin.YouTubeMusicBrowse.StartWorker | [416:9](../YouTubeMusicBrowse.cs#L416) |
 | method | Emby.YouTubePlugin.YouTubeMusicBrowse.RunAsync | [424:9](../YouTubeMusicBrowse.cs#L424) |
 | local-variable | Emby.YouTubePlugin.YouTubeMusicBrowse.RunAsync.library | [429:21](../YouTubeMusicBrowse.cs#L429) |
 | pattern-variable | Emby.YouTubePlugin.YouTubeMusicBrowse.RunAsync.section | [430:68](../YouTubeMusicBrowse.cs#L430) |
 | local-variable | Emby.YouTubePlugin.YouTubeMusicBrowse.RunAsync.folders | [434:25](../YouTubeMusicBrowse.cs#L434) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.RunAsync.folders.anonymous@23573 | [440:32](../YouTubeMusicBrowse.cs#L440) |
-| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.RunAsync.folders.anonymous@23573.item | [440:32](../YouTubeMusicBrowse.cs#L440) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.RunAsync.folders.anonymous@23560 | [440:32](../YouTubeMusicBrowse.cs#L440) |
+| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.RunAsync.folders.anonymous@23560.item | [440:32](../YouTubeMusicBrowse.cs#L440) |
 | local-variable | Emby.YouTubePlugin.YouTubeMusicBrowse.RunAsync.ids | [443:25](../YouTubeMusicBrowse.cs#L443) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.RunAsync.ids.anonymous@23787 | [443:46](../YouTubeMusicBrowse.cs#L443) |
-| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.RunAsync.ids.anonymous@23787.folder | [443:46](../YouTubeMusicBrowse.cs#L443) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.RunAsync.ids.anonymous@23774 | [443:46](../YouTubeMusicBrowse.cs#L443) |
+| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.RunAsync.ids.anonymous@23774.folder | [443:46](../YouTubeMusicBrowse.cs#L443) |
 | iteration-variable | Emby.YouTubePlugin.YouTubeMusicBrowse.RunAsync.folder | [445:21](../YouTubeMusicBrowse.cs#L445) |
 | catch-variable | Emby.YouTubePlugin.YouTubeMusicBrowse.RunAsync.error | [450:19](../YouTubeMusicBrowse.cs#L450) |
 | method | Emby.YouTubePlugin.YouTubeMusicBrowse.StatePath | [461:9](../YouTubeMusicBrowse.cs#L461) |
@@ -9734,10 +9838,10 @@ Plugin Compile source (SDK default); 28124 bytes; 539 lines.
 | method | Emby.YouTubePlugin.YouTubeMusicBrowse.Save | [507:9](../YouTubeMusicBrowse.cs#L507) |
 | local-variable | Emby.YouTubePlugin.YouTubeMusicBrowse.Save.json | [509:20](../YouTubeMusicBrowse.cs#L509) |
 | iteration-variable | Emby.YouTubePlugin.YouTubeMusicBrowse.Save.expired | [513:17](../YouTubeMusicBrowse.cs#L513) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.Save.expired.anonymous@27043 | [513:55](../YouTubeMusicBrowse.cs#L513) |
-| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.Save.expired.anonymous@27043.pair | [513:55](../YouTubeMusicBrowse.cs#L513) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.Save.expired.anonymous@27095 | [513:107](../YouTubeMusicBrowse.cs#L513) |
-| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.Save.expired.anonymous@27095.pair | [513:107](../YouTubeMusicBrowse.cs#L513) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.Save.expired.anonymous@27030 | [513:55](../YouTubeMusicBrowse.cs#L513) |
+| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.Save.expired.anonymous@27030.pair | [513:55](../YouTubeMusicBrowse.cs#L513) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeMusicBrowse.Save.expired.anonymous@27082 | [513:107](../YouTubeMusicBrowse.cs#L513) |
+| parameter | Emby.YouTubePlugin.YouTubeMusicBrowse.Save.expired.anonymous@27082.pair | [513:107](../YouTubeMusicBrowse.cs#L513) |
 | local-variable | Emby.YouTubePlugin.YouTubeMusicBrowse.Save.temp | [518:21](../YouTubeMusicBrowse.cs#L518) |
 | local-variable | Emby.YouTubePlugin.YouTubeMusicBrowse.Save.path | [521:21](../YouTubeMusicBrowse.cs#L521) |
 | catch-variable | Emby.YouTubePlugin.YouTubeMusicBrowse.Save.error | [528:19](../YouTubeMusicBrowse.cs#L528) |
@@ -10119,10 +10223,10 @@ Plugin Compile source (SDK default); 11329 bytes; 209 lines.
 <a id="file-d3f3b55a76e60278"></a>
 ## [YouTubePersonalProfiles.cs](../YouTubePersonalProfiles.cs)
 
-Plugin Compile source (SDK default); 27140 bytes; 550 lines.
+Plugin Compile source (SDK default); 28721 bytes; 582 lines.
 
 <details>
-<summary>All 248 declarations / anchors</summary>
+<summary>All 262 declarations / anchors</summary>
 
 | Kind | Owner / name | Source |
 |---|---|---|
@@ -10180,200 +10284,214 @@ Plugin Compile source (SDK default); 27140 bytes; 550 lines.
 | accessor | Emby.YouTubePlugin.YouTubePersonalProfiles.Document.Profiles.set | [60:43](../YouTubePersonalProfiles.cs#L60) |
 | method | Emby.YouTubePlugin.YouTubePersonalProfiles.Initialize | [63:5](../YouTubePersonalProfiles.cs#L63) |
 | parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.Initialize.dataPath | [63:37](../YouTubePersonalProfiles.cs#L63) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Initialize.directory | [67:17](../YouTubePersonalProfiles.cs#L67) |
-| constructor | Emby.YouTubePlugin.YouTubePersonalProfiles.YouTubePersonalProfiles | [79:5](../YouTubePersonalProfiles.cs#L79) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.YouTubePersonalProfiles.directory | [79:38](../YouTubePersonalProfiles.cs#L79) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.YouTubePersonalProfiles.havePendingWrite | [87:17](../YouTubePersonalProfiles.cs#L87) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.YouTubePersonalProfiles.haveData | [88:17](../YouTubePersonalProfiles.cs#L88) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.YouTubePersonalProfiles.key | [98:21](../YouTubePersonalProfiles.cs#L98) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.Get | [106:5](../YouTubePersonalProfiles.cs#L106) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.Get.userId | [106:27](../YouTubePersonalProfiles.cs#L106) |
-| pattern-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Get.profile | [112:58](../YouTubePersonalProfiles.cs#L112) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.List | [117:5](../YouTubePersonalProfiles.cs#L117) |
-| anonymous-function | Emby.YouTubePlugin.YouTubePersonalProfiles.List.anonymous@4760 | [122:44](../YouTubePersonalProfiles.cs#L122) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.List.anonymous@4760.value | [122:44](../YouTubePersonalProfiles.cs#L122) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.Update | [126:5](../YouTubePersonalProfiles.cs#L126) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.Update.userId | [126:30](../YouTubePersonalProfiles.cs#L126) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.Update.expectedRevision | [126:43](../YouTubePersonalProfiles.cs#L126) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.Update.channels | [126:66](../YouTubePersonalProfiles.cs#L126) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.Update.apiKey | [127:9](../YouTubePersonalProfiles.cs#L127) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.Update.clearApiKey | [127:25](../YouTubePersonalProfiles.cs#L127) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.Update.enablePersonalApiKeys | [127:43](../YouTubePersonalProfiles.cs#L127) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.Update.enablePersonalSubscriptions | [127:71](../YouTubePersonalProfiles.cs#L127) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Update.result | [140:18](../YouTubePersonalProfiles.cs#L140) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Update.changed | [141:13](../YouTubePersonalProfiles.cs#L141) |
-| pattern-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Update.old | [145:51](../YouTubePersonalProfiles.cs#L145) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Update.updated | [151:17](../YouTubePersonalProfiles.cs#L151) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Update.next | [158:17](../YouTubePersonalProfiles.cs#L158) |
-| iteration-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Update.handler | [175:13](../YouTubePersonalProfiles.cs#L175) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.SetGoogleAccount | [182:5](../YouTubePersonalProfiles.cs#L182) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.SetGoogleAccount.userId | [182:40](../YouTubePersonalProfiles.cs#L182) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.SetGoogleAccount.refreshToken | [182:53](../YouTubePersonalProfiles.cs#L182) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.SetGoogleAccount.accountName | [182:75](../YouTubePersonalProfiles.cs#L182) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.SetGoogleAccount.channelId | [182:96](../YouTubePersonalProfiles.cs#L182) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.SetGoogleAccount.result | [187:18](../YouTubePersonalProfiles.cs#L187) |
-| pattern-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.SetGoogleAccount.old | [191:51](../YouTubePersonalProfiles.cs#L191) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.SetGoogleAccount.updated | [195:17](../YouTubePersonalProfiles.cs#L195) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.SetGoogleAccount.next | [203:17](../YouTubePersonalProfiles.cs#L203) |
-| iteration-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.SetGoogleAccount.handler | [209:9](../YouTubePersonalProfiles.cs#L209) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidGoogleAccount | [214:5](../YouTubePersonalProfiles.cs#L214) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidGoogleAccount.token | [214:44](../YouTubePersonalProfiles.cs#L214) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidGoogleAccount.name | [214:58](../YouTubePersonalProfiles.cs#L214) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidGoogleAccount.channelId | [214:72](../YouTubePersonalProfiles.cs#L214) |
-| anonymous-function | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidGoogleAccount.anonymous@9398 | [215:55](../YouTubePersonalProfiles.cs#L215) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidGoogleAccount.anonymous@9398.c | [215:55](../YouTubePersonalProfiles.cs#L215) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidateChannels | [219:5](../YouTubePersonalProfiles.cs#L219) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidateChannels.channels | [219:43](../YouTubePersonalProfiles.cs#L219) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidateChannels.ids | [222:13](../YouTubePersonalProfiles.cs#L222) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidateChannels.handles | [223:13](../YouTubePersonalProfiles.cs#L223) |
-| iteration-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidateChannels.channel | [224:9](../YouTubePersonalProfiles.cs#L224) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidKey | [232:5](../YouTubePersonalProfiles.cs#L232) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidKey.key | [232:34](../YouTubePersonalProfiles.cs#L232) |
-| anonymous-function | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidKey.anonymous@10268 | [233:20](../YouTubePersonalProfiles.cs#L233) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidKey.anonymous@10268.value | [233:20](../YouTubePersonalProfiles.cs#L233) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.RequireUser | [234:5](../YouTubePersonalProfiles.cs#L234) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.RequireUser.userId | [234:37](../YouTubePersonalProfiles.cs#L234) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.StorageError | [238:5](../YouTubePersonalProfiles.cs#L238) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidateLayout | [240:5](../YouTubePersonalProfiles.cs#L240) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidateLayout.count | [242:13](../YouTubePersonalProfiles.cs#L242) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidateLayout.pendingWrite | [243:13](../YouTubePersonalProfiles.cs#L243) |
-| iteration-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidateLayout.path | [244:9](../YouTubePersonalProfiles.cs#L244) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidateLayout.path.name | [247:17](../YouTubePersonalProfiles.cs#L247) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidateFiles | [260:5](../YouTubePersonalProfiles.cs#L260) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidateFiles.diskKey | [264:13](../YouTubePersonalProfiles.cs#L264) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.Load | [274:5](../YouTubePersonalProfiles.cs#L274) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Load.encrypted | [276:13](../YouTubePersonalProfiles.cs#L276) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Load.plain | [279:13](../YouTubePersonalProfiles.cs#L279) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Load.aes | [282:23](../YouTubePersonalProfiles.cs#L282) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Load.document | [285:17](../YouTubePersonalProfiles.cs#L285) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Load.result | [288:17](../YouTubePersonalProfiles.cs#L288) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Load.scopes | [289:17](../YouTubePersonalProfiles.cs#L289) |
-| iteration-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Load.profile | [290:13](../YouTubePersonalProfiles.cs#L290) |
-| pattern-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Load.profile.scope | [293:74](../YouTubePersonalProfiles.cs#L293) |
-| catch-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Load.error | [303:15](../YouTubePersonalProfiles.cs#L303) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.Persist | [308:5](../YouTubePersonalProfiles.cs#L308) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.Persist.profiles | [308:26](../YouTubePersonalProfiles.cs#L308) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Persist.plain | [310:13](../YouTubePersonalProfiles.cs#L310) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Persist.encrypted | [314:17](../YouTubePersonalProfiles.cs#L314) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Persist.aes | [317:23](../YouTubePersonalProfiles.cs#L317) |
-| type | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles | [328:5](../YouTubePersonalProfiles.cs#L328) |
-| property | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Windows | [330:9](../YouTubePersonalProfiles.cs#L330) |
-| property | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Mac | [331:9](../YouTubePersonalProfiles.cs#L331) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Exists | [332:9](../YouTubePersonalProfiles.cs#L332) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Exists.path | [332:37](../YouTubePersonalProfiles.cs#L332) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Exists.info | [334:17](../YouTubePersonalProfiles.cs#L334) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.NoLinkedAncestors | [340:9](../YouTubePersonalProfiles.cs#L340) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.NoLinkedAncestors.path | [340:47](../YouTubePersonalProfiles.cs#L340) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.NoLinkedAncestors.directory | [342:22](../YouTubePersonalProfiles.cs#L342) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.EnsureDirectory | [347:9](../YouTubePersonalProfiles.cs#L347) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.EnsureDirectory.path | [347:46](../YouTubePersonalProfiles.cs#L347) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateDirectory | [363:9](../YouTubePersonalProfiles.cs#L363) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateDirectory.path | [363:48](../YouTubePersonalProfiles.cs#L363) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateDirectory.security | [369:21](../YouTubePersonalProfiles.cs#L369) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateDirectory.handle | [375:27](../YouTubePersonalProfiles.cs#L375) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateFile | [380:9](../YouTubePersonalProfiles.cs#L380) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateFile.path | [380:43](../YouTubePersonalProfiles.cs#L380) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateFile.stream | [382:23](../YouTubePersonalProfiles.cs#L382) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Read | [385:9](../YouTubePersonalProfiles.cs#L385) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Read.path | [385:37](../YouTubePersonalProfiles.cs#L385) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Read.maximum | [385:50](../YouTubePersonalProfiles.cs#L385) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Read.stream | [387:23](../YouTubePersonalProfiles.cs#L387) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Read.bytes | [389:17](../YouTubePersonalProfiles.cs#L389) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Read.offset | [390:17](../YouTubePersonalProfiles.cs#L390) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Read.count | [393:21](../YouTubePersonalProfiles.cs#L393) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.WriteNew | [401:9](../YouTubePersonalProfiles.cs#L401) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.WriteNew.path | [401:39](../YouTubePersonalProfiles.cs#L401) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.WriteNew.bytes | [401:52](../YouTubePersonalProfiles.cs#L401) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.WriteNew.stream | [403:23](../YouTubePersonalProfiles.cs#L403) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Replace | [408:9](../YouTubePersonalProfiles.cs#L408) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Replace.path | [408:38](../YouTubePersonalProfiles.cs#L408) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Replace.bytes | [408:51](../YouTubePersonalProfiles.cs#L408) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Replace.directory | [410:17](../YouTubePersonalProfiles.cs#L410) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Replace.temporary | [413:17](../YouTubePersonalProfiles.cs#L413) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Replace.handle | [423:31](../YouTubePersonalProfiles.cs#L423) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Open | [434:9](../YouTubePersonalProfiles.cs#L434) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Open.path | [434:40](../YouTubePersonalProfiles.cs#L434) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Open.create | [434:53](../YouTubePersonalProfiles.cs#L434) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Open.handle | [438:28](../YouTubePersonalProfiles.cs#L438) |
-| pattern-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Open.info | [444:65](../YouTubePersonalProfiles.cs#L444) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.OpenUnix | [455:9](../YouTubePersonalProfiles.cs#L455) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.OpenUnix.path | [455:48](../YouTubePersonalProfiles.cs#L455) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.OpenUnix.directory | [455:61](../YouTubePersonalProfiles.cs#L455) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.OpenUnix.create | [455:77](../YouTubePersonalProfiles.cs#L455) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.OpenUnix.flags | [458:17](../YouTubePersonalProfiles.cs#L458) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.OpenUnix.fd | [462:17](../YouTubePersonalProfiles.cs#L462) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.OpenUnix.handle | [464:17](../YouTubePersonalProfiles.cs#L464) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateUnix | [469:9](../YouTubePersonalProfiles.cs#L469) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateUnix.handle | [469:42](../YouTubePersonalProfiles.cs#L469) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateUnix.directory | [469:65](../YouTubePersonalProfiles.cs#L469) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateUnix.stat | [471:17](../YouTubePersonalProfiles.cs#L471) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateUnix.fd | [474:21](../YouTubePersonalProfiles.cs#L474) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateUnix.status | [477:21](../YouTubePersonalProfiles.cs#L477) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateUnix.mode | [480:22](../YouTubePersonalProfiles.cs#L480) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateUnix.owner | [480:28](../YouTubePersonalProfiles.cs#L480) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateUnix.links | [480:41](../YouTubePersonalProfiles.cs#L480) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateWindowsDirectory | [503:9](../YouTubePersonalProfiles.cs#L503) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateWindowsDirectory.path | [503:52](../YouTubePersonalProfiles.cs#L503) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateWindowsDirectory.sid | [505:17](../YouTubePersonalProfiles.cs#L505) |
-| pattern-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateWindowsDirectory.descriptor | [506:116](../YouTubePersonalProfiles.cs#L506) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateWindowsDirectory.attributes | [510:21](../YouTubePersonalProfiles.cs#L510) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateWindowsAccess | [516:9](../YouTubePersonalProfiles.cs#L516) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateWindowsAccess.security | [516:51](../YouTubePersonalProfiles.cs#L516) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateWindowsAccess.current | [518:17](../YouTubePersonalProfiles.cs#L518) |
-| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateWindowsAccess.owner | [519:17](../YouTubePersonalProfiles.cs#L519) |
-| iteration-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateWindowsAccess.rule | [524:13](../YouTubePersonalProfiles.cs#L524) |
-| type | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.SecurityAttributes | [529:9](../YouTubePersonalProfiles.cs#L529) |
-| field | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.SecurityAttributes.Length | [529:96](../YouTubePersonalProfiles.cs#L529) |
-| field | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.SecurityAttributes.Descriptor | [529:120](../YouTubePersonalProfiles.cs#L529) |
-| field | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.SecurityAttributes.Inherit | [529:145](../YouTubePersonalProfiles.cs#L529) |
-| type | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.FileInformation | [530:9](../YouTubePersonalProfiles.cs#L530) |
-| field | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.FileInformation.FileAttributes | [532:27](../YouTubePersonalProfiles.cs#L532) |
-| field | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.FileInformation.Creation | [532:101](../YouTubePersonalProfiles.cs#L532) |
-| field | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.FileInformation.Access | [532:111](../YouTubePersonalProfiles.cs#L532) |
-| field | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.FileInformation.Write | [532:119](../YouTubePersonalProfiles.cs#L532) |
-| field | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.FileInformation.Volume | [533:27](../YouTubePersonalProfiles.cs#L533) |
-| field | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.FileInformation.SizeHigh | [533:35](../YouTubePersonalProfiles.cs#L533) |
-| field | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.FileInformation.SizeLow | [533:45](../YouTubePersonalProfiles.cs#L533) |
-| field | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.FileInformation.NumberOfLinks | [533:54](../YouTubePersonalProfiles.cs#L533) |
-| field | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.FileInformation.IndexHigh | [533:69](../YouTubePersonalProfiles.cs#L533) |
-| field | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.FileInformation.IndexLow | [533:80](../YouTubePersonalProfiles.cs#L533) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Mkdir | [535:9](../YouTubePersonalProfiles.cs#L535) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Mkdir.path | [535:104](../YouTubePersonalProfiles.cs#L535) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Mkdir.mode | [535:117](../YouTubePersonalProfiles.cs#L535) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.UnixOpen | [536:9](../YouTubePersonalProfiles.cs#L536) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.UnixOpen.path | [536:106](../YouTubePersonalProfiles.cs#L536) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.UnixOpen.flags | [536:119](../YouTubePersonalProfiles.cs#L536) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.UnixOpen.mode | [536:130](../YouTubePersonalProfiles.cs#L536) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Fstat | [537:9](../YouTubePersonalProfiles.cs#L537) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Fstat.fd | [537:104](../YouTubePersonalProfiles.cs#L537) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Fstat.stat | [537:112](../YouTubePersonalProfiles.cs#L537) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.FstatDarwin64 | [538:9](../YouTubePersonalProfiles.cs#L538) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.FstatDarwin64.fd | [538:120](../YouTubePersonalProfiles.cs#L538) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.FstatDarwin64.stat | [538:128](../YouTubePersonalProfiles.cs#L538) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.GetEuid | [539:9](../YouTubePersonalProfiles.cs#L539) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Fsync | [540:9](../YouTubePersonalProfiles.cs#L540) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Fsync.fd | [540:104](../YouTubePersonalProfiles.cs#L540) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateFile | [541:9](../YouTubePersonalProfiles.cs#L541) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateFile.path | [542:57](../YouTubePersonalProfiles.cs#L542) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateFile.access | [542:70](../YouTubePersonalProfiles.cs#L542) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateFile.share | [542:83](../YouTubePersonalProfiles.cs#L542) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateFile.attributes | [542:95](../YouTubePersonalProfiles.cs#L542) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateFile.creation | [542:114](../YouTubePersonalProfiles.cs#L542) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateFile.flags | [542:129](../YouTubePersonalProfiles.cs#L542) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateFile.template | [542:141](../YouTubePersonalProfiles.cs#L542) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.GetFileInformationByHandle | [543:9](../YouTubePersonalProfiles.cs#L543) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.GetFileInformationByHandle.handle | [543:112](../YouTubePersonalProfiles.cs#L543) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.GetFileInformationByHandle.information | [543:135](../YouTubePersonalProfiles.cs#L543) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateDirectory | [544:9](../YouTubePersonalProfiles.cs#L544) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateDirectory.path | [545:52](../YouTubePersonalProfiles.cs#L545) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateDirectory.attributes | [545:65](../YouTubePersonalProfiles.cs#L545) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ConvertSecurityDescriptor | [546:9](../YouTubePersonalProfiles.cs#L546) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ConvertSecurityDescriptor.descriptor | [547:62](../YouTubePersonalProfiles.cs#L547) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ConvertSecurityDescriptor.revision | [547:81](../YouTubePersonalProfiles.cs#L547) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ConvertSecurityDescriptor.result | [547:96](../YouTubePersonalProfiles.cs#L547) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ConvertSecurityDescriptor.size | [547:115](../YouTubePersonalProfiles.cs#L547) |
-| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.LocalFree | [548:9](../YouTubePersonalProfiles.cs#L548) |
-| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.LocalFree.memory | [548:76](../YouTubePersonalProfiles.cs#L548) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Initialize.directory | [71:17](../YouTubePersonalProfiles.cs#L71) |
+| property | Emby.YouTubePlugin.YouTubePersonalProfiles.InitializationError | [82:5](../YouTubePersonalProfiles.cs#L82) |
+| accessor | Emby.YouTubePlugin.YouTubePersonalProfiles.InitializationError.get | [82:54](../YouTubePersonalProfiles.cs#L82) |
+| accessor | Emby.YouTubePlugin.YouTubePersonalProfiles.InitializationError.set | [82:59](../YouTubePersonalProfiles.cs#L82) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.TryInitialize | [84:5](../YouTubePersonalProfiles.cs#L84) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.TryInitialize.dataPath | [84:40](../YouTubePersonalProfiles.cs#L84) |
+| catch-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.TryInitialize.error | [87:15](../YouTubePersonalProfiles.cs#L87) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.ResolveLinks | [93:5](../YouTubePersonalProfiles.cs#L93) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.ResolveLinks.path | [93:41](../YouTubePersonalProfiles.cs#L93) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.ResolveLinks.root | [95:13](../YouTubePersonalProfiles.cs#L95) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.ResolveLinks.current | [96:13](../YouTubePersonalProfiles.cs#L96) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.ResolveLinks.parts | [97:13](../YouTubePersonalProfiles.cs#L97) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.ResolveLinks.i | [98:18](../YouTubePersonalProfiles.cs#L98) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.ResolveLinks.info | [101:17](../YouTubePersonalProfiles.cs#L101) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.ResolveLinks.target | [103:17](../YouTubePersonalProfiles.cs#L103) |
+| constructor | Emby.YouTubePlugin.YouTubePersonalProfiles.YouTubePersonalProfiles | [111:5](../YouTubePersonalProfiles.cs#L111) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.YouTubePersonalProfiles.directory | [111:38](../YouTubePersonalProfiles.cs#L111) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.YouTubePersonalProfiles.havePendingWrite | [119:17](../YouTubePersonalProfiles.cs#L119) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.YouTubePersonalProfiles.haveData | [120:17](../YouTubePersonalProfiles.cs#L120) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.YouTubePersonalProfiles.key | [130:21](../YouTubePersonalProfiles.cs#L130) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.Get | [138:5](../YouTubePersonalProfiles.cs#L138) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.Get.userId | [138:27](../YouTubePersonalProfiles.cs#L138) |
+| pattern-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Get.profile | [144:58](../YouTubePersonalProfiles.cs#L144) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.List | [149:5](../YouTubePersonalProfiles.cs#L149) |
+| anonymous-function | Emby.YouTubePlugin.YouTubePersonalProfiles.List.anonymous@6341 | [154:44](../YouTubePersonalProfiles.cs#L154) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.List.anonymous@6341.value | [154:44](../YouTubePersonalProfiles.cs#L154) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.Update | [158:5](../YouTubePersonalProfiles.cs#L158) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.Update.userId | [158:30](../YouTubePersonalProfiles.cs#L158) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.Update.expectedRevision | [158:43](../YouTubePersonalProfiles.cs#L158) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.Update.channels | [158:66](../YouTubePersonalProfiles.cs#L158) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.Update.apiKey | [159:9](../YouTubePersonalProfiles.cs#L159) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.Update.clearApiKey | [159:25](../YouTubePersonalProfiles.cs#L159) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.Update.enablePersonalApiKeys | [159:43](../YouTubePersonalProfiles.cs#L159) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.Update.enablePersonalSubscriptions | [159:71](../YouTubePersonalProfiles.cs#L159) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Update.result | [172:18](../YouTubePersonalProfiles.cs#L172) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Update.changed | [173:13](../YouTubePersonalProfiles.cs#L173) |
+| pattern-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Update.old | [177:51](../YouTubePersonalProfiles.cs#L177) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Update.updated | [183:17](../YouTubePersonalProfiles.cs#L183) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Update.next | [190:17](../YouTubePersonalProfiles.cs#L190) |
+| iteration-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Update.handler | [207:13](../YouTubePersonalProfiles.cs#L207) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.SetGoogleAccount | [214:5](../YouTubePersonalProfiles.cs#L214) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.SetGoogleAccount.userId | [214:40](../YouTubePersonalProfiles.cs#L214) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.SetGoogleAccount.refreshToken | [214:53](../YouTubePersonalProfiles.cs#L214) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.SetGoogleAccount.accountName | [214:75](../YouTubePersonalProfiles.cs#L214) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.SetGoogleAccount.channelId | [214:96](../YouTubePersonalProfiles.cs#L214) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.SetGoogleAccount.result | [219:18](../YouTubePersonalProfiles.cs#L219) |
+| pattern-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.SetGoogleAccount.old | [223:51](../YouTubePersonalProfiles.cs#L223) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.SetGoogleAccount.updated | [227:17](../YouTubePersonalProfiles.cs#L227) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.SetGoogleAccount.next | [235:17](../YouTubePersonalProfiles.cs#L235) |
+| iteration-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.SetGoogleAccount.handler | [241:9](../YouTubePersonalProfiles.cs#L241) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidGoogleAccount | [246:5](../YouTubePersonalProfiles.cs#L246) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidGoogleAccount.token | [246:44](../YouTubePersonalProfiles.cs#L246) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidGoogleAccount.name | [246:58](../YouTubePersonalProfiles.cs#L246) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidGoogleAccount.channelId | [246:72](../YouTubePersonalProfiles.cs#L246) |
+| anonymous-function | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidGoogleAccount.anonymous@10979 | [247:55](../YouTubePersonalProfiles.cs#L247) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidGoogleAccount.anonymous@10979.c | [247:55](../YouTubePersonalProfiles.cs#L247) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidateChannels | [251:5](../YouTubePersonalProfiles.cs#L251) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidateChannels.channels | [251:43](../YouTubePersonalProfiles.cs#L251) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidateChannels.ids | [254:13](../YouTubePersonalProfiles.cs#L254) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidateChannels.handles | [255:13](../YouTubePersonalProfiles.cs#L255) |
+| iteration-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidateChannels.channel | [256:9](../YouTubePersonalProfiles.cs#L256) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidKey | [264:5](../YouTubePersonalProfiles.cs#L264) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidKey.key | [264:34](../YouTubePersonalProfiles.cs#L264) |
+| anonymous-function | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidKey.anonymous@11849 | [265:20](../YouTubePersonalProfiles.cs#L265) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidKey.anonymous@11849.value | [265:20](../YouTubePersonalProfiles.cs#L265) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.RequireUser | [266:5](../YouTubePersonalProfiles.cs#L266) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.RequireUser.userId | [266:37](../YouTubePersonalProfiles.cs#L266) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.StorageError | [270:5](../YouTubePersonalProfiles.cs#L270) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidateLayout | [272:5](../YouTubePersonalProfiles.cs#L272) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidateLayout.count | [274:13](../YouTubePersonalProfiles.cs#L274) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidateLayout.pendingWrite | [275:13](../YouTubePersonalProfiles.cs#L275) |
+| iteration-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidateLayout.path | [276:9](../YouTubePersonalProfiles.cs#L276) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidateLayout.path.name | [279:17](../YouTubePersonalProfiles.cs#L279) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidateFiles | [292:5](../YouTubePersonalProfiles.cs#L292) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.ValidateFiles.diskKey | [296:13](../YouTubePersonalProfiles.cs#L296) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.Load | [306:5](../YouTubePersonalProfiles.cs#L306) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Load.encrypted | [308:13](../YouTubePersonalProfiles.cs#L308) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Load.plain | [311:13](../YouTubePersonalProfiles.cs#L311) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Load.aes | [314:23](../YouTubePersonalProfiles.cs#L314) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Load.document | [317:17](../YouTubePersonalProfiles.cs#L317) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Load.result | [320:17](../YouTubePersonalProfiles.cs#L320) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Load.scopes | [321:17](../YouTubePersonalProfiles.cs#L321) |
+| iteration-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Load.profile | [322:13](../YouTubePersonalProfiles.cs#L322) |
+| pattern-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Load.profile.scope | [325:74](../YouTubePersonalProfiles.cs#L325) |
+| catch-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Load.error | [335:15](../YouTubePersonalProfiles.cs#L335) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.Persist | [340:5](../YouTubePersonalProfiles.cs#L340) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.Persist.profiles | [340:26](../YouTubePersonalProfiles.cs#L340) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Persist.plain | [342:13](../YouTubePersonalProfiles.cs#L342) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Persist.encrypted | [346:17](../YouTubePersonalProfiles.cs#L346) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.Persist.aes | [349:23](../YouTubePersonalProfiles.cs#L349) |
+| type | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles | [360:5](../YouTubePersonalProfiles.cs#L360) |
+| property | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Windows | [362:9](../YouTubePersonalProfiles.cs#L362) |
+| property | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Mac | [363:9](../YouTubePersonalProfiles.cs#L363) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Exists | [364:9](../YouTubePersonalProfiles.cs#L364) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Exists.path | [364:37](../YouTubePersonalProfiles.cs#L364) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Exists.info | [366:17](../YouTubePersonalProfiles.cs#L366) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.NoLinkedAncestors | [372:9](../YouTubePersonalProfiles.cs#L372) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.NoLinkedAncestors.path | [372:47](../YouTubePersonalProfiles.cs#L372) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.NoLinkedAncestors.directory | [374:22](../YouTubePersonalProfiles.cs#L374) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.EnsureDirectory | [379:9](../YouTubePersonalProfiles.cs#L379) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.EnsureDirectory.path | [379:46](../YouTubePersonalProfiles.cs#L379) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateDirectory | [395:9](../YouTubePersonalProfiles.cs#L395) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateDirectory.path | [395:48](../YouTubePersonalProfiles.cs#L395) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateDirectory.security | [401:21](../YouTubePersonalProfiles.cs#L401) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateDirectory.handle | [407:27](../YouTubePersonalProfiles.cs#L407) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateFile | [412:9](../YouTubePersonalProfiles.cs#L412) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateFile.path | [412:43](../YouTubePersonalProfiles.cs#L412) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateFile.stream | [414:23](../YouTubePersonalProfiles.cs#L414) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Read | [417:9](../YouTubePersonalProfiles.cs#L417) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Read.path | [417:37](../YouTubePersonalProfiles.cs#L417) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Read.maximum | [417:50](../YouTubePersonalProfiles.cs#L417) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Read.stream | [419:23](../YouTubePersonalProfiles.cs#L419) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Read.bytes | [421:17](../YouTubePersonalProfiles.cs#L421) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Read.offset | [422:17](../YouTubePersonalProfiles.cs#L422) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Read.count | [425:21](../YouTubePersonalProfiles.cs#L425) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.WriteNew | [433:9](../YouTubePersonalProfiles.cs#L433) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.WriteNew.path | [433:39](../YouTubePersonalProfiles.cs#L433) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.WriteNew.bytes | [433:52](../YouTubePersonalProfiles.cs#L433) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.WriteNew.stream | [435:23](../YouTubePersonalProfiles.cs#L435) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Replace | [440:9](../YouTubePersonalProfiles.cs#L440) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Replace.path | [440:38](../YouTubePersonalProfiles.cs#L440) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Replace.bytes | [440:51](../YouTubePersonalProfiles.cs#L440) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Replace.directory | [442:17](../YouTubePersonalProfiles.cs#L442) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Replace.temporary | [445:17](../YouTubePersonalProfiles.cs#L445) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Replace.handle | [455:31](../YouTubePersonalProfiles.cs#L455) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Open | [466:9](../YouTubePersonalProfiles.cs#L466) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Open.path | [466:40](../YouTubePersonalProfiles.cs#L466) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Open.create | [466:53](../YouTubePersonalProfiles.cs#L466) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Open.handle | [470:28](../YouTubePersonalProfiles.cs#L470) |
+| pattern-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Open.info | [476:65](../YouTubePersonalProfiles.cs#L476) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.OpenUnix | [487:9](../YouTubePersonalProfiles.cs#L487) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.OpenUnix.path | [487:48](../YouTubePersonalProfiles.cs#L487) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.OpenUnix.directory | [487:61](../YouTubePersonalProfiles.cs#L487) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.OpenUnix.create | [487:77](../YouTubePersonalProfiles.cs#L487) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.OpenUnix.flags | [490:17](../YouTubePersonalProfiles.cs#L490) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.OpenUnix.fd | [494:17](../YouTubePersonalProfiles.cs#L494) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.OpenUnix.handle | [496:17](../YouTubePersonalProfiles.cs#L496) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateUnix | [501:9](../YouTubePersonalProfiles.cs#L501) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateUnix.handle | [501:42](../YouTubePersonalProfiles.cs#L501) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateUnix.directory | [501:65](../YouTubePersonalProfiles.cs#L501) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateUnix.stat | [503:17](../YouTubePersonalProfiles.cs#L503) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateUnix.fd | [506:21](../YouTubePersonalProfiles.cs#L506) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateUnix.status | [509:21](../YouTubePersonalProfiles.cs#L509) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateUnix.mode | [512:22](../YouTubePersonalProfiles.cs#L512) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateUnix.owner | [512:28](../YouTubePersonalProfiles.cs#L512) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateUnix.links | [512:41](../YouTubePersonalProfiles.cs#L512) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateWindowsDirectory | [535:9](../YouTubePersonalProfiles.cs#L535) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateWindowsDirectory.path | [535:52](../YouTubePersonalProfiles.cs#L535) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateWindowsDirectory.sid | [537:17](../YouTubePersonalProfiles.cs#L537) |
+| pattern-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateWindowsDirectory.descriptor | [538:116](../YouTubePersonalProfiles.cs#L538) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateWindowsDirectory.attributes | [542:21](../YouTubePersonalProfiles.cs#L542) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateWindowsAccess | [548:9](../YouTubePersonalProfiles.cs#L548) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateWindowsAccess.security | [548:51](../YouTubePersonalProfiles.cs#L548) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateWindowsAccess.current | [550:17](../YouTubePersonalProfiles.cs#L550) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateWindowsAccess.owner | [551:17](../YouTubePersonalProfiles.cs#L551) |
+| iteration-variable | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ValidateWindowsAccess.rule | [556:13](../YouTubePersonalProfiles.cs#L556) |
+| type | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.SecurityAttributes | [561:9](../YouTubePersonalProfiles.cs#L561) |
+| field | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.SecurityAttributes.Length | [561:96](../YouTubePersonalProfiles.cs#L561) |
+| field | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.SecurityAttributes.Descriptor | [561:120](../YouTubePersonalProfiles.cs#L561) |
+| field | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.SecurityAttributes.Inherit | [561:145](../YouTubePersonalProfiles.cs#L561) |
+| type | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.FileInformation | [562:9](../YouTubePersonalProfiles.cs#L562) |
+| field | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.FileInformation.FileAttributes | [564:27](../YouTubePersonalProfiles.cs#L564) |
+| field | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.FileInformation.Creation | [564:101](../YouTubePersonalProfiles.cs#L564) |
+| field | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.FileInformation.Access | [564:111](../YouTubePersonalProfiles.cs#L564) |
+| field | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.FileInformation.Write | [564:119](../YouTubePersonalProfiles.cs#L564) |
+| field | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.FileInformation.Volume | [565:27](../YouTubePersonalProfiles.cs#L565) |
+| field | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.FileInformation.SizeHigh | [565:35](../YouTubePersonalProfiles.cs#L565) |
+| field | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.FileInformation.SizeLow | [565:45](../YouTubePersonalProfiles.cs#L565) |
+| field | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.FileInformation.NumberOfLinks | [565:54](../YouTubePersonalProfiles.cs#L565) |
+| field | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.FileInformation.IndexHigh | [565:69](../YouTubePersonalProfiles.cs#L565) |
+| field | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.FileInformation.IndexLow | [565:80](../YouTubePersonalProfiles.cs#L565) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Mkdir | [567:9](../YouTubePersonalProfiles.cs#L567) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Mkdir.path | [567:104](../YouTubePersonalProfiles.cs#L567) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Mkdir.mode | [567:117](../YouTubePersonalProfiles.cs#L567) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.UnixOpen | [568:9](../YouTubePersonalProfiles.cs#L568) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.UnixOpen.path | [568:106](../YouTubePersonalProfiles.cs#L568) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.UnixOpen.flags | [568:119](../YouTubePersonalProfiles.cs#L568) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.UnixOpen.mode | [568:130](../YouTubePersonalProfiles.cs#L568) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Fstat | [569:9](../YouTubePersonalProfiles.cs#L569) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Fstat.fd | [569:104](../YouTubePersonalProfiles.cs#L569) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Fstat.stat | [569:112](../YouTubePersonalProfiles.cs#L569) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.FstatDarwin64 | [570:9](../YouTubePersonalProfiles.cs#L570) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.FstatDarwin64.fd | [570:120](../YouTubePersonalProfiles.cs#L570) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.FstatDarwin64.stat | [570:128](../YouTubePersonalProfiles.cs#L570) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.GetEuid | [571:9](../YouTubePersonalProfiles.cs#L571) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Fsync | [572:9](../YouTubePersonalProfiles.cs#L572) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.Fsync.fd | [572:104](../YouTubePersonalProfiles.cs#L572) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateFile | [573:9](../YouTubePersonalProfiles.cs#L573) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateFile.path | [574:57](../YouTubePersonalProfiles.cs#L574) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateFile.access | [574:70](../YouTubePersonalProfiles.cs#L574) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateFile.share | [574:83](../YouTubePersonalProfiles.cs#L574) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateFile.attributes | [574:95](../YouTubePersonalProfiles.cs#L574) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateFile.creation | [574:114](../YouTubePersonalProfiles.cs#L574) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateFile.flags | [574:129](../YouTubePersonalProfiles.cs#L574) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateFile.template | [574:141](../YouTubePersonalProfiles.cs#L574) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.GetFileInformationByHandle | [575:9](../YouTubePersonalProfiles.cs#L575) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.GetFileInformationByHandle.handle | [575:112](../YouTubePersonalProfiles.cs#L575) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.GetFileInformationByHandle.information | [575:135](../YouTubePersonalProfiles.cs#L575) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateDirectory | [576:9](../YouTubePersonalProfiles.cs#L576) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateDirectory.path | [577:52](../YouTubePersonalProfiles.cs#L577) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.CreateDirectory.attributes | [577:65](../YouTubePersonalProfiles.cs#L577) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ConvertSecurityDescriptor | [578:9](../YouTubePersonalProfiles.cs#L578) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ConvertSecurityDescriptor.descriptor | [579:62](../YouTubePersonalProfiles.cs#L579) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ConvertSecurityDescriptor.revision | [579:81](../YouTubePersonalProfiles.cs#L579) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ConvertSecurityDescriptor.result | [579:96](../YouTubePersonalProfiles.cs#L579) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.ConvertSecurityDescriptor.size | [579:115](../YouTubePersonalProfiles.cs#L579) |
+| method | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.LocalFree | [580:9](../YouTubePersonalProfiles.cs#L580) |
+| parameter | Emby.YouTubePlugin.YouTubePersonalProfiles.PrivateFiles.LocalFree.memory | [580:76](../YouTubePersonalProfiles.cs#L580) |
 
 </details>
 
@@ -10556,10 +10674,10 @@ Plugin Compile source (SDK default); 12576 bytes; 246 lines.
 <a id="file-e29c28a293aed316"></a>
 ## [YouTubePersonalStartup.cs](../YouTubePersonalStartup.cs)
 
-Plugin Compile source (SDK default); 1209 bytes; 30 lines.
+Plugin Compile source (SDK default); 1598 bytes; 37 lines.
 
 <details>
-<summary>All 12 declarations / anchors</summary>
+<summary>All 13 declarations / anchors</summary>
 
 | Kind | Owner / name | Source |
 |---|---|---|
@@ -10574,7 +10692,8 @@ Plugin Compile source (SDK default); 1209 bytes; 30 lines.
 | parameter | Emby.YouTubePlugin.YouTubePersonalStartup.YouTubePersonalStartup.users | [14:83](../YouTubePersonalStartup.cs#L14) |
 | parameter | Emby.YouTubePlugin.YouTubePersonalStartup.YouTubePersonalStartup.views | [14:103](../YouTubePersonalStartup.cs#L14) |
 | method | Emby.YouTubePlugin.YouTubePersonalStartup.Run | [21:5](../YouTubePersonalStartup.cs#L21) |
-| method | Emby.YouTubePlugin.YouTubePersonalStartup.Dispose | [29:5](../YouTubePersonalStartup.cs#L29) |
+| local-variable | Emby.YouTubePlugin.YouTubePersonalStartup.Run.error | [27:17](../YouTubePersonalStartup.cs#L27) |
+| method | Emby.YouTubePlugin.YouTubePersonalStartup.Dispose | [36:5](../YouTubePersonalStartup.cs#L36) |
 
 </details>
 
@@ -11965,7 +12084,7 @@ Plugin Compile source (SDK default); 4535 bytes; 92 lines.
 <a id="file-8a63fe1dcd96b301"></a>
 ## [docs/CODE_GUIDE.md](../docs/CODE_GUIDE.md)
 
-Documentation/resource; 72015 bytes; 390 lines.
+Documentation/resource; 72682 bytes; 390 lines.
 
 <a id="file-24c05485c45ad84d"></a>
 ## [docs/CODE_MAP_MAINTENANCE.md](../docs/CODE_MAP_MAINTENANCE.md)
@@ -11985,7 +12104,7 @@ Documentation/resource; 3967 bytes; 61 lines.
 <a id="file-31e2cff7937d621c"></a>
 ## [docs/code-map.flows.json](../docs/code-map.flows.json)
 
-Documentation/resource; 18839 bytes; 245 lines.
+Documentation/resource; 19213 bytes; 247 lines.
 
 <a id="file-51ccab4fa46b4e7f"></a>
 ## [docs/screenshots/.gitkeep](../docs/screenshots/.gitkeep)
