@@ -2744,6 +2744,10 @@ namespace Emby.YouTubePlugin
                 c.MaxChannelVideos.ToString(),
                 c.MaxSearchVideos.ToString(),
             });
+            // Appended only when on, so upgrading keeps existing hashes. The
+            // secret is left out: rotating it changes no folder content.
+            if (YouTubeGoogleAuth.IsConfigured(c))
+                blob += "|google|" + c.GoogleOAuthClientId.Trim();
             return Convert.ToHexString(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(blob)));
         }
 
@@ -2797,7 +2801,7 @@ namespace Emby.YouTubePlugin
     {
         public const int RootRefreshDepth = 1;
         public static int ContentRefreshDepth => Plugin.Instance?.Options is { } config
-            && (config.EnablePersonalApiKeys || config.EnablePersonalSubscriptions) ? 4 : 3;
+            && (config.EnablePersonalApiKeys || config.EnablePersonalSubscriptions || config.EnableGoogleSignIn) ? 4 : 3;
         private static IChannelManager? _channelMgr;
         private static IChannel? _registeredChannel;
         private static int _refreshAgainRequested;

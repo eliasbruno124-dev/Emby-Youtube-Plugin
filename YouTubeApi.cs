@@ -274,7 +274,12 @@ namespace Emby.YouTubePlugin
                         var attemptToken = attemptCts.Token;
 
                         using var request = new HttpRequestMessage(HttpMethod.Get, transport.Uri);
-                        request.Headers.Add("X-Goog-Api-Key", transport.Key);
+                        // Signed-in account folders: the OAuth token alone
+                        // authorizes and bills the OAuth client's project.
+                        if (personal?.BearerToken is { } bearer)
+                            request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", bearer);
+                        else
+                            request.Headers.Add("X-Goog-Api-Key", transport.Key);
                         using var resp = await Http.SendAsync(
                                 request,
                                 HttpCompletionOption.ResponseHeadersRead,
@@ -997,6 +1002,34 @@ namespace Emby.YouTubePlugin
             if (!string.IsNullOrEmpty(pageToken))
                 url += $"&pageToken={Uri.EscapeDataString(pageToken)}";
             return await TryGetCachedJsonAsync(url, ct, SearchTtlMs).ConfigureAwait(false);
+        }
+
+        // Signed-in account (Google sign-in). Only valid inside a personal
+        // request context with a bearer token: mine=true needs OAuth, and the
+        // context keeps the responses in this user's memory cache namespace
+        // (never on disk). Each call costs 1 quota unit per page of 50.
+
+        private const long AccountListTtlMs = 30L * 60 * 1000;
+
+        internal static Task<JsonDocument?> GetMySubscriptionsAsync(string? pageToken, CancellationToken ct) =>
+            GetMineAsync("subscriptions?part=snippet&mine=true&order=alphabetical&maxResults=50", pageToken, ct);
+
+        internal static Task<JsonDocument?> GetMyPlaylistsAsync(string? pageToken, CancellationToken ct) =>
+            GetMineAsync("playlists?part=snippet,contentDetails&mine=true&maxResults=50", pageToken, ct);
+
+        internal static Task<JsonDocument?> GetMyChannelAsync(CancellationToken ct) =>
+            GetMineAsync("channels?part=snippet,contentDetails&mine=true", null, ct);
+
+        private static async Task<JsonDocument?> GetMineAsync(string path, string? pageToken, CancellationToken ct)
+        {
+            if (YouTubePersonalRequestContext.Current?.BearerToken == null)
+                throw new InvalidOperationException("Account requests need a signed-in context.");
+            // The key parameter is a placeholder that GetJsonAsync replaces by
+            // the bearer token; CreateApiRequest still demands exactly one.
+            var url = $"{ApiBase}/{path}&key=oauth";
+            if (!string.IsNullOrEmpty(pageToken))
+                url += $"&pageToken={Uri.EscapeDataString(pageToken)}";
+            return await TryGetCachedJsonAsync(url, ct, AccountListTtlMs).ConfigureAwait(false);
         }
 
         // Playlist videos.

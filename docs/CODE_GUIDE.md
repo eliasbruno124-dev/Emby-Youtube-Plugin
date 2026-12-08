@@ -80,7 +80,19 @@ Schlüssel. Identische gemeinsame Kanalwurzeln werden nicht nochmals als eigene
 Wurzel eingefügt. Das Umhängen erzeugt neue native Item-IDs: alte Deeplinks und
 benutzerbezogene Itemdaten werden nicht automatisch migriert.
 Die persönlichen Profile und Schlüssel bleiben trotzdem getrennt. Das sind
-lokal verwaltete Kanäle, keine OAuth-Synchronisierung mit Google-Abos.
+lokal verwaltete Kanäle, keine OAuth-Synchronisierung mit Google-Abos. Die
+optionale Google-Anmeldung ist davon getrennt: [YouTubeGoogleAuth](../YouTubeGoogleAuth.cs)
+führt den OAuth-Gerätefluss (`youtube.readonly`) und erneuert Zugriffstoken nur im
+Speicher; das Refresh-Token liegt im selben verschlüsselten Profilspeicher
+(`SetGoogleAccount`). [YouTubeChannel.Account](../YouTubeChannel.Account.cs) baut
+den Ordner „My YouTube account“ mit IDs `personal_x_<scope>_acct_…`. Ein Abo ist
+dort die Upload-Playlist (`playlist_x_UU…`) statt der Kanalaufteilung in Videos/Shorts/Live:
+Emby füllt Kanalordner nur beim Einlesen bis `ContentRefreshDepth` (4 Ebenen), nie beim
+Öffnen, und die Aufteilung läge auf Ebene 5. `MayView`
+gibt sie unabhängig von `PersonalChannelVisibility` nur dem Besitzer frei.
+Anfragen darin laufen in einem `YouTubePersonalRequestContext` mit `BearerToken`;
+`GetJsonAsync` sendet dann `Authorization: Bearer` statt des API-Schlüssels, und
+wie bei allen persönlichen Kontexten gibt es keinen Plattencache.
 
 [YouTubePersonalVisibility](../YouTubePersonalVisibility.cs) ergänzt Embys native
 benutzerbezogene Abfragen, promovierte Kanalwurzeln und Item-DTOs. SQL-Ausschlüsse
