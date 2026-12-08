@@ -2,7 +2,7 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
-## 2026-12-08: Persönliche Einstellungen auf Synology DSM 7 (verlinkter Datenpfad, `libc`)
+## 2026-12-08: Synology DSM 7: verlinkter Datenpfad und `noexec`-`/tmp` für Harmony
 
 Anlass: Auf Synology DSM 7.2 (Emby 4.10.2, .NET 8) lieferte `GET /YouTubePlugin/MySettings` immer 503 `SettingsUnavailable`. Zusätzlich scheiterten alle Harmony-Hooks mit `DllNotFoundException`.
 
@@ -13,11 +13,18 @@ Entscheidung:
 - `TryInitialize` merkt sich den Fehler, `YouTubePersonalStartup.Run` versucht es erneut und schreibt Typ und Meldung ins Server-Log.
 - Vorsorglich: `NativeLibC` registriert einen `DllImportResolver`, der `libc` auf `libc.so.6` abbildet (dort fehlt das unversionierte `libc.so`), für dieses Plugin und für das eingebettete Harmony/MonoMod. Hook-Fehler loggen jetzt die innerste Ausnahme mit Meldung statt nur `TargetInvocationException`.
 
-Ergebnis: Mit dem Build auf DSM 7.2 lädt **My YouTube** wieder (vom Nutzer bestätigt). Die Harmony-Hooks wurden danach noch nicht erneut geprüft: Ob der `libc`-Resolver die `DllNotFoundException` behebt oder MonoMods eigener nativer Helfer (`exhelper_linux_x86_64.so` im Temp-Verzeichnis) fehlt, zeigt erst das nächste Log mit der neuen Meldung.
+Ursache (Hooks): Das Log mit der neuen Meldung zeigte `Unable to load shared library '/tmp/mm-exhelper.so.XXXXXX' … failed to map segment from shared object`. Harmony 2.3+ enthält MonoMod.Core; dessen `LinuxSystem` schreibt einen nativen Ausnahme-Helfer fest nach `/tmp/mm-exhelper.so.XXXXXX` (`TMPDIR` wird ignoriert) und lädt ihn per `dlopen`. DSM hängt `/tmp` mit `noexec` ein, also schlägt jeder Patch fehl. `libc` war nicht die Ursache.
+
+Entscheidung (Hooks): `HarmonyNativeHelper.EnsureLoaded` läuft in `EmbeddedDependencyLoader.LoadHarmonyAssembly` vor dem ersten Patch. Nur wenn `/proc/self/mountinfo` für `/tmp` `noexec` meldet und MonoMod noch keine Plattform hat, baut es die Plattform wie `PlatformTriple.CreateCurrent` Schritt für Schritt (`CreateCurrentSystem`, `CreateCurrentArchitecture`), schreibt den Helfer aus Harmonys eigener Ressource (`exhelper_linux_x86_64.so` bzw. `_arm64`) nach `<DataPath>/youtube-native/`, lädt ihn mit `PosixExceptionHelper.CreateHelper`, legt ihn in `LinuxSystem.lazyNativeExceptionHelper` ab, erzeugt danach die Runtime und setzt `PlatformTriple.lazyCurrent`. Die Datei wird nach dem Laden gelöscht. Alle Zugriffe gehen per Reflection auf die eingebettete Harmony-2.4.2-Fassung; passt ein Member nicht, bleibt MonoMods Standardverhalten.
+
+Ergebnis: Mit dem Build auf DSM 7.2 lädt **My YouTube** wieder (vom Nutzer bestätigt, `MySettings` antwortet 200). Der Hook-Fix ist in einem Container mit `--tmpfs /tmp:noexec` gegen Harmony 2.4.2 geprüft: ohne Fix exakt der DSM-Fehler, mit Fix gelingt der Patch, es bleibt keine Datei zurück; mit normalem `/tmp` greift der Fix nicht ein. Auf dem NAS selbst ist der Hook-Fix noch nicht geprüft.
 
 Verworfen:
 - Die Link-Prüfung ganz abschalten oder nur unter `youtube-personal` prüfen: Ein Link unterhalb des Datenpfads bliebe dann unbemerkt; die Prüfung schützt genau davor.
-- `realpath` per P/Invoke: wieder abhängig von `libc`, das hier gerade das Problem war; `FileSystemInfo.ResolveLinkTarget` reicht ab .NET 6.
+- `realpath` per P/Invoke: wieder abhängig von `libc`; `FileSystemInfo.ResolveLinkTarget` reicht ab .NET 6.
+- `TMPDIR` umsetzen (im Prozess oder als Umgebungsvariable des Pakets): MonoMod liest es nicht, im Container nachgewiesen.
+- Erst MonoMods Standardweg versuchen und bei `DllNotFoundException` nachbessern: Ein gescheitertes `PlatformTriple.Current` lässt sich danach nicht mehr ersetzen.
+- `PlatformTriple.SetPlatformTriple`: wirft in 2.4.2 „already initialized“, gerade wenn noch keine Plattform gesetzt ist (IL: `brtrue` vor `ThrowTripleAlreadyExists`).
 
 ## 2026-11-29: View-Hook liest Elternordner über die laufende Datenbankverbindung (2.1.0.5)
 

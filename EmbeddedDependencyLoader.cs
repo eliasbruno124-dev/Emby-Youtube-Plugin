@@ -37,7 +37,11 @@ namespace Emby.YouTubePlugin
 
             // The interceptor talks to Harmony by reflection, so force the
             // embedded dependency to load before we ask for its types.
-            return Resolve(HarmonyAssemblyName);
+            var harmony = Resolve(HarmonyAssemblyName);
+            // Before the first patch: MonoMod's native helper cannot load from
+            // a noexec /tmp (Synology DSM), see HarmonyNativeHelper.
+            HarmonyNativeHelper.EnsureLoaded(harmony, Plugin.DataPath, YouTubeChannel.LogPublic);
+            return harmony;
         }
 
         private static Assembly? ResolveFromAppDomain(object? sender, ResolveEventArgs args)
