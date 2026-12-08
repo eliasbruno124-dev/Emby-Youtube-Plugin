@@ -23,7 +23,7 @@
       "inputSetHash": "b49c834478199b96dbdef04de4f3f055eb776de498e9dbe484fc68238cd9fcc3",
       "definitionHash": "9c1b92f797d26c0fbebaf7a999a211d062f4f39c40542d4880fc81edb0bb0e81",
       "sourceHashes": {
-        "Configuration/YouTubeConfiguration.html": "c0206341743269742d7044c3ae2c3c6ab3c498244e710188c46248822ed6024e",
+        "Configuration/YouTubeConfiguration.html": "b2e26ad721e7d2ef97d5612f866dc0264ccebd0b0f909bda8bc90040a264cf3d",
         "Configuration/YouTubeConfiguration.js": "5225714fd10dddeae114f7bab25f72b9326cfc4e4d47b5e0a52ce5232fda7220",
         "GuideImageService.cs": "e2995a6522eace5134e7fd54e59ba38aad8b13cf92b3e94d11d28aeebaf3535d",
         "Plugin.cs": "4bb86288b834aefd991f7bdc903dc826cda6431c4769cdab3a0303b33069d37e",
@@ -132,7 +132,7 @@
       "inputSetHash": "b49c834478199b96dbdef04de4f3f055eb776de498e9dbe484fc68238cd9fcc3",
       "definitionHash": "8b19afe8dfbe7adc9e565fe237a82eb3ec6904a4d3040fafca6f5416518d634a",
       "sourceHashes": {
-        "Configuration/YouTubeConfiguration.html": "c0206341743269742d7044c3ae2c3c6ab3c498244e710188c46248822ed6024e",
+        "Configuration/YouTubeConfiguration.html": "b2e26ad721e7d2ef97d5612f866dc0264ccebd0b0f909bda8bc90040a264cf3d",
         "Configuration/YouTubeConfiguration.js": "5225714fd10dddeae114f7bab25f72b9326cfc4e4d47b5e0a52ce5232fda7220",
         "Configuration/YouTubePersonal.html": "fd212a11fecd38253222854668e55714e91529a782d0ff2423957a1b4c63db73",
         "Configuration/YouTubePersonal.js": "1e7c7296c23de671f963c325e45a9dfb1878829c2fe9b2a6341bf4cb74ca2944",

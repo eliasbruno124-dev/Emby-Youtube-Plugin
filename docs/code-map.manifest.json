@@ -23,7 +23,7 @@
     },
     {
       "path": "Configuration/YouTubeConfiguration.html",
-      "sha256": "c0206341743269742d7044c3ae2c3c6ab3c498244e710188c46248822ed6024e"
+      "sha256": "b2e26ad721e7d2ef97d5612f866dc0264ccebd0b0f909bda8bc90040a264cf3d"
     },
     {
       "path": "Configuration/YouTubeConfiguration.js",
@@ -521,11 +521,11 @@
   "outputs": [
     {
       "path": "docs/CODE_MAP.md",
-      "sha256": "7646695b04aeed28bc8f05026b55d3df5e2d99411e1bde1f8a858e8160516e3e"
+      "sha256": "c579d7671c299250bf5225b940afc027df184487c6a7fff86a5faa33564902df"
     },
     {
       "path": "docs/code-map.json",
-      "sha256": "ad2ceb4af3c0965ecaf88dea3645b71b0dade07c27fd1cc29aa894f0cef20c06"
+      "sha256": "714e91fdbd91b1bf893787d14e82674fbc29ad089781c7582e9f200c746dcebd"
     }
   ],
   "parsers": {

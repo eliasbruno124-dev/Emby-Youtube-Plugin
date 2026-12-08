@@ -207,24 +207,26 @@ Plugin Compile source (SDK default); 1538 bytes; 52 lines.
 <a id="file-3265de6859f23663"></a>
 ## [Configuration/YouTubeConfiguration.html](../Configuration/YouTubeConfiguration.html)
 
-EmbeddedResource; 42344 bytes; 826 lines.
+EmbeddedResource; 47337 bytes; 903 lines.
 
 Resource/controller references:
 
 - Line [1](../Configuration/YouTubeConfiguration.html#L1): data-controller = `configurationpage?name=YouTubeConfigurationjs`
 - Line [345](../Configuration/YouTubeConfiguration.html#L345): href = `#`
 - Line [347](../Configuration/YouTubeConfiguration.html#L347): href = `#`
-- Line [703](../Configuration/YouTubeConfiguration.html#L703): href = `https://paypal.me/eliasbruno123`
-- Line [705](../Configuration/YouTubeConfiguration.html#L705): src = `https://img.shields.io/badge/Donate%20with-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white`
-- Line [719](../Configuration/YouTubeConfiguration.html#L719): href = `https://github.com/eliasbruno124-dev/Emby-Youtube-Plugin`
-- Line [746](../Configuration/YouTubeConfiguration.html#L746): href = `https://console.cloud.google.com/apis/library/youtube.googleapis.com`
-- Line [749](../Configuration/YouTubeConfiguration.html#L749): href = `https://console.cloud.google.com/apis/credentials`
-- Line [761](../Configuration/YouTubeConfiguration.html#L761): data-guide-image = `step1.png`
-- Line [770](../Configuration/YouTubeConfiguration.html#L770): data-guide-image = `step2.png`
-- Line [780](../Configuration/YouTubeConfiguration.html#L780): data-guide-image = `step34.png`
-- Line [789](../Configuration/YouTubeConfiguration.html#L789): data-guide-image = `step5.png`
-- Line [809](../Configuration/YouTubeConfiguration.html#L809): data-guide-image = `step7.png`
-- Line [819](../Configuration/YouTubeConfiguration.html#L819): data-guide-image = `step8.png`
+- Line [704](../Configuration/YouTubeConfiguration.html#L704): href = `https://paypal.me/eliasbruno123`
+- Line [706](../Configuration/YouTubeConfiguration.html#L706): src = `https://img.shields.io/badge/Donate%20with-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white`
+- Line [720](../Configuration/YouTubeConfiguration.html#L720): href = `https://github.com/eliasbruno124-dev/Emby-Youtube-Plugin`
+- Line [747](../Configuration/YouTubeConfiguration.html#L747): href = `https://console.cloud.google.com/apis/library/youtube.googleapis.com`
+- Line [750](../Configuration/YouTubeConfiguration.html#L750): href = `https://console.cloud.google.com/apis/credentials`
+- Line [762](../Configuration/YouTubeConfiguration.html#L762): data-guide-image = `step1.png`
+- Line [771](../Configuration/YouTubeConfiguration.html#L771): data-guide-image = `step2.png`
+- Line [781](../Configuration/YouTubeConfiguration.html#L781): data-guide-image = `step34.png`
+- Line [790](../Configuration/YouTubeConfiguration.html#L790): data-guide-image = `step5.png`
+- Line [810](../Configuration/YouTubeConfiguration.html#L810): data-guide-image = `step7.png`
+- Line [820](../Configuration/YouTubeConfiguration.html#L820): data-guide-image = `step8.png`
+- Line [833](../Configuration/YouTubeConfiguration.html#L833): href = `https://console.cloud.google.com/auth/overview`
+- Line [836](../Configuration/YouTubeConfiguration.html#L836): href = `https://console.cloud.google.com/auth/clients`
 
 <details>
 <summary>All 58 declarations / anchors</summary>
@@ -254,41 +256,41 @@ Resource/controller references:
 | dom-id | input.chkEnableGoogleSignIn | [445:37](../Configuration/YouTubeConfiguration.html#L445) |
 | dom-id | input.txtGoogleOAuthClientId | [453:29](../Configuration/YouTubeConfiguration.html#L453) |
 | dom-id | input.txtGoogleOAuthClientSecret | [457:29](../Configuration/YouTubeConfiguration.html#L457) |
-| dom-id | input.txtSavedItems | [471:33](../Configuration/YouTubeConfiguration.html#L471) |
-| dom-id | input.txtSavedItemEntry | [473:37](../Configuration/YouTubeConfiguration.html#L473) |
-| dom-id | button.btnAddSavedItem | [475:37](../Configuration/YouTubeConfiguration.html#L475) |
-| dom-id | div.savedItemsList | [486:33](../Configuration/YouTubeConfiguration.html#L486) |
-| dom-id | input.txtWatchLaterPlaylist | [492:33](../Configuration/YouTubeConfiguration.html#L492) |
-| dom-id | input.txtWatchLaterEntry | [494:37](../Configuration/YouTubeConfiguration.html#L494) |
-| dom-id | button.btnAddWatchLaterItem | [496:37](../Configuration/YouTubeConfiguration.html#L496) |
-| dom-id | div.watchLaterItemsList | [505:33](../Configuration/YouTubeConfiguration.html#L505) |
-| dom-id | input.numWatchLaterPollMinutes | [511:33](../Configuration/YouTubeConfiguration.html#L511) |
-| dom-id | input.chkDirectPlayback | [523:29](../Configuration/YouTubeConfiguration.html#L523) |
-| dom-id | input.chkNativeTrailers | [531:29](../Configuration/YouTubeConfiguration.html#L531) |
-| dom-id | input.chkPresentVideosAsVideos | [539:29](../Configuration/YouTubeConfiguration.html#L539) |
-| dom-id | input.chkShowRootFoldersAtTopLevel | [556:37](../Configuration/YouTubeConfiguration.html#L556) |
-| dom-id | div.homeRowsDescription | [560:33](../Configuration/YouTubeConfiguration.html#L560) |
-| dom-id | input.chkShowTrending | [567:37](../Configuration/YouTubeConfiguration.html#L567) |
-| dom-id | div.trendingDescription | [571:33](../Configuration/YouTubeConfiguration.html#L571) |
-| dom-id | input.chkShowCategories | [577:37](../Configuration/YouTubeConfiguration.html#L577) |
-| dom-id | div.categoriesDescription | [581:33](../Configuration/YouTubeConfiguration.html#L581) |
-| dom-id | input.chkShowMusicGenres | [587:37](../Configuration/YouTubeConfiguration.html#L587) |
-| dom-id | div.musicGenresDescription | [591:33](../Configuration/YouTubeConfiguration.html#L591) |
-| dom-id | input.chkShowShorts | [597:37](../Configuration/YouTubeConfiguration.html#L597) |
-| dom-id | div.shortsDescription | [601:33](../Configuration/YouTubeConfiguration.html#L601) |
-| dom-id | select.selectTrendingRegion | [613:33](../Configuration/YouTubeConfiguration.html#L613) |
-| dom-id | select.selectTrendingCategory | [622:33](../Configuration/YouTubeConfiguration.html#L622) |
-| dom-id | select.selectChannelSortBy | [643:33](../Configuration/YouTubeConfiguration.html#L643) |
-| dom-id | input.chkShowLikeCount | [658:33](../Configuration/YouTubeConfiguration.html#L658) |
-| dom-id | input.chkShowCommentCount | [662:33](../Configuration/YouTubeConfiguration.html#L662) |
-| dom-id | input.numMaxChannelVideos | [677:33](../Configuration/YouTubeConfiguration.html#L677) |
-| dom-id | input.numMaxSearchVideos | [686:33](../Configuration/YouTubeConfiguration.html#L686) |
-| dom-id | a.btnDonate | [703:29](../Configuration/YouTubeConfiguration.html#L703) |
-| dom-id | p.youtubeConfigurationStatus | [715:21](../Configuration/YouTubeConfiguration.html#L715) |
-| dom-id | div.ytPluginCredits | [717:21](../Configuration/YouTubeConfiguration.html#L717) |
-| dom-id | span.ytPluginVersion | [731:47](../Configuration/YouTubeConfiguration.html#L731) |
-| dom-id | span.ytUpdateBadge | [732:25](../Configuration/YouTubeConfiguration.html#L732) |
-| dom-id | div.setupGuidePage | [739:13](../Configuration/YouTubeConfiguration.html#L739) |
+| dom-id | input.txtSavedItems | [472:33](../Configuration/YouTubeConfiguration.html#L472) |
+| dom-id | input.txtSavedItemEntry | [474:37](../Configuration/YouTubeConfiguration.html#L474) |
+| dom-id | button.btnAddSavedItem | [476:37](../Configuration/YouTubeConfiguration.html#L476) |
+| dom-id | div.savedItemsList | [487:33](../Configuration/YouTubeConfiguration.html#L487) |
+| dom-id | input.txtWatchLaterPlaylist | [493:33](../Configuration/YouTubeConfiguration.html#L493) |
+| dom-id | input.txtWatchLaterEntry | [495:37](../Configuration/YouTubeConfiguration.html#L495) |
+| dom-id | button.btnAddWatchLaterItem | [497:37](../Configuration/YouTubeConfiguration.html#L497) |
+| dom-id | div.watchLaterItemsList | [506:33](../Configuration/YouTubeConfiguration.html#L506) |
+| dom-id | input.numWatchLaterPollMinutes | [512:33](../Configuration/YouTubeConfiguration.html#L512) |
+| dom-id | input.chkDirectPlayback | [524:29](../Configuration/YouTubeConfiguration.html#L524) |
+| dom-id | input.chkNativeTrailers | [532:29](../Configuration/YouTubeConfiguration.html#L532) |
+| dom-id | input.chkPresentVideosAsVideos | [540:29](../Configuration/YouTubeConfiguration.html#L540) |
+| dom-id | input.chkShowRootFoldersAtTopLevel | [557:37](../Configuration/YouTubeConfiguration.html#L557) |
+| dom-id | div.homeRowsDescription | [561:33](../Configuration/YouTubeConfiguration.html#L561) |
+| dom-id | input.chkShowTrending | [568:37](../Configuration/YouTubeConfiguration.html#L568) |
+| dom-id | div.trendingDescription | [572:33](../Configuration/YouTubeConfiguration.html#L572) |
+| dom-id | input.chkShowCategories | [578:37](../Configuration/YouTubeConfiguration.html#L578) |
+| dom-id | div.categoriesDescription | [582:33](../Configuration/YouTubeConfiguration.html#L582) |
+| dom-id | input.chkShowMusicGenres | [588:37](../Configuration/YouTubeConfiguration.html#L588) |
+| dom-id | div.musicGenresDescription | [592:33](../Configuration/YouTubeConfiguration.html#L592) |
+| dom-id | input.chkShowShorts | [598:37](../Configuration/YouTubeConfiguration.html#L598) |
+| dom-id | div.shortsDescription | [602:33](../Configuration/YouTubeConfiguration.html#L602) |
+| dom-id | select.selectTrendingRegion | [614:33](../Configuration/YouTubeConfiguration.html#L614) |
+| dom-id | select.selectTrendingCategory | [623:33](../Configuration/YouTubeConfiguration.html#L623) |
+| dom-id | select.selectChannelSortBy | [644:33](../Configuration/YouTubeConfiguration.html#L644) |
+| dom-id | input.chkShowLikeCount | [659:33](../Configuration/YouTubeConfiguration.html#L659) |
+| dom-id | input.chkShowCommentCount | [663:33](../Configuration/YouTubeConfiguration.html#L663) |
+| dom-id | input.numMaxChannelVideos | [678:33](../Configuration/YouTubeConfiguration.html#L678) |
+| dom-id | input.numMaxSearchVideos | [687:33](../Configuration/YouTubeConfiguration.html#L687) |
+| dom-id | a.btnDonate | [704:29](../Configuration/YouTubeConfiguration.html#L704) |
+| dom-id | p.youtubeConfigurationStatus | [716:21](../Configuration/YouTubeConfiguration.html#L716) |
+| dom-id | div.ytPluginCredits | [718:21](../Configuration/YouTubeConfiguration.html#L718) |
+| dom-id | span.ytPluginVersion | [732:47](../Configuration/YouTubeConfiguration.html#L732) |
+| dom-id | span.ytUpdateBadge | [733:25](../Configuration/YouTubeConfiguration.html#L733) |
+| dom-id | div.setupGuidePage | [740:13](../Configuration/YouTubeConfiguration.html#L740) |
 
 </details>
 

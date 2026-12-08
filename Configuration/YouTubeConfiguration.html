@@ -459,6 +459,7 @@
                                 In the same Google Cloud project as your API key: create an OAuth client of type <strong>TV and Limited Input devices</strong>,
                                 add the scope <code>youtube.readonly</code> to the consent screen and set its publishing status to <strong>In production</strong>.
                                 In <em>Testing</em>, Google ends every sign-in after 7 days. Account requests count against this project's daily quota.
+                                Step-by-step instructions are at the end of the <strong>Setup Guide</strong>.
                             </div>
                         </div>
                     </div>
@@ -818,6 +819,82 @@
                         </div>
                         <img class="guideImage" loading="lazy" decoding="async"
                             data-guide-image="step8.png" alt="Restrict the API key to YouTube Data API v3" />
+                    </div>
+                </div>
+
+                <div class="paper-card">
+                    <h2 style="margin-top: 0;">Optional: Google Sign-In</h2>
+                    <p class="fieldDescription">
+                        Only needed if users should see their own YouTube subscriptions, playlists and liked videos.
+                        Use the same Google Cloud project as your API key. Read-only; Watch Later and history are not
+                        available through YouTube's API.
+                    </p>
+                    <div class="buttonStack">
+                        <a is="emby-linkbutton" class="raised button-submit"
+                            href="https://console.cloud.google.com/auth/overview" target="_blank"
+                            rel="noopener noreferrer">Open Google Auth Platform</a>
+                        <a is="emby-linkbutton" class="raised" href="https://console.cloud.google.com/auth/clients"
+                            target="_blank" rel="noopener noreferrer">Open OAuth Clients</a>
+                    </div>
+                </div>
+
+                <div class="guideSteps">
+                    <div class="guideStep noImage">
+                        <strong>1. Set up the consent screen</strong>
+                        <div class="fieldDescription">
+                            Click <strong>Open Google Auth Platform</strong>. If Google asks, click <strong>Get
+                                started</strong>, enter an app name (for example <em>Emby</em>) and your e-mail address,
+                            choose <strong>External</strong> as audience and finish. In older consoles this page is
+                            called <strong>OAuth consent screen</strong>.
+                        </div>
+                    </div>
+
+                    <div class="guideStep noImage">
+                        <strong>2. Add the YouTube read-only scope</strong>
+                        <div class="fieldDescription">
+                            Open <strong>Data Access</strong>, click <strong>Add or remove scopes</strong>, tick
+                            <code>.../auth/youtube.readonly</code> (YouTube Data API v3) and click <strong>Update</strong>,
+                            then <strong>Save</strong>.
+                        </div>
+                    </div>
+
+                    <div class="guideStep noImage">
+                        <strong>3. Publish the app</strong>
+                        <div class="fieldDescription">
+                            Open <strong>Audience</strong> and click <strong>Publish app</strong> so the status reads
+                            <strong>In production</strong>. In <em>Testing</em>, Google ends every sign-in after 7 days.
+                            Google does not need to verify a household app: on sign-in, users see
+                            <em>Google hasn't verified this app</em> once and continue via <strong>Advanced</strong>.
+                        </div>
+                    </div>
+
+                    <div class="guideStep noImage">
+                        <strong>4. Create the OAuth client</strong>
+                        <div class="fieldDescription">
+                            Click <strong>Open OAuth Clients</strong>, then <strong>Create client</strong>. As application
+                            type choose <strong>TV and Limited Input devices</strong> and enter a name. This type asks
+                            for no redirect URIs or JavaScript origins. If you see those fields, you picked
+                            <em>Web application</em>, which does not work here.
+                        </div>
+                    </div>
+
+                    <div class="guideStep noImage">
+                        <strong>5. Enter the client in the plugin</strong>
+                        <div class="fieldDescription">
+                            Copy the <strong>Client ID</strong> and <strong>Client secret</strong> into the
+                            <strong>Google Sign-In</strong> card on the <strong>Settings</strong> tab, tick
+                            <strong>Allow users to sign in with Google</strong> and save.
+                        </div>
+                    </div>
+
+                    <div class="guideStep noImage">
+                        <strong>6. Sign in as a user</strong>
+                        <div class="fieldDescription">
+                            Each user opens their avatar menu, <strong>App settings</strong>, then <strong>My
+                                YouTube</strong>, and clicks <strong>Sign in with Google</strong>. They open
+                            <strong>google.com/device</strong> on a phone or computer and enter the code shown. Their
+                            private <strong>My YouTube account</strong> folder appears after the next channel refresh.
+                        </div>
                     </div>
                 </div>
             </div>
