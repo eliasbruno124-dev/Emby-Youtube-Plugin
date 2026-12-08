@@ -218,6 +218,7 @@ namespace Emby.YouTubePlugin
             QueueExistingSortNameRepair("startup");
             AttachResumeSeekHook();
             _captionOffGuard.Start();
+            YouTubePluginUpdater.Start();
 
             try
             {
@@ -2766,6 +2767,7 @@ namespace Emby.YouTubePlugin
             try { YouTubeDirectRangeProxy.Shutdown(); }
             catch { YouTubeChannel.LogPublic("[YT] Native range input shutdown did not complete cleanly."); }
             _captionOffGuard.Dispose();
+            YouTubePluginUpdater.Stop();
             if (ReferenceEquals(_current, this))
                 _current = null;
             if (_libraryManager != null)

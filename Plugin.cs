@@ -27,6 +27,7 @@ namespace Emby.YouTubePlugin
         public static string? LibraryDbPath { get; private set; }
         public static string? CachePath { get; private set; }
         public static string? DataPath { get; private set; }
+        public static string? PluginsPath { get; private set; }
         public static string? SystemConfigurationFilePath { get; private set; }
         public static IApplicationHost? AppHost { get; private set; }
         internal static ILogger? PluginLogger { get; private set; }
@@ -215,6 +216,7 @@ namespace Emby.YouTubePlugin
             try
             {
                 DataPath = applicationPaths.DataPath;
+                PluginsPath = applicationPaths.PluginsPath;
                 SystemConfigurationFilePath = applicationPaths.SystemConfigurationFilePath;
                 var candidate = Path.Combine(applicationPaths.DataPath, "library.db");
                 if (File.Exists(candidate))
