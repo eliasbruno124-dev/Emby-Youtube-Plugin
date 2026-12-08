@@ -21,6 +21,13 @@ public sealed class YouTubePersonalStartup : IServerEntryPoint, IRunBeforeStartu
     public void Run()
     {
         EmbeddedDependencyLoader.Register();
+        if (YouTubePersonalProfiles.Current == null && Plugin.DataPath != null
+            && !YouTubePersonalProfiles.TryInitialize(Plugin.DataPath))
+        {
+            var error = YouTubePersonalProfiles.InitializationError;
+            YouTubeChannel.LogPublic("[YT] Personal settings unavailable ("
+                + error?.GetType().Name + ": " + error?.Message + ").");
+        }
         YouTubePersonalCatalog.Start(_library, _users, _views);
         // Complete identity loading/bootstrap before Emby opens HTTP. This is
         // independent of the channel-provider cache and performs no root refresh.
