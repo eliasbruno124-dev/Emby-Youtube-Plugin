@@ -2,6 +2,23 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
+## 2026-12-08: Persönliche Einstellungen auf Synology DSM 7 (verlinkter Datenpfad, `libc`)
+
+Anlass: Auf Synology DSM 7.2 (Emby 4.10.2, .NET 8) lieferte `GET /YouTubePlugin/MySettings` immer 503 `SettingsUnavailable`. Zusätzlich scheiterten alle Harmony-Hooks mit `DllNotFoundException`.
+
+Ursache (503): Emby startet dort mit `-programdata /var/packages/EmbyServer/var`, und das ist unter DSM 7 ein Symlink auf `/volume1/@appdata/EmbyServer`. `PrivateFiles.NoLinkedAncestors` prüft jeden Vorfahren bis `/` und warf deshalb bei jedem Start `StorageError`; `YouTubePersonalProfiles.Current` blieb `null`. Der Grund stand nie im Log, weil `Plugin` den Speicher im Konstruktor öffnet, bevor Embys Logger verdrahtet ist.
+
+Entscheidung:
+- `Initialize` löst Symlinks im von Emby gelieferten Datenpfad einmal auf (`ResolveLinks`), bevor `youtube-personal` angehängt wird. Dieser Pfad ist Host-Konfiguration und damit vertrauenswürdig; ab dem aufgelösten Pfad abwärts bleibt die Link-Prüfung unverändert streng.
+- `TryInitialize` merkt sich den Fehler, `YouTubePersonalStartup.Run` versucht es erneut und schreibt Typ und Meldung ins Server-Log.
+- Vorsorglich: `NativeLibC` registriert einen `DllImportResolver`, der `libc` auf `libc.so.6` abbildet (dort fehlt das unversionierte `libc.so`), für dieses Plugin und für das eingebettete Harmony/MonoMod. Hook-Fehler loggen jetzt die innerste Ausnahme mit Meldung statt nur `TargetInvocationException`.
+
+Ergebnis: Mit dem Build auf DSM 7.2 lädt **My YouTube** wieder (vom Nutzer bestätigt). Die Harmony-Hooks wurden danach noch nicht erneut geprüft: Ob der `libc`-Resolver die `DllNotFoundException` behebt oder MonoMods eigener nativer Helfer (`exhelper_linux_x86_64.so` im Temp-Verzeichnis) fehlt, zeigt erst das nächste Log mit der neuen Meldung.
+
+Verworfen:
+- Die Link-Prüfung ganz abschalten oder nur unter `youtube-personal` prüfen: Ein Link unterhalb des Datenpfads bliebe dann unbemerkt; die Prüfung schützt genau davor.
+- `realpath` per P/Invoke: wieder abhängig von `libc`, das hier gerade das Problem war; `FileSystemInfo.ResolveLinkTarget` reicht ab .NET 6.
+
 ## 2026-11-29: View-Hook liest Elternordner über die laufende Datenbankverbindung (2.1.0.5)
 
 Anlass: Seltener Server-Hänger. Bibliotheksanfragen (`/Views`, `/Items`, `/Studios`) blieben bei 0 % CPU stehen, nur `/System/Info` antwortete. Auf Wegwerf-Emby 4.10.2 (nur dieses Plugin) und 4.11.0.20 (mit MediathekOrder, NativeFixes und ModelCompat) ließ er sich mit Neustart plus 8 parallelen Abfrageschleifen jeweils in der ersten Runde auslösen. Belegt per Speicherabzug (createdump, `dotnet-dump clrstack -all`): Auf 4.10.2 warteten 72 Threads auf eine Verbindung, 64 davon in `ViewsPostfix → CanSee → LibraryManager.GetItemById`; auf 4.11.0.20 dasselbe Muster. Der frühere Verdacht `GuardQuery` stimmte nicht: Seine Threads waren dort nur Wartende mit `IDataContext = null` (aus `GetStudios`), keine Halter.

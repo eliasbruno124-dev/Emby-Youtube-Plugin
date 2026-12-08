@@ -57,7 +57,11 @@ internal sealed class YouTubePersonalProfiles
     {
         lock (SyncRoot)
         {
-            var directory = Path.Combine(Path.GetFullPath(dataPath), "youtube-personal");
+            // Emby's data path may itself pass through symlinks set up by the
+            // host (Synology DSM 7: /var/packages/<pkg>/var -> /volume1/@appdata/<pkg>).
+            // That path is trusted host configuration, so resolve it once here;
+            // the link check below still guards everything from here on down.
+            var directory = Path.Combine(ResolveLinks(Path.GetFullPath(dataPath)), "youtube-personal");
             if (Current != null)
             {
                 if (!string.Equals(Current._directory, directory, StringComparison.Ordinal))
@@ -66,6 +70,34 @@ internal sealed class YouTubePersonalProfiles
             }
             Current = new YouTubePersonalProfiles(directory);
         }
+    }
+
+    internal static Exception? InitializationError { get; private set; }
+
+    internal static bool TryInitialize(string dataPath)
+    {
+        try { Initialize(dataPath); InitializationError = null; return true; }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        { InitializationError = error; return false; }
+    }
+
+    // Replaces every symlinked component of an absolute path with its final
+    // target, so the result names the same directory without any links.
+    internal static string ResolveLinks(string path)
+    {
+        var root = Path.GetPathRoot(path) ?? string.Empty;
+        var current = root;
+        var parts = path.Substring(root.Length).Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries);
+        for (var i = 0; i < parts.Length; i++)
+        {
+            current = Path.Combine(current, parts[i]);
+            var info = new DirectoryInfo(current);
+            if (info.LinkTarget == null) continue;
+            var target = info.ResolveLinkTarget(returnFinalTarget: true);
+            if (target == null) throw StorageError();
+            current = Path.GetFullPath(target.FullName);
+        }
+        return current.Length == 0 ? path : current;
     }
 
     // Internal constructor permits isolated tests; production uses Initialize once.

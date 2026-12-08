@@ -84,7 +84,7 @@ namespace Emby.YouTubePlugin
                 }
                 catch (Exception ex)
                 {
-                    YouTubeChannel.LogPublic($"[YT] Dashboard YouTube player interceptor install failed: {ex.Message}");
+                    YouTubeChannel.LogPublic($"[YT] Dashboard YouTube player interceptor install failed: {NativeLibC.Describe(ex)}");
                 }
             }
         }
