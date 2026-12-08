@@ -31,10 +31,17 @@ public partial class YouTubeChannel
     {
         var empty = new ChannelItemResult { Items = new List<ChannelItemInfo>() };
         var profile = YouTubePersonalCatalog.AccountProfiles(config).SingleOrDefault(p => p.ScopeId == scope);
-        if (profile == null || inner.Length == 0) return empty;
+        if (profile == null || inner.Length == 0)
+        {
+            LogPublic("[YT] Account folder " + Kind(inner) + " requested, but no signed-in profile matches it.");
+            return empty;
+        }
         var accessToken = await YouTubeGoogleAuth.GetAccessTokenAsync(profile, config, ct).ConfigureAwait(false);
         if (accessToken == null)
+        {
+            LogPublic("[YT] Account folder " + Kind(inner) + ": no valid Google access token.");
             return Msg(new List<ChannelItemInfo>(), "Google sign-in expired or unavailable. Sign in again under My YouTube.");
+        }
         var configurationHash = PluginEntryPoint.ComputeConfigHash(config);
         var catalogRevision = Interlocked.Read(ref YouTubePersonalCatalog.Revision);
         using var context = new YouTubePersonalRequestContext(profile.UserId, profile.Revision,
@@ -67,12 +74,23 @@ public partial class YouTubeChannel
             };
             context.EnsureCurrent();
         }
-        catch (OperationCanceledException) { throw; }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        catch (OperationCanceledException error)
+        {
+            // Not Emby's cancellation: the profile, sign-in or settings changed
+            // during the request (EnsureCurrent). Say so instead of failing silently.
+            LogPublic("[YT] Account folder " + Kind(inner) + " discarded: " + error.Message);
+            throw;
+        }
         catch (Exception error) when (error is not OutOfMemoryException)
         {
-            LogPublic("[YT] Account folder refresh failed (" + error.GetType().Name + ").");
+            LogPublic("[YT] Account folder " + Kind(inner) + " refresh failed (" + error.GetType().Name + ": " + error.Message + ").");
             return Msg(new List<ChannelItemInfo>(), "YouTube is temporarily unavailable. Check My YouTube settings.");
         }
+        // Folder type and counts only: no channel names, IDs or tokens.
+        LogPublic("[YT] Account folder " + Kind(inner) + ": " + result.Items.Count(item => item.Type == ChannelItemType.Folder && item.Id != "msg")
+            + " folders, " + result.Items.Count(item => item.Type != ChannelItemType.Folder) + " videos"
+            + (result.Items.FirstOrDefault(item => item.Id == "msg") is { } message ? ", message: " + message.Name : "") + ".");
         foreach (var item in result.Items)
         {
             if (item.Type == ChannelItemType.Folder)
@@ -149,6 +167,13 @@ public partial class YouTubeChannel
         if (likes is not { Length: >= 2 and <= 64 } || !likes.All(c => IsResourceIdCharacter(c)))
             return Msg(new List<ChannelItemInfo>(), "Liked videos are not available for this account.");
         return await LoadMediaFolderAsync(local.ApiKey, local, "playlist", likes, ct).ConfigureAwait(false);
+    }
+
+    // "channelvideos_x_UC…" -> "channelvideos": the folder kind without its ID.
+    private static string Kind(string inner)
+    {
+        var separator = inner.IndexOf(FolderSeparator, StringComparison.Ordinal);
+        return separator > 0 ? inner.Substring(0, separator) : inner;
     }
 
     private static bool IsResourceIdCharacter(char c) =>

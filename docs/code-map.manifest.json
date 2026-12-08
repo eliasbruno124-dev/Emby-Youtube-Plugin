@@ -219,7 +219,7 @@
     },
     {
       "path": "YouTubeChannel.Account.cs",
-      "sha256": "7e104a5f43d88a9796fa77d20085a3116513bcff8feba5d7be2f2c53c23ebfb6"
+      "sha256": "2f8725c29b521324d9ca1cfb672cd528d28d16b81b73043f1e350764ff85ee45"
     },
     {
       "path": "YouTubeChannel.Aggregates.cs",
@@ -521,11 +521,11 @@
   "outputs": [
     {
       "path": "docs/CODE_MAP.md",
-      "sha256": "c579d7671c299250bf5225b940afc027df184487c6a7fff86a5faa33564902df"
+      "sha256": "b64a40fbb8cdbde3e627a74e3e9679cbbb0eda61fe98d092be51a98e42c3407a"
     },
     {
       "path": "docs/code-map.json",
-      "sha256": "714e91fdbd91b1bf893787d14e82674fbc29ad089781c7582e9f200c746dcebd"
+      "sha256": "bddb51cc49571b3e79cb3cae57f8af0e0397e6e6298f9c246814ee3ff5c80cce"
     }
   ],
   "parsers": {

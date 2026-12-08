@@ -4,7 +4,7 @@ Generated syntax inventory. Start with [the reviewed change guide](CODE_GUIDE.md
 
 Run `node tools/code-map.mjs check` before trusting this snapshot. A generated map is not a compiler-bound call graph or a runtime capability test.
 
-Scope: 129 files; 10966 syntax declarations/HTML anchors.
+Scope: 129 files; 10977 syntax declarations/HTML anchors.
 
 C# includes namespace/type/member/local/parameter declarations and anonymous functions. JavaScript includes functions, classes/methods, bindings and parameters. HTML records IDs, script/style blocks and resource references. Compiler-synthesized members and external Emby bundle code are not repository declarations.
 
@@ -66,7 +66,7 @@ C# constant JavaScript payload coordinates point to the owning constant; decoded
 | [YouTubeCaptionMetadata.cs](#file-914fdb518473aaa9) | C# source excluded from plugin Compile | 102 |
 | [YouTubeCaptionNormalizer.cs](#file-179571d4992d8567) | Plugin Compile source (SDK default) | 89 |
 | [YouTubeCaptionOffGuard.cs](#file-1dd14218ee040c7f) | Plugin Compile source (SDK default) | 121 |
-| [YouTubeChannel.Account.cs](#file-abfd878eb20f05ed) | Plugin Compile source (SDK default) | 81 |
+| [YouTubeChannel.Account.cs](#file-abfd878eb20f05ed) | Plugin Compile source (SDK default) | 92 |
 | [YouTubeChannel.Aggregates.cs](#file-f2ed4ae35969d6d0) | Plugin Compile source (SDK default) | 27 |
 | [YouTubeChannel.DirectPlayback.cs](#file-d1cc636f42c38fb0) | Plugin Compile source (SDK default) | 461 |
 | [YouTubeChannel.Enrichment.cs](#file-d51ff2da196617b0) | Plugin Compile source (SDK default) | 132 |
@@ -4729,10 +4729,10 @@ Plugin Compile source (SDK default); 16243 bytes; 392 lines.
 <a id="file-abfd878eb20f05ed"></a>
 ## [YouTubeChannel.Account.cs](../YouTubeChannel.Account.cs)
 
-Plugin Compile source (SDK default); 9665 bytes; 169 lines.
+Plugin Compile source (SDK default); 11103 bytes; 194 lines.
 
 <details>
-<summary>All 81 declarations / anchors</summary>
+<summary>All 92 declarations / anchors</summary>
 
 | Kind | Owner / name | Source |
 |---|---|---|
@@ -4754,69 +4754,80 @@ Plugin Compile source (SDK default); 9665 bytes; 169 lines.
 | local-variable | Emby.YouTubePlugin.YouTubeChannel.GetAccountItemsAsync.profile | [33:13](../YouTubeChannel.Account.cs#L33) |
 | anonymous-function | Emby.YouTubePlugin.YouTubeChannel.GetAccountItemsAsync.profile.anonymous@1554 | [33:86](../YouTubeChannel.Account.cs#L33) |
 | parameter | Emby.YouTubePlugin.YouTubeChannel.GetAccountItemsAsync.profile.anonymous@1554.p | [33:86](../YouTubeChannel.Account.cs#L33) |
-| local-variable | Emby.YouTubePlugin.YouTubeChannel.GetAccountItemsAsync.accessToken | [35:13](../YouTubeChannel.Account.cs#L35) |
-| local-variable | Emby.YouTubePlugin.YouTubeChannel.GetAccountItemsAsync.configurationHash | [38:13](../YouTubeChannel.Account.cs#L38) |
-| local-variable | Emby.YouTubePlugin.YouTubeChannel.GetAccountItemsAsync.catalogRevision | [39:13](../YouTubeChannel.Account.cs#L39) |
-| local-variable | Emby.YouTubePlugin.YouTubeChannel.GetAccountItemsAsync.context | [40:19](../YouTubeChannel.Account.cs#L40) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeChannel.GetAccountItemsAsync.context.anonymous@2259 | [42:13](../YouTubeChannel.Account.cs#L42) |
-| local-variable | Emby.YouTubePlugin.YouTubeChannel.GetAccountItemsAsync.key | [44:22](../YouTubeChannel.Account.cs#L44) |
-| local-variable | Emby.YouTubePlugin.YouTubeChannel.GetAccountItemsAsync.local | [45:13](../YouTubeChannel.Account.cs#L45) |
-| local-variable | Emby.YouTubePlugin.YouTubeChannel.GetAccountItemsAsync.result | [52:27](../YouTubeChannel.Account.cs#L52) |
-| catch-variable | Emby.YouTubePlugin.YouTubeChannel.GetAccountItemsAsync.error | [71:15](../YouTubeChannel.Account.cs#L71) |
-| iteration-variable | Emby.YouTubePlugin.YouTubeChannel.GetAccountItemsAsync.item | [76:9](../YouTubeChannel.Account.cs#L76) |
-| method | Emby.YouTubePlugin.YouTubeChannel.LoadSubscriptionsAsync | [88:5](../YouTubeChannel.Account.cs#L88) |
-| parameter | Emby.YouTubePlugin.YouTubeChannel.LoadSubscriptionsAsync.ct | [88:73](../YouTubeChannel.Account.cs#L88) |
-| local-variable | Emby.YouTubePlugin.YouTubeChannel.LoadSubscriptionsAsync.folders | [90:13](../YouTubeChannel.Account.cs#L90) |
-| local-variable | Emby.YouTubePlugin.YouTubeChannel.LoadSubscriptionsAsync.seen | [91:13](../YouTubeChannel.Account.cs#L91) |
-| local-variable | Emby.YouTubePlugin.YouTubeChannel.LoadSubscriptionsAsync.pageToken | [92:17](../YouTubeChannel.Account.cs#L92) |
-| local-variable | Emby.YouTubePlugin.YouTubeChannel.LoadSubscriptionsAsync.page | [93:18](../YouTubeChannel.Account.cs#L93) |
-| local-variable | Emby.YouTubePlugin.YouTubeChannel.LoadSubscriptionsAsync.doc | [95:23](../YouTubeChannel.Account.cs#L95) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.LoadSubscriptionsAsync.items | [97:65](../YouTubeChannel.Account.cs#L97) |
-| iteration-variable | Emby.YouTubePlugin.YouTubeChannel.LoadSubscriptionsAsync.item | [98:17](../YouTubeChannel.Account.cs#L98) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.LoadSubscriptionsAsync.item.snippet | [100:65](../YouTubeChannel.Account.cs#L100) |
-| local-variable | Emby.YouTubePlugin.YouTubeChannel.LoadSubscriptionsAsync.item.channelId | [101:25](../YouTubeChannel.Account.cs#L101) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.LoadSubscriptionsAsync.item.channelId.resource | [101:82](../YouTubeChannel.Account.cs#L101) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.LoadSubscriptionsAsync.item.channelId.idValue | [102:73](../YouTubeChannel.Account.cs#L102) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.LoadSubscriptionsAsync.next | [106:81](../YouTubeChannel.Account.cs#L106) |
-| method | Emby.YouTubePlugin.YouTubeChannel.LoadAccountPlaylistsAsync | [112:5](../YouTubeChannel.Account.cs#L112) |
-| parameter | Emby.YouTubePlugin.YouTubeChannel.LoadAccountPlaylistsAsync.ct | [112:76](../YouTubeChannel.Account.cs#L112) |
-| local-variable | Emby.YouTubePlugin.YouTubeChannel.LoadAccountPlaylistsAsync.folders | [114:13](../YouTubeChannel.Account.cs#L114) |
-| local-variable | Emby.YouTubePlugin.YouTubeChannel.LoadAccountPlaylistsAsync.seen | [115:13](../YouTubeChannel.Account.cs#L115) |
-| local-variable | Emby.YouTubePlugin.YouTubeChannel.LoadAccountPlaylistsAsync.pageToken | [116:17](../YouTubeChannel.Account.cs#L116) |
-| local-variable | Emby.YouTubePlugin.YouTubeChannel.LoadAccountPlaylistsAsync.page | [117:18](../YouTubeChannel.Account.cs#L117) |
-| local-variable | Emby.YouTubePlugin.YouTubeChannel.LoadAccountPlaylistsAsync.doc | [119:23](../YouTubeChannel.Account.cs#L119) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.LoadAccountPlaylistsAsync.items | [121:65](../YouTubeChannel.Account.cs#L121) |
-| iteration-variable | Emby.YouTubePlugin.YouTubeChannel.LoadAccountPlaylistsAsync.item | [122:17](../YouTubeChannel.Account.cs#L122) |
-| local-variable | Emby.YouTubePlugin.YouTubeChannel.LoadAccountPlaylistsAsync.item.id | [124:25](../YouTubeChannel.Account.cs#L124) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.LoadAccountPlaylistsAsync.item.id.idValue | [124:64](../YouTubeChannel.Account.cs#L124) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeChannel.LoadAccountPlaylistsAsync.item.anonymous@6969 | [125:72](../YouTubeChannel.Account.cs#L125) |
-| parameter | Emby.YouTubePlugin.YouTubeChannel.LoadAccountPlaylistsAsync.item.anonymous@6969.c | [125:72](../YouTubeChannel.Account.cs#L125) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.LoadAccountPlaylistsAsync.item.snippet | [126:85](../YouTubeChannel.Account.cs#L126) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.LoadAccountPlaylistsAsync.next | [129:81](../YouTubeChannel.Account.cs#L129) |
-| method | Emby.YouTubePlugin.YouTubeChannel.LoadLikedVideosAsync | [138:5](../YouTubeChannel.Account.cs#L138) |
-| parameter | Emby.YouTubePlugin.YouTubeChannel.LoadLikedVideosAsync.local | [138:71](../YouTubeChannel.Account.cs#L138) |
-| parameter | Emby.YouTubePlugin.YouTubeChannel.LoadLikedVideosAsync.ct | [138:98](../YouTubeChannel.Account.cs#L138) |
-| local-variable | Emby.YouTubePlugin.YouTubeChannel.LoadLikedVideosAsync.likes | [140:17](../YouTubeChannel.Account.cs#L140) |
-| local-variable | Emby.YouTubePlugin.YouTubeChannel.LoadLikedVideosAsync.doc | [141:20](../YouTubeChannel.Account.cs#L141) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.LoadLikedVideosAsync.items | [143:80](../YouTubeChannel.Account.cs#L143) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.LoadLikedVideosAsync.details | [144:100](../YouTubeChannel.Account.cs#L144) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.LoadLikedVideosAsync.related | [145:71](../YouTubeChannel.Account.cs#L145) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.LoadLikedVideosAsync.likesValue | [146:60](../YouTubeChannel.Account.cs#L146) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeChannel.LoadLikedVideosAsync.anonymous@8534 | [149:67](../YouTubeChannel.Account.cs#L149) |
-| parameter | Emby.YouTubePlugin.YouTubeChannel.LoadLikedVideosAsync.anonymous@8534.c | [149:67](../YouTubeChannel.Account.cs#L149) |
-| method | Emby.YouTubePlugin.YouTubeChannel.IsResourceIdCharacter | [154:5](../YouTubeChannel.Account.cs#L154) |
-| parameter | Emby.YouTubePlugin.YouTubeChannel.IsResourceIdCharacter.c | [154:47](../YouTubeChannel.Account.cs#L154) |
-| method | Emby.YouTubePlugin.YouTubeChannel.AccountText | [157:5](../YouTubeChannel.Account.cs#L157) |
-| parameter | Emby.YouTubePlugin.YouTubeChannel.AccountText.element | [157:40](../YouTubeChannel.Account.cs#L157) |
-| parameter | Emby.YouTubePlugin.YouTubeChannel.AccountText.name | [157:61](../YouTubeChannel.Account.cs#L157) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.AccountText.value | [158:46](../YouTubeChannel.Account.cs#L158) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.AccountText.text | [159:53](../YouTubeChannel.Account.cs#L159) |
-| method | Emby.YouTubePlugin.YouTubeChannel.AccountThumbnail | [161:5](../YouTubeChannel.Account.cs#L161) |
-| parameter | Emby.YouTubePlugin.YouTubeChannel.AccountThumbnail.snippet | [161:45](../YouTubeChannel.Account.cs#L161) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.AccountThumbnail.thumbnails | [163:59](../YouTubeChannel.Account.cs#L163) |
-| iteration-variable | Emby.YouTubePlugin.YouTubeChannel.AccountThumbnail.size | [164:9](../YouTubeChannel.Account.cs#L164) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.AccountThumbnail.size.thumb | [165:57](../YouTubeChannel.Account.cs#L165) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.AccountThumbnail.size.url | [165:100](../YouTubeChannel.Account.cs#L165) |
+| local-variable | Emby.YouTubePlugin.YouTubeChannel.GetAccountItemsAsync.accessToken | [39:13](../YouTubeChannel.Account.cs#L39) |
+| local-variable | Emby.YouTubePlugin.YouTubeChannel.GetAccountItemsAsync.configurationHash | [45:13](../YouTubeChannel.Account.cs#L45) |
+| local-variable | Emby.YouTubePlugin.YouTubeChannel.GetAccountItemsAsync.catalogRevision | [46:13](../YouTubeChannel.Account.cs#L46) |
+| local-variable | Emby.YouTubePlugin.YouTubeChannel.GetAccountItemsAsync.context | [47:19](../YouTubeChannel.Account.cs#L47) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeChannel.GetAccountItemsAsync.context.anonymous@2522 | [49:13](../YouTubeChannel.Account.cs#L49) |
+| local-variable | Emby.YouTubePlugin.YouTubeChannel.GetAccountItemsAsync.key | [51:22](../YouTubeChannel.Account.cs#L51) |
+| local-variable | Emby.YouTubePlugin.YouTubeChannel.GetAccountItemsAsync.local | [52:13](../YouTubeChannel.Account.cs#L52) |
+| local-variable | Emby.YouTubePlugin.YouTubeChannel.GetAccountItemsAsync.result | [59:27](../YouTubeChannel.Account.cs#L59) |
+| catch-variable | Emby.YouTubePlugin.YouTubeChannel.GetAccountItemsAsync.error | [78:15](../YouTubeChannel.Account.cs#L78) |
+| catch-variable | Emby.YouTubePlugin.YouTubeChannel.GetAccountItemsAsync.error | [85:15](../YouTubeChannel.Account.cs#L85) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeChannel.GetAccountItemsAsync.anonymous@4952 | [91:84](../YouTubeChannel.Account.cs#L91) |
+| parameter | Emby.YouTubePlugin.YouTubeChannel.GetAccountItemsAsync.anonymous@4952.item | [91:84](../YouTubeChannel.Account.cs#L91) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeChannel.GetAccountItemsAsync.anonymous@5065 | [92:49](../YouTubeChannel.Account.cs#L92) |
+| parameter | Emby.YouTubePlugin.YouTubeChannel.GetAccountItemsAsync.anonymous@5065.item | [92:49](../YouTubeChannel.Account.cs#L92) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeChannel.GetAccountItemsAsync.anonymous@5165 | [93:44](../YouTubeChannel.Account.cs#L93) |
+| parameter | Emby.YouTubePlugin.YouTubeChannel.GetAccountItemsAsync.anonymous@5165.item | [93:44](../YouTubeChannel.Account.cs#L93) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.GetAccountItemsAsync.message | [93:77](../YouTubeChannel.Account.cs#L93) |
+| iteration-variable | Emby.YouTubePlugin.YouTubeChannel.GetAccountItemsAsync.item | [94:9](../YouTubeChannel.Account.cs#L94) |
+| method | Emby.YouTubePlugin.YouTubeChannel.LoadSubscriptionsAsync | [106:5](../YouTubeChannel.Account.cs#L106) |
+| parameter | Emby.YouTubePlugin.YouTubeChannel.LoadSubscriptionsAsync.ct | [106:73](../YouTubeChannel.Account.cs#L106) |
+| local-variable | Emby.YouTubePlugin.YouTubeChannel.LoadSubscriptionsAsync.folders | [108:13](../YouTubeChannel.Account.cs#L108) |
+| local-variable | Emby.YouTubePlugin.YouTubeChannel.LoadSubscriptionsAsync.seen | [109:13](../YouTubeChannel.Account.cs#L109) |
+| local-variable | Emby.YouTubePlugin.YouTubeChannel.LoadSubscriptionsAsync.pageToken | [110:17](../YouTubeChannel.Account.cs#L110) |
+| local-variable | Emby.YouTubePlugin.YouTubeChannel.LoadSubscriptionsAsync.page | [111:18](../YouTubeChannel.Account.cs#L111) |
+| local-variable | Emby.YouTubePlugin.YouTubeChannel.LoadSubscriptionsAsync.doc | [113:23](../YouTubeChannel.Account.cs#L113) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.LoadSubscriptionsAsync.items | [115:65](../YouTubeChannel.Account.cs#L115) |
+| iteration-variable | Emby.YouTubePlugin.YouTubeChannel.LoadSubscriptionsAsync.item | [116:17](../YouTubeChannel.Account.cs#L116) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.LoadSubscriptionsAsync.item.snippet | [118:65](../YouTubeChannel.Account.cs#L118) |
+| local-variable | Emby.YouTubePlugin.YouTubeChannel.LoadSubscriptionsAsync.item.channelId | [119:25](../YouTubeChannel.Account.cs#L119) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.LoadSubscriptionsAsync.item.channelId.resource | [119:82](../YouTubeChannel.Account.cs#L119) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.LoadSubscriptionsAsync.item.channelId.idValue | [120:73](../YouTubeChannel.Account.cs#L120) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.LoadSubscriptionsAsync.next | [124:81](../YouTubeChannel.Account.cs#L124) |
+| method | Emby.YouTubePlugin.YouTubeChannel.LoadAccountPlaylistsAsync | [130:5](../YouTubeChannel.Account.cs#L130) |
+| parameter | Emby.YouTubePlugin.YouTubeChannel.LoadAccountPlaylistsAsync.ct | [130:76](../YouTubeChannel.Account.cs#L130) |
+| local-variable | Emby.YouTubePlugin.YouTubeChannel.LoadAccountPlaylistsAsync.folders | [132:13](../YouTubeChannel.Account.cs#L132) |
+| local-variable | Emby.YouTubePlugin.YouTubeChannel.LoadAccountPlaylistsAsync.seen | [133:13](../YouTubeChannel.Account.cs#L133) |
+| local-variable | Emby.YouTubePlugin.YouTubeChannel.LoadAccountPlaylistsAsync.pageToken | [134:17](../YouTubeChannel.Account.cs#L134) |
+| local-variable | Emby.YouTubePlugin.YouTubeChannel.LoadAccountPlaylistsAsync.page | [135:18](../YouTubeChannel.Account.cs#L135) |
+| local-variable | Emby.YouTubePlugin.YouTubeChannel.LoadAccountPlaylistsAsync.doc | [137:23](../YouTubeChannel.Account.cs#L137) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.LoadAccountPlaylistsAsync.items | [139:65](../YouTubeChannel.Account.cs#L139) |
+| iteration-variable | Emby.YouTubePlugin.YouTubeChannel.LoadAccountPlaylistsAsync.item | [140:17](../YouTubeChannel.Account.cs#L140) |
+| local-variable | Emby.YouTubePlugin.YouTubeChannel.LoadAccountPlaylistsAsync.item.id | [142:25](../YouTubeChannel.Account.cs#L142) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.LoadAccountPlaylistsAsync.item.id.idValue | [142:64](../YouTubeChannel.Account.cs#L142) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeChannel.LoadAccountPlaylistsAsync.item.anonymous@8114 | [143:72](../YouTubeChannel.Account.cs#L143) |
+| parameter | Emby.YouTubePlugin.YouTubeChannel.LoadAccountPlaylistsAsync.item.anonymous@8114.c | [143:72](../YouTubeChannel.Account.cs#L143) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.LoadAccountPlaylistsAsync.item.snippet | [144:85](../YouTubeChannel.Account.cs#L144) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.LoadAccountPlaylistsAsync.next | [147:81](../YouTubeChannel.Account.cs#L147) |
+| method | Emby.YouTubePlugin.YouTubeChannel.LoadLikedVideosAsync | [156:5](../YouTubeChannel.Account.cs#L156) |
+| parameter | Emby.YouTubePlugin.YouTubeChannel.LoadLikedVideosAsync.local | [156:71](../YouTubeChannel.Account.cs#L156) |
+| parameter | Emby.YouTubePlugin.YouTubeChannel.LoadLikedVideosAsync.ct | [156:98](../YouTubeChannel.Account.cs#L156) |
+| local-variable | Emby.YouTubePlugin.YouTubeChannel.LoadLikedVideosAsync.likes | [158:17](../YouTubeChannel.Account.cs#L158) |
+| local-variable | Emby.YouTubePlugin.YouTubeChannel.LoadLikedVideosAsync.doc | [159:20](../YouTubeChannel.Account.cs#L159) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.LoadLikedVideosAsync.items | [161:80](../YouTubeChannel.Account.cs#L161) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.LoadLikedVideosAsync.details | [162:100](../YouTubeChannel.Account.cs#L162) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.LoadLikedVideosAsync.related | [163:71](../YouTubeChannel.Account.cs#L163) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.LoadLikedVideosAsync.likesValue | [164:60](../YouTubeChannel.Account.cs#L164) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeChannel.LoadLikedVideosAsync.anonymous@9679 | [167:67](../YouTubeChannel.Account.cs#L167) |
+| parameter | Emby.YouTubePlugin.YouTubeChannel.LoadLikedVideosAsync.anonymous@9679.c | [167:67](../YouTubeChannel.Account.cs#L167) |
+| method | Emby.YouTubePlugin.YouTubeChannel.Kind | [173:5](../YouTubeChannel.Account.cs#L173) |
+| parameter | Emby.YouTubePlugin.YouTubeChannel.Kind.inner | [173:32](../YouTubeChannel.Account.cs#L173) |
+| local-variable | Emby.YouTubePlugin.YouTubeChannel.Kind.separator | [175:13](../YouTubeChannel.Account.cs#L175) |
+| method | Emby.YouTubePlugin.YouTubeChannel.IsResourceIdCharacter | [179:5](../YouTubeChannel.Account.cs#L179) |
+| parameter | Emby.YouTubePlugin.YouTubeChannel.IsResourceIdCharacter.c | [179:47](../YouTubeChannel.Account.cs#L179) |
+| method | Emby.YouTubePlugin.YouTubeChannel.AccountText | [182:5](../YouTubeChannel.Account.cs#L182) |
+| parameter | Emby.YouTubePlugin.YouTubeChannel.AccountText.element | [182:40](../YouTubeChannel.Account.cs#L182) |
+| parameter | Emby.YouTubePlugin.YouTubeChannel.AccountText.name | [182:61](../YouTubeChannel.Account.cs#L182) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.AccountText.value | [183:46](../YouTubeChannel.Account.cs#L183) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.AccountText.text | [184:53](../YouTubeChannel.Account.cs#L184) |
+| method | Emby.YouTubePlugin.YouTubeChannel.AccountThumbnail | [186:5](../YouTubeChannel.Account.cs#L186) |
+| parameter | Emby.YouTubePlugin.YouTubeChannel.AccountThumbnail.snippet | [186:45](../YouTubeChannel.Account.cs#L186) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.AccountThumbnail.thumbnails | [188:59](../YouTubeChannel.Account.cs#L188) |
+| iteration-variable | Emby.YouTubePlugin.YouTubeChannel.AccountThumbnail.size | [189:9](../YouTubeChannel.Account.cs#L189) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.AccountThumbnail.size.thumb | [190:57](../YouTubeChannel.Account.cs#L190) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeChannel.AccountThumbnail.size.url | [190:100](../YouTubeChannel.Account.cs#L190) |
 
 </details>
 
