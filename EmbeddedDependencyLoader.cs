@@ -23,6 +23,8 @@ namespace Emby.YouTubePlugin
             if (Interlocked.Exchange(ref _registered, 1) == 1)
                 return;
 
+            NativeLibC.Register(typeof(EmbeddedDependencyLoader).Assembly);
+
             // Depending on where the load starts, .NET can ask either the
             // classic AppDomain resolver or the AssemblyLoadContext resolver.
             AppDomain.CurrentDomain.AssemblyResolve += ResolveFromAppDomain;
@@ -35,7 +37,11 @@ namespace Emby.YouTubePlugin
 
             // The interceptor talks to Harmony by reflection, so force the
             // embedded dependency to load before we ask for its types.
-            return Resolve(HarmonyAssemblyName);
+            var harmony = Resolve(HarmonyAssemblyName);
+            // Before the first patch: MonoMod's native helper cannot load from
+            // a noexec /tmp (Synology DSM), see HarmonyNativeHelper.
+            HarmonyNativeHelper.EnsureLoaded(harmony, Plugin.DataPath, YouTubeChannel.LogPublic);
+            return harmony;
         }
 
         private static Assembly? ResolveFromAppDomain(object? sender, ResolveEventArgs args)
@@ -81,6 +87,9 @@ namespace Emby.YouTubePlugin
 
             // Load Harmony from the resource baked into this DLL at build time.
             _harmonyAssembly = AssemblyLoadContext.Default.LoadFromStream(buffer);
+            // Harmony 2.3+ merges MonoMod, which binds "libc" for memory
+            // protection; resolve it before the first patch is attempted.
+            NativeLibC.Register(_harmonyAssembly);
             System.Diagnostics.Debug.WriteLine("[YT] Loaded embedded Harmony dependency.");
             return _harmonyAssembly;
         }

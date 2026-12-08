@@ -14,7 +14,8 @@ refresh. The settings page itself is a web page, not a custom TV settings screen
 beside the common channels, without a My YouTube subfolder. Other users cannot
 browse those entries. **Shared** adds them to the common YouTube catalog. Removing one user's subscription does
 not remove a channel that another user or the administrator still follows.
-These are plugin subscriptions, not a connection to a Google account.
+These are plugin subscriptions, not a connection to a Google account; the optional
+[Google sign-in](GOOGLE_SIGNIN.md) is a separate feature.
 The separate **My YouTube** folder is shown only in shared mode when the
 user has an enabled, saved personal API key. Shared
 subscriptions still appear in the common catalog without a duplicate folder;

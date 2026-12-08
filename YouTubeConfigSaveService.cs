@@ -149,6 +149,13 @@ namespace Emby.YouTubePlugin
                 if (dto.EnablePersonalApiKeys.HasValue) config.EnablePersonalApiKeys = dto.EnablePersonalApiKeys.Value;
                 if (dto.EnablePersonalSubscriptions.HasValue) config.EnablePersonalSubscriptions = dto.EnablePersonalSubscriptions.Value;
                 if (dto.PersonalChannelVisibility != null) config.PersonalChannelVisibility = dto.PersonalChannelVisibility;
+                if (dto.GoogleOAuthClientId != null && !YouTubeGoogleAuth.ValidClientId(dto.GoogleOAuthClientId.Trim()))
+                    throw new ArgumentException("Invalid Google OAuth client ID.");
+                if (dto.GoogleOAuthClientSecret != null && !YouTubeGoogleAuth.ValidClientSecret(dto.GoogleOAuthClientSecret.Trim()))
+                    throw new ArgumentException("Invalid Google OAuth client secret.");
+                if (dto.EnableGoogleSignIn.HasValue) config.EnableGoogleSignIn = dto.EnableGoogleSignIn.Value;
+                if (dto.GoogleOAuthClientId != null) config.GoogleOAuthClientId = dto.GoogleOAuthClientId.Trim();
+                if (dto.GoogleOAuthClientSecret != null) config.GoogleOAuthClientSecret = dto.GoogleOAuthClientSecret.Trim();
                 if (dto.SavedItems != null) config.SavedItems = dto.SavedItems;
                 if (dto.WatchLaterPlaylist != null) config.WatchLaterPlaylist = dto.WatchLaterPlaylist;
                 if (dto.ShowTrending.HasValue) config.ShowTrending = dto.ShowTrending.Value;
@@ -220,6 +227,9 @@ namespace Emby.YouTubePlugin
             public bool? EnablePersonalApiKeys { get; set; }
             public bool? EnablePersonalSubscriptions { get; set; }
             public string? PersonalChannelVisibility { get; set; }
+            public bool? EnableGoogleSignIn { get; set; }
+            public string? GoogleOAuthClientId { get; set; }
+            public string? GoogleOAuthClientSecret { get; set; }
             public string? SavedItems { get; set; }
             public string? WatchLaterPlaylist { get; set; }
             public bool? ShowTrending { get; set; }

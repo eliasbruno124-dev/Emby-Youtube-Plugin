@@ -12,15 +12,23 @@ internal sealed class YouTubePersonalRequestContext : IDisposable
     internal static YouTubePersonalRequestContext? Current => Slot.Value;
     internal string CacheNamespace { get; }
     internal bool UsesPersonalKey { get; }
+    // Google sign-in: requests carry this OAuth access token instead of an
+    // API key. The cache namespace stays bound to the stored refresh token, so
+    // an hourly access-token renewal keeps the cached pages of this account.
+    internal string? BearerToken { get; }
     private int _disposed;
 
     internal YouTubePersonalRequestContext(Guid owner, long revision, string credential,
-        bool usesPersonalKey, Func<bool> isCurrent)
+        bool usesPersonalKey, Func<bool> isCurrent) : this(owner, revision, credential, usesPersonalKey, null, isCurrent) { }
+
+    internal YouTubePersonalRequestContext(Guid owner, long revision, string credential,
+        bool usesPersonalKey, string? bearerToken, Func<bool> isCurrent)
     {
         if (owner == Guid.Empty || string.IsNullOrWhiteSpace(credential))
             throw new ArgumentException("A valid personal metadata context is required.");
         _isCurrent = isCurrent;
         UsesPersonalKey = usesPersonalKey;
+        BearerToken = bearerToken;
         CacheNamespace = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(
             owner.ToString("N") + "|" + revision + "|" + credential)));
         _previous = Slot.Value;

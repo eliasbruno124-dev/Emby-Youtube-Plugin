@@ -173,7 +173,7 @@ namespace Emby.YouTubePlugin
                 }
                 catch (Exception ex)
                 {
-                    YouTubeChannel.LogPublic($"[YT] Playback intent interceptor install failed: {ex.Message}");
+                    YouTubeChannel.LogPublic($"[YT] Playback intent interceptor install failed: {NativeLibC.Describe(ex)}");
                 }
             }
         }

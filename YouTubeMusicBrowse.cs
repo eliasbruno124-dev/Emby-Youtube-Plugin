@@ -156,7 +156,7 @@ namespace Emby.YouTubePlugin
                     }
                     catch (Exception error) when (error is not OutOfMemoryException)
                     {
-                        YouTubeChannel.LogPublic($"[YT] YouTube Music: hook on {target.DeclaringType?.Name}.{target.Name} failed ({error.GetBaseException().GetType().Name}).");
+                        YouTubeChannel.LogPublic($"[YT] YouTube Music: hook on {target.DeclaringType?.Name}.{target.Name} failed ({NativeLibC.Describe(error)}).");
                     }
                 }
 

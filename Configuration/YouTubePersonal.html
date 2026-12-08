@@ -32,6 +32,21 @@
                 <div id="personalChannelsList"></div>
             </section>
 
+            <section class="paper-card" id="personalGoogleSection" aria-labelledby="personalGoogleHeading" hidden>
+                <h2 id="personalGoogleHeading" style="margin-top: 0;">Google Account</h2>
+                <div id="personalGoogleStatus" class="fieldDescription"></div>
+                <div id="personalGoogleCode" hidden>
+                    <p>On your phone or computer, open <a id="personalGoogleLink" target="_blank" rel="noopener noreferrer" href="https://www.google.com/device">google.com/device</a> and enter this code:</p>
+                    <p id="personalGoogleUserCode" style="font-size: 2em; font-weight: bold; letter-spacing: 0.1em; margin: 0.25em 0;"></p>
+                    <div id="personalGoogleExpiry" class="fieldDescription"></div>
+                </div>
+                <div class="fieldDescription">Read-only access. Watch Later and history cannot be shown: YouTube does not offer them to apps.</div>
+                <div class="personalActions">
+                    <button is="emby-button" id="btnGoogleSignIn" type="button" class="raised button-submit" disabled><span>Sign in with Google</span></button>
+                    <button is="emby-button" id="btnGoogleSignOut" type="button" class="raised" disabled><span>Sign out</span></button>
+                </div>
+            </section>
+
             <section class="paper-card" aria-labelledby="personalKeyHeading">
                 <h2 id="personalKeyHeading" style="margin-top: 0;">My API Key</h2>
                 <div id="personalKeyPolicy" class="fieldDescription"></div>

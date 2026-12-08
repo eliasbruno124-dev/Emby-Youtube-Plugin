@@ -40,6 +40,8 @@ namespace Emby.YouTubePlugin
             IXmlSerializer xmlSerializer) : base(applicationPaths, xmlSerializer)
         {
             Instance = this;
+            // Before InitializePaths: the personal settings store calls libc.
+            EmbeddedDependencyLoader.Register();
             InitializePaths(applicationPaths);
         }
 
@@ -226,11 +228,9 @@ namespace Emby.YouTubePlugin
             {
                 YouTubeChannel.LogPublic($"[YT] Failed to initialize plugin paths: {ex.Message}");
             }
-            try { YouTubePersonalProfiles.Initialize(applicationPaths.DataPath); }
-            catch (Exception error) when (error is not OutOfMemoryException)
-            {
-                YouTubeChannel.LogPublic("[YT] Personal settings unavailable (" + error.GetType().Name + ").");
-            }
+            // The server log is not wired up yet this early; YouTubePersonalStartup
+            // retries and logs the reason once it is.
+            YouTubePersonalProfiles.TryInitialize(applicationPaths.DataPath);
         }
 
         private static void NormalizeConfiguration(PluginConfiguration config)
