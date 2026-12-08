@@ -4,7 +4,7 @@ Generated syntax inventory. Start with [the reviewed change guide](CODE_GUIDE.md
 
 Run `node tools/code-map.mjs check` before trusting this snapshot. A generated map is not a compiler-bound call graph or a runtime capability test.
 
-Scope: 131 files; 11068 syntax declarations/HTML anchors.
+Scope: 131 files; 11248 syntax declarations/HTML anchors.
 
 C# includes namespace/type/member/local/parameter declarations and anonymous functions. JavaScript includes functions, classes/methods, bindings and parameters. HTML records IDs, script/style blocks and resource references. Compiler-synthesized members and external Emby bundle code are not repository declarations.
 
@@ -17,8 +17,8 @@ C# constant JavaScript payload coordinates point to the owning constant; decoded
 | [.gitignore](#file-bc37d034bad56458) | Repository support | 0 |
 | [AGENTS.md](#file-a54ff182c7e8acf5) | Documentation/resource | 0 |
 | [ChannelContentFlags.cs](#file-3fbcb901338e79fb) | Plugin Compile source (SDK default) | 29 |
-| [Configuration/YouTubeConfiguration.html](#file-3265de6859f23663) | EmbeddedResource | 58 |
-| [Configuration/YouTubeConfiguration.js](#file-44888eb7c4d56aef) | EmbeddedResource | 349 |
+| [Configuration/YouTubeConfiguration.html](#file-3265de6859f23663) | EmbeddedResource | 65 |
+| [Configuration/YouTubeConfiguration.js](#file-44888eb7c4d56aef) | EmbeddedResource | 332 |
 | [Configuration/YouTubePersonal.html](#file-20908b7c57487625) | EmbeddedResource | 23 |
 | [Configuration/YouTubePersonal.js](#file-435be0d114ecb729) | EmbeddedResource | 131 |
 | [Configuration/guide/step1.png](#file-5f31de67e5ef8dbe) | EmbeddedResource | 0 |
@@ -55,7 +55,7 @@ C# constant JavaScript payload coordinates point to the owning constant; decoded
 | [ManagedResolver/vendored/Videos/VideoId.cs](#file-c4d93fe674f77ff2) | Plugin Compile source (SDK default) | 40 |
 | [NativeLibC.cs](#file-5ab7f5b41165c720) | Plugin Compile source (SDK default) | 15 |
 | [PlaybackIntentInterceptor.cs](#file-6ff472c354325e8c) | Plugin Compile source (SDK default) | 499 |
-| [Plugin.cs](#file-5a2f4e90167632d0) | Plugin Compile source (SDK default) | 81 |
+| [Plugin.cs](#file-5a2f4e90167632d0) | Plugin Compile source (SDK default) | 84 |
 | [PluginConfiguration.cs](#file-224cbfdbaba3a683) | Plugin Compile source (SDK default) | 114 |
 | [PluginEntryPoint.cs](#file-d27f2eafc5169b60) | Plugin Compile source (SDK default) | 730 |
 | [PluginFileLog.cs](#file-adad5fbc257fb6bf) | Plugin Compile source (SDK default) | 19 |
@@ -111,6 +111,7 @@ C# constant JavaScript payload coordinates point to the owning constant; decoded
 | [YouTubePersonalService.cs](#file-cdd49be2d7ae99e3) | Plugin Compile source (SDK default) | 122 |
 | [YouTubePersonalStartup.cs](#file-e29c28a293aed316) | Plugin Compile source (SDK default) | 13 |
 | [YouTubePersonalVisibility.cs](#file-3c3889e240a93fde) | Plugin Compile source (SDK default) | 249 |
+| [YouTubePluginUpdater.cs](#file-d77086c31931a5a2) | Plugin Compile source (SDK default) | 187 |
 | [YouTubeRequestBackoff.cs](#file-7a9c7096d206cd40) | Plugin Compile source (SDK default) | 27 |
 | [YouTubeRootMaterialization.cs](#file-d83451aba3d200d0) | Plugin Compile source (SDK default) | 115 |
 | [YouTubeRootMigration.cs](#file-9330046d20e24a92) | Plugin Compile source (SDK default) | 88 |
@@ -141,7 +142,6 @@ C# constant JavaScript payload coordinates point to the owning constant; decoded
 | [tools/CodeMap/Program.cs](#file-bf979a122640e0a8) | C# source excluded from plugin Compile | 98 |
 | [tools/code-map.config.json](#file-ed1a99afe3defdab) | Development tooling | 0 |
 | [tools/code-map.mjs](#file-f02e27bb31214f09) | Development tooling | 322 |
-| [tools/package-lock.json](#file-0cc43347597de459) | Development tooling | 0 |
 | [tools/package.json](#file-fd2585028b28d5cf) | Development tooling | 0 |
 
 <a id="file-f27ac6f39d89fe02"></a>
@@ -209,100 +209,109 @@ Plugin Compile source (SDK default); 1538 bytes; 52 lines.
 <a id="file-3265de6859f23663"></a>
 ## [Configuration/YouTubeConfiguration.html](../Configuration/YouTubeConfiguration.html)
 
-EmbeddedResource; 47337 bytes; 903 lines.
+EmbeddedResource; 48514 bytes; 916 lines.
 
 Resource/controller references:
 
 - Line [1](../Configuration/YouTubeConfiguration.html#L1): data-controller = `configurationpage?name=YouTubeConfigurationjs`
 - Line [345](../Configuration/YouTubeConfiguration.html#L345): href = `#`
 - Line [347](../Configuration/YouTubeConfiguration.html#L347): href = `#`
-- Line [704](../Configuration/YouTubeConfiguration.html#L704): href = `https://paypal.me/eliasbruno123`
-- Line [706](../Configuration/YouTubeConfiguration.html#L706): src = `https://img.shields.io/badge/Donate%20with-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white`
-- Line [720](../Configuration/YouTubeConfiguration.html#L720): href = `https://github.com/eliasbruno124-dev/Emby-Youtube-Plugin`
-- Line [747](../Configuration/YouTubeConfiguration.html#L747): href = `https://console.cloud.google.com/apis/library/youtube.googleapis.com`
-- Line [750](../Configuration/YouTubeConfiguration.html#L750): href = `https://console.cloud.google.com/apis/credentials`
-- Line [762](../Configuration/YouTubeConfiguration.html#L762): data-guide-image = `step1.png`
-- Line [771](../Configuration/YouTubeConfiguration.html#L771): data-guide-image = `step2.png`
-- Line [781](../Configuration/YouTubeConfiguration.html#L781): data-guide-image = `step34.png`
-- Line [790](../Configuration/YouTubeConfiguration.html#L790): data-guide-image = `step5.png`
-- Line [810](../Configuration/YouTubeConfiguration.html#L810): data-guide-image = `step7.png`
-- Line [820](../Configuration/YouTubeConfiguration.html#L820): data-guide-image = `step8.png`
-- Line [833](../Configuration/YouTubeConfiguration.html#L833): href = `https://console.cloud.google.com/auth/overview`
-- Line [836](../Configuration/YouTubeConfiguration.html#L836): href = `https://console.cloud.google.com/auth/clients`
+- Line [360](../Configuration/YouTubeConfiguration.html#L360): href = `https://github.com/eliasbruno124-dev/Emby-Youtube-Plugin/releases/latest`
+- Line [717](../Configuration/YouTubeConfiguration.html#L717): href = `https://paypal.me/eliasbruno123`
+- Line [719](../Configuration/YouTubeConfiguration.html#L719): src = `https://img.shields.io/badge/Donate%20with-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white`
+- Line [733](../Configuration/YouTubeConfiguration.html#L733): href = `https://github.com/eliasbruno124-dev/Emby-Youtube-Plugin`
+- Line [746](../Configuration/YouTubeConfiguration.html#L746): href = `#`
+- Line [760](../Configuration/YouTubeConfiguration.html#L760): href = `https://console.cloud.google.com/apis/library/youtube.googleapis.com`
+- Line [763](../Configuration/YouTubeConfiguration.html#L763): href = `https://console.cloud.google.com/apis/credentials`
+- Line [775](../Configuration/YouTubeConfiguration.html#L775): data-guide-image = `step1.png`
+- Line [784](../Configuration/YouTubeConfiguration.html#L784): data-guide-image = `step2.png`
+- Line [794](../Configuration/YouTubeConfiguration.html#L794): data-guide-image = `step34.png`
+- Line [803](../Configuration/YouTubeConfiguration.html#L803): data-guide-image = `step5.png`
+- Line [823](../Configuration/YouTubeConfiguration.html#L823): data-guide-image = `step7.png`
+- Line [833](../Configuration/YouTubeConfiguration.html#L833): data-guide-image = `step8.png`
+- Line [846](../Configuration/YouTubeConfiguration.html#L846): href = `https://console.cloud.google.com/auth/overview`
+- Line [849](../Configuration/YouTubeConfiguration.html#L849): href = `https://console.cloud.google.com/auth/clients`
 
 <details>
-<summary>All 58 declarations / anchors</summary>
+<summary>All 65 declarations / anchors</summary>
 
 | Kind | Owner / name | Source |
 |---|---|---|
 | style-block | style@4 | [4:5](../Configuration/YouTubeConfiguration.html#L4) |
 | dom-id | div.youtubeConfigurationRoot | [341:9](../Configuration/YouTubeConfiguration.html#L341) |
 | dom-id | div.settingsPage | [351:13](../Configuration/YouTubeConfiguration.html#L351) |
-| dom-id | span.quotaSearchNumber | [364:37](../Configuration/YouTubeConfiguration.html#L364) |
-| dom-id | span.quotaSearchTotal | [366:37](../Configuration/YouTubeConfiguration.html#L366) |
-| dom-id | div.quotaSearchPercent | [369:33](../Configuration/YouTubeConfiguration.html#L369) |
-| dom-id | div.quotaSearchBar | [371:29](../Configuration/YouTubeConfiguration.html#L371) |
-| dom-id | div.quotaSearchBarFill | [372:33](../Configuration/YouTubeConfiguration.html#L372) |
-| dom-id | span.quotaReset | [375:33](../Configuration/YouTubeConfiguration.html#L375) |
-| dom-id | span.quotaSearchLifetime | [376:33](../Configuration/YouTubeConfiguration.html#L376) |
-| dom-id | span.quotaOtherNumber | [383:37](../Configuration/YouTubeConfiguration.html#L383) |
-| dom-id | span.quotaOtherTotal | [385:37](../Configuration/YouTubeConfiguration.html#L385) |
-| dom-id | div.quotaOtherPercent | [388:33](../Configuration/YouTubeConfiguration.html#L388) |
-| dom-id | div.quotaOtherBar | [390:29](../Configuration/YouTubeConfiguration.html#L390) |
-| dom-id | div.quotaOtherBarFill | [391:33](../Configuration/YouTubeConfiguration.html#L391) |
-| dom-id | span.quotaOtherLifetime | [395:33](../Configuration/YouTubeConfiguration.html#L395) |
-| dom-id | input.txtApiKey | [404:29](../Configuration/YouTubeConfiguration.html#L404) |
-| dom-id | input.chkEnablePersonalApiKeys | [416:37](../Configuration/YouTubeConfiguration.html#L416) |
-| dom-id | input.chkEnablePersonalSubscriptions | [423:37](../Configuration/YouTubeConfiguration.html#L423) |
-| dom-id | select.selectPersonalChannelVisibility | [431:29](../Configuration/YouTubeConfiguration.html#L431) |
-| dom-id | input.chkEnableGoogleSignIn | [445:37](../Configuration/YouTubeConfiguration.html#L445) |
-| dom-id | input.txtGoogleOAuthClientId | [453:29](../Configuration/YouTubeConfiguration.html#L453) |
-| dom-id | input.txtGoogleOAuthClientSecret | [457:29](../Configuration/YouTubeConfiguration.html#L457) |
-| dom-id | input.txtSavedItems | [472:33](../Configuration/YouTubeConfiguration.html#L472) |
-| dom-id | input.txtSavedItemEntry | [474:37](../Configuration/YouTubeConfiguration.html#L474) |
-| dom-id | button.btnAddSavedItem | [476:37](../Configuration/YouTubeConfiguration.html#L476) |
-| dom-id | div.savedItemsList | [487:33](../Configuration/YouTubeConfiguration.html#L487) |
-| dom-id | input.txtWatchLaterPlaylist | [493:33](../Configuration/YouTubeConfiguration.html#L493) |
-| dom-id | input.txtWatchLaterEntry | [495:37](../Configuration/YouTubeConfiguration.html#L495) |
-| dom-id | button.btnAddWatchLaterItem | [497:37](../Configuration/YouTubeConfiguration.html#L497) |
-| dom-id | div.watchLaterItemsList | [506:33](../Configuration/YouTubeConfiguration.html#L506) |
-| dom-id | input.numWatchLaterPollMinutes | [512:33](../Configuration/YouTubeConfiguration.html#L512) |
-| dom-id | input.chkDirectPlayback | [524:29](../Configuration/YouTubeConfiguration.html#L524) |
-| dom-id | input.chkNativeTrailers | [532:29](../Configuration/YouTubeConfiguration.html#L532) |
-| dom-id | input.chkPresentVideosAsVideos | [540:29](../Configuration/YouTubeConfiguration.html#L540) |
-| dom-id | input.chkShowRootFoldersAtTopLevel | [557:37](../Configuration/YouTubeConfiguration.html#L557) |
-| dom-id | div.homeRowsDescription | [561:33](../Configuration/YouTubeConfiguration.html#L561) |
-| dom-id | input.chkShowTrending | [568:37](../Configuration/YouTubeConfiguration.html#L568) |
-| dom-id | div.trendingDescription | [572:33](../Configuration/YouTubeConfiguration.html#L572) |
-| dom-id | input.chkShowCategories | [578:37](../Configuration/YouTubeConfiguration.html#L578) |
-| dom-id | div.categoriesDescription | [582:33](../Configuration/YouTubeConfiguration.html#L582) |
-| dom-id | input.chkShowMusicGenres | [588:37](../Configuration/YouTubeConfiguration.html#L588) |
-| dom-id | div.musicGenresDescription | [592:33](../Configuration/YouTubeConfiguration.html#L592) |
-| dom-id | input.chkShowShorts | [598:37](../Configuration/YouTubeConfiguration.html#L598) |
-| dom-id | div.shortsDescription | [602:33](../Configuration/YouTubeConfiguration.html#L602) |
-| dom-id | select.selectTrendingRegion | [614:33](../Configuration/YouTubeConfiguration.html#L614) |
-| dom-id | select.selectTrendingCategory | [623:33](../Configuration/YouTubeConfiguration.html#L623) |
-| dom-id | select.selectChannelSortBy | [644:33](../Configuration/YouTubeConfiguration.html#L644) |
-| dom-id | input.chkShowLikeCount | [659:33](../Configuration/YouTubeConfiguration.html#L659) |
-| dom-id | input.chkShowCommentCount | [663:33](../Configuration/YouTubeConfiguration.html#L663) |
-| dom-id | input.numMaxChannelVideos | [678:33](../Configuration/YouTubeConfiguration.html#L678) |
-| dom-id | input.numMaxSearchVideos | [687:33](../Configuration/YouTubeConfiguration.html#L687) |
-| dom-id | a.btnDonate | [704:29](../Configuration/YouTubeConfiguration.html#L704) |
-| dom-id | p.youtubeConfigurationStatus | [716:21](../Configuration/YouTubeConfiguration.html#L716) |
-| dom-id | div.ytPluginCredits | [718:21](../Configuration/YouTubeConfiguration.html#L718) |
-| dom-id | span.ytPluginVersion | [732:47](../Configuration/YouTubeConfiguration.html#L732) |
-| dom-id | span.ytUpdateBadge | [733:25](../Configuration/YouTubeConfiguration.html#L733) |
-| dom-id | div.setupGuidePage | [740:13](../Configuration/YouTubeConfiguration.html#L740) |
+| dom-id | div.ytUpdateCard | [352:17](../Configuration/YouTubeConfiguration.html#L352) |
+| dom-id | h2.ytUpdateTitle | [353:21](../Configuration/YouTubeConfiguration.html#L353) |
+| dom-id | p.ytUpdateText | [354:21](../Configuration/YouTubeConfiguration.html#L354) |
+| dom-id | button.btnInstallUpdate | [356:25](../Configuration/YouTubeConfiguration.html#L356) |
+| dom-id | button.btnRestartServer | [358:25](../Configuration/YouTubeConfiguration.html#L358) |
+| dom-id | a.ytUpdateReleaseLink | [360:25](../Configuration/YouTubeConfiguration.html#L360) |
+| dom-id | p.ytUpdateMessage | [363:21](../Configuration/YouTubeConfiguration.html#L363) |
+| dom-id | span.quotaSearchNumber | [377:37](../Configuration/YouTubeConfiguration.html#L377) |
+| dom-id | span.quotaSearchTotal | [379:37](../Configuration/YouTubeConfiguration.html#L379) |
+| dom-id | div.quotaSearchPercent | [382:33](../Configuration/YouTubeConfiguration.html#L382) |
+| dom-id | div.quotaSearchBar | [384:29](../Configuration/YouTubeConfiguration.html#L384) |
+| dom-id | div.quotaSearchBarFill | [385:33](../Configuration/YouTubeConfiguration.html#L385) |
+| dom-id | span.quotaReset | [388:33](../Configuration/YouTubeConfiguration.html#L388) |
+| dom-id | span.quotaSearchLifetime | [389:33](../Configuration/YouTubeConfiguration.html#L389) |
+| dom-id | span.quotaOtherNumber | [396:37](../Configuration/YouTubeConfiguration.html#L396) |
+| dom-id | span.quotaOtherTotal | [398:37](../Configuration/YouTubeConfiguration.html#L398) |
+| dom-id | div.quotaOtherPercent | [401:33](../Configuration/YouTubeConfiguration.html#L401) |
+| dom-id | div.quotaOtherBar | [403:29](../Configuration/YouTubeConfiguration.html#L403) |
+| dom-id | div.quotaOtherBarFill | [404:33](../Configuration/YouTubeConfiguration.html#L404) |
+| dom-id | span.quotaOtherLifetime | [408:33](../Configuration/YouTubeConfiguration.html#L408) |
+| dom-id | input.txtApiKey | [417:29](../Configuration/YouTubeConfiguration.html#L417) |
+| dom-id | input.chkEnablePersonalApiKeys | [429:37](../Configuration/YouTubeConfiguration.html#L429) |
+| dom-id | input.chkEnablePersonalSubscriptions | [436:37](../Configuration/YouTubeConfiguration.html#L436) |
+| dom-id | select.selectPersonalChannelVisibility | [444:29](../Configuration/YouTubeConfiguration.html#L444) |
+| dom-id | input.chkEnableGoogleSignIn | [458:37](../Configuration/YouTubeConfiguration.html#L458) |
+| dom-id | input.txtGoogleOAuthClientId | [466:29](../Configuration/YouTubeConfiguration.html#L466) |
+| dom-id | input.txtGoogleOAuthClientSecret | [470:29](../Configuration/YouTubeConfiguration.html#L470) |
+| dom-id | input.txtSavedItems | [485:33](../Configuration/YouTubeConfiguration.html#L485) |
+| dom-id | input.txtSavedItemEntry | [487:37](../Configuration/YouTubeConfiguration.html#L487) |
+| dom-id | button.btnAddSavedItem | [489:37](../Configuration/YouTubeConfiguration.html#L489) |
+| dom-id | div.savedItemsList | [500:33](../Configuration/YouTubeConfiguration.html#L500) |
+| dom-id | input.txtWatchLaterPlaylist | [506:33](../Configuration/YouTubeConfiguration.html#L506) |
+| dom-id | input.txtWatchLaterEntry | [508:37](../Configuration/YouTubeConfiguration.html#L508) |
+| dom-id | button.btnAddWatchLaterItem | [510:37](../Configuration/YouTubeConfiguration.html#L510) |
+| dom-id | div.watchLaterItemsList | [519:33](../Configuration/YouTubeConfiguration.html#L519) |
+| dom-id | input.numWatchLaterPollMinutes | [525:33](../Configuration/YouTubeConfiguration.html#L525) |
+| dom-id | input.chkDirectPlayback | [537:29](../Configuration/YouTubeConfiguration.html#L537) |
+| dom-id | input.chkNativeTrailers | [545:29](../Configuration/YouTubeConfiguration.html#L545) |
+| dom-id | input.chkPresentVideosAsVideos | [553:29](../Configuration/YouTubeConfiguration.html#L553) |
+| dom-id | input.chkShowRootFoldersAtTopLevel | [570:37](../Configuration/YouTubeConfiguration.html#L570) |
+| dom-id | div.homeRowsDescription | [574:33](../Configuration/YouTubeConfiguration.html#L574) |
+| dom-id | input.chkShowTrending | [581:37](../Configuration/YouTubeConfiguration.html#L581) |
+| dom-id | div.trendingDescription | [585:33](../Configuration/YouTubeConfiguration.html#L585) |
+| dom-id | input.chkShowCategories | [591:37](../Configuration/YouTubeConfiguration.html#L591) |
+| dom-id | div.categoriesDescription | [595:33](../Configuration/YouTubeConfiguration.html#L595) |
+| dom-id | input.chkShowMusicGenres | [601:37](../Configuration/YouTubeConfiguration.html#L601) |
+| dom-id | div.musicGenresDescription | [605:33](../Configuration/YouTubeConfiguration.html#L605) |
+| dom-id | input.chkShowShorts | [611:37](../Configuration/YouTubeConfiguration.html#L611) |
+| dom-id | div.shortsDescription | [615:33](../Configuration/YouTubeConfiguration.html#L615) |
+| dom-id | select.selectTrendingRegion | [627:33](../Configuration/YouTubeConfiguration.html#L627) |
+| dom-id | select.selectTrendingCategory | [636:33](../Configuration/YouTubeConfiguration.html#L636) |
+| dom-id | select.selectChannelSortBy | [657:33](../Configuration/YouTubeConfiguration.html#L657) |
+| dom-id | input.chkShowLikeCount | [672:33](../Configuration/YouTubeConfiguration.html#L672) |
+| dom-id | input.chkShowCommentCount | [676:33](../Configuration/YouTubeConfiguration.html#L676) |
+| dom-id | input.numMaxChannelVideos | [691:33](../Configuration/YouTubeConfiguration.html#L691) |
+| dom-id | input.numMaxSearchVideos | [700:33](../Configuration/YouTubeConfiguration.html#L700) |
+| dom-id | a.btnDonate | [717:29](../Configuration/YouTubeConfiguration.html#L717) |
+| dom-id | p.youtubeConfigurationStatus | [729:21](../Configuration/YouTubeConfiguration.html#L729) |
+| dom-id | div.ytPluginCredits | [731:21](../Configuration/YouTubeConfiguration.html#L731) |
+| dom-id | span.ytPluginVersion | [745:47](../Configuration/YouTubeConfiguration.html#L745) |
+| dom-id | a.ytUpdateBadge | [746:25](../Configuration/YouTubeConfiguration.html#L746) |
+| dom-id | div.setupGuidePage | [753:13](../Configuration/YouTubeConfiguration.html#L753) |
 
 </details>
 
 <a id="file-44888eb7c4d56aef"></a>
 ## [Configuration/YouTubeConfiguration.js](../Configuration/YouTubeConfiguration.js)
 
-EmbeddedResource; 39181 bytes; 923 lines.
+EmbeddedResource; 39660 bytes; 929 lines.
 
 <details>
-<summary>All 349 declarations / anchors</summary>
+<summary>All 332 declarations / anchors</summary>
 
 | Kind | Owner / name | Source |
 |---|---|---|
@@ -462,199 +471,182 @@ EmbeddedResource; 39181 bytes; 923 lines.
 | function | define callback@113.showToast | [315:5](../Configuration/YouTubeConfiguration.js#L315) |
 | parameter | define callback@113.showToast.type | [315:24](../Configuration/YouTubeConfiguration.js#L315) |
 | parameter | define callback@113.showToast.text | [315:30](../Configuration/YouTubeConfiguration.js#L315) |
-| function | define callback@113.compareVersions | [324:5](../Configuration/YouTubeConfiguration.js#L324) |
-| parameter | define callback@113.compareVersions.a | [324:30](../Configuration/YouTubeConfiguration.js#L324) |
-| parameter | define callback@113.compareVersions.b | [324:33](../Configuration/YouTubeConfiguration.js#L324) |
-| variable | define callback@113.compareVersions.norm | [325:15](../Configuration/YouTubeConfiguration.js#L325) |
-| function | define callback@113.compareVersions.norm | [325:22](../Configuration/YouTubeConfiguration.js#L325) |
-| parameter | define callback@113.compareVersions.norm.v | [325:22](../Configuration/YouTubeConfiguration.js#L325) |
-| function | define callback@113.compareVersions.norm.String(v \|\| '').replace(/^v/i, '').split('.').map callback@11067 | [325:77](../Configuration/YouTubeConfiguration.js#L325) |
-| parameter | define callback@113.compareVersions.norm.String(v \|\| '').replace(/^v/i, '').split('.').map callback@11067.n | [325:77](../Configuration/YouTubeConfiguration.js#L325) |
-| variable | define callback@113.compareVersions.av | [326:15](../Configuration/YouTubeConfiguration.js#L326) |
-| variable | define callback@113.compareVersions.bv | [327:15](../Configuration/YouTubeConfiguration.js#L327) |
-| variable | define callback@113.compareVersions.len | [328:15](../Configuration/YouTubeConfiguration.js#L328) |
-| variable | define callback@113.compareVersions.i | [329:18](../Configuration/YouTubeConfiguration.js#L329) |
-| variable | define callback@113.compareVersions.d | [330:19](../Configuration/YouTubeConfiguration.js#L330) |
-| function | define callback@113.fetchLatestGithubVersion | [338:5](../Configuration/YouTubeConfiguration.js#L338) |
-| variable | define callback@113.fetchLatestGithubVersion.cacheKey | [339:15](../Configuration/YouTubeConfiguration.js#L339) |
-| variable | define callback@113.fetchLatestGithubVersion.cached | [343:19](../Configuration/YouTubeConfiguration.js#L343) |
-| catch-variable | define callback@113.fetchLatestGithubVersion.e | [347:18](../Configuration/YouTubeConfiguration.js#L347) |
-| variable | define callback@113.fetchLatestGithubVersion.repo | [349:15](../Configuration/YouTubeConfiguration.js#L349) |
-| variable | define callback@113.fetchLatestGithubVersion.headers | [350:15](../Configuration/YouTubeConfiguration.js#L350) |
-| variable | define callback@113.fetchLatestGithubVersion.opts | [351:15](../Configuration/YouTubeConfiguration.js#L351) |
-| variable | define callback@113.fetchLatestGithubVersion.bust | [352:15](../Configuration/YouTubeConfiguration.js#L352) |
-| function | define callback@113.fetchLatestGithubVersion.fetch('https://api.github.com/repos/' + repo + '/releases/latest' + bust, opts)             .then callback@12592 | [358:19](../Configuration/YouTubeConfiguration.js#L358) |
-| parameter | define callback@113.fetchLatestGithubVersion.fetch('https://api.github.com/repos/' + repo + '/releases/latest' + bust, opts)             .then callback@12592.r | [358:19](../Configuration/YouTubeConfiguration.js#L358) |
-| function | define callback@113.fetchLatestGithubVersion.fetch('https://api.github.com/repos/' + repo + '/releases/latest' + bust, opts)             .then(r =&gt; {                 if (!r.ok) {                     console.log('[YT] /releases/latest returned', r.status);                     return null;                 }                 return r.json();             })             .then callback@12822 | [365:19](../Configuration/YouTubeConfiguration.js#L365) |
-| parameter | define callback@113.fetchLatestGithubVersion.fetch('https://api.github.com/repos/' + repo + '/releases/latest' + bust, opts)             .then(r =&gt; {                 if (!r.ok) {                     console.log('[YT] /releases/latest returned', r.status);                     return null;                 }                 return r.json();             })             .then callback@12822.json | [365:19](../Configuration/YouTubeConfiguration.js#L365) |
-| function | define callback@113.fetchLatestGithubVersion.fetch('https://api.github.com/repos/' + repo + '/releases/latest' + bust, opts)             .then(r =&gt; {                 if (!r.ok) {                     console.log('[YT] /releases/latest returned', r.status);                     return null;                 }                 return r.json();             })             .then(json =&gt; json && (json.tag_name \|\| json.name))             .catch callback@12887 | [366:20](../Configuration/YouTubeConfiguration.js#L366) |
-| parameter | define callback@113.fetchLatestGithubVersion.fetch('https://api.github.com/repos/' + repo + '/releases/latest' + bust, opts)             .then(r =&gt; {                 if (!r.ok) {                     console.log('[YT] /releases/latest returned', r.status);                     return null;                 }                 return r.json();             })             .then(json =&gt; json && (json.tag_name \|\| json.name))             .catch callback@12887.err | [366:20](../Configuration/YouTubeConfiguration.js#L366) |
-| function | define callback@113.fetchLatestGithubVersion.fetch('https://api.github.com/repos/' + repo + '/releases/latest' + bust, opts)             .then(r =&gt; {                 if (!r.ok) {                     console.log('[YT] /releases/latest returned', r.status);                     return null;                 }                 return r.json();             })             .then(json =&gt; json && (json.tag_name \|\| json.name))             .catch(err =&gt; { console.log('[YT] /releases/latest failed', err); return null; })             .then callback@12980 | [367:19](../Configuration/YouTubeConfiguration.js#L367) |
-| parameter | define callback@113.fetchLatestGithubVersion.fetch('https://api.github.com/repos/' + repo + '/releases/latest' + bust, opts)             .then(r =&gt; {                 if (!r.ok) {                     console.log('[YT] /releases/latest returned', r.status);                     return null;                 }                 return r.json();             })             .then(json =&gt; json && (json.tag_name \|\| json.name))             .catch(err =&gt; { console.log('[YT] /releases/latest failed', err); return null; })             .then callback@12980.tag | [367:19](../Configuration/YouTubeConfiguration.js#L367) |
-| function | define callback@113.fetchLatestGithubVersion.fetch('https://api.github.com/repos/' + repo + '/releases/latest' + bust, opts)             .then(r =&gt; {                 if (!r.ok) {                     console.log('[YT] /releases/latest returned', r.status);                     return null;                 }                 return r.json();             })             .then(json =&gt; json && (json.tag_name \|\| json.name))             .catch(err =&gt; { console.log('[YT] /releases/latest failed', err); return null; })             .then callback@12980.fetch('https://api.github.com/repos/' + repo + '/releases' + bust + '&per_page=5', opts)                     .then callback@13164 | [370:27](../Configuration/YouTubeConfiguration.js#L370) |
-| parameter | define callback@113.fetchLatestGithubVersion.fetch('https://api.github.com/repos/' + repo + '/releases/latest' + bust, opts)             .then(r =&gt; {                 if (!r.ok) {                     console.log('[YT] /releases/latest returned', r.status);                     return null;                 }                 return r.json();             })             .then(json =&gt; json && (json.tag_name \|\| json.name))             .catch(err =&gt; { console.log('[YT] /releases/latest failed', err); return null; })             .then callback@12980.fetch('https://api.github.com/repos/' + repo + '/releases' + bust + '&per_page=5', opts)                     .then callback@13164.r | [370:27](../Configuration/YouTubeConfiguration.js#L370) |
-| function | define callback@113.fetchLatestGithubVersion.fetch('https://api.github.com/repos/' + repo + '/releases/latest' + bust, opts)             .then(r =&gt; {                 if (!r.ok) {                     console.log('[YT] /releases/latest returned', r.status);                     return null;                 }                 return r.json();             })             .then(json =&gt; json && (json.tag_name \|\| json.name))             .catch(err =&gt; { console.log('[YT] /releases/latest failed', err); return null; })             .then callback@12980.fetch('https://api.github.com/repos/' + repo + '/releases' + bust + '&per_page=5', opts)                     .then(r =&gt; r.ok ? r.json() : null)                     .then callback@13219 | [371:27](../Configuration/YouTubeConfiguration.js#L371) |
-| parameter | define callback@113.fetchLatestGithubVersion.fetch('https://api.github.com/repos/' + repo + '/releases/latest' + bust, opts)             .then(r =&gt; {                 if (!r.ok) {                     console.log('[YT] /releases/latest returned', r.status);                     return null;                 }                 return r.json();             })             .then(json =&gt; json && (json.tag_name \|\| json.name))             .catch(err =&gt; { console.log('[YT] /releases/latest failed', err); return null; })             .then callback@12980.fetch('https://api.github.com/repos/' + repo + '/releases' + bust + '&per_page=5', opts)                     .then(r =&gt; r.ok ? r.json() : null)                     .then callback@13219.arr | [371:27](../Configuration/YouTubeConfiguration.js#L371) |
-| variable | define callback@113.fetchLatestGithubVersion.fetch('https://api.github.com/repos/' + repo + '/releases/latest' + bust, opts)             .then(r =&gt; {                 if (!r.ok) {                     console.log('[YT] /releases/latest returned', r.status);                     return null;                 }                 return r.json();             })             .then(json =&gt; json && (json.tag_name \|\| json.name))             .catch(err =&gt; { console.log('[YT] /releases/latest failed', err); return null; })             .then callback@12980.fetch('https://api.github.com/repos/' + repo + '/releases' + bust + '&per_page=5', opts)                     .then(r =&gt; r.ok ? r.json() : null)                     .then callback@13219.pick | [374:31](../Configuration/YouTubeConfiguration.js#L374) |
-| function | define callback@113.fetchLatestGithubVersion.fetch('https://api.github.com/repos/' + repo + '/releases/latest' + bust, opts)             .then(r =&gt; {                 if (!r.ok) {                     console.log('[YT] /releases/latest returned', r.status);                     return null;                 }                 return r.json();             })             .then(json =&gt; json && (json.tag_name \|\| json.name))             .catch(err =&gt; { console.log('[YT] /releases/latest failed', err); return null; })             .then callback@12980.fetch('https://api.github.com/repos/' + repo + '/releases' + bust + '&per_page=5', opts)                     .then(r =&gt; r.ok ? r.json() : null)                     .then callback@13219.arr.find callback@13434 | [374:47](../Configuration/YouTubeConfiguration.js#L374) |
-| parameter | define callback@113.fetchLatestGithubVersion.fetch('https://api.github.com/repos/' + repo + '/releases/latest' + bust, opts)             .then(r =&gt; {                 if (!r.ok) {                     console.log('[YT] /releases/latest returned', r.status);                     return null;                 }                 return r.json();             })             .then(json =&gt; json && (json.tag_name \|\| json.name))             .catch(err =&gt; { console.log('[YT] /releases/latest failed', err); return null; })             .then callback@12980.fetch('https://api.github.com/repos/' + repo + '/releases' + bust + '&per_page=5', opts)                     .then(r =&gt; r.ok ? r.json() : null)                     .then callback@13219.arr.find callback@13434.x | [374:47](../Configuration/YouTubeConfiguration.js#L374) |
-| function | define callback@113.fetchLatestGithubVersion.fetch('https://api.github.com/repos/' + repo + '/releases/latest' + bust, opts)             .then(r =&gt; {                 if (!r.ok) {                     console.log('[YT] /releases/latest returned', r.status);                     return null;                 }                 return r.json();             })             .then(json =&gt; json && (json.tag_name \|\| json.name))             .catch(err =&gt; { console.log('[YT] /releases/latest failed', err); return null; })             .then callback@12980.fetch('https://api.github.com/repos/' + repo + '/releases' + bust + '&per_page=5', opts)                     .then(r =&gt; r.ok ? r.json() : null)                     .then(arr =&gt; {                         if (!Array.isArray(arr) \|\| arr.length === 0) return null;                         // Prefer non-draft, anything else if all are drafts.                         const pick = arr.find(x =&gt; x && !x.draft) \|\| arr[0];                         return pick.tag_name \|\| pick.name \|\| null;                     })                     .catch callback@13582 | [377:28](../Configuration/YouTubeConfiguration.js#L377) |
-| parameter | define callback@113.fetchLatestGithubVersion.fetch('https://api.github.com/repos/' + repo + '/releases/latest' + bust, opts)             .then(r =&gt; {                 if (!r.ok) {                     console.log('[YT] /releases/latest returned', r.status);                     return null;                 }                 return r.json();             })             .then(json =&gt; json && (json.tag_name \|\| json.name))             .catch(err =&gt; { console.log('[YT] /releases/latest failed', err); return null; })             .then callback@12980.fetch('https://api.github.com/repos/' + repo + '/releases' + bust + '&per_page=5', opts)                     .then(r =&gt; r.ok ? r.json() : null)                     .then(arr =&gt; {                         if (!Array.isArray(arr) \|\| arr.length === 0) return null;                         // Prefer non-draft, anything else if all are drafts.                         const pick = arr.find(x =&gt; x && !x.draft) \|\| arr[0];                         return pick.tag_name \|\| pick.name \|\| null;                     })                     .catch callback@13582.err | [377:28](../Configuration/YouTubeConfiguration.js#L377) |
-| function | define callback@113.fetchLatestGithubVersion.fetch('https://api.github.com/repos/' + repo + '/releases/latest' + bust, opts)             .then(r =&gt; {                 if (!r.ok) {                     console.log('[YT] /releases/latest returned', r.status);                     return null;                 }                 return r.json();             })             .then(json =&gt; json && (json.tag_name \|\| json.name))             .catch(err =&gt; { console.log('[YT] /releases/latest failed', err); return null; })             .then(tag =&gt; {                 if (tag) return tag;                 return fetch('https://api.github.com/repos/' + repo + '/releases' + bust + '&per_page=5', opts)                     .then(r =&gt; r.ok ? r.json() : null)                     .then(arr =&gt; {                         if (!Array.isArray(arr) \|\| arr.length === 0) return null;                         // Prefer non-draft, anything else if all are drafts.                         const pick = arr.find(x =&gt; x && !x.draft) \|\| arr[0];                         return pick.tag_name \|\| pick.name \|\| null;                     })                     .catch(err =&gt; { console.log('[YT] /releases fallback failed', err); return null; });             })             .then callback@13693 | [379:19](../Configuration/YouTubeConfiguration.js#L379) |
-| parameter | define callback@113.fetchLatestGithubVersion.fetch('https://api.github.com/repos/' + repo + '/releases/latest' + bust, opts)             .then(r =&gt; {                 if (!r.ok) {                     console.log('[YT] /releases/latest returned', r.status);                     return null;                 }                 return r.json();             })             .then(json =&gt; json && (json.tag_name \|\| json.name))             .catch(err =&gt; { console.log('[YT] /releases/latest failed', err); return null; })             .then(tag =&gt; {                 if (tag) return tag;                 return fetch('https://api.github.com/repos/' + repo + '/releases' + bust + '&per_page=5', opts)                     .then(r =&gt; r.ok ? r.json() : null)                     .then(arr =&gt; {                         if (!Array.isArray(arr) \|\| arr.length === 0) return null;                         // Prefer non-draft, anything else if all are drafts.                         const pick = arr.find(x =&gt; x && !x.draft) \|\| arr[0];                         return pick.tag_name \|\| pick.name \|\| null;                     })                     .catch(err =&gt; { console.log('[YT] /releases fallback failed', err); return null; });             })             .then callback@13693.tag | [379:19](../Configuration/YouTubeConfiguration.js#L379) |
-| catch-variable | define callback@113.fetchLatestGithubVersion.fetch('https://api.github.com/repos/' + repo + '/releases/latest' + bust, opts)             .then(r =&gt; {                 if (!r.ok) {                     console.log('[YT] /releases/latest returned', r.status);                     return null;                 }                 return r.json();             })             .then(json =&gt; json && (json.tag_name \|\| json.name))             .catch(err =&gt; { console.log('[YT] /releases/latest failed', err); return null; })             .then(tag =&gt; {                 if (tag) return tag;                 return fetch('https://api.github.com/repos/' + repo + '/releases' + bust + '&per_page=5', opts)                     .then(r =&gt; r.ok ? r.json() : null)                     .then(arr =&gt; {                         if (!Array.isArray(arr) \|\| arr.length === 0) return null;                         // Prefer non-draft, anything else if all are drafts.                         const pick = arr.find(x =&gt; x && !x.draft) \|\| arr[0];                         return pick.tag_name \|\| pick.name \|\| null;                     })                     .catch(err =&gt; { console.log('[YT] /releases fallback failed', err); return null; });             })             .then callback@13693.e | [385:109](../Configuration/YouTubeConfiguration.js#L385) |
-| function | define callback@113.renderPluginCredits | [390:5](../Configuration/YouTubeConfiguration.js#L390) |
-| parameter | define callback@113.renderPluginCredits.view | [390:34](../Configuration/YouTubeConfiguration.js#L390) |
-| parameter | define callback@113.renderPluginCredits.apiClient | [390:40](../Configuration/YouTubeConfiguration.js#L390) |
-| variable | define callback@113.renderPluginCredits.versionEl | [391:15](../Configuration/YouTubeConfiguration.js#L391) |
-| variable | define callback@113.renderPluginCredits.badgeEl | [392:15](../Configuration/YouTubeConfiguration.js#L392) |
-| variable | define callback@113.renderPluginCredits.showUpdateBadge | [395:15](../Configuration/YouTubeConfiguration.js#L395) |
-| function | define callback@113.renderPluginCredits.showUpdateBadge | [395:33](../Configuration/YouTubeConfiguration.js#L395) |
-| parameter | define callback@113.renderPluginCredits.showUpdateBadge.latest | [395:34](../Configuration/YouTubeConfiguration.js#L395) |
-| variable | define callback@113.renderPluginCredits.finish | [402:15](../Configuration/YouTubeConfiguration.js#L402) |
-| function | define callback@113.renderPluginCredits.finish | [402:24](../Configuration/YouTubeConfiguration.js#L402) |
-| parameter | define callback@113.renderPluginCredits.finish.currentVersion | [402:25](../Configuration/YouTubeConfiguration.js#L402) |
-| function | define callback@113.renderPluginCredits.finish.fetchLatestGithubVersion().then callback@14972 | [405:45](../Configuration/YouTubeConfiguration.js#L405) |
-| parameter | define callback@113.renderPluginCredits.finish.fetchLatestGithubVersion().then callback@14972.latest | [405:45](../Configuration/YouTubeConfiguration.js#L405) |
-| variable | define callback@113.renderPluginCredits.finish.fetchLatestGithubVersion().then callback@14972.cmp | [411:23](../Configuration/YouTubeConfiguration.js#L411) |
-| variable | define callback@113.renderPluginCredits.findPlugin | [417:15](../Configuration/YouTubeConfiguration.js#L417) |
-| function | define callback@113.renderPluginCredits.findPlugin | [417:28](../Configuration/YouTubeConfiguration.js#L417) |
-| parameter | define callback@113.renderPluginCredits.findPlugin.plugins | [417:29](../Configuration/YouTubeConfiguration.js#L417) |
-| variable | define callback@113.renderPluginCredits.findPlugin.wantA | [421:19](../Configuration/YouTubeConfiguration.js#L421) |
-| variable | define callback@113.renderPluginCredits.findPlugin.wantB | [422:19](../Configuration/YouTubeConfiguration.js#L422) |
-| variable | define callback@113.renderPluginCredits.findPlugin.byId | [423:19](../Configuration/YouTubeConfiguration.js#L423) |
-| function | define callback@113.renderPluginCredits.findPlugin.plugins.find callback@15877 | [423:39](../Configuration/YouTubeConfiguration.js#L423) |
-| parameter | define callback@113.renderPluginCredits.findPlugin.plugins.find callback@15877.p | [423:39](../Configuration/YouTubeConfiguration.js#L423) |
-| variable | define callback@113.renderPluginCredits.findPlugin.plugins.find callback@15877.id | [424:23](../Configuration/YouTubeConfiguration.js#L424) |
-| function | define callback@113.renderPluginCredits.findPlugin.plugins.find callback@16146 | [429:33](../Configuration/YouTubeConfiguration.js#L429) |
-| parameter | define callback@113.renderPluginCredits.findPlugin.plugins.find callback@16146.p | [429:33](../Configuration/YouTubeConfiguration.js#L429) |
-| function | define callback@113.renderPluginCredits.apiClient.getInstalledPlugins().then callback@16406 | [435:50](../Configuration/YouTubeConfiguration.js#L435) |
-| parameter | define callback@113.renderPluginCredits.apiClient.getInstalledPlugins().then callback@16406.plugins | [435:50](../Configuration/YouTubeConfiguration.js#L435) |
-| variable | define callback@113.renderPluginCredits.apiClient.getInstalledPlugins().then callback@16406.me | [436:23](../Configuration/YouTubeConfiguration.js#L436) |
-| function | define callback@113.renderPluginCredits.apiClient.getInstalledPlugins().then callback@16530 | [438:16](../Configuration/YouTubeConfiguration.js#L438) |
-| parameter | define callback@113.renderPluginCredits.apiClient.getInstalledPlugins().then callback@16530.err | [438:16](../Configuration/YouTubeConfiguration.js#L438) |
-| class | define callback@113.anonymous-class@16681 | [444:12](../Configuration/YouTubeConfiguration.js#L444) |
-| method | define callback@113.anonymous-class@16681.constructor | [445:9](../Configuration/YouTubeConfiguration.js#L445) |
-| parameter | define callback@113.anonymous-class@16681.constructor.view | [445:21](../Configuration/YouTubeConfiguration.js#L445) |
-| parameter | define callback@113.anonymous-class@16681.constructor.params | [445:27](../Configuration/YouTubeConfiguration.js#L445) |
-| method | define callback@113.anonymous-class@16681.onResume | [460:9](../Configuration/YouTubeConfiguration.js#L460) |
-| parameter | define callback@113.anonymous-class@16681.onResume.options | [460:18](../Configuration/YouTubeConfiguration.js#L460) |
-| method | define callback@113.anonymous-class@16681.bindEventListeners | [470:9](../Configuration/YouTubeConfiguration.js#L470) |
-| parameter | define callback@113.anonymous-class@16681.bindEventListeners.view | [470:28](../Configuration/YouTubeConfiguration.js#L470) |
-| variable | define callback@113.anonymous-class@16681.bindEventListeners.form | [478:19](../Configuration/YouTubeConfiguration.js#L478) |
-| function | define callback@113.anonymous-class@16681.bindEventListeners.form.addEventListener callback@17930 | [480:49](../Configuration/YouTubeConfiguration.js#L480) |
-| parameter | define callback@113.anonymous-class@16681.bindEventListeners.form.addEventListener callback@17930.e | [480:50](../Configuration/YouTubeConfiguration.js#L480) |
-| function | define callback@113.anonymous-class@16681.bindEventListeners.form.addEventListener callback@18523 | [491:49](../Configuration/YouTubeConfiguration.js#L491) |
-| function | define callback@113.anonymous-class@16681.bindEventListeners.form.addEventListener callback@18606 | [492:48](../Configuration/YouTubeConfiguration.js#L492) |
-| parameter | define callback@113.anonymous-class@16681.bindEventListeners.form.addEventListener callback@18606.e | [492:49](../Configuration/YouTubeConfiguration.js#L492) |
-| variable | define callback@113.anonymous-class@16681.bindEventListeners.form.addEventListener callback@18606.id | [496:27](../Configuration/YouTubeConfiguration.js#L496) |
-| function | define callback@113.anonymous-class@16681.bindEventListeners.this.bindEntryControls callback@19288 | [509:17](../Configuration/YouTubeConfiguration.js#L509) |
-| function | define callback@113.anonymous-class@16681.bindEventListeners.this.bindEntryControls callback@19327 | [510:17](../Configuration/YouTubeConfiguration.js#L510) |
-| parameter | define callback@113.anonymous-class@16681.bindEventListeners.this.bindEntryControls callback@19327.value | [510:17](../Configuration/YouTubeConfiguration.js#L510) |
-| function | define callback@113.anonymous-class@16681.bindEventListeners.this.bindEntryControls callback@19382 | [511:17](../Configuration/YouTubeConfiguration.js#L511) |
-| parameter | define callback@113.anonymous-class@16681.bindEventListeners.this.bindEntryControls callback@19382.item | [511:17](../Configuration/YouTubeConfiguration.js#L511) |
-| function | define callback@113.anonymous-class@16681.bindEventListeners.this.bindEntryControls callback@19431 | [512:17](../Configuration/YouTubeConfiguration.js#L512) |
-| parameter | define callback@113.anonymous-class@16681.bindEventListeners.this.bindEntryControls callback@19431.item | [512:17](../Configuration/YouTubeConfiguration.js#L512) |
-| variable | define callback@113.anonymous-class@16681.bindEventListeners.this.bindEntryControls callback@19431.kind | [513:27](../Configuration/YouTubeConfiguration.js#L513) |
-| function | define callback@113.anonymous-class@16681.bindEventListeners.this.bindEntryControls callback@19865 | [523:17](../Configuration/YouTubeConfiguration.js#L523) |
-| function | define callback@113.anonymous-class@16681.bindEventListeners.this.bindEntryControls callback@19909 | [524:17](../Configuration/YouTubeConfiguration.js#L524) |
-| parameter | define callback@113.anonymous-class@16681.bindEventListeners.this.bindEntryControls callback@19909.value | [524:17](../Configuration/YouTubeConfiguration.js#L524) |
-| function | define callback@113.anonymous-class@16681.bindEventListeners.this.bindEntryControls callback@19969 | [525:17](../Configuration/YouTubeConfiguration.js#L525) |
-| parameter | define callback@113.anonymous-class@16681.bindEventListeners.this.bindEntryControls callback@19969.item | [525:17](../Configuration/YouTubeConfiguration.js#L525) |
-| function | define callback@113.anonymous-class@16681.bindEventListeners.this.bindEntryControls callback@20025 | [526:17](../Configuration/YouTubeConfiguration.js#L526) |
-| parameter | define callback@113.anonymous-class@16681.bindEventListeners.this.bindEntryControls callback@20025.item | [526:17](../Configuration/YouTubeConfiguration.js#L526) |
-| method | define callback@113.anonymous-class@16681.bindEntryControls | [530:9](../Configuration/YouTubeConfiguration.js#L530) |
-| parameter | define callback@113.anonymous-class@16681.bindEntryControls.view | [530:27](../Configuration/YouTubeConfiguration.js#L530) |
-| parameter | define callback@113.anonymous-class@16681.bindEntryControls.inputId | [530:33](../Configuration/YouTubeConfiguration.js#L530) |
-| parameter | define callback@113.anonymous-class@16681.bindEntryControls.buttonId | [530:42](../Configuration/YouTubeConfiguration.js#L530) |
-| parameter | define callback@113.anonymous-class@16681.bindEntryControls.listId | [530:52](../Configuration/YouTubeConfiguration.js#L530) |
-| parameter | define callback@113.anonymous-class@16681.bindEntryControls.getItems | [530:60](../Configuration/YouTubeConfiguration.js#L530) |
-| parameter | define callback@113.anonymous-class@16681.bindEntryControls.setItems | [530:70](../Configuration/YouTubeConfiguration.js#L530) |
-| parameter | define callback@113.anonymous-class@16681.bindEntryControls.classify | [530:80](../Configuration/YouTubeConfiguration.js#L530) |
-| parameter | define callback@113.anonymous-class@16681.bindEntryControls.validate | [530:90](../Configuration/YouTubeConfiguration.js#L530) |
-| parameter | define callback@113.anonymous-class@16681.bindEntryControls.invalidMessage | [530:100](../Configuration/YouTubeConfiguration.js#L530) |
-| variable | define callback@113.anonymous-class@16681.bindEntryControls.input | [531:19](../Configuration/YouTubeConfiguration.js#L531) |
-| variable | define callback@113.anonymous-class@16681.bindEntryControls.button | [532:19](../Configuration/YouTubeConfiguration.js#L532) |
-| variable | define callback@113.anonymous-class@16681.bindEntryControls.add | [533:19](../Configuration/YouTubeConfiguration.js#L533) |
-| function | define callback@113.anonymous-class@16681.bindEntryControls.add | [533:25](../Configuration/YouTubeConfiguration.js#L533) |
-| variable | define callback@113.anonymous-class@16681.bindEntryControls.add.newItems | [534:23](../Configuration/YouTubeConfiguration.js#L534) |
-| variable | define callback@113.anonymous-class@16681.bindEntryControls.add.acceptedItems | [539:23](../Configuration/YouTubeConfiguration.js#L539) |
-| function | define callback@113.anonymous-class@16681.bindEntryControls.input.addEventListener callback@21512 | [560:51](../Configuration/YouTubeConfiguration.js#L560) |
-| parameter | define callback@113.anonymous-class@16681.bindEntryControls.input.addEventListener callback@21512.e | [560:51](../Configuration/YouTubeConfiguration.js#L560) |
-| method | define callback@113.anonymous-class@16681.renderEntryList | [569:9](../Configuration/YouTubeConfiguration.js#L569) |
-| parameter | define callback@113.anonymous-class@16681.renderEntryList.view | [569:25](../Configuration/YouTubeConfiguration.js#L569) |
-| parameter | define callback@113.anonymous-class@16681.renderEntryList.listId | [569:31](../Configuration/YouTubeConfiguration.js#L569) |
-| parameter | define callback@113.anonymous-class@16681.renderEntryList.getItems | [569:39](../Configuration/YouTubeConfiguration.js#L569) |
-| parameter | define callback@113.anonymous-class@16681.renderEntryList.setItems | [569:49](../Configuration/YouTubeConfiguration.js#L569) |
-| parameter | define callback@113.anonymous-class@16681.renderEntryList.classify | [569:59](../Configuration/YouTubeConfiguration.js#L569) |
-| variable | define callback@113.anonymous-class@16681.renderEntryList.list | [570:19](../Configuration/YouTubeConfiguration.js#L570) |
-| variable | define callback@113.anonymous-class@16681.renderEntryList.items | [576:19](../Configuration/YouTubeConfiguration.js#L576) |
-| variable | define callback@113.anonymous-class@16681.renderEntryList.empty | [579:23](../Configuration/YouTubeConfiguration.js#L579) |
-| variable | define callback@113.anonymous-class@16681.renderEntryList.header | [586:19](../Configuration/YouTubeConfiguration.js#L586) |
-| function | define callback@113.anonymous-class@16681.renderEntryList.items.forEach callback@22615 | [593:27](../Configuration/YouTubeConfiguration.js#L593) |
-| parameter | define callback@113.anonymous-class@16681.renderEntryList.items.forEach callback@22615.item | [593:27](../Configuration/YouTubeConfiguration.js#L593) |
-| variable | define callback@113.anonymous-class@16681.renderEntryList.items.forEach callback@22615.chip | [594:23](../Configuration/YouTubeConfiguration.js#L594) |
-| variable | define callback@113.anonymous-class@16681.renderEntryList.items.forEach callback@22615.text | [597:23](../Configuration/YouTubeConfiguration.js#L597) |
-| variable | define callback@113.anonymous-class@16681.renderEntryList.items.forEach callback@22615.badge | [602:23](../Configuration/YouTubeConfiguration.js#L602) |
-| variable | define callback@113.anonymous-class@16681.renderEntryList.items.forEach callback@22615.remove | [607:23](../Configuration/YouTubeConfiguration.js#L607) |
-| function | define callback@113.anonymous-class@16681.renderEntryList.items.forEach callback@22615.remove.addEventListener callback@23504 | [613:50](../Configuration/YouTubeConfiguration.js#L613) |
-| function | define callback@113.anonymous-class@16681.renderEntryList.items.forEach callback@22615.remove.addEventListener callback@23504.getItems().filter callback@23559 | [614:48](../Configuration/YouTubeConfiguration.js#L614) |
-| parameter | define callback@113.anonymous-class@16681.renderEntryList.items.forEach callback@22615.remove.addEventListener callback@23504.getItems().filter callback@23559.existing | [614:48](../Configuration/YouTubeConfiguration.js#L614) |
-| method | define callback@113.anonymous-class@16681.syncEntryFields | [625:9](../Configuration/YouTubeConfiguration.js#L625) |
-| parameter | define callback@113.anonymous-class@16681.syncEntryFields.view | [625:25](../Configuration/YouTubeConfiguration.js#L625) |
-| method | define callback@113.anonymous-class@16681.renderAllEntryLists | [630:9](../Configuration/YouTubeConfiguration.js#L630) |
-| parameter | define callback@113.anonymous-class@16681.renderAllEntryLists.view | [630:29](../Configuration/YouTubeConfiguration.js#L630) |
-| function | define callback@113.anonymous-class@16681.renderAllEntryLists.this.renderEntryList callback@24249 | [634:17](../Configuration/YouTubeConfiguration.js#L634) |
-| function | define callback@113.anonymous-class@16681.renderAllEntryLists.this.renderEntryList callback@24288 | [635:17](../Configuration/YouTubeConfiguration.js#L635) |
-| parameter | define callback@113.anonymous-class@16681.renderAllEntryLists.this.renderEntryList callback@24288.value | [635:17](../Configuration/YouTubeConfiguration.js#L635) |
-| function | define callback@113.anonymous-class@16681.renderAllEntryLists.this.renderEntryList callback@24343 | [636:17](../Configuration/YouTubeConfiguration.js#L636) |
-| parameter | define callback@113.anonymous-class@16681.renderAllEntryLists.this.renderEntryList callback@24343.item | [636:17](../Configuration/YouTubeConfiguration.js#L636) |
-| function | define callback@113.anonymous-class@16681.renderAllEntryLists.this.renderEntryList callback@24489 | [641:17](../Configuration/YouTubeConfiguration.js#L641) |
-| function | define callback@113.anonymous-class@16681.renderAllEntryLists.this.renderEntryList callback@24533 | [642:17](../Configuration/YouTubeConfiguration.js#L642) |
-| parameter | define callback@113.anonymous-class@16681.renderAllEntryLists.this.renderEntryList callback@24533.value | [642:17](../Configuration/YouTubeConfiguration.js#L642) |
-| function | define callback@113.anonymous-class@16681.renderAllEntryLists.this.renderEntryList callback@24593 | [643:17](../Configuration/YouTubeConfiguration.js#L643) |
-| parameter | define callback@113.anonymous-class@16681.renderAllEntryLists.this.renderEntryList callback@24593.item | [643:17](../Configuration/YouTubeConfiguration.js#L643) |
-| method | define callback@113.anonymous-class@16681.refreshTrendingRegions | [646:9](../Configuration/YouTubeConfiguration.js#L646) |
-| parameter | define callback@113.anonymous-class@16681.refreshTrendingRegions.view | [646:32](../Configuration/YouTubeConfiguration.js#L646) |
-| parameter | define callback@113.anonymous-class@16681.refreshTrendingRegions.apiClient | [646:38](../Configuration/YouTubeConfiguration.js#L646) |
-| parameter | define callback@113.anonymous-class@16681.refreshTrendingRegions.loadRevision | [646:49](../Configuration/YouTubeConfiguration.js#L646) |
-| parameter | define callback@113.anonymous-class@16681.refreshTrendingRegions.apiKeyAtRequest | [646:63](../Configuration/YouTubeConfiguration.js#L646) |
-| variable | define callback@113.anonymous-class@16681.refreshTrendingRegions.lookupRevision | [647:19](../Configuration/YouTubeConfiguration.js#L647) |
-| variable | define callback@113.anonymous-class@16681.refreshTrendingRegions.selectedBeforeLookup | [648:19](../Configuration/YouTubeConfiguration.js#L648) |
-| function | define callback@113.anonymous-class@16681.refreshTrendingRegions.fetchTrendingRegions(apiClient).then callback@25003 | [651:57](../Configuration/YouTubeConfiguration.js#L651) |
-| parameter | define callback@113.anonymous-class@16681.refreshTrendingRegions.fetchTrendingRegions(apiClient).then callback@25003.regionResult | [651:57](../Configuration/YouTubeConfiguration.js#L651) |
-| variable | define callback@113.anonymous-class@16681.refreshTrendingRegions.fetchTrendingRegions(apiClient).then callback@25003.displayResult | [664:23](../Configuration/YouTubeConfiguration.js#L664) |
-| variable | define callback@113.anonymous-class@16681.refreshTrendingRegions.fetchTrendingRegions(apiClient).then callback@25003.resetUnsupported | [667:23](../Configuration/YouTubeConfiguration.js#L667) |
-| method | define callback@113.anonymous-class@16681.loadData | [678:9](../Configuration/YouTubeConfiguration.js#L678) |
-| parameter | define callback@113.anonymous-class@16681.loadData.view | [678:18](../Configuration/YouTubeConfiguration.js#L678) |
-| variable | define callback@113.anonymous-class@16681.loadData.apiClient | [681:19](../Configuration/YouTubeConfiguration.js#L681) |
-| variable | define callback@113.anonymous-class@16681.loadData.loadRevision | [699:19](../Configuration/YouTubeConfiguration.js#L699) |
-| variable | define callback@113.anonymous-class@16681.loadData.requestWhenIdle | [700:19](../Configuration/YouTubeConfiguration.js#L700) |
-| function | define callback@113.anonymous-class@16681.loadData.requestWhenIdle | [700:37](../Configuration/YouTubeConfiguration.js#L700) |
-| variable | define callback@113.anonymous-class@16681.loadData.requestWhenIdle.saveRevisionAtRequest | [709:23](../Configuration/YouTubeConfiguration.js#L709) |
-| function | define callback@113.anonymous-class@16681.loadData.requestWhenIdle.apiClient.getPluginConfiguration(pluginId).then callback@27549 | [711:65](../Configuration/YouTubeConfiguration.js#L711) |
-| parameter | define callback@113.anonymous-class@16681.loadData.requestWhenIdle.apiClient.getPluginConfiguration(pluginId).then callback@27549.loadedConfig | [711:65](../Configuration/YouTubeConfiguration.js#L711) |
-| variable | define callback@113.anonymous-class@16681.loadData.requestWhenIdle.apiClient.getPluginConfiguration(pluginId).then callback@27549.config | [724:27](../Configuration/YouTubeConfiguration.js#L724) |
-| variable | define callback@113.anonymous-class@16681.loadData.requestWhenIdle.apiClient.getPluginConfiguration(pluginId).then callback@27549.resetFromKnownRegions | [742:27](../Configuration/YouTubeConfiguration.js#L742) |
-| function | define callback@113.anonymous-class@16681.loadData.requestWhenIdle.apiClient.getPluginConfiguration(pluginId).then callback@31885 | [775:20](../Configuration/YouTubeConfiguration.js#L775) |
-| parameter | define callback@113.anonymous-class@16681.loadData.requestWhenIdle.apiClient.getPluginConfiguration(pluginId).then callback@31885.error | [775:20](../Configuration/YouTubeConfiguration.js#L775) |
-| method | define callback@113.anonymous-class@16681.saveData | [795:9](../Configuration/YouTubeConfiguration.js#L795) |
-| parameter | define callback@113.anonymous-class@16681.saveData.view | [795:18](../Configuration/YouTubeConfiguration.js#L795) |
-| variable | define callback@113.anonymous-class@16681.saveData.apiClient | [796:19](../Configuration/YouTubeConfiguration.js#L796) |
-| variable | define callback@113.anonymous-class@16681.saveData.config | [802:19](../Configuration/YouTubeConfiguration.js#L802) |
-| method | define callback@113.anonymous-class@16681.flushSaveQueue | [864:9](../Configuration/YouTubeConfiguration.js#L864) |
-| variable | define callback@113.anonymous-class@16681.flushSaveQueue.pending | [869:19](../Configuration/YouTubeConfiguration.js#L869) |
-| variable | define callback@113.anonymous-class@16681.flushSaveQueue.view | [876:19](../Configuration/YouTubeConfiguration.js#L876) |
-| function | define callback@113.anonymous-class@16681.flushSaveQueue.pending.apiClient.ajax({                 type: 'POST',                 url: pending.apiClient.getUrl('YouTubePlugin/SaveConfiguration'),                 data: JSON.stringify(pending.config),                 contentType: 'application/json'             }).then callback@37480 | [883:21](../Configuration/YouTubeConfiguration.js#L883) |
-| variable | define callback@113.anonymous-class@16681.flushSaveQueue.pending.apiClient.ajax({                 type: 'POST',                 url: pending.apiClient.getUrl('YouTubePlugin/SaveConfiguration'),                 data: JSON.stringify(pending.config),                 contentType: 'application/json'             }).then callback@37480.savedApiKey | [888:27](../Configuration/YouTubeConfiguration.js#L888) |
-| function | define callback@113.anonymous-class@16681.flushSaveQueue.pending.apiClient.ajax({                 type: 'POST',                 url: pending.apiClient.getUrl('YouTubePlugin/SaveConfiguration'),                 data: JSON.stringify(pending.config),                 contentType: 'application/json'             }).then callback@38023 | [893:16](../Configuration/YouTubeConfiguration.js#L893) |
-| parameter | define callback@113.anonymous-class@16681.flushSaveQueue.pending.apiClient.ajax({                 type: 'POST',                 url: pending.apiClient.getUrl('YouTubePlugin/SaveConfiguration'),                 data: JSON.stringify(pending.config),                 contentType: 'application/json'             }).then callback@38023.error | [893:16](../Configuration/YouTubeConfiguration.js#L893) |
-| function | define callback@113.anonymous-class@16681.flushSaveQueue.pending.apiClient.ajax({                 type: 'POST',                 url: pending.apiClient.getUrl('YouTubePlugin/SaveConfiguration'),                 data: JSON.stringify(pending.config),                 contentType: 'application/json'             }).then(() =&gt; {                 this.config = pending.config;                 setDonateButton(view);                 if (!this._pendingSave && pending.revision === this._saveRevision) {                     setStatus(view, 'Saved automatically.');                     const savedApiKey = String(pending.config.ApiKey \|\| '').trim();                     if (savedApiKey !== this._regionLookupApiKey) {                         this.refreshTrendingRegions(view, pending.apiClient, null, savedApiKey);                     }                 }             }, error =&gt; {                 console.error('Error saving YouTube configuration:', error);                 if (!this._pendingSave && pending.revision === this._saveRevision) {                     setStatus(view, 'Could not save plugin settings.');                     showToast('error', 'Could not save YouTube settings');                 }             }).then callback@38381 | [899:21](../Configuration/YouTubeConfiguration.js#L899) |
-| function | define callback@113.anonymous-class@16681.flushSaveQueue.pending.apiClient.ajax({                 type: 'POST',                 url: pending.apiClient.getUrl('YouTubePlugin/SaveConfiguration'),                 data: JSON.stringify(pending.config),                 contentType: 'application/json'             }).then(() =&gt; {                 this.config = pending.config;                 setDonateButton(view);                 if (!this._pendingSave && pending.revision === this._saveRevision) {                     setStatus(view, 'Saved automatically.');                     const savedApiKey = String(pending.config.ApiKey \|\| '').trim();                     if (savedApiKey !== this._regionLookupApiKey) {                         this.refreshTrendingRegions(view, pending.apiClient, null, savedApiKey);                     }                 }             }, error =&gt; {                 console.error('Error saving YouTube configuration:', error);                 if (!this._pendingSave && pending.revision === this._saveRevision) {                     setStatus(view, 'Could not save plugin settings.');                     showToast('error', 'Could not save YouTube settings');                 }             }).then callback@38487 | [902:16](../Configuration/YouTubeConfiguration.js#L902) |
-| parameter | define callback@113.anonymous-class@16681.flushSaveQueue.pending.apiClient.ajax({                 type: 'POST',                 url: pending.apiClient.getUrl('YouTubePlugin/SaveConfiguration'),                 data: JSON.stringify(pending.config),                 contentType: 'application/json'             }).then(() =&gt; {                 this.config = pending.config;                 setDonateButton(view);                 if (!this._pendingSave && pending.revision === this._saveRevision) {                     setStatus(view, 'Saved automatically.');                     const savedApiKey = String(pending.config.ApiKey \|\| '').trim();                     if (savedApiKey !== this._regionLookupApiKey) {                         this.refreshTrendingRegions(view, pending.apiClient, null, savedApiKey);                     }                 }             }, error =&gt; {                 console.error('Error saving YouTube configuration:', error);                 if (!this._pendingSave && pending.revision === this._saveRevision) {                     setStatus(view, 'Could not save plugin settings.');                     showToast('error', 'Could not save YouTube settings');                 }             }).then callback@38487.error | [902:16](../Configuration/YouTubeConfiguration.js#L902) |
-| method | define callback@113.anonymous-class@16681.scheduleAutoSave | [909:9](../Configuration/YouTubeConfiguration.js#L909) |
-| parameter | define callback@113.anonymous-class@16681.scheduleAutoSave.view | [909:26](../Configuration/YouTubeConfiguration.js#L909) |
-| function | define callback@113.anonymous-class@16681.scheduleAutoSave.setTimeout callback@39039 | [917:46](../Configuration/YouTubeConfiguration.js#L917) |
+| function | define callback@113.requestUpdateStatus | [323:5](../Configuration/YouTubeConfiguration.js#L323) |
+| parameter | define callback@113.requestUpdateStatus.apiClient | [323:34](../Configuration/YouTubeConfiguration.js#L323) |
+| parameter | define callback@113.requestUpdateStatus.refresh | [323:45](../Configuration/YouTubeConfiguration.js#L323) |
+| function | define callback@113.askConfirmation | [331:5](../Configuration/YouTubeConfiguration.js#L331) |
+| parameter | define callback@113.askConfirmation.text | [331:30](../Configuration/YouTubeConfiguration.js#L331) |
+| parameter | define callback@113.askConfirmation.title | [331:36](../Configuration/YouTubeConfiguration.js#L331) |
+| parameter | define callback@113.askConfirmation.primaryText | [331:43](../Configuration/YouTubeConfiguration.js#L331) |
+| function | define callback@113.askConfirmation.anonymous@11264 | [332:28](../Configuration/YouTubeConfiguration.js#L332) |
+| parameter | define callback@113.askConfirmation.anonymous@11264.resolve | [332:28](../Configuration/YouTubeConfiguration.js#L332) |
+| function | define callback@113.askConfirmation.anonymous@11264.require callback@11332 | [334:38](../Configuration/YouTubeConfiguration.js#L334) |
+| parameter | define callback@113.askConfirmation.anonymous@11264.require callback@11332.confirm | [334:38](../Configuration/YouTubeConfiguration.js#L334) |
+| function | define callback@113.askConfirmation.anonymous@11264.require callback@11332.Promise.resolve(confirm({ text: text, title: title, confirmText: primaryText }))                         .then callback@11476 | [336:31](../Configuration/YouTubeConfiguration.js#L336) |
+| function | define callback@113.askConfirmation.anonymous@11264.require callback@11332.Promise.resolve(confirm({ text: text, title: title, confirmText: primaryText }))                         .then callback@11497 | [336:52](../Configuration/YouTubeConfiguration.js#L336) |
+| function | define callback@113.askConfirmation.anonymous@11264.require callback@11539 | [337:20](../Configuration/YouTubeConfiguration.js#L337) |
+| catch-variable | define callback@113.askConfirmation.anonymous@11264.e | [338:22](../Configuration/YouTubeConfiguration.js#L338) |
+| function | define callback@113.renderUpdateStatus | [344:5](../Configuration/YouTubeConfiguration.js#L344) |
+| parameter | define callback@113.renderUpdateStatus.view | [344:33](../Configuration/YouTubeConfiguration.js#L344) |
+| parameter | define callback@113.renderUpdateStatus.apiClient | [344:39](../Configuration/YouTubeConfiguration.js#L344) |
+| parameter | define callback@113.renderUpdateStatus.status | [344:50](../Configuration/YouTubeConfiguration.js#L344) |
+| variable | define callback@113.renderUpdateStatus.card | [345:15](../Configuration/YouTubeConfiguration.js#L345) |
+| variable | define callback@113.renderUpdateStatus.title | [346:15](../Configuration/YouTubeConfiguration.js#L346) |
+| variable | define callback@113.renderUpdateStatus.text | [347:15](../Configuration/YouTubeConfiguration.js#L347) |
+| variable | define callback@113.renderUpdateStatus.message | [348:15](../Configuration/YouTubeConfiguration.js#L348) |
+| variable | define callback@113.renderUpdateStatus.installButton | [349:15](../Configuration/YouTubeConfiguration.js#L349) |
+| variable | define callback@113.renderUpdateStatus.restartButton | [350:15](../Configuration/YouTubeConfiguration.js#L350) |
+| variable | define callback@113.renderUpdateStatus.releaseLink | [351:15](../Configuration/YouTubeConfiguration.js#L351) |
+| variable | define callback@113.renderUpdateStatus.badgeEl | [352:15](../Configuration/YouTubeConfiguration.js#L352) |
+| variable | define callback@113.renderUpdateStatus.versionEl | [353:15](../Configuration/YouTubeConfiguration.js#L353) |
+| variable | define callback@113.renderUpdateStatus.pending | [359:15](../Configuration/YouTubeConfiguration.js#L359) |
+| variable | define callback@113.renderUpdateStatus.playing | [360:15](../Configuration/YouTubeConfiguration.js#L360) |
+| variable | define callback@113.renderUpdateStatus.playingNote | [361:15](../Configuration/YouTubeConfiguration.js#L361) |
+| function | define callback@113.renderUpdateStatus.badgeEl.onclick | [390:31](../Configuration/YouTubeConfiguration.js#L390) |
+| parameter | define callback@113.renderUpdateStatus.badgeEl.onclick.e | [390:31](../Configuration/YouTubeConfiguration.js#L390) |
+| function | define callback@113.renderUpdateStatus.installButton.onclick | [393:33](../Configuration/YouTubeConfiguration.js#L393) |
+| function | define callback@113.renderUpdateStatus.installButton.onclick.apiClient.ajax({                 type: 'POST',                 url: apiClient.getUrl('YouTubePlugin/Update/Install'),                 dataType: 'json'             }).then callback@14853 | [401:21](../Configuration/YouTubeConfiguration.js#L401) |
+| parameter | define callback@113.renderUpdateStatus.installButton.onclick.apiClient.ajax({                 type: 'POST',                 url: apiClient.getUrl('YouTubePlugin/Update/Install'),                 dataType: 'json'             }).then callback@14853.result | [401:21](../Configuration/YouTubeConfiguration.js#L401) |
+| function | define callback@113.renderUpdateStatus.installButton.onclick.apiClient.ajax({                 type: 'POST',                 url: apiClient.getUrl('YouTubePlugin/Update/Install'),                 dataType: 'json'             }).then callback@15271 | [410:16](../Configuration/YouTubeConfiguration.js#L410) |
+| parameter | define callback@113.renderUpdateStatus.installButton.onclick.apiClient.ajax({                 type: 'POST',                 url: apiClient.getUrl('YouTubePlugin/Update/Install'),                 dataType: 'json'             }).then callback@15271.err | [410:16](../Configuration/YouTubeConfiguration.js#L410) |
+| function | define callback@113.renderUpdateStatus.restartButton.onclick | [418:33](../Configuration/YouTubeConfiguration.js#L418) |
+| variable | define callback@113.renderUpdateStatus.restartButton.onclick.question | [419:19](../Configuration/YouTubeConfiguration.js#L419) |
+| function | define callback@113.renderUpdateStatus.restartButton.onclick.askConfirmation(question, 'Restart Emby', 'Restart').then callback@15913 | [422:71](../Configuration/YouTubeConfiguration.js#L422) |
+| parameter | define callback@113.renderUpdateStatus.restartButton.onclick.askConfirmation(question, 'Restart Emby', 'Restart').then callback@15913.ok | [422:71](../Configuration/YouTubeConfiguration.js#L422) |
+| variable | define callback@113.renderUpdateStatus.restartButton.onclick.askConfirmation(question, 'Restart Emby', 'Restart').then callback@15913.restart | [424:23](../Configuration/YouTubeConfiguration.js#L424) |
+| function | define callback@113.renderUpdateStatus.restartButton.onclick.askConfirmation(question, 'Restart Emby', 'Restart').then callback@15913.Promise.resolve(restart).then callback@16223 | [427:47](../Configuration/YouTubeConfiguration.js#L427) |
+| function | define callback@113.renderUpdateStatus.restartButton.onclick.askConfirmation(question, 'Restart Emby', 'Restart').then callback@15913.Promise.resolve(restart).then callback@16409 | [430:20](../Configuration/YouTubeConfiguration.js#L430) |
+| parameter | define callback@113.renderUpdateStatus.restartButton.onclick.askConfirmation(question, 'Restart Emby', 'Restart').then callback@15913.Promise.resolve(restart).then callback@16409.err | [430:20](../Configuration/YouTubeConfiguration.js#L430) |
+| function | define callback@113.renderPluginCredits | [438:5](../Configuration/YouTubeConfiguration.js#L438) |
+| parameter | define callback@113.renderPluginCredits.view | [438:34](../Configuration/YouTubeConfiguration.js#L438) |
+| parameter | define callback@113.renderPluginCredits.apiClient | [438:40](../Configuration/YouTubeConfiguration.js#L438) |
+| variable | define callback@113.renderPluginCredits.versionEl | [439:15](../Configuration/YouTubeConfiguration.js#L439) |
+| function | define callback@113.renderPluginCredits.requestUpdateStatus(apiClient, false).then callback@16899 | [443:13](../Configuration/YouTubeConfiguration.js#L443) |
+| parameter | define callback@113.renderPluginCredits.requestUpdateStatus(apiClient, false).then callback@16899.status | [443:13](../Configuration/YouTubeConfiguration.js#L443) |
+| function | define callback@113.renderPluginCredits.requestUpdateStatus(apiClient, false).then callback@16966 | [444:13](../Configuration/YouTubeConfiguration.js#L444) |
+| parameter | define callback@113.renderPluginCredits.requestUpdateStatus(apiClient, false).then callback@16966.err | [444:13](../Configuration/YouTubeConfiguration.js#L444) |
+| class | define callback@113.anonymous-class@17158 | [450:12](../Configuration/YouTubeConfiguration.js#L450) |
+| method | define callback@113.anonymous-class@17158.constructor | [451:9](../Configuration/YouTubeConfiguration.js#L451) |
+| parameter | define callback@113.anonymous-class@17158.constructor.view | [451:21](../Configuration/YouTubeConfiguration.js#L451) |
+| parameter | define callback@113.anonymous-class@17158.constructor.params | [451:27](../Configuration/YouTubeConfiguration.js#L451) |
+| method | define callback@113.anonymous-class@17158.onResume | [466:9](../Configuration/YouTubeConfiguration.js#L466) |
+| parameter | define callback@113.anonymous-class@17158.onResume.options | [466:18](../Configuration/YouTubeConfiguration.js#L466) |
+| method | define callback@113.anonymous-class@17158.bindEventListeners | [476:9](../Configuration/YouTubeConfiguration.js#L476) |
+| parameter | define callback@113.anonymous-class@17158.bindEventListeners.view | [476:28](../Configuration/YouTubeConfiguration.js#L476) |
+| variable | define callback@113.anonymous-class@17158.bindEventListeners.form | [484:19](../Configuration/YouTubeConfiguration.js#L484) |
+| function | define callback@113.anonymous-class@17158.bindEventListeners.form.addEventListener callback@18407 | [486:49](../Configuration/YouTubeConfiguration.js#L486) |
+| parameter | define callback@113.anonymous-class@17158.bindEventListeners.form.addEventListener callback@18407.e | [486:50](../Configuration/YouTubeConfiguration.js#L486) |
+| function | define callback@113.anonymous-class@17158.bindEventListeners.form.addEventListener callback@19000 | [497:49](../Configuration/YouTubeConfiguration.js#L497) |
+| function | define callback@113.anonymous-class@17158.bindEventListeners.form.addEventListener callback@19083 | [498:48](../Configuration/YouTubeConfiguration.js#L498) |
+| parameter | define callback@113.anonymous-class@17158.bindEventListeners.form.addEventListener callback@19083.e | [498:49](../Configuration/YouTubeConfiguration.js#L498) |
+| variable | define callback@113.anonymous-class@17158.bindEventListeners.form.addEventListener callback@19083.id | [502:27](../Configuration/YouTubeConfiguration.js#L502) |
+| function | define callback@113.anonymous-class@17158.bindEventListeners.this.bindEntryControls callback@19765 | [515:17](../Configuration/YouTubeConfiguration.js#L515) |
+| function | define callback@113.anonymous-class@17158.bindEventListeners.this.bindEntryControls callback@19804 | [516:17](../Configuration/YouTubeConfiguration.js#L516) |
+| parameter | define callback@113.anonymous-class@17158.bindEventListeners.this.bindEntryControls callback@19804.value | [516:17](../Configuration/YouTubeConfiguration.js#L516) |
+| function | define callback@113.anonymous-class@17158.bindEventListeners.this.bindEntryControls callback@19859 | [517:17](../Configuration/YouTubeConfiguration.js#L517) |
+| parameter | define callback@113.anonymous-class@17158.bindEventListeners.this.bindEntryControls callback@19859.item | [517:17](../Configuration/YouTubeConfiguration.js#L517) |
+| function | define callback@113.anonymous-class@17158.bindEventListeners.this.bindEntryControls callback@19908 | [518:17](../Configuration/YouTubeConfiguration.js#L518) |
+| parameter | define callback@113.anonymous-class@17158.bindEventListeners.this.bindEntryControls callback@19908.item | [518:17](../Configuration/YouTubeConfiguration.js#L518) |
+| variable | define callback@113.anonymous-class@17158.bindEventListeners.this.bindEntryControls callback@19908.kind | [519:27](../Configuration/YouTubeConfiguration.js#L519) |
+| function | define callback@113.anonymous-class@17158.bindEventListeners.this.bindEntryControls callback@20342 | [529:17](../Configuration/YouTubeConfiguration.js#L529) |
+| function | define callback@113.anonymous-class@17158.bindEventListeners.this.bindEntryControls callback@20386 | [530:17](../Configuration/YouTubeConfiguration.js#L530) |
+| parameter | define callback@113.anonymous-class@17158.bindEventListeners.this.bindEntryControls callback@20386.value | [530:17](../Configuration/YouTubeConfiguration.js#L530) |
+| function | define callback@113.anonymous-class@17158.bindEventListeners.this.bindEntryControls callback@20446 | [531:17](../Configuration/YouTubeConfiguration.js#L531) |
+| parameter | define callback@113.anonymous-class@17158.bindEventListeners.this.bindEntryControls callback@20446.item | [531:17](../Configuration/YouTubeConfiguration.js#L531) |
+| function | define callback@113.anonymous-class@17158.bindEventListeners.this.bindEntryControls callback@20502 | [532:17](../Configuration/YouTubeConfiguration.js#L532) |
+| parameter | define callback@113.anonymous-class@17158.bindEventListeners.this.bindEntryControls callback@20502.item | [532:17](../Configuration/YouTubeConfiguration.js#L532) |
+| method | define callback@113.anonymous-class@17158.bindEntryControls | [536:9](../Configuration/YouTubeConfiguration.js#L536) |
+| parameter | define callback@113.anonymous-class@17158.bindEntryControls.view | [536:27](../Configuration/YouTubeConfiguration.js#L536) |
+| parameter | define callback@113.anonymous-class@17158.bindEntryControls.inputId | [536:33](../Configuration/YouTubeConfiguration.js#L536) |
+| parameter | define callback@113.anonymous-class@17158.bindEntryControls.buttonId | [536:42](../Configuration/YouTubeConfiguration.js#L536) |
+| parameter | define callback@113.anonymous-class@17158.bindEntryControls.listId | [536:52](../Configuration/YouTubeConfiguration.js#L536) |
+| parameter | define callback@113.anonymous-class@17158.bindEntryControls.getItems | [536:60](../Configuration/YouTubeConfiguration.js#L536) |
+| parameter | define callback@113.anonymous-class@17158.bindEntryControls.setItems | [536:70](../Configuration/YouTubeConfiguration.js#L536) |
+| parameter | define callback@113.anonymous-class@17158.bindEntryControls.classify | [536:80](../Configuration/YouTubeConfiguration.js#L536) |
+| parameter | define callback@113.anonymous-class@17158.bindEntryControls.validate | [536:90](../Configuration/YouTubeConfiguration.js#L536) |
+| parameter | define callback@113.anonymous-class@17158.bindEntryControls.invalidMessage | [536:100](../Configuration/YouTubeConfiguration.js#L536) |
+| variable | define callback@113.anonymous-class@17158.bindEntryControls.input | [537:19](../Configuration/YouTubeConfiguration.js#L537) |
+| variable | define callback@113.anonymous-class@17158.bindEntryControls.button | [538:19](../Configuration/YouTubeConfiguration.js#L538) |
+| variable | define callback@113.anonymous-class@17158.bindEntryControls.add | [539:19](../Configuration/YouTubeConfiguration.js#L539) |
+| function | define callback@113.anonymous-class@17158.bindEntryControls.add | [539:25](../Configuration/YouTubeConfiguration.js#L539) |
+| variable | define callback@113.anonymous-class@17158.bindEntryControls.add.newItems | [540:23](../Configuration/YouTubeConfiguration.js#L540) |
+| variable | define callback@113.anonymous-class@17158.bindEntryControls.add.acceptedItems | [545:23](../Configuration/YouTubeConfiguration.js#L545) |
+| function | define callback@113.anonymous-class@17158.bindEntryControls.input.addEventListener callback@21989 | [566:51](../Configuration/YouTubeConfiguration.js#L566) |
+| parameter | define callback@113.anonymous-class@17158.bindEntryControls.input.addEventListener callback@21989.e | [566:51](../Configuration/YouTubeConfiguration.js#L566) |
+| method | define callback@113.anonymous-class@17158.renderEntryList | [575:9](../Configuration/YouTubeConfiguration.js#L575) |
+| parameter | define callback@113.anonymous-class@17158.renderEntryList.view | [575:25](../Configuration/YouTubeConfiguration.js#L575) |
+| parameter | define callback@113.anonymous-class@17158.renderEntryList.listId | [575:31](../Configuration/YouTubeConfiguration.js#L575) |
+| parameter | define callback@113.anonymous-class@17158.renderEntryList.getItems | [575:39](../Configuration/YouTubeConfiguration.js#L575) |
+| parameter | define callback@113.anonymous-class@17158.renderEntryList.setItems | [575:49](../Configuration/YouTubeConfiguration.js#L575) |
+| parameter | define callback@113.anonymous-class@17158.renderEntryList.classify | [575:59](../Configuration/YouTubeConfiguration.js#L575) |
+| variable | define callback@113.anonymous-class@17158.renderEntryList.list | [576:19](../Configuration/YouTubeConfiguration.js#L576) |
+| variable | define callback@113.anonymous-class@17158.renderEntryList.items | [582:19](../Configuration/YouTubeConfiguration.js#L582) |
+| variable | define callback@113.anonymous-class@17158.renderEntryList.empty | [585:23](../Configuration/YouTubeConfiguration.js#L585) |
+| variable | define callback@113.anonymous-class@17158.renderEntryList.header | [592:19](../Configuration/YouTubeConfiguration.js#L592) |
+| function | define callback@113.anonymous-class@17158.renderEntryList.items.forEach callback@23092 | [599:27](../Configuration/YouTubeConfiguration.js#L599) |
+| parameter | define callback@113.anonymous-class@17158.renderEntryList.items.forEach callback@23092.item | [599:27](../Configuration/YouTubeConfiguration.js#L599) |
+| variable | define callback@113.anonymous-class@17158.renderEntryList.items.forEach callback@23092.chip | [600:23](../Configuration/YouTubeConfiguration.js#L600) |
+| variable | define callback@113.anonymous-class@17158.renderEntryList.items.forEach callback@23092.text | [603:23](../Configuration/YouTubeConfiguration.js#L603) |
+| variable | define callback@113.anonymous-class@17158.renderEntryList.items.forEach callback@23092.badge | [608:23](../Configuration/YouTubeConfiguration.js#L608) |
+| variable | define callback@113.anonymous-class@17158.renderEntryList.items.forEach callback@23092.remove | [613:23](../Configuration/YouTubeConfiguration.js#L613) |
+| function | define callback@113.anonymous-class@17158.renderEntryList.items.forEach callback@23092.remove.addEventListener callback@23981 | [619:50](../Configuration/YouTubeConfiguration.js#L619) |
+| function | define callback@113.anonymous-class@17158.renderEntryList.items.forEach callback@23092.remove.addEventListener callback@23981.getItems().filter callback@24036 | [620:48](../Configuration/YouTubeConfiguration.js#L620) |
+| parameter | define callback@113.anonymous-class@17158.renderEntryList.items.forEach callback@23092.remove.addEventListener callback@23981.getItems().filter callback@24036.existing | [620:48](../Configuration/YouTubeConfiguration.js#L620) |
+| method | define callback@113.anonymous-class@17158.syncEntryFields | [631:9](../Configuration/YouTubeConfiguration.js#L631) |
+| parameter | define callback@113.anonymous-class@17158.syncEntryFields.view | [631:25](../Configuration/YouTubeConfiguration.js#L631) |
+| method | define callback@113.anonymous-class@17158.renderAllEntryLists | [636:9](../Configuration/YouTubeConfiguration.js#L636) |
+| parameter | define callback@113.anonymous-class@17158.renderAllEntryLists.view | [636:29](../Configuration/YouTubeConfiguration.js#L636) |
+| function | define callback@113.anonymous-class@17158.renderAllEntryLists.this.renderEntryList callback@24726 | [640:17](../Configuration/YouTubeConfiguration.js#L640) |
+| function | define callback@113.anonymous-class@17158.renderAllEntryLists.this.renderEntryList callback@24765 | [641:17](../Configuration/YouTubeConfiguration.js#L641) |
+| parameter | define callback@113.anonymous-class@17158.renderAllEntryLists.this.renderEntryList callback@24765.value | [641:17](../Configuration/YouTubeConfiguration.js#L641) |
+| function | define callback@113.anonymous-class@17158.renderAllEntryLists.this.renderEntryList callback@24820 | [642:17](../Configuration/YouTubeConfiguration.js#L642) |
+| parameter | define callback@113.anonymous-class@17158.renderAllEntryLists.this.renderEntryList callback@24820.item | [642:17](../Configuration/YouTubeConfiguration.js#L642) |
+| function | define callback@113.anonymous-class@17158.renderAllEntryLists.this.renderEntryList callback@24966 | [647:17](../Configuration/YouTubeConfiguration.js#L647) |
+| function | define callback@113.anonymous-class@17158.renderAllEntryLists.this.renderEntryList callback@25010 | [648:17](../Configuration/YouTubeConfiguration.js#L648) |
+| parameter | define callback@113.anonymous-class@17158.renderAllEntryLists.this.renderEntryList callback@25010.value | [648:17](../Configuration/YouTubeConfiguration.js#L648) |
+| function | define callback@113.anonymous-class@17158.renderAllEntryLists.this.renderEntryList callback@25070 | [649:17](../Configuration/YouTubeConfiguration.js#L649) |
+| parameter | define callback@113.anonymous-class@17158.renderAllEntryLists.this.renderEntryList callback@25070.item | [649:17](../Configuration/YouTubeConfiguration.js#L649) |
+| method | define callback@113.anonymous-class@17158.refreshTrendingRegions | [652:9](../Configuration/YouTubeConfiguration.js#L652) |
+| parameter | define callback@113.anonymous-class@17158.refreshTrendingRegions.view | [652:32](../Configuration/YouTubeConfiguration.js#L652) |
+| parameter | define callback@113.anonymous-class@17158.refreshTrendingRegions.apiClient | [652:38](../Configuration/YouTubeConfiguration.js#L652) |
+| parameter | define callback@113.anonymous-class@17158.refreshTrendingRegions.loadRevision | [652:49](../Configuration/YouTubeConfiguration.js#L652) |
+| parameter | define callback@113.anonymous-class@17158.refreshTrendingRegions.apiKeyAtRequest | [652:63](../Configuration/YouTubeConfiguration.js#L652) |
+| variable | define callback@113.anonymous-class@17158.refreshTrendingRegions.lookupRevision | [653:19](../Configuration/YouTubeConfiguration.js#L653) |
+| variable | define callback@113.anonymous-class@17158.refreshTrendingRegions.selectedBeforeLookup | [654:19](../Configuration/YouTubeConfiguration.js#L654) |
+| function | define callback@113.anonymous-class@17158.refreshTrendingRegions.fetchTrendingRegions(apiClient).then callback@25480 | [657:57](../Configuration/YouTubeConfiguration.js#L657) |
+| parameter | define callback@113.anonymous-class@17158.refreshTrendingRegions.fetchTrendingRegions(apiClient).then callback@25480.regionResult | [657:57](../Configuration/YouTubeConfiguration.js#L657) |
+| variable | define callback@113.anonymous-class@17158.refreshTrendingRegions.fetchTrendingRegions(apiClient).then callback@25480.displayResult | [670:23](../Configuration/YouTubeConfiguration.js#L670) |
+| variable | define callback@113.anonymous-class@17158.refreshTrendingRegions.fetchTrendingRegions(apiClient).then callback@25480.resetUnsupported | [673:23](../Configuration/YouTubeConfiguration.js#L673) |
+| method | define callback@113.anonymous-class@17158.loadData | [684:9](../Configuration/YouTubeConfiguration.js#L684) |
+| parameter | define callback@113.anonymous-class@17158.loadData.view | [684:18](../Configuration/YouTubeConfiguration.js#L684) |
+| variable | define callback@113.anonymous-class@17158.loadData.apiClient | [687:19](../Configuration/YouTubeConfiguration.js#L687) |
+| variable | define callback@113.anonymous-class@17158.loadData.loadRevision | [705:19](../Configuration/YouTubeConfiguration.js#L705) |
+| variable | define callback@113.anonymous-class@17158.loadData.requestWhenIdle | [706:19](../Configuration/YouTubeConfiguration.js#L706) |
+| function | define callback@113.anonymous-class@17158.loadData.requestWhenIdle | [706:37](../Configuration/YouTubeConfiguration.js#L706) |
+| variable | define callback@113.anonymous-class@17158.loadData.requestWhenIdle.saveRevisionAtRequest | [715:23](../Configuration/YouTubeConfiguration.js#L715) |
+| function | define callback@113.anonymous-class@17158.loadData.requestWhenIdle.apiClient.getPluginConfiguration(pluginId).then callback@28026 | [717:65](../Configuration/YouTubeConfiguration.js#L717) |
+| parameter | define callback@113.anonymous-class@17158.loadData.requestWhenIdle.apiClient.getPluginConfiguration(pluginId).then callback@28026.loadedConfig | [717:65](../Configuration/YouTubeConfiguration.js#L717) |
+| variable | define callback@113.anonymous-class@17158.loadData.requestWhenIdle.apiClient.getPluginConfiguration(pluginId).then callback@28026.config | [730:27](../Configuration/YouTubeConfiguration.js#L730) |
+| variable | define callback@113.anonymous-class@17158.loadData.requestWhenIdle.apiClient.getPluginConfiguration(pluginId).then callback@28026.resetFromKnownRegions | [748:27](../Configuration/YouTubeConfiguration.js#L748) |
+| function | define callback@113.anonymous-class@17158.loadData.requestWhenIdle.apiClient.getPluginConfiguration(pluginId).then callback@32362 | [781:20](../Configuration/YouTubeConfiguration.js#L781) |
+| parameter | define callback@113.anonymous-class@17158.loadData.requestWhenIdle.apiClient.getPluginConfiguration(pluginId).then callback@32362.error | [781:20](../Configuration/YouTubeConfiguration.js#L781) |
+| method | define callback@113.anonymous-class@17158.saveData | [801:9](../Configuration/YouTubeConfiguration.js#L801) |
+| parameter | define callback@113.anonymous-class@17158.saveData.view | [801:18](../Configuration/YouTubeConfiguration.js#L801) |
+| variable | define callback@113.anonymous-class@17158.saveData.apiClient | [802:19](../Configuration/YouTubeConfiguration.js#L802) |
+| variable | define callback@113.anonymous-class@17158.saveData.config | [808:19](../Configuration/YouTubeConfiguration.js#L808) |
+| method | define callback@113.anonymous-class@17158.flushSaveQueue | [870:9](../Configuration/YouTubeConfiguration.js#L870) |
+| variable | define callback@113.anonymous-class@17158.flushSaveQueue.pending | [875:19](../Configuration/YouTubeConfiguration.js#L875) |
+| variable | define callback@113.anonymous-class@17158.flushSaveQueue.view | [882:19](../Configuration/YouTubeConfiguration.js#L882) |
+| function | define callback@113.anonymous-class@17158.flushSaveQueue.pending.apiClient.ajax({                 type: 'POST',                 url: pending.apiClient.getUrl('YouTubePlugin/SaveConfiguration'),                 data: JSON.stringify(pending.config),                 contentType: 'application/json'             }).then callback@37957 | [889:21](../Configuration/YouTubeConfiguration.js#L889) |
+| variable | define callback@113.anonymous-class@17158.flushSaveQueue.pending.apiClient.ajax({                 type: 'POST',                 url: pending.apiClient.getUrl('YouTubePlugin/SaveConfiguration'),                 data: JSON.stringify(pending.config),                 contentType: 'application/json'             }).then callback@37957.savedApiKey | [894:27](../Configuration/YouTubeConfiguration.js#L894) |
+| function | define callback@113.anonymous-class@17158.flushSaveQueue.pending.apiClient.ajax({                 type: 'POST',                 url: pending.apiClient.getUrl('YouTubePlugin/SaveConfiguration'),                 data: JSON.stringify(pending.config),                 contentType: 'application/json'             }).then callback@38500 | [899:16](../Configuration/YouTubeConfiguration.js#L899) |
+| parameter | define callback@113.anonymous-class@17158.flushSaveQueue.pending.apiClient.ajax({                 type: 'POST',                 url: pending.apiClient.getUrl('YouTubePlugin/SaveConfiguration'),                 data: JSON.stringify(pending.config),                 contentType: 'application/json'             }).then callback@38500.error | [899:16](../Configuration/YouTubeConfiguration.js#L899) |
+| function | define callback@113.anonymous-class@17158.flushSaveQueue.pending.apiClient.ajax({                 type: 'POST',                 url: pending.apiClient.getUrl('YouTubePlugin/SaveConfiguration'),                 data: JSON.stringify(pending.config),                 contentType: 'application/json'             }).then(() =&gt; {                 this.config = pending.config;                 setDonateButton(view);                 if (!this._pendingSave && pending.revision === this._saveRevision) {                     setStatus(view, 'Saved automatically.');                     const savedApiKey = String(pending.config.ApiKey \|\| '').trim();                     if (savedApiKey !== this._regionLookupApiKey) {                         this.refreshTrendingRegions(view, pending.apiClient, null, savedApiKey);                     }                 }             }, error =&gt; {                 console.error('Error saving YouTube configuration:', error);                 if (!this._pendingSave && pending.revision === this._saveRevision) {                     setStatus(view, 'Could not save plugin settings.');                     showToast('error', 'Could not save YouTube settings');                 }             }).then callback@38858 | [905:21](../Configuration/YouTubeConfiguration.js#L905) |
+| function | define callback@113.anonymous-class@17158.flushSaveQueue.pending.apiClient.ajax({                 type: 'POST',                 url: pending.apiClient.getUrl('YouTubePlugin/SaveConfiguration'),                 data: JSON.stringify(pending.config),                 contentType: 'application/json'             }).then(() =&gt; {                 this.config = pending.config;                 setDonateButton(view);                 if (!this._pendingSave && pending.revision === this._saveRevision) {                     setStatus(view, 'Saved automatically.');                     const savedApiKey = String(pending.config.ApiKey \|\| '').trim();                     if (savedApiKey !== this._regionLookupApiKey) {                         this.refreshTrendingRegions(view, pending.apiClient, null, savedApiKey);                     }                 }             }, error =&gt; {                 console.error('Error saving YouTube configuration:', error);                 if (!this._pendingSave && pending.revision === this._saveRevision) {                     setStatus(view, 'Could not save plugin settings.');                     showToast('error', 'Could not save YouTube settings');                 }             }).then callback@38964 | [908:16](../Configuration/YouTubeConfiguration.js#L908) |
+| parameter | define callback@113.anonymous-class@17158.flushSaveQueue.pending.apiClient.ajax({                 type: 'POST',                 url: pending.apiClient.getUrl('YouTubePlugin/SaveConfiguration'),                 data: JSON.stringify(pending.config),                 contentType: 'application/json'             }).then(() =&gt; {                 this.config = pending.config;                 setDonateButton(view);                 if (!this._pendingSave && pending.revision === this._saveRevision) {                     setStatus(view, 'Saved automatically.');                     const savedApiKey = String(pending.config.ApiKey \|\| '').trim();                     if (savedApiKey !== this._regionLookupApiKey) {                         this.refreshTrendingRegions(view, pending.apiClient, null, savedApiKey);                     }                 }             }, error =&gt; {                 console.error('Error saving YouTube configuration:', error);                 if (!this._pendingSave && pending.revision === this._saveRevision) {                     setStatus(view, 'Could not save plugin settings.');                     showToast('error', 'Could not save YouTube settings');                 }             }).then callback@38964.error | [908:16](../Configuration/YouTubeConfiguration.js#L908) |
+| method | define callback@113.anonymous-class@17158.scheduleAutoSave | [915:9](../Configuration/YouTubeConfiguration.js#L915) |
+| parameter | define callback@113.anonymous-class@17158.scheduleAutoSave.view | [915:26](../Configuration/YouTubeConfiguration.js#L915) |
+| function | define callback@113.anonymous-class@17158.scheduleAutoSave.setTimeout callback@39516 | [923:46](../Configuration/YouTubeConfiguration.js#L923) |
 
 </details>
 
@@ -881,7 +873,7 @@ EmbeddedResource; 67506 bytes.
 <a id="file-be5c3eb56c8a1eeb"></a>
 ## [DECISIONS.md](../DECISIONS.md)
 
-Documentation/resource; 19824 bytes; 122 lines.
+Documentation/resource; 22141 bytes; 137 lines.
 
 <a id="file-d1ed9d5e47f4e374"></a>
 ## [DashboardYouTubePlayerInterceptor.cs](../DashboardYouTubePlayerInterceptor.cs)
@@ -2508,10 +2500,10 @@ Plugin Compile source (SDK default); 79016 bytes; 1732 lines.
 <a id="file-5a2f4e90167632d0"></a>
 ## [Plugin.cs](../Plugin.cs)
 
-Plugin Compile source (SDK default); 13673 bytes; 300 lines.
+Plugin Compile source (SDK default); 13797 bytes; 302 lines.
 
 <details>
-<summary>All 81 declarations / anchors</summary>
+<summary>All 84 declarations / anchors</summary>
 
 | Kind | Owner / name | Source |
 |---|---|---|
@@ -2533,69 +2525,72 @@ Plugin Compile source (SDK default); 13673 bytes; 300 lines.
 | property | Emby.YouTubePlugin.Plugin.DataPath | [29:9](../Plugin.cs#L29) |
 | accessor | Emby.YouTubePlugin.Plugin.DataPath.get | [29:42](../Plugin.cs#L29) |
 | accessor | Emby.YouTubePlugin.Plugin.DataPath.set | [29:47](../Plugin.cs#L29) |
-| property | Emby.YouTubePlugin.Plugin.SystemConfigurationFilePath | [30:9](../Plugin.cs#L30) |
-| accessor | Emby.YouTubePlugin.Plugin.SystemConfigurationFilePath.get | [30:61](../Plugin.cs#L30) |
-| accessor | Emby.YouTubePlugin.Plugin.SystemConfigurationFilePath.set | [30:66](../Plugin.cs#L30) |
-| property | Emby.YouTubePlugin.Plugin.AppHost | [31:9](../Plugin.cs#L31) |
-| accessor | Emby.YouTubePlugin.Plugin.AppHost.get | [31:51](../Plugin.cs#L31) |
-| accessor | Emby.YouTubePlugin.Plugin.AppHost.set | [31:56](../Plugin.cs#L31) |
-| property | Emby.YouTubePlugin.Plugin.PluginLogger | [32:9](../Plugin.cs#L32) |
-| accessor | Emby.YouTubePlugin.Plugin.PluginLogger.get | [32:49](../Plugin.cs#L32) |
-| accessor | Emby.YouTubePlugin.Plugin.PluginLogger.set | [32:54](../Plugin.cs#L32) |
-| property | Emby.YouTubePlugin.Plugin.ServerLogger | [36:9](../Plugin.cs#L36) |
-| accessor | Emby.YouTubePlugin.Plugin.ServerLogger.get | [36:76](../Plugin.cs#L36) |
-| accessor | Emby.YouTubePlugin.Plugin.ServerLogger.set | [36:81](../Plugin.cs#L36) |
-| constructor | Emby.YouTubePlugin.Plugin.Plugin | [38:9](../Plugin.cs#L38) |
-| parameter | Emby.YouTubePlugin.Plugin.Plugin.applicationPaths | [39:13](../Plugin.cs#L39) |
-| parameter | Emby.YouTubePlugin.Plugin.Plugin.xmlSerializer | [40:13](../Plugin.cs#L40) |
-| method | Emby.YouTubePlugin.Plugin.ResolveService | [51:9](../Plugin.cs#L51) |
-| type-parameter | Emby.YouTubePlugin.Plugin.ResolveService.T | [51:43](../Plugin.cs#L51) |
-| parameter | Emby.YouTubePlugin.Plugin.ResolveService.host | [51:46](../Plugin.cs#L51) |
-| local-variable | Emby.YouTubePlugin.Plugin.ResolveService.resolve | [57:21](../Plugin.cs#L57) |
-| anonymous-function | Emby.YouTubePlugin.Plugin.ResolveService.resolve.anonymous@2655 | [59:37](../Plugin.cs#L59) |
-| parameter | Emby.YouTubePlugin.Plugin.ResolveService.resolve.anonymous@2655.m | [59:37](../Plugin.cs#L59) |
-| catch-variable | Emby.YouTubePlugin.Plugin.ResolveService.ex | [62:19](../Plugin.cs#L62) |
-| method | Emby.YouTubePlugin.Plugin.InitializeApplicationHost | [69:9](../Plugin.cs#L69) |
-| parameter | Emby.YouTubePlugin.Plugin.InitializeApplicationHost.applicationHost | [69:56](../Plugin.cs#L69) |
-| method | Emby.YouTubePlugin.Plugin.TryInitLogger | [75:9](../Plugin.cs#L75) |
-| parameter | Emby.YouTubePlugin.Plugin.TryInitLogger.applicationHost | [75:43](../Plugin.cs#L75) |
-| local-variable | Emby.YouTubePlugin.Plugin.TryInitLogger.factory | [85:17](../Plugin.cs#L85) |
-| property | Emby.YouTubePlugin.Plugin.Options | [91:9](../Plugin.cs#L91) |
-| property | Emby.YouTubePlugin.Plugin.ThumbImageFormat | [93:9](../Plugin.cs#L93) |
-| method | Emby.YouTubePlugin.Plugin.GetPages | [95:9](../Plugin.cs#L95) |
-| method | Emby.YouTubePlugin.Plugin.SaveConfiguration | [130:9](../Plugin.cs#L130) |
-| local-variable | Emby.YouTubePlugin.Plugin.SaveConfiguration.contentChanged | [141:17](../Plugin.cs#L141) |
-| catch-variable | Emby.YouTubePlugin.Plugin.SaveConfiguration.ex | [152:19](../Plugin.cs#L152) |
-| catch-variable | Emby.YouTubePlugin.Plugin.SaveConfiguration.ex | [168:19](../Plugin.cs#L168) |
-| catch-variable | Emby.YouTubePlugin.Plugin.SaveConfiguration.ex | [171:19](../Plugin.cs#L171) |
-| anonymous-function | Emby.YouTubePlugin.Plugin.SaveConfiguration.anonymous@8098 | [177:49](../Plugin.cs#L177) |
-| catch-variable | Emby.YouTubePlugin.Plugin.SaveConfiguration.anonymous@8098.ex | [180:23](../Plugin.cs#L180) |
-| method | Emby.YouTubePlugin.Plugin.GetPluginInfo | [184:9](../Plugin.cs#L184) |
-| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.info | [186:17](../Plugin.cs#L186) |
-| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.assemblyDir | [187:17](../Plugin.cs#L187) |
-| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.thumbPath | [188:17](../Plugin.cs#L188) |
-| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.imageTag | [192:21](../Plugin.cs#L192) |
-| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.pngBytes | [198:21](../Plugin.cs#L198) |
-| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.imageDataUrl | [199:21](../Plugin.cs#L199) |
-| method | Emby.YouTubePlugin.Plugin.GetThumbImage | [206:9](../Plugin.cs#L206) |
-| local-variable | Emby.YouTubePlugin.Plugin.GetThumbImage.type | [208:17](../Plugin.cs#L208) |
-| local-variable | Emby.YouTubePlugin.Plugin.GetThumbImage.stream | [209:17](../Plugin.cs#L209) |
-| method | Emby.YouTubePlugin.Plugin.InitializePaths | [213:9](../Plugin.cs#L213) |
-| parameter | Emby.YouTubePlugin.Plugin.InitializePaths.applicationPaths | [213:45](../Plugin.cs#L213) |
-| local-variable | Emby.YouTubePlugin.Plugin.InitializePaths.candidate | [219:21](../Plugin.cs#L219) |
-| local-variable | Emby.YouTubePlugin.Plugin.InitializePaths.cacheDir | [223:21](../Plugin.cs#L223) |
-| catch-variable | Emby.YouTubePlugin.Plugin.InitializePaths.ex | [227:19](../Plugin.cs#L227) |
-| method | Emby.YouTubePlugin.Plugin.NormalizeConfiguration | [236:9](../Plugin.cs#L236) |
-| parameter | Emby.YouTubePlugin.Plugin.NormalizeConfiguration.config | [236:52](../Plugin.cs#L236) |
-| method | Emby.YouTubePlugin.Plugin.NormalizeSort | [269:9](../Plugin.cs#L269) |
-| parameter | Emby.YouTubePlugin.Plugin.NormalizeSort.sortBy | [269:45](../Plugin.cs#L269) |
-| method | Emby.YouTubePlugin.Plugin.IsRegionCodeShape | [283:9](../Plugin.cs#L283) |
-| parameter | Emby.YouTubePlugin.Plugin.IsRegionCodeShape.value | [283:47](../Plugin.cs#L283) |
-| method | Emby.YouTubePlugin.Plugin.SetStringPropertyIfExists | [288:9](../Plugin.cs#L288) |
-| parameter | Emby.YouTubePlugin.Plugin.SetStringPropertyIfExists.target | [288:55](../Plugin.cs#L288) |
-| parameter | Emby.YouTubePlugin.Plugin.SetStringPropertyIfExists.propertyName | [288:70](../Plugin.cs#L288) |
-| parameter | Emby.YouTubePlugin.Plugin.SetStringPropertyIfExists.value | [288:91](../Plugin.cs#L288) |
-| local-variable | Emby.YouTubePlugin.Plugin.SetStringPropertyIfExists.property | [290:17](../Plugin.cs#L290) |
+| property | Emby.YouTubePlugin.Plugin.PluginsPath | [30:9](../Plugin.cs#L30) |
+| accessor | Emby.YouTubePlugin.Plugin.PluginsPath.get | [30:45](../Plugin.cs#L30) |
+| accessor | Emby.YouTubePlugin.Plugin.PluginsPath.set | [30:50](../Plugin.cs#L30) |
+| property | Emby.YouTubePlugin.Plugin.SystemConfigurationFilePath | [31:9](../Plugin.cs#L31) |
+| accessor | Emby.YouTubePlugin.Plugin.SystemConfigurationFilePath.get | [31:61](../Plugin.cs#L31) |
+| accessor | Emby.YouTubePlugin.Plugin.SystemConfigurationFilePath.set | [31:66](../Plugin.cs#L31) |
+| property | Emby.YouTubePlugin.Plugin.AppHost | [32:9](../Plugin.cs#L32) |
+| accessor | Emby.YouTubePlugin.Plugin.AppHost.get | [32:51](../Plugin.cs#L32) |
+| accessor | Emby.YouTubePlugin.Plugin.AppHost.set | [32:56](../Plugin.cs#L32) |
+| property | Emby.YouTubePlugin.Plugin.PluginLogger | [33:9](../Plugin.cs#L33) |
+| accessor | Emby.YouTubePlugin.Plugin.PluginLogger.get | [33:49](../Plugin.cs#L33) |
+| accessor | Emby.YouTubePlugin.Plugin.PluginLogger.set | [33:54](../Plugin.cs#L33) |
+| property | Emby.YouTubePlugin.Plugin.ServerLogger | [37:9](../Plugin.cs#L37) |
+| accessor | Emby.YouTubePlugin.Plugin.ServerLogger.get | [37:76](../Plugin.cs#L37) |
+| accessor | Emby.YouTubePlugin.Plugin.ServerLogger.set | [37:81](../Plugin.cs#L37) |
+| constructor | Emby.YouTubePlugin.Plugin.Plugin | [39:9](../Plugin.cs#L39) |
+| parameter | Emby.YouTubePlugin.Plugin.Plugin.applicationPaths | [40:13](../Plugin.cs#L40) |
+| parameter | Emby.YouTubePlugin.Plugin.Plugin.xmlSerializer | [41:13](../Plugin.cs#L41) |
+| method | Emby.YouTubePlugin.Plugin.ResolveService | [52:9](../Plugin.cs#L52) |
+| type-parameter | Emby.YouTubePlugin.Plugin.ResolveService.T | [52:43](../Plugin.cs#L52) |
+| parameter | Emby.YouTubePlugin.Plugin.ResolveService.host | [52:46](../Plugin.cs#L52) |
+| local-variable | Emby.YouTubePlugin.Plugin.ResolveService.resolve | [58:21](../Plugin.cs#L58) |
+| anonymous-function | Emby.YouTubePlugin.Plugin.ResolveService.resolve.anonymous@2719 | [60:37](../Plugin.cs#L60) |
+| parameter | Emby.YouTubePlugin.Plugin.ResolveService.resolve.anonymous@2719.m | [60:37](../Plugin.cs#L60) |
+| catch-variable | Emby.YouTubePlugin.Plugin.ResolveService.ex | [63:19](../Plugin.cs#L63) |
+| method | Emby.YouTubePlugin.Plugin.InitializeApplicationHost | [70:9](../Plugin.cs#L70) |
+| parameter | Emby.YouTubePlugin.Plugin.InitializeApplicationHost.applicationHost | [70:56](../Plugin.cs#L70) |
+| method | Emby.YouTubePlugin.Plugin.TryInitLogger | [76:9](../Plugin.cs#L76) |
+| parameter | Emby.YouTubePlugin.Plugin.TryInitLogger.applicationHost | [76:43](../Plugin.cs#L76) |
+| local-variable | Emby.YouTubePlugin.Plugin.TryInitLogger.factory | [86:17](../Plugin.cs#L86) |
+| property | Emby.YouTubePlugin.Plugin.Options | [92:9](../Plugin.cs#L92) |
+| property | Emby.YouTubePlugin.Plugin.ThumbImageFormat | [94:9](../Plugin.cs#L94) |
+| method | Emby.YouTubePlugin.Plugin.GetPages | [96:9](../Plugin.cs#L96) |
+| method | Emby.YouTubePlugin.Plugin.SaveConfiguration | [131:9](../Plugin.cs#L131) |
+| local-variable | Emby.YouTubePlugin.Plugin.SaveConfiguration.contentChanged | [142:17](../Plugin.cs#L142) |
+| catch-variable | Emby.YouTubePlugin.Plugin.SaveConfiguration.ex | [153:19](../Plugin.cs#L153) |
+| catch-variable | Emby.YouTubePlugin.Plugin.SaveConfiguration.ex | [169:19](../Plugin.cs#L169) |
+| catch-variable | Emby.YouTubePlugin.Plugin.SaveConfiguration.ex | [172:19](../Plugin.cs#L172) |
+| anonymous-function | Emby.YouTubePlugin.Plugin.SaveConfiguration.anonymous@8162 | [178:49](../Plugin.cs#L178) |
+| catch-variable | Emby.YouTubePlugin.Plugin.SaveConfiguration.anonymous@8162.ex | [181:23](../Plugin.cs#L181) |
+| method | Emby.YouTubePlugin.Plugin.GetPluginInfo | [185:9](../Plugin.cs#L185) |
+| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.info | [187:17](../Plugin.cs#L187) |
+| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.assemblyDir | [188:17](../Plugin.cs#L188) |
+| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.thumbPath | [189:17](../Plugin.cs#L189) |
+| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.imageTag | [193:21](../Plugin.cs#L193) |
+| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.pngBytes | [199:21](../Plugin.cs#L199) |
+| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.imageDataUrl | [200:21](../Plugin.cs#L200) |
+| method | Emby.YouTubePlugin.Plugin.GetThumbImage | [207:9](../Plugin.cs#L207) |
+| local-variable | Emby.YouTubePlugin.Plugin.GetThumbImage.type | [209:17](../Plugin.cs#L209) |
+| local-variable | Emby.YouTubePlugin.Plugin.GetThumbImage.stream | [210:17](../Plugin.cs#L210) |
+| method | Emby.YouTubePlugin.Plugin.InitializePaths | [214:9](../Plugin.cs#L214) |
+| parameter | Emby.YouTubePlugin.Plugin.InitializePaths.applicationPaths | [214:45](../Plugin.cs#L214) |
+| local-variable | Emby.YouTubePlugin.Plugin.InitializePaths.candidate | [221:21](../Plugin.cs#L221) |
+| local-variable | Emby.YouTubePlugin.Plugin.InitializePaths.cacheDir | [225:21](../Plugin.cs#L225) |
+| catch-variable | Emby.YouTubePlugin.Plugin.InitializePaths.ex | [229:19](../Plugin.cs#L229) |
+| method | Emby.YouTubePlugin.Plugin.NormalizeConfiguration | [238:9](../Plugin.cs#L238) |
+| parameter | Emby.YouTubePlugin.Plugin.NormalizeConfiguration.config | [238:52](../Plugin.cs#L238) |
+| method | Emby.YouTubePlugin.Plugin.NormalizeSort | [271:9](../Plugin.cs#L271) |
+| parameter | Emby.YouTubePlugin.Plugin.NormalizeSort.sortBy | [271:45](../Plugin.cs#L271) |
+| method | Emby.YouTubePlugin.Plugin.IsRegionCodeShape | [285:9](../Plugin.cs#L285) |
+| parameter | Emby.YouTubePlugin.Plugin.IsRegionCodeShape.value | [285:47](../Plugin.cs#L285) |
+| method | Emby.YouTubePlugin.Plugin.SetStringPropertyIfExists | [290:9](../Plugin.cs#L290) |
+| parameter | Emby.YouTubePlugin.Plugin.SetStringPropertyIfExists.target | [290:55](../Plugin.cs#L290) |
+| parameter | Emby.YouTubePlugin.Plugin.SetStringPropertyIfExists.propertyName | [290:70](../Plugin.cs#L290) |
+| parameter | Emby.YouTubePlugin.Plugin.SetStringPropertyIfExists.value | [290:91](../Plugin.cs#L290) |
+| local-variable | Emby.YouTubePlugin.Plugin.SetStringPropertyIfExists.property | [292:17](../Plugin.cs#L292) |
 
 </details>
 
@@ -2729,7 +2724,7 @@ Plugin Compile source (SDK default); 5633 bytes; 150 lines.
 <a id="file-d27f2eafc5169b60"></a>
 ## [PluginEntryPoint.cs](../PluginEntryPoint.cs)
 
-Plugin Compile source (SDK default); 141427 bytes; 3207 lines.
+Plugin Compile source (SDK default); 141510 bytes; 3209 lines.
 
 <details>
 <summary>All 730 declarations / anchors</summary>
@@ -2853,619 +2848,619 @@ Plugin Compile source (SDK default); 141427 bytes; 3207 lines.
 | parameter | Emby.YouTubePlugin.PluginEntryPoint.PluginEntryPoint.channelManager | [180:13](../PluginEntryPoint.cs#L180) |
 | method | Emby.YouTubePlugin.PluginEntryPoint.Run | [194:9](../PluginEntryPoint.cs#L194) |
 | local-variable | Emby.YouTubePlugin.PluginEntryPoint.Run.upgradeRefreshQueued | [202:17](../PluginEntryPoint.cs#L202) |
-| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.Run.ex | [227:19](../PluginEntryPoint.cs#L227) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.OnHomeSectionUserChanged | [248:9](../PluginEntryPoint.cs#L248) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnHomeSectionUserChanged.sender | [249:13](../PluginEntryPoint.cs#L249) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnHomeSectionUserChanged.eventArgs | [250:13](../PluginEntryPoint.cs#L250) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.RequestHomeSectionSync | [259:9](../PluginEntryPoint.cs#L259) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.RequestHomeSectionSync.reason | [260:13](../PluginEntryPoint.cs#L260) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.RequestHomeSectionSync.delay | [261:13](../PluginEntryPoint.cs#L261) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.QueueHomeSectionSync | [266:9](../PluginEntryPoint.cs#L266) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.QueueHomeSectionSync.reason | [266:43](../PluginEntryPoint.cs#L266) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.QueueHomeSectionSync.delay | [266:58](../PluginEntryPoint.cs#L266) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.QueueHomeSectionSync.cancellationToken | [268:17](../PluginEntryPoint.cs#L268) |
-| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.QueueHomeSectionSync.anonymous@13147 | [269:26](../PluginEntryPoint.cs#L269) |
-| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.QueueHomeSectionSync.anonymous@13147.ex | [282:23](../PluginEntryPoint.cs#L282) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.AttachResumeSeekHook | [290:9](../PluginEntryPoint.cs#L290) |
-| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.AttachResumeSeekHook.ex | [305:19](../PluginEntryPoint.cs#L305) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStart | [311:9](../PluginEntryPoint.cs#L311) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStart.sender | [311:38](../PluginEntryPoint.cs#L311) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStart.e | [311:54](../PluginEntryPoint.cs#L311) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore | [320:9](../PluginEntryPoint.cs#L320) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.sender | [320:42](../PluginEntryPoint.cs#L320) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.e | [320:58](../PluginEntryPoint.cs#L320) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.item | [328:21](../PluginEntryPoint.cs#L328) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.session | [329:21](../PluginEntryPoint.cs#L329) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.key | [337:21](../PluginEntryPoint.cs#L337) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.videoId | [341:21](../PluginEntryPoint.cs#L341) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.runtimeTicks | [367:21](../PluginEntryPoint.cs#L367) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.positionTicks | [368:22](../PluginEntryPoint.cs#L368) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.isFireTvOrAndroidTv | [369:21](../PluginEntryPoint.cs#L369) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.intent | [375:33](../PluginEntryPoint.cs#L375) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.ambiguousIntent | [376:33](../PluginEntryPoint.cs#L376) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.checkpoint | [396:82](../PluginEntryPoint.cs#L396) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.generation | [434:21](../PluginEntryPoint.cs#L434) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.now | [435:21](../PluginEntryPoint.cs#L435) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.pending | [436:21](../PluginEntryPoint.cs#L436) |
-| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.ex | [479:19](../PluginEntryPoint.cs#L479) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStopped | [485:9](../PluginEntryPoint.cs#L485) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStopped.sender | [485:40](../PluginEntryPoint.cs#L485) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStopped.e | [485:56](../PluginEntryPoint.cs#L485) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStoppedCore | [494:9](../PluginEntryPoint.cs#L494) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStoppedCore.sender | [494:44](../PluginEntryPoint.cs#L494) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStoppedCore.e | [494:60](../PluginEntryPoint.cs#L494) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStoppedCore.item | [497:17](../PluginEntryPoint.cs#L497) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStoppedCore.session | [498:17](../PluginEntryPoint.cs#L498) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStoppedCore.sessionId | [499:17](../PluginEntryPoint.cs#L499) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStoppedCore.videoId | [500:17](../PluginEntryPoint.cs#L500) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStoppedCore.stopKey | [501:17](../PluginEntryPoint.cs#L501) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStoppedCore.isStaleStop | [513:17](../PluginEntryPoint.cs#L513) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStoppedCore.stopPositionTicks | [536:29](../PluginEntryPoint.cs#L536) |
-| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStoppedCore.ex | [568:19](../PluginEntryPoint.cs#L568) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStoppedCore.pending | [578:78](../PluginEntryPoint.cs#L578) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStoppedCore.preserveReplacementState | [585:25](../PluginEntryPoint.cs#L585) |
-| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStoppedCore.anonymous@27589 | [591:61](../PluginEntryPoint.cs#L591) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStoppedCore.anonymous@27589.p | [591:61](../PluginEntryPoint.cs#L591) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.CancelPendingResumeSeeksForSession | [602:9](../PluginEntryPoint.cs#L602) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.CancelPendingResumeSeeksForSession.sessionId | [602:57](../PluginEntryPoint.cs#L602) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.CancelPendingResumeSeeksForSession.exceptKey | [602:75](../PluginEntryPoint.cs#L602) |
-| iteration-variable | Emby.YouTubePlugin.PluginEntryPoint.CancelPendingResumeSeeksForSession.kvp | [604:13](../PluginEntryPoint.cs#L604) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.CancelPendingResumeSeeksForSession.prefix | [616:17](../PluginEntryPoint.cs#L616) |
-| iteration-variable | Emby.YouTubePlugin.PluginEntryPoint.CancelPendingResumeSeeksForSession.key | [617:13](../PluginEntryPoint.cs#L617) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.TryBeginResumePlayback | [624:9](../PluginEntryPoint.cs#L624) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryBeginResumePlayback.key | [624:45](../PluginEntryPoint.cs#L624) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryBeginResumePlayback.session | [624:57](../PluginEntryPoint.cs#L624) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.HasResumeSeekTerminal | [653:9](../PluginEntryPoint.cs#L653) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.HasResumeSeekTerminal.key | [653:44](../PluginEntryPoint.cs#L653) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.HasResumeSeekTerminal.userId | [653:56](../PluginEntryPoint.cs#L653) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.HasResumeSeekTerminal.terminal | [654:59](../PluginEntryPoint.cs#L654) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.IsResumePlaybackReservationCurrent | [657:9](../PluginEntryPoint.cs#L657) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.IsResumePlaybackReservationCurrent.key | [657:57](../PluginEntryPoint.cs#L657) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.IsResumePlaybackReservationCurrent.userId | [657:69](../PluginEntryPoint.cs#L657) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.IsResumePlaybackReservationCurrent.terminal | [658:59](../PluginEntryPoint.cs#L658) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.SetResumeProtection | [662:9](../PluginEntryPoint.cs#L662) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.SetResumeProtection.key | [662:42](../PluginEntryPoint.cs#L662) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.SetResumeProtection.userId | [662:54](../PluginEntryPoint.cs#L662) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.SetResumeProtection.videoId | [662:70](../PluginEntryPoint.cs#L662) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.SetResumeProtection.positionTicks | [662:87](../PluginEntryPoint.cs#L662) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.SetResumeProtection.current | [664:63](../PluginEntryPoint.cs#L664) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.ClearResumeProtection | [676:9](../PluginEntryPoint.cs#L676) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.ClearResumeProtection.key | [676:44](../PluginEntryPoint.cs#L676) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.ClearResumeProtection.userId | [676:56](../PluginEntryPoint.cs#L676) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.ClearResumeProtection.sessionId | [676:72](../PluginEntryPoint.cs#L676) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.HasOtherActiveResumePlayback | [682:9](../PluginEntryPoint.cs#L682) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.HasOtherActiveResumePlayback.sessionId | [682:51](../PluginEntryPoint.cs#L682) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.HasOtherActiveResumePlayback.key | [682:69](../PluginEntryPoint.cs#L682) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.HasOtherActiveResumePlayback.prefix | [684:17](../PluginEntryPoint.cs#L684) |
-| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.HasOtherActiveResumePlayback.anonymous@31642 | [685:45](../PluginEntryPoint.cs#L685) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.HasOtherActiveResumePlayback.anonymous@31642.terminal | [685:45](../PluginEntryPoint.cs#L685) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.TerminalizePendingResumeSeek | [691:9](../PluginEntryPoint.cs#L691) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TerminalizePendingResumeSeek.key | [692:13](../PluginEntryPoint.cs#L692) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TerminalizePendingResumeSeek.pending | [693:13](../PluginEntryPoint.cs#L693) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TerminalizePendingResumeSeek.reason | [694:13](../PluginEntryPoint.cs#L694) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TerminalizePendingResumeSeek.current | [700:71](../PluginEntryPoint.cs#L700) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TerminalizePendingResumeSeek.terminal | [707:25](../PluginEntryPoint.cs#L707) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TerminalizePendingResumeSeek.terminal.existing | [707:82](../PluginEntryPoint.cs#L707) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.RetireResumeSeekTerminal | [721:9](../PluginEntryPoint.cs#L721) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.RetireResumeSeekTerminal.key | [721:47](../PluginEntryPoint.cs#L721) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.RetireResumeSeekTerminal.userId | [721:59](../PluginEntryPoint.cs#L721) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.RetireResumeSeekTerminal.reason | [721:75](../PluginEntryPoint.cs#L721) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.RetireResumeSeekTerminal.current | [723:63](../PluginEntryPoint.cs#L723) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.RetireOtherResumeSeekTerminals | [733:9](../PluginEntryPoint.cs#L733) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.RetireOtherResumeSeekTerminals.sessionId | [733:53](../PluginEntryPoint.cs#L733) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.RetireOtherResumeSeekTerminals.exceptKey | [733:71](../PluginEntryPoint.cs#L733) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.RetireOtherResumeSeekTerminals.reason | [733:89](../PluginEntryPoint.cs#L733) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.RetireOtherResumeSeekTerminals.prefix | [735:17](../PluginEntryPoint.cs#L735) |
-| iteration-variable | Emby.YouTubePlugin.PluginEntryPoint.RetireOtherResumeSeekTerminals.terminal | [736:13](../PluginEntryPoint.cs#L736) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.CleanupResumeSeekTerminals | [746:9](../PluginEntryPoint.cs#L746) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.CleanupResumeSeekTerminals.now | [748:17](../PluginEntryPoint.cs#L748) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.CleanupResumeSeekTerminals.liveSessionIds | [749:30](../PluginEntryPoint.cs#L749) |
-| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.CleanupResumeSeekTerminals.anonymous@34394 | [755:32](../PluginEntryPoint.cs#L755) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.CleanupResumeSeekTerminals.anonymous@34394.session | [755:32](../PluginEntryPoint.cs#L755) |
-| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.CleanupResumeSeekTerminals.anonymous@34472 | [756:33](../PluginEntryPoint.cs#L756) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.CleanupResumeSeekTerminals.anonymous@34472.session | [756:33](../PluginEntryPoint.cs#L756) |
-| iteration-variable | Emby.YouTubePlugin.PluginEntryPoint.CleanupResumeSeekTerminals.pendingEntry | [770:13](../PluginEntryPoint.cs#L770) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.CleanupResumeSeekTerminals.pendingEntry.pending | [772:21](../PluginEntryPoint.cs#L772) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.CleanupResumeSeekTerminals.pendingEntry.sessionDisappeared | [773:21](../PluginEntryPoint.cs#L773) |
-| iteration-variable | Emby.YouTubePlugin.PluginEntryPoint.CleanupResumeSeekTerminals.terminal | [784:13](../PluginEntryPoint.cs#L784) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.CleanupResumeSeekTerminals.terminal.sessionIdEnd | [786:21](../PluginEntryPoint.cs#L786) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.CleanupResumeSeekTerminals.terminal.terminalSessionId | [787:21](../PluginEntryPoint.cs#L787) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgress | [812:9](../PluginEntryPoint.cs#L812) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgress.sender | [812:41](../PluginEntryPoint.cs#L812) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgress.e | [812:57](../PluginEntryPoint.cs#L812) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore | [821:9](../PluginEntryPoint.cs#L821) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.sender | [821:45](../PluginEntryPoint.cs#L821) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.e | [821:61](../PluginEntryPoint.cs#L821) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.item | [826:21](../PluginEntryPoint.cs#L826) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.session | [827:21](../PluginEntryPoint.cs#L827) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.videoId | [831:21](../PluginEntryPoint.cs#L831) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.key | [832:21](../PluginEntryPoint.cs#L832) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.hasPendingSeek | [844:21](../PluginEntryPoint.cs#L844) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.hasPendingSeek.pending | [844:83](../PluginEntryPoint.cs#L844) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.currentTicks | [845:21](../PluginEntryPoint.cs#L845) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.now | [846:21](../PluginEntryPoint.cs#L846) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.reportedSeekTicks | [851:21](../PluginEntryPoint.cs#L851) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.rawProgressTicks | [888:25](../PluginEntryPoint.cs#L888) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.confirmed | [889:25](../PluginEntryPoint.cs#L889) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.observed | [910:29](../PluginEntryPoint.cs#L910) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.observed.manualDiscontinuity | [914:37](../PluginEntryPoint.cs#L914) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.runtimeTicksForCheckpoint | [945:33](../PluginEntryPoint.cs#L945) |
-| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.ex | [977:19](../PluginEntryPoint.cs#L977) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.CanTrackPlaybackPosition | [983:9](../PluginEntryPoint.cs#L983) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.CanTrackPlaybackPosition.sessionId | [983:47](../PluginEntryPoint.cs#L983) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.CanTrackPlaybackPosition.positionTicks | [983:66](../PluginEntryPoint.cs#L983) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.CanTrackPlaybackPosition.floorTicks | [989:83](../PluginEntryPoint.cs#L989) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.GetResumeSeekKey | [1003:9](../PluginEntryPoint.cs#L1003) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetResumeSeekKey.e | [1003:48](../PluginEntryPoint.cs#L1003) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetResumeSeekKey.item | [1003:77](../PluginEntryPoint.cs#L1003) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.GetResumeSeekKey.sessionId | [1005:17](../PluginEntryPoint.cs#L1005) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.GetResumeSeekKey.userId | [1006:17](../PluginEntryPoint.cs#L1006) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.GetResumeSeekKey.playSessionId | [1007:17](../PluginEntryPoint.cs#L1007) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.GetResumeSeekKey | [1011:9](../PluginEntryPoint.cs#L1011) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetResumeSeekKey.sessionId | [1012:13](../PluginEntryPoint.cs#L1012) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetResumeSeekKey.userId | [1013:13](../PluginEntryPoint.cs#L1013) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetResumeSeekKey.playSessionId | [1014:13](../PluginEntryPoint.cs#L1014) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetResumeSeekKey.itemId | [1015:13](../PluginEntryPoint.cs#L1015) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.GetPlaybackPositionTicks | [1018:9](../PluginEntryPoint.cs#L1018) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetPlaybackPositionTicks.eventPositionTicks | [1018:47](../PluginEntryPoint.cs#L1018) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetPlaybackPositionTicks.session | [1018:73](../PluginEntryPoint.cs#L1018) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.GetPlaybackPositionTicks.positionTicks | [1020:17](../PluginEntryPoint.cs#L1020) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.GetPlaybackPositionTicks.sessionId | [1024:17](../PluginEntryPoint.cs#L1024) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.GetPlaybackPositionTicks.sessionPositionTicks | [1026:66](../PluginEntryPoint.cs#L1026) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.HasUsableFireTvFallbackProgress | [1035:9](../PluginEntryPoint.cs#L1035) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.HasUsableFireTvFallbackProgress.pending | [1036:13](../PluginEntryPoint.cs#L1036) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.HasUsableFireTvFallbackProgress.rawProgressTicks | [1037:13](../PluginEntryPoint.cs#L1037) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.MinimumRawProgressForFallback | [1049:9](../PluginEntryPoint.cs#L1049) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.MinimumRawProgressForFallback.pending | [1049:59](../PluginEntryPoint.cs#L1049) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.ObserveFireTvFallbackProgress | [1056:9](../PluginEntryPoint.cs#L1056) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.ObserveFireTvFallbackProgress.pending | [1057:13](../PluginEntryPoint.cs#L1057) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.ObserveFireTvFallbackProgress.rawProgressTicks | [1058:13](../PluginEntryPoint.cs#L1058) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.ObserveFireTvFallbackProgress.now | [1059:13](../PluginEntryPoint.cs#L1059) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.ObserveFireTvFallbackProgress.manualDiscontinuity | [1060:13](../PluginEntryPoint.cs#L1060) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.ObserveFireTvFallbackProgress.raw | [1073:17](../PluginEntryPoint.cs#L1073) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.ObserveFireTvFallbackProgress.previousUtc | [1102:87](../PluginEntryPoint.cs#L1102) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.ObserveFireTvFallbackProgress.elapsedTicks | [1120:21](../PluginEntryPoint.cs#L1120) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.ObserveFireTvFallbackProgress.progressDelta | [1121:21](../PluginEntryPoint.cs#L1121) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.ObserveFireTvFallbackProgress.isNearIntendedPosition | [1122:21](../PluginEntryPoint.cs#L1122) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.ObserveFireTvFallbackProgress.firstObservedUtc | [1153:17](../PluginEntryPoint.cs#L1153) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.ObserveFireTvFallbackProgress.progressSequence | [1154:17](../PluginEntryPoint.cs#L1154) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.CanDispatchFireTvFallback | [1166:9](../PluginEntryPoint.cs#L1166) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.CanDispatchFireTvFallback.pending | [1167:13](../PluginEntryPoint.cs#L1167) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.CanDispatchFireTvFallback.now | [1168:13](../PluginEntryPoint.cs#L1168) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.CanDispatchFireTvFallback.lastRawProgressUtc | [1176:58](../PluginEntryPoint.cs#L1176) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.IsFireTvRawPositionConfirmed | [1186:9](../PluginEntryPoint.cs#L1186) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.IsFireTvRawPositionConfirmed.pending | [1187:13](../PluginEntryPoint.cs#L1187) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.IsFireTvRawPositionConfirmed.rawProgressTicks | [1188:13](../PluginEntryPoint.cs#L1188) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.IsReportedManualSeek | [1193:9](../PluginEntryPoint.cs#L1193) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.IsReportedManualSeek.e | [1194:13](../PluginEntryPoint.cs#L1194) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.IsReportedManualSeek.seeksToBeginning | [1195:13](../PluginEntryPoint.cs#L1195) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.IsReportedManualSeek.seekPosition | [1197:17](../PluginEntryPoint.cs#L1197) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.ApplyReportedManualSeek | [1204:9](../PluginEntryPoint.cs#L1204) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.ApplyReportedManualSeek.key | [1205:13](../PluginEntryPoint.cs#L1205) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.ApplyReportedManualSeek.session | [1205:25](../PluginEntryPoint.cs#L1205) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.ApplyReportedManualSeek.videoId | [1205:46](../PluginEntryPoint.cs#L1205) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.ApplyReportedManualSeek.seekPositionTicks | [1205:62](../PluginEntryPoint.cs#L1205) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.ApplyReportedManualSeek.pending | [1211:62](../PluginEntryPoint.cs#L1211) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.GetLongProperty | [1222:9](../PluginEntryPoint.cs#L1222) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetLongProperty.source | [1222:46](../PluginEntryPoint.cs#L1222) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetLongProperty.name | [1222:62](../PluginEntryPoint.cs#L1222) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.GetLongProperty.value | [1226:21](../PluginEntryPoint.cs#L1226) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.GetLongProperty.longValue | [1231:26](../PluginEntryPoint.cs#L1231) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.GetLongProperty.intValue | [1232:25](../PluginEntryPoint.cs#L1232) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.CancelPendingResumeSeekForManualPosition | [1242:9](../PluginEntryPoint.cs#L1242) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.CancelPendingResumeSeekForManualPosition.key | [1243:13](../PluginEntryPoint.cs#L1243) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.CancelPendingResumeSeekForManualPosition.pending | [1244:13](../PluginEntryPoint.cs#L1244) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.CancelPendingResumeSeekForManualPosition.reason | [1245:13](../PluginEntryPoint.cs#L1245) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.CancelPendingResumeSeekForManualPosition.clearResumeCheckpoint | [1246:13](../PluginEntryPoint.cs#L1246) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.HasPendingObservedResumeSeek | [1255:9](../PluginEntryPoint.cs#L1255) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.HasPendingObservedResumeSeek.sessionId | [1255:51](../PluginEntryPoint.cs#L1255) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.HasPendingObservedResumeSeek.itemId | [1255:70](../PluginEntryPoint.cs#L1255) |
-| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.HasPendingObservedResumeSeek.anonymous@56357 | [1260:51](../PluginEntryPoint.cs#L1260) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.HasPendingObservedResumeSeek.anonymous@56357.pending | [1260:51](../PluginEntryPoint.cs#L1260) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.IsPlaybackPaused | [1266:9](../PluginEntryPoint.cs#L1266) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.IsPlaybackPaused.e | [1266:46](../PluginEntryPoint.cs#L1266) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.IsPlaybackPaused.session | [1266:75](../PluginEntryPoint.cs#L1266) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.IsPlaybackPaused.playState | [1271:17](../PluginEntryPoint.cs#L1271) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.GetBooleanProperty | [1277:9](../PluginEntryPoint.cs#L1277) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetBooleanProperty.source | [1277:48](../PluginEntryPoint.cs#L1277) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetBooleanProperty.name | [1277:64](../PluginEntryPoint.cs#L1277) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.GetBooleanProperty.value | [1283:48](../PluginEntryPoint.cs#L1283) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.IsDisposingOrDisposed | [1292:9](../PluginEntryPoint.cs#L1292) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.SchedulePendingResumeSeek | [1295:9](../PluginEntryPoint.cs#L1295) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.SchedulePendingResumeSeek.key | [1295:48](../PluginEntryPoint.cs#L1295) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.SchedulePendingResumeSeek.generation | [1295:60](../PluginEntryPoint.cs#L1295) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.SchedulePendingResumeSeek.delay | [1295:77](../PluginEntryPoint.cs#L1295) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.SchedulePendingResumeSeek.reason | [1295:93](../PluginEntryPoint.cs#L1295) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.SchedulePendingResumeSeek.cancellationToken | [1298:17](../PluginEntryPoint.cs#L1298) |
-| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.SchedulePendingResumeSeek.anonymous@57797 | [1299:26](../PluginEntryPoint.cs#L1299) |
-| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.SchedulePendingResumeSeek.anonymous@57797.ex | [1315:23](../PluginEntryPoint.cs#L1315) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.SendPlaystateCommandAsync | [1322:9](../PluginEntryPoint.cs#L1322) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.SendPlaystateCommandAsync.sessionId | [1322:54](../PluginEntryPoint.cs#L1322) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.SendPlaystateCommandAsync.userId | [1322:72](../PluginEntryPoint.cs#L1322) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.SendPlaystateCommandAsync.commandType | [1322:88](../PluginEntryPoint.cs#L1322) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.SendPlaystateCommandAsync.request | [1327:17](../PluginEntryPoint.cs#L1327) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.TrySendPendingResumeSeekAsync | [1341:9](../PluginEntryPoint.cs#L1341) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TrySendPendingResumeSeekAsync.key | [1341:58](../PluginEntryPoint.cs#L1341) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TrySendPendingResumeSeekAsync.generation | [1341:70](../PluginEntryPoint.cs#L1341) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TrySendPendingResumeSeekAsync.reason | [1341:87](../PluginEntryPoint.cs#L1341) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TrySendPendingResumeSeekAsync.pending | [1346:63](../PluginEntryPoint.cs#L1346) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TrySendPendingResumeSeekAsync.dispatchTask | [1350:17](../PluginEntryPoint.cs#L1350) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TrySendPendingResumeSeekAsync.dispatchTask.reserved | [1350:95](../PluginEntryPoint.cs#L1350) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TrySendPendingResumeSeekAsync.current | [1359:70](../PluginEntryPoint.cs#L1359) |
-| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.TrySendPendingResumeSeekAsync.ex | [1373:19](../PluginEntryPoint.cs#L1373) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.TryReserveAndBeginResumeSeek | [1383:9](../PluginEntryPoint.cs#L1383) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryReserveAndBeginResumeSeek.key | [1384:13](../PluginEntryPoint.cs#L1384) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryReserveAndBeginResumeSeek.generation | [1385:13](../PluginEntryPoint.cs#L1385) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryReserveAndBeginResumeSeek.expected | [1386:13](../PluginEntryPoint.cs#L1386) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryReserveAndBeginResumeSeek.reserved | [1387:13](../PluginEntryPoint.cs#L1387) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TryReserveAndBeginResumeSeek.pending | [1396:74](../PluginEntryPoint.cs#L1396) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TryReserveAndBeginResumeSeek.now | [1401:25](../PluginEntryPoint.cs#L1401) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TryReserveAndBeginResumeSeek.playbackStatus | [1402:25](../PluginEntryPoint.cs#L1402) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TryReserveAndBeginResumeSeek.lastRawProgressUtc | [1426:73](../PluginEntryPoint.cs#L1426) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TryReserveAndBeginResumeSeek.lastSeekUtc | [1437:55](../PluginEntryPoint.cs#L1437) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TryReserveAndBeginResumeSeek.commandSessionId | [1450:37](../PluginEntryPoint.cs#L1450) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TryReserveAndBeginResumeSeek.inFlightKey | [1455:25](../PluginEntryPoint.cs#L1455) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TryReserveAndBeginResumeSeek.currentTicks | [1460:82](../PluginEntryPoint.cs#L1460) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TryReserveAndBeginResumeSeek.maxAttempts | [1469:25](../PluginEntryPoint.cs#L1469) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.GetResumeSeekInFlightKey | [1523:9](../PluginEntryPoint.cs#L1523) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetResumeSeekInFlightKey.pending | [1523:56](../PluginEntryPoint.cs#L1523) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.RemovePendingResumeSeek | [1526:9](../PluginEntryPoint.cs#L1526) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.RemovePendingResumeSeek.key | [1526:46](../PluginEntryPoint.cs#L1526) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.RemovePendingResumeSeek.pending | [1526:58](../PluginEntryPoint.cs#L1526) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.RemovePendingResumeSeek.current | [1530:66](../PluginEntryPoint.cs#L1530) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.MarkResumeSeekDispatchComplete | [1541:9](../PluginEntryPoint.cs#L1541) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.MarkResumeSeekDispatchComplete.key | [1541:53](../PluginEntryPoint.cs#L1541) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.MarkResumeSeekDispatchComplete.reserved | [1541:65](../PluginEntryPoint.cs#L1541) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.MarkResumeSeekDispatchComplete.current | [1545:66](../PluginEntryPoint.cs#L1545) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.TryUpdatePendingResumeSeek | [1558:9](../PluginEntryPoint.cs#L1558) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryUpdatePendingResumeSeek.key | [1559:13](../PluginEntryPoint.cs#L1559) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryUpdatePendingResumeSeek.expected | [1560:13](../PluginEntryPoint.cs#L1560) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryUpdatePendingResumeSeek.updated | [1561:13](../PluginEntryPoint.cs#L1561) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TryUpdatePendingResumeSeek.current | [1565:67](../PluginEntryPoint.cs#L1565) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.TryClaimResumeSeekAttempt | [1577:9](../PluginEntryPoint.cs#L1577) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryClaimResumeSeekAttempt.inFlightKey | [1577:48](../PluginEntryPoint.cs#L1577) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryClaimResumeSeekAttempt.now | [1577:68](../PluginEntryPoint.cs#L1577) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TryClaimResumeSeekAttempt.lastAttempt | [1581:75](../PluginEntryPoint.cs#L1581) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.SendSeekCommandAsync | [1597:9](../PluginEntryPoint.cs#L1597) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.SendSeekCommandAsync.pending | [1597:49](../PluginEntryPoint.cs#L1597) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.SendSeekCommandAsync.commandSessionId | [1597:76](../PluginEntryPoint.cs#L1597) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.SendSeekCommandAsync.request | [1602:17](../PluginEntryPoint.cs#L1602) |
-| field | Emby.YouTubePlugin.PluginEntryPoint._sessionPositionPropertyCache | [1620:75](../PluginEntryPoint.cs#L1620) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.TryGetSessionPositionTicks | [1622:9](../PluginEntryPoint.cs#L1622) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryGetSessionPositionTicks.sessionId | [1622:49](../PluginEntryPoint.cs#L1622) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryGetSessionPositionTicks.positionTicks | [1622:67](../PluginEntryPoint.cs#L1622) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TryGetSessionPositionTicks.session | [1628:21](../PluginEntryPoint.cs#L1628) |
-| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.TryGetSessionPositionTicks.session.anonymous@71936 | [1629:37](../PluginEntryPoint.cs#L1629) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryGetSessionPositionTicks.session.anonymous@71936.s | [1629:37](../PluginEntryPoint.cs#L1629) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TryGetSessionPositionTicks.prop | [1633:21](../PluginEntryPoint.cs#L1633) |
-| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.TryGetSessionPositionTicks.prop.anonymous@72198 | [1635:21](../PluginEntryPoint.cs#L1635) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryGetSessionPositionTicks.prop.anonymous@72198.t | [1635:21](../PluginEntryPoint.cs#L1635) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TryGetSessionPositionTicks.longValue | [1636:53](../PluginEntryPoint.cs#L1636) |
-| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.TryGetSessionPositionTicks.ex | [1642:19](../PluginEntryPoint.cs#L1642) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.SaveNativeResumePosition | [1650:9](../PluginEntryPoint.cs#L1650) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.SaveNativeResumePosition.item | [1651:13](../PluginEntryPoint.cs#L1651) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.SaveNativeResumePosition.session | [1652:13](../PluginEntryPoint.cs#L1652) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.SaveNativeResumePosition.positionTicks | [1653:13](../PluginEntryPoint.cs#L1653) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.SaveNativeResumePosition.reason | [1654:13](../PluginEntryPoint.cs#L1654) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.SaveNativeResumePosition.data | [1666:21](../PluginEntryPoint.cs#L1666) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.SaveNativeResumePosition.playedToCompletion | [1670:21](../PluginEntryPoint.cs#L1670) |
-| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.SaveNativeResumePosition.ex | [1681:19](../PluginEntryPoint.cs#L1681) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.GetProtectedResumePosition | [1687:9](../PluginEntryPoint.cs#L1687) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetProtectedResumePosition.key | [1687:49](../PluginEntryPoint.cs#L1687) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetProtectedResumePosition.userId | [1687:61](../PluginEntryPoint.cs#L1687) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetProtectedResumePosition.videoId | [1687:77](../PluginEntryPoint.cs#L1687) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.GetProtectedResumePosition.current | [1689:63](../PluginEntryPoint.cs#L1689) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.GetProtectedResumePosition.checkpoint | [1698:68](../PluginEntryPoint.cs#L1698) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.RestoreProtectedNativeResumePosition | [1703:9](../PluginEntryPoint.cs#L1703) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.RestoreProtectedNativeResumePosition.item | [1704:13](../PluginEntryPoint.cs#L1704) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.RestoreProtectedNativeResumePosition.session | [1704:28](../PluginEntryPoint.cs#L1704) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.RestoreProtectedNativeResumePosition.videoId | [1704:50](../PluginEntryPoint.cs#L1704) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.RestoreProtectedNativeResumePosition.key | [1704:66](../PluginEntryPoint.cs#L1704) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.RestoreProtectedNativeResumePosition.positionTicks | [1709:17](../PluginEntryPoint.cs#L1709) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.GetSessionId | [1721:9](../PluginEntryPoint.cs#L1721) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetSessionId.session | [1721:45](../PluginEntryPoint.cs#L1721) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.GetStringProperty | [1724:9](../PluginEntryPoint.cs#L1724) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetStringProperty.source | [1724:49](../PluginEntryPoint.cs#L1724) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetStringProperty.name | [1724:65](../PluginEntryPoint.cs#L1724) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.ShouldSuppressServerSideResumeSeek | [1729:9](../PluginEntryPoint.cs#L1729) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.ShouldSuppressServerSideResumeSeek.session | [1729:64](../PluginEntryPoint.cs#L1729) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.IsLikelyNativeAndroidTabletSession | [1732:9](../PluginEntryPoint.cs#L1732) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.IsLikelyNativeAndroidTabletSession.session | [1732:64](../PluginEntryPoint.cs#L1732) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.IsLikelyNativeAndroidTabletSession.client | [1737:17](../PluginEntryPoint.cs#L1737) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.IsLikelyNativeAndroidTabletSession.deviceName | [1741:17](../PluginEntryPoint.cs#L1741) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.IsLikelyNativeAndroidTabletSession.userAgent | [1742:17](../PluginEntryPoint.cs#L1742) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.IsLikelyFireTvOrAndroidTvSession | [1757:9](../PluginEntryPoint.cs#L1757) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.IsLikelyFireTvOrAndroidTvSession.session | [1757:62](../PluginEntryPoint.cs#L1757) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.IsLikelyFireTvOrAndroidTvSession.client | [1759:17](../PluginEntryPoint.cs#L1759) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.IsLikelyFireTvOrAndroidTvSession.deviceName | [1760:17](../PluginEntryPoint.cs#L1760) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.IsLikelyFireTvOrAndroidTvSession.userAgent | [1761:17](../PluginEntryPoint.cs#L1761) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.IsLikelyLgOrWebOsSession | [1775:9](../PluginEntryPoint.cs#L1775) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.IsLikelyLgOrWebOsSession.session | [1775:54](../PluginEntryPoint.cs#L1775) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.IsLikelyLgOrWebOsSession.client | [1777:17](../PluginEntryPoint.cs#L1777) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.IsLikelyLgOrWebOsSession.deviceName | [1778:17](../PluginEntryPoint.cs#L1778) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.IsLikelyLgOrWebOsSession.userAgent | [1779:17](../PluginEntryPoint.cs#L1779) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.IsYouTubeLiveItem | [1789:9](../PluginEntryPoint.cs#L1789) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.IsYouTubeLiveItem.item | [1789:47](../PluginEntryPoint.cs#L1789) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.ContainsIgnoreCase | [1793:9](../PluginEntryPoint.cs#L1793) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.ContainsIgnoreCase.value | [1793:48](../PluginEntryPoint.cs#L1793) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.ContainsIgnoreCase.needle | [1793:63](../PluginEntryPoint.cs#L1793) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.Shorten | [1797:9](../PluginEntryPoint.cs#L1797) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.Shorten.value | [1797:39](../PluginEntryPoint.cs#L1797) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.Shorten.maxLength | [1797:53](../PluginEntryPoint.cs#L1797) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.GetResumePlaybackStatus | [1805:9](../PluginEntryPoint.cs#L1805) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetResumePlaybackStatus.pending | [1805:62](../PluginEntryPoint.cs#L1805) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.GetResumePlaybackStatus.session | [1809:21](../PluginEntryPoint.cs#L1809) |
-| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.GetResumePlaybackStatus.session.anonymous@79346 | [1810:37](../PluginEntryPoint.cs#L1810) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetResumePlaybackStatus.session.anonymous@79346.s | [1810:37](../PluginEntryPoint.cs#L1810) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.GetResumePlaybackStatus.currentPlaySessionId | [1830:21](../PluginEntryPoint.cs#L1830) |
-| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.GetResumePlaybackStatus.ex | [1844:19](../PluginEntryPoint.cs#L1844) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.GetCurrentPlaySessionId | [1851:9](../PluginEntryPoint.cs#L1851) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetCurrentPlaySessionId.session | [1851:55](../PluginEntryPoint.cs#L1851) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.GetCurrentPlaySessionId.playSessionId | [1853:17](../PluginEntryPoint.cs#L1853) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.GetCurrentPlaySessionId.playState | [1857:17](../PluginEntryPoint.cs#L1857) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.IsSessionPaused | [1863:9](../PluginEntryPoint.cs#L1863) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.IsSessionPaused.session | [1863:45](../PluginEntryPoint.cs#L1863) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.IsSessionPaused.playState | [1865:17](../PluginEntryPoint.cs#L1865) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.TrackResumeCheckpoint | [1871:9](../PluginEntryPoint.cs#L1871) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TrackResumeCheckpoint.sessionId | [1872:13](../PluginEntryPoint.cs#L1872) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TrackResumeCheckpoint.userId | [1873:13](../PluginEntryPoint.cs#L1873) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TrackResumeCheckpoint.videoId | [1874:13](../PluginEntryPoint.cs#L1874) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TrackResumeCheckpoint.positionTicks | [1875:13](../PluginEntryPoint.cs#L1875) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TrackResumeCheckpoint.runtimeTicks | [1876:13](../PluginEntryPoint.cs#L1876) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TrackResumeCheckpoint.forceSave | [1877:13](../PluginEntryPoint.cs#L1877) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TrackResumeCheckpoint.normalizedUserId | [1884:17](../PluginEntryPoint.cs#L1884) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TrackResumeCheckpoint.normalizedVideoId | [1885:17](../PluginEntryPoint.cs#L1885) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TrackResumeCheckpoint.checkpoint | [1900:17](../PluginEntryPoint.cs#L1900) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TrackResumeCheckpoint.key | [1913:17](../PluginEntryPoint.cs#L1913) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TrackResumeCheckpoint.existing | [1915:64](../PluginEntryPoint.cs#L1915) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TrackResumeCheckpoint.lastFlush | [1925:78](../PluginEntryPoint.cs#L1925) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.TryGetResumeCheckpoint | [1933:9](../PluginEntryPoint.cs#L1933) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryGetResumeCheckpoint.userId | [1933:45](../PluginEntryPoint.cs#L1933) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryGetResumeCheckpoint.videoId | [1933:61](../PluginEntryPoint.cs#L1933) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryGetResumeCheckpoint.checkpoint | [1933:77](../PluginEntryPoint.cs#L1933) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TryGetResumeCheckpoint.normalizedUserId | [1936:17](../PluginEntryPoint.cs#L1936) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TryGetResumeCheckpoint.normalizedVideoId | [1937:17](../PluginEntryPoint.cs#L1937) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TryGetResumeCheckpoint.key | [1941:17](../PluginEntryPoint.cs#L1941) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TryGetResumeCheckpoint.candidate | [1942:62](../PluginEntryPoint.cs#L1942) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.TryGetRecentSessionCheckpoint | [1957:9](../PluginEntryPoint.cs#L1957) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryGetRecentSessionCheckpoint.sessionId | [1957:52](../PluginEntryPoint.cs#L1957) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryGetRecentSessionCheckpoint.videoId | [1957:71](../PluginEntryPoint.cs#L1957) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryGetRecentSessionCheckpoint.checkpoint | [1957:87](../PluginEntryPoint.cs#L1957) |
-| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TryGetRecentSessionCheckpoint.candidate | [1963:78](../PluginEntryPoint.cs#L1963) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.CleanupRecentSessionCheckpoints | [1978:9](../PluginEntryPoint.cs#L1978) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.CleanupRecentSessionCheckpoints.now | [1983:17](../PluginEntryPoint.cs#L1983) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.CleanupRecentSessionCheckpoints.cutoff | [1988:17](../PluginEntryPoint.cs#L1988) |
-| iteration-variable | Emby.YouTubePlugin.PluginEntryPoint.CleanupRecentSessionCheckpoints.kvp | [1989:13](../PluginEntryPoint.cs#L1989) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.RemoveResumeCheckpoint | [1997:9](../PluginEntryPoint.cs#L1997) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.RemoveResumeCheckpoint.userId | [1997:45](../PluginEntryPoint.cs#L1997) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.RemoveResumeCheckpoint.videoId | [1997:61](../PluginEntryPoint.cs#L1997) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.RemoveResumeCheckpoint.normalizedUserId | [2000:17](../PluginEntryPoint.cs#L2000) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.RemoveResumeCheckpoint.normalizedVideoId | [2001:17](../PluginEntryPoint.cs#L2001) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.RemoveResumeCheckpoint.key | [2005:17](../PluginEntryPoint.cs#L2005) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.LoadResumeCheckpoints | [2013:9](../PluginEntryPoint.cs#L2013) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.LoadResumeCheckpoints.path | [2018:21](../PluginEntryPoint.cs#L2018) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.LoadResumeCheckpoints.json | [2022:21](../PluginEntryPoint.cs#L2022) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.LoadResumeCheckpoints.loaded | [2023:21](../PluginEntryPoint.cs#L2023) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.LoadResumeCheckpoints.cutoff | [2027:21](../PluginEntryPoint.cs#L2027) |
-| iteration-variable | Emby.YouTubePlugin.PluginEntryPoint.LoadResumeCheckpoints.kvp | [2028:17](../PluginEntryPoint.cs#L2028) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.LoadResumeCheckpoints.kvp.checkpoint | [2030:25](../PluginEntryPoint.cs#L2030) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.LoadResumeCheckpoints.kvp.key | [2042:25](../PluginEntryPoint.cs#L2042) |
-| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.LoadResumeCheckpoints.ex | [2048:19](../PluginEntryPoint.cs#L2048) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.MarkResumeCheckpointsDirty | [2054:9](../PluginEntryPoint.cs#L2054) |
-| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.MarkResumeCheckpointsDirty.anonymous@89907 | [2061:58](../PluginEntryPoint.cs#L2061) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.MarkResumeCheckpointsDirty.anonymous@89907._ | [2061:58](../PluginEntryPoint.cs#L2061) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.SaveResumeCheckpoints | [2066:9](../PluginEntryPoint.cs#L2066) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.SaveResumeCheckpointsLocked | [2076:9](../PluginEntryPoint.cs#L2076) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.SaveResumeCheckpointsLocked.cutoff | [2084:21](../PluginEntryPoint.cs#L2084) |
-| iteration-variable | Emby.YouTubePlugin.PluginEntryPoint.SaveResumeCheckpointsLocked.kvp | [2085:17](../PluginEntryPoint.cs#L2085) |
-| iteration-variable | Emby.YouTubePlugin.PluginEntryPoint.SaveResumeCheckpointsLocked.flushKey | [2096:17](../PluginEntryPoint.cs#L2096) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.SaveResumeCheckpointsLocked.snapshot | [2102:21](../PluginEntryPoint.cs#L2102) |
-| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.SaveResumeCheckpointsLocked.snapshot.anonymous@91771 | [2102:64](../PluginEntryPoint.cs#L2102) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.SaveResumeCheckpointsLocked.snapshot.anonymous@91771.kvp | [2102:64](../PluginEntryPoint.cs#L2102) |
-| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.SaveResumeCheckpointsLocked.snapshot.anonymous@91787 | [2102:80](../PluginEntryPoint.cs#L2102) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.SaveResumeCheckpointsLocked.snapshot.anonymous@91787.kvp | [2102:80](../PluginEntryPoint.cs#L2102) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.SaveResumeCheckpointsLocked.path | [2103:21](../PluginEntryPoint.cs#L2103) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.SaveResumeCheckpointsLocked.dir | [2104:21](../PluginEntryPoint.cs#L2104) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.SaveResumeCheckpointsLocked.json | [2108:21](../PluginEntryPoint.cs#L2108) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.SaveResumeCheckpointsLocked.tempPath | [2111:21](../PluginEntryPoint.cs#L2111) |
-| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.SaveResumeCheckpointsLocked.ex | [2118:19](../PluginEntryPoint.cs#L2118) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.MakeResumeCheckpointKey | [2138:9](../PluginEntryPoint.cs#L2138) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.MakeResumeCheckpointKey.userId | [2138:55](../PluginEntryPoint.cs#L2138) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.MakeResumeCheckpointKey.videoId | [2138:70](../PluginEntryPoint.cs#L2138) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.NormalizeResumeComponent | [2141:9](../PluginEntryPoint.cs#L2141) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.NormalizeResumeComponent.value | [2141:56](../PluginEntryPoint.cs#L2141) |
-| property | Emby.YouTubePlugin.PluginEntryPoint.PluginVersionStampPath | [2144:9](../PluginEntryPoint.cs#L2144) |
-| field | Emby.YouTubePlugin.PluginEntryPoint.PluginBuildRevision | [2147:30](../PluginEntryPoint.cs#L2147) |
-| property | Emby.YouTubePlugin.PluginEntryPoint.ChannelSurfaceStampPath | [2153:9](../PluginEntryPoint.cs#L2153) |
-| field | Emby.YouTubePlugin.PluginEntryPoint.ChannelSurfaceStamp | [2156:30](../PluginEntryPoint.cs#L2156) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.WipeCachesIfPluginUpgraded | [2158:9](../PluginEntryPoint.cs#L2158) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.WipeCachesIfPluginUpgraded.version | [2162:21](../PluginEntryPoint.cs#L2162) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.WipeCachesIfPluginUpgraded.current | [2163:21](../PluginEntryPoint.cs#L2163) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.WipeCachesIfPluginUpgraded.previous | [2164:25](../PluginEntryPoint.cs#L2164) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.WipeCachesIfPluginUpgraded.stampPath | [2165:21](../PluginEntryPoint.cs#L2165) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.WipeCachesIfPluginUpgraded.cacheDir | [2178:21](../PluginEntryPoint.cs#L2178) |
-| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.WipeCachesIfPluginUpgraded.ex | [2182:27](../PluginEntryPoint.cs#L2182) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.WipeCachesIfPluginUpgraded.dataDir | [2186:21](../PluginEntryPoint.cs#L2186) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.WipeCachesIfPluginUpgraded.legacyShortsProbe | [2189:25](../PluginEntryPoint.cs#L2189) |
-| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.WipeCachesIfPluginUpgraded.ex | [2194:23](../PluginEntryPoint.cs#L2194) |
-| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.WipeCachesIfPluginUpgraded.anonymous@96358 | [2199:30](../PluginEntryPoint.cs#L2199) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.WipeCachesIfPluginUpgraded.anonymous@96358.refreshDepth | [2213:29](../PluginEntryPoint.cs#L2213) |
-| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.WipeCachesIfPluginUpgraded.anonymous@96358.ex | [2225:27](../PluginEntryPoint.cs#L2225) |
-| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.WipeCachesIfPluginUpgraded.ex | [2232:19](../PluginEntryPoint.cs#L2232) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.EnsureChannelSurfaceMigration | [2239:9](../PluginEntryPoint.cs#L2239) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.EnsureChannelSurfaceMigration.upgradeRefreshAlreadyQueued | [2239:52](../PluginEntryPoint.cs#L2239) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.EnsureChannelSurfaceMigration.stampPath | [2243:21](../PluginEntryPoint.cs#L2243) |
-| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.EnsureChannelSurfaceMigration.anonymous@99167 | [2259:30](../PluginEntryPoint.cs#L2259) |
-| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.EnsureChannelSurfaceMigration.anonymous@99167.ex | [2275:27](../PluginEntryPoint.cs#L2275) |
-| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.EnsureChannelSurfaceMigration.ex | [2281:19](../PluginEntryPoint.cs#L2281) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.TryWriteChannelSurfaceStamp | [2287:9](../PluginEntryPoint.cs#L2287) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryWriteChannelSurfaceStamp.stampPath | [2287:57](../PluginEntryPoint.cs#L2287) |
-| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.TryWriteChannelSurfaceStamp.ex | [2290:19](../PluginEntryPoint.cs#L2290) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.AttachImageRepairHook | [2293:9](../PluginEntryPoint.cs#L2293) |
-| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.AttachImageRepairHook.ex | [2306:19](../PluginEntryPoint.cs#L2306) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.OnItemUpdated | [2312:9](../PluginEntryPoint.cs#L2312) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnItemUpdated.sender | [2312:36](../PluginEntryPoint.cs#L2312) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnItemUpdated.e | [2312:52](../PluginEntryPoint.cs#L2312) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnItemUpdated.item | [2314:17](../PluginEntryPoint.cs#L2314) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnItemUpdated.itemId | [2323:17](../PluginEntryPoint.cs#L2323) |
-| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.OnItemUpdated.anonymous@101875 | [2327:26](../PluginEntryPoint.cs#L2327) |
-| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.OnItemUpdated.anonymous@101875.ex | [2347:23](../PluginEntryPoint.cs#L2347) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.QueueLazyThumbnailMigration | [2361:9](../PluginEntryPoint.cs#L2361) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.QueueLazyThumbnailMigration.libraryManager | [2363:17](../PluginEntryPoint.cs#L2363) |
-| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.QueueLazyThumbnailMigration.anonymous@103473 | [2367:26](../PluginEntryPoint.cs#L2367) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.QueueLazyThumbnailMigration.anonymous@103473.migrated | [2372:25](../PluginEntryPoint.cs#L2372) |
-| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.QueueLazyThumbnailMigration.anonymous@103473.migrated.anonymous@103743 | [2373:41](../PluginEntryPoint.cs#L2373) |
-| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.QueueLazyThumbnailMigration.anonymous@103473.ex | [2380:23](../PluginEntryPoint.cs#L2380) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.QueueExistingSortNameRepair | [2387:9](../PluginEntryPoint.cs#L2387) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.QueueExistingSortNameRepair.reason | [2387:50](../PluginEntryPoint.cs#L2387) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.QueueExistingSortNameRepair.libraryManager | [2389:17](../PluginEntryPoint.cs#L2389) |
-| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.QueueExistingSortNameRepair.anonymous@104844 | [2396:26](../PluginEntryPoint.cs#L2396) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.QueueExistingSortNameRepair.anonymous@104844.items | [2402:25](../PluginEntryPoint.cs#L2402) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.QueueExistingSortNameRepair.anonymous@104844.queued | [2403:25](../PluginEntryPoint.cs#L2403) |
-| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.QueueExistingSortNameRepair.anonymous@104844.ex | [2406:23](../PluginEntryPoint.cs#L2406) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.MarkConfigSaved | [2415:9](../PluginEntryPoint.cs#L2415) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.MarkConfigSaved.config | [2415:48](../PluginEntryPoint.cs#L2415) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.MarkConfigSaved.hash | [2417:17](../PluginEntryPoint.cs#L2417) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.PollTick | [2424:9](../PluginEntryPoint.cs#L2424) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.PollTick.state | [2424:31](../PluginEntryPoint.cs#L2424) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.PollTickAsync | [2443:9](../PluginEntryPoint.cs#L2443) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.PollTickAsync.ct | [2443:42](../PluginEntryPoint.cs#L2443) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.PollTickAsync.config | [2448:21](../PluginEntryPoint.cs#L2448) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.PollTickAsync.apiKey | [2451:21](../PluginEntryPoint.cs#L2451) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.PollTickAsync.watchLaterRaw | [2452:21](../PluginEntryPoint.cs#L2452) |
-| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.PollTickAsync.ex | [2469:19](../PluginEntryPoint.cs#L2469) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.AdjustPollIntervalToConfig | [2480:9](../PluginEntryPoint.cs#L2480) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.AdjustPollIntervalToConfig.config | [2480:49](../PluginEntryPoint.cs#L2480) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.AdjustPollIntervalToConfig.configured | [2485:17](../PluginEntryPoint.cs#L2485) |
-| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.AdjustPollIntervalToConfig.ex | [2494:19](../PluginEntryPoint.cs#L2494) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.RefreshOnConfigChange | [2500:9](../PluginEntryPoint.cs#L2500) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.RefreshOnConfigChange.apiKey | [2501:13](../PluginEntryPoint.cs#L2501) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.RefreshOnConfigChange.config | [2502:13](../PluginEntryPoint.cs#L2502) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.RefreshOnConfigChange.ct | [2503:13](../PluginEntryPoint.cs#L2503) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.RefreshOnConfigChange.currentHash | [2506:17](../PluginEntryPoint.cs#L2506) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.RefreshOnConfigChange.configChanged | [2507:17](../PluginEntryPoint.cs#L2507) |
-| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.RefreshOnConfigChange.ex | [2520:19](../PluginEntryPoint.cs#L2520) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists | [2527:9](../PluginEntryPoint.cs#L2527) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.apiKey | [2528:13](../PluginEntryPoint.cs#L2528) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.watchLaterRaw | [2529:13](../PluginEntryPoint.cs#L2529) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.ct | [2530:13](../PluginEntryPoint.cs#L2530) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.playlists | [2533:17](../PluginEntryPoint.cs#L2533) |
-| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.playlists.anonymous@110177 | [2535:25](../PluginEntryPoint.cs#L2535) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.playlists.anonymous@110177.s | [2535:25](../PluginEntryPoint.cs#L2535) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.configured | [2542:17](../PluginEntryPoint.cs#L2542) |
-| iteration-variable | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.stalePlaylist | [2551:17](../PluginEntryPoint.cs#L2551) |
-| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.stalePlaylist.anonymous@110918 | [2552:37](../PluginEntryPoint.cs#L2552) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.stalePlaylist.anonymous@110918.id | [2552:37](../PluginEntryPoint.cs#L2552) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.anyChanged | [2564:17](../PluginEntryPoint.cs#L2564) |
-| iteration-variable | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.playlist | [2565:13](../PluginEntryPoint.cs#L2565) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.playlist.snapshot | [2573:25](../PluginEntryPoint.cs#L2573) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.playlist.current | [2577:25](../PluginEntryPoint.cs#L2577) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.playlist.hasPrevious | [2579:26](../PluginEntryPoint.cs#L2579) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.playlist.previous | [2580:29](../PluginEntryPoint.cs#L2580) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.playlist.changed | [2581:26](../PluginEntryPoint.cs#L2581) |
-| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.playlist.ex | [2609:23](../PluginEntryPoint.cs#L2609) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.ComputePlaylistFingerprint | [2629:9](../PluginEntryPoint.cs#L2629) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.ComputePlaylistFingerprint.videoIds | [2629:58](../PluginEntryPoint.cs#L2629) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.ComputePlaylistFingerprint.totalResults | [2629:88](../PluginEntryPoint.cs#L2629) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.ComputePlaylistFingerprint.sha | [2631:23](../PluginEntryPoint.cs#L2631) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.ComputePlaylistFingerprint.value | [2632:17](../PluginEntryPoint.cs#L2632) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.LoadPlaylistFingerprints | [2638:9](../PluginEntryPoint.cs#L2638) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.LoadPlaylistFingerprints.json | [2647:25](../PluginEntryPoint.cs#L2647) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.LoadPlaylistFingerprints.loaded | [2648:25](../PluginEntryPoint.cs#L2648) |
-| iteration-variable | Emby.YouTubePlugin.PluginEntryPoint.LoadPlaylistFingerprints.pair | [2654:25](../PluginEntryPoint.cs#L2654) |
-| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.LoadPlaylistFingerprints.ex | [2666:19](../PluginEntryPoint.cs#L2666) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.SavePlaylistFingerprints | [2672:9](../PluginEntryPoint.cs#L2672) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.SavePlaylistFingerprints.path | [2681:25](../PluginEntryPoint.cs#L2681) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.SavePlaylistFingerprints.tempPath | [2682:25](../PluginEntryPoint.cs#L2682) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.SavePlaylistFingerprints.directory | [2685:29](../PluginEntryPoint.cs#L2685) |
-| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.SavePlaylistFingerprints.ex | [2696:27](../PluginEntryPoint.cs#L2696) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.TrySaveConfigHash | [2706:9](../PluginEntryPoint.cs#L2706) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.TrySaveConfigHash.currentHash | [2706:47](../PluginEntryPoint.cs#L2706) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TrySaveConfigHash.dir | [2710:21](../PluginEntryPoint.cs#L2710) |
-| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.TrySaveConfigHash.ex | [2716:19](../PluginEntryPoint.cs#L2716) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.ComputeConfigHash | [2722:9](../PluginEntryPoint.cs#L2722) |
-| parameter | Emby.YouTubePlugin.PluginEntryPoint.ComputeConfigHash.c | [2722:50](../PluginEntryPoint.cs#L2722) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.ComputeConfigHash.sha | [2724:23](../PluginEntryPoint.cs#L2724) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.ComputeConfigHash.blob | [2725:17](../PluginEntryPoint.cs#L2725) |
-| method | Emby.YouTubePlugin.PluginEntryPoint.Dispose | [2754:9](../PluginEntryPoint.cs#L2754) |
-| local-variable | Emby.YouTubePlugin.PluginEntryPoint.Dispose.pollStopped | [2784:17](../PluginEntryPoint.cs#L2784) |
-| type | Emby.YouTubePlugin.ChannelRefreshInvoker | [2800:5](../PluginEntryPoint.cs#L2800) |
-| field | Emby.YouTubePlugin.ChannelRefreshInvoker.RootRefreshDepth | [2802:26](../PluginEntryPoint.cs#L2802) |
-| property | Emby.YouTubePlugin.ChannelRefreshInvoker.ContentRefreshDepth | [2803:9](../PluginEntryPoint.cs#L2803) |
-| pattern-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.ContentRefreshDepth.config | [2803:82](../PluginEntryPoint.cs#L2803) |
-| field | Emby.YouTubePlugin.ChannelRefreshInvoker._channelMgr | [2805:41](../PluginEntryPoint.cs#L2805) |
-| field | Emby.YouTubePlugin.ChannelRefreshInvoker._registeredChannel | [2806:34](../PluginEntryPoint.cs#L2806) |
-| field | Emby.YouTubePlugin.ChannelRefreshInvoker._refreshAgainRequested | [2807:28](../PluginEntryPoint.cs#L2807) |
-| field | Emby.YouTubePlugin.ChannelRefreshInvoker._nonSkippableRefreshRequested | [2808:28](../PluginEntryPoint.cs#L2808) |
-| field | Emby.YouTubePlugin.ChannelRefreshInvoker._nextRefreshDepth | [2809:28](../PluginEntryPoint.cs#L2809) |
-| field | Emby.YouTubePlugin.ChannelRefreshInvoker.RefreshGate | [2814:47](../PluginEntryPoint.cs#L2814) |
-| field | Emby.YouTubePlugin.ChannelRefreshInvoker._refreshActive | [2820:28](../PluginEntryPoint.cs#L2820) |
-| field | Emby.YouTubePlugin.ChannelRefreshInvoker._lastChannelScanTicks | [2827:29](../PluginEntryPoint.cs#L2827) |
-| field | Emby.YouTubePlugin.ChannelRefreshInvoker.ScanQuietWindowMs | [2835:28](../PluginEntryPoint.cs#L2835) |
-| field | Emby.YouTubePlugin.ChannelRefreshInvoker.MaxScanWait | [2842:42](../PluginEntryPoint.cs#L2842) |
-| field | Emby.YouTubePlugin.ChannelRefreshInvoker.ScanWaitPollDelay | [2843:42](../PluginEntryPoint.cs#L2843) |
-| method | Emby.YouTubePlugin.ChannelRefreshInvoker.NoteChannelScanActivity | [2845:9](../PluginEntryPoint.cs#L2845) |
-| property | Emby.YouTubePlugin.ChannelRefreshInvoker.IsRefreshInProgress | [2848:9](../PluginEntryPoint.cs#L2848) |
-| accessor | Emby.YouTubePlugin.ChannelRefreshInvoker.IsRefreshInProgress.get | [2850:13](../PluginEntryPoint.cs#L2850) |
-| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.IsRefreshInProgress.get.last | [2855:21](../PluginEntryPoint.cs#L2855) |
-| method | Emby.YouTubePlugin.ChannelRefreshInvoker.Initialize | [2860:9](../PluginEntryPoint.cs#L2860) |
-| parameter | Emby.YouTubePlugin.ChannelRefreshInvoker.Initialize.channelManager | [2860:39](../PluginEntryPoint.cs#L2860) |
-| method | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshAsync | [2866:9](../PluginEntryPoint.cs#L2866) |
-| parameter | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshAsync.requestedDepth | [2866:54](../PluginEntryPoint.cs#L2866) |
-| parameter | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshAsync.skipIfScanActive | [2866:93](../PluginEntryPoint.cs#L2866) |
-| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshAsync.refreshDepth | [2885:25](../PluginEntryPoint.cs#L2885) |
-| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshAsync.maySkipIfScanActive | [2886:25](../PluginEntryPoint.cs#L2886) |
-| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshAsync.maySkipIfScanActive | [2903:25](../PluginEntryPoint.cs#L2903) |
-| anonymous-function | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshAsync.anonymous@126723 | [2904:34](../PluginEntryPoint.cs#L2904) |
-| method | Emby.YouTubePlugin.ChannelRefreshInvoker.RefreshMaterializationAsync | [2912:9](../PluginEntryPoint.cs#L2912) |
-| parameter | Emby.YouTubePlugin.ChannelRefreshInvoker.RefreshMaterializationAsync.cancellation | [2912:70](../PluginEntryPoint.cs#L2912) |
-| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.RefreshMaterializationAsync.ownsActivity | [2915:18](../PluginEntryPoint.cs#L2915) |
-| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.RefreshMaterializationAsync.task | [2925:21](../PluginEntryPoint.cs#L2925) |
-| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.RefreshMaterializationAsync.maySkip | [2938:25](../PluginEntryPoint.cs#L2938) |
-| anonymous-function | Emby.YouTubePlugin.ChannelRefreshInvoker.RefreshMaterializationAsync.anonymous@128734 | [2939:34](../PluginEntryPoint.cs#L2939) |
-| field | Emby.YouTubePlugin.ChannelRefreshInvoker.FillFolderMethod | [2944:51](../PluginEntryPoint.cs#L2944) |
-| method | Emby.YouTubePlugin.ChannelRefreshInvoker.FillFolderDirectAsync | [2955:9](../PluginEntryPoint.cs#L2955) |
-| parameter | Emby.YouTubePlugin.ChannelRefreshInvoker.FillFolderDirectAsync.folder | [2955:64](../PluginEntryPoint.cs#L2955) |
-| parameter | Emby.YouTubePlugin.ChannelRefreshInvoker.FillFolderDirectAsync.cancellation | [2955:81](../PluginEntryPoint.cs#L2955) |
-| pattern-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.FillFolderDirectAsync.channel | [2957:81](../PluginEntryPoint.cs#L2957) |
-| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.FillFolderDirectAsync.method | [2958:17](../PluginEntryPoint.cs#L2958) |
-| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.FillFolderDirectAsync.task | [2963:21](../PluginEntryPoint.cs#L2963) |
-| method | Emby.YouTubePlugin.ChannelRefreshInvoker.FindFillFolderMethod | [2977:9](../PluginEntryPoint.cs#L2977) |
-| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.FindFillFolderMethod.signature | [2979:17](../PluginEntryPoint.cs#L2979) |
-| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.FindFillFolderMethod.method | [2980:25](../PluginEntryPoint.cs#L2980) |
-| anonymous-function | Emby.YouTubePlugin.ChannelRefreshInvoker.FindFillFolderMethod.anonymous@131067 | [2987:37](../PluginEntryPoint.cs#L2987) |
-| parameter | Emby.YouTubePlugin.ChannelRefreshInvoker.FindFillFolderMethod.anonymous@131067.candidate | [2987:37](../PluginEntryPoint.cs#L2987) |
-| anonymous-function | Emby.YouTubePlugin.ChannelRefreshInvoker.FindFillFolderMethod.anonymous@131067.anonymous@131185 | [2988:61](../PluginEntryPoint.cs#L2988) |
-| parameter | Emby.YouTubePlugin.ChannelRefreshInvoker.FindFillFolderMethod.anonymous@131067.anonymous@131185.parameter | [2988:61](../PluginEntryPoint.cs#L2988) |
-| catch-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.FindFillFolderMethod.error | [2990:19](../PluginEntryPoint.cs#L2990) |
-| method | Emby.YouTubePlugin.ChannelRefreshInvoker.RefreshFolderAsync | [3003:9](../PluginEntryPoint.cs#L3003) |
-| parameter | Emby.YouTubePlugin.ChannelRefreshInvoker.RefreshFolderAsync.externalFolderId | [3003:55](../PluginEntryPoint.cs#L3003) |
-| parameter | Emby.YouTubePlugin.ChannelRefreshInvoker.RefreshFolderAsync.refreshDepth | [3003:80](../PluginEntryPoint.cs#L3003) |
-| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.RefreshFolderAsync.ownsActivity | [3006:18](../PluginEntryPoint.cs#L3006) |
-| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.RefreshFolderAsync.task | [3011:21](../PluginEntryPoint.cs#L3011) |
-| catch-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.RefreshFolderAsync.ex | [3014:19](../PluginEntryPoint.cs#L3014) |
-| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.RefreshFolderAsync.maySkip | [3024:25](../PluginEntryPoint.cs#L3024) |
-| anonymous-function | Emby.YouTubePlugin.ChannelRefreshInvoker.RefreshFolderAsync.anonymous@133124 | [3025:34](../PluginEntryPoint.cs#L3025) |
-| method | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshCoreAsync | [3030:9](../PluginEntryPoint.cs#L3030) |
-| parameter | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshCoreAsync.refreshDepth | [3030:59](../PluginEntryPoint.cs#L3030) |
-| parameter | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshCoreAsync.skipIfScanActive | [3030:77](../PluginEntryPoint.cs#L3030) |
-| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshCoreAsync.waited | [3065:25](../PluginEntryPoint.cs#L3065) |
-| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshCoreAsync.gateHandedOff | [3090:21](../PluginEntryPoint.cs#L3090) |
-| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshCoreAsync.task | [3093:25](../PluginEntryPoint.cs#L3093) |
-| anonymous-function | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshCoreAsync.anonymous@137741 | [3109:25](../PluginEntryPoint.cs#L3109) |
-| parameter | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshCoreAsync.anonymous@137741.completedTask | [3109:25](../PluginEntryPoint.cs#L3109) |
-| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshCoreAsync.completed | [3123:25](../PluginEntryPoint.cs#L3123) |
-| catch-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshCoreAsync.ex | [3145:19](../PluginEntryPoint.cs#L3145) |
-| method | Emby.YouTubePlugin.ChannelRefreshInvoker.RaiseNextRefreshDepth | [3151:9](../PluginEntryPoint.cs#L3151) |
-| parameter | Emby.YouTubePlugin.ChannelRefreshInvoker.RaiseNextRefreshDepth.requestedDepth | [3151:51](../PluginEntryPoint.cs#L3151) |
-| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.RaiseNextRefreshDepth.normalized | [3153:17](../PluginEntryPoint.cs#L3153) |
-| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.RaiseNextRefreshDepth.current | [3157:21](../PluginEntryPoint.cs#L3157) |
-| method | Emby.YouTubePlugin.ChannelRefreshInvoker.ConsumeNextRefreshDepth | [3166:9](../PluginEntryPoint.cs#L3166) |
-| method | Emby.YouTubePlugin.ChannelRefreshInvoker.NormalizeRefreshDepth | [3172:9](../PluginEntryPoint.cs#L3172) |
-| parameter | Emby.YouTubePlugin.ChannelRefreshInvoker.NormalizeRefreshDepth.requestedDepth | [3172:50](../PluginEntryPoint.cs#L3172) |
-| method | Emby.YouTubePlugin.ChannelRefreshInvoker.EnsureChannelManager | [3180:9](../PluginEntryPoint.cs#L3180) |
-| method | Emby.YouTubePlugin.ChannelRefreshInvoker.FindRegisteredYouTubeChannel | [3191:9](../PluginEntryPoint.cs#L3191) |
-| catch-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.FindRegisteredYouTubeChannel.ex | [3200:19](../PluginEntryPoint.cs#L3200) |
+| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.Run.ex | [228:19](../PluginEntryPoint.cs#L228) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.OnHomeSectionUserChanged | [249:9](../PluginEntryPoint.cs#L249) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnHomeSectionUserChanged.sender | [250:13](../PluginEntryPoint.cs#L250) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnHomeSectionUserChanged.eventArgs | [251:13](../PluginEntryPoint.cs#L251) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.RequestHomeSectionSync | [260:9](../PluginEntryPoint.cs#L260) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.RequestHomeSectionSync.reason | [261:13](../PluginEntryPoint.cs#L261) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.RequestHomeSectionSync.delay | [262:13](../PluginEntryPoint.cs#L262) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.QueueHomeSectionSync | [267:9](../PluginEntryPoint.cs#L267) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.QueueHomeSectionSync.reason | [267:43](../PluginEntryPoint.cs#L267) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.QueueHomeSectionSync.delay | [267:58](../PluginEntryPoint.cs#L267) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.QueueHomeSectionSync.cancellationToken | [269:17](../PluginEntryPoint.cs#L269) |
+| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.QueueHomeSectionSync.anonymous@13189 | [270:26](../PluginEntryPoint.cs#L270) |
+| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.QueueHomeSectionSync.anonymous@13189.ex | [283:23](../PluginEntryPoint.cs#L283) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.AttachResumeSeekHook | [291:9](../PluginEntryPoint.cs#L291) |
+| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.AttachResumeSeekHook.ex | [306:19](../PluginEntryPoint.cs#L306) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStart | [312:9](../PluginEntryPoint.cs#L312) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStart.sender | [312:38](../PluginEntryPoint.cs#L312) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStart.e | [312:54](../PluginEntryPoint.cs#L312) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore | [321:9](../PluginEntryPoint.cs#L321) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.sender | [321:42](../PluginEntryPoint.cs#L321) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.e | [321:58](../PluginEntryPoint.cs#L321) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.item | [329:21](../PluginEntryPoint.cs#L329) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.session | [330:21](../PluginEntryPoint.cs#L330) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.key | [338:21](../PluginEntryPoint.cs#L338) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.videoId | [342:21](../PluginEntryPoint.cs#L342) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.runtimeTicks | [368:21](../PluginEntryPoint.cs#L368) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.positionTicks | [369:22](../PluginEntryPoint.cs#L369) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.isFireTvOrAndroidTv | [370:21](../PluginEntryPoint.cs#L370) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.intent | [376:33](../PluginEntryPoint.cs#L376) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.ambiguousIntent | [377:33](../PluginEntryPoint.cs#L377) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.checkpoint | [397:82](../PluginEntryPoint.cs#L397) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.generation | [435:21](../PluginEntryPoint.cs#L435) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.now | [436:21](../PluginEntryPoint.cs#L436) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.pending | [437:21](../PluginEntryPoint.cs#L437) |
+| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStartCore.ex | [480:19](../PluginEntryPoint.cs#L480) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStopped | [486:9](../PluginEntryPoint.cs#L486) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStopped.sender | [486:40](../PluginEntryPoint.cs#L486) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStopped.e | [486:56](../PluginEntryPoint.cs#L486) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStoppedCore | [495:9](../PluginEntryPoint.cs#L495) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStoppedCore.sender | [495:44](../PluginEntryPoint.cs#L495) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStoppedCore.e | [495:60](../PluginEntryPoint.cs#L495) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStoppedCore.item | [498:17](../PluginEntryPoint.cs#L498) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStoppedCore.session | [499:17](../PluginEntryPoint.cs#L499) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStoppedCore.sessionId | [500:17](../PluginEntryPoint.cs#L500) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStoppedCore.videoId | [501:17](../PluginEntryPoint.cs#L501) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStoppedCore.stopKey | [502:17](../PluginEntryPoint.cs#L502) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStoppedCore.isStaleStop | [514:17](../PluginEntryPoint.cs#L514) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStoppedCore.stopPositionTicks | [537:29](../PluginEntryPoint.cs#L537) |
+| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStoppedCore.ex | [569:19](../PluginEntryPoint.cs#L569) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStoppedCore.pending | [579:78](../PluginEntryPoint.cs#L579) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStoppedCore.preserveReplacementState | [586:25](../PluginEntryPoint.cs#L586) |
+| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStoppedCore.anonymous@27631 | [592:61](../PluginEntryPoint.cs#L592) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackStoppedCore.anonymous@27631.p | [592:61](../PluginEntryPoint.cs#L592) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.CancelPendingResumeSeeksForSession | [603:9](../PluginEntryPoint.cs#L603) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.CancelPendingResumeSeeksForSession.sessionId | [603:57](../PluginEntryPoint.cs#L603) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.CancelPendingResumeSeeksForSession.exceptKey | [603:75](../PluginEntryPoint.cs#L603) |
+| iteration-variable | Emby.YouTubePlugin.PluginEntryPoint.CancelPendingResumeSeeksForSession.kvp | [605:13](../PluginEntryPoint.cs#L605) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.CancelPendingResumeSeeksForSession.prefix | [617:17](../PluginEntryPoint.cs#L617) |
+| iteration-variable | Emby.YouTubePlugin.PluginEntryPoint.CancelPendingResumeSeeksForSession.key | [618:13](../PluginEntryPoint.cs#L618) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.TryBeginResumePlayback | [625:9](../PluginEntryPoint.cs#L625) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryBeginResumePlayback.key | [625:45](../PluginEntryPoint.cs#L625) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryBeginResumePlayback.session | [625:57](../PluginEntryPoint.cs#L625) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.HasResumeSeekTerminal | [654:9](../PluginEntryPoint.cs#L654) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.HasResumeSeekTerminal.key | [654:44](../PluginEntryPoint.cs#L654) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.HasResumeSeekTerminal.userId | [654:56](../PluginEntryPoint.cs#L654) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.HasResumeSeekTerminal.terminal | [655:59](../PluginEntryPoint.cs#L655) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.IsResumePlaybackReservationCurrent | [658:9](../PluginEntryPoint.cs#L658) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.IsResumePlaybackReservationCurrent.key | [658:57](../PluginEntryPoint.cs#L658) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.IsResumePlaybackReservationCurrent.userId | [658:69](../PluginEntryPoint.cs#L658) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.IsResumePlaybackReservationCurrent.terminal | [659:59](../PluginEntryPoint.cs#L659) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.SetResumeProtection | [663:9](../PluginEntryPoint.cs#L663) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.SetResumeProtection.key | [663:42](../PluginEntryPoint.cs#L663) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.SetResumeProtection.userId | [663:54](../PluginEntryPoint.cs#L663) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.SetResumeProtection.videoId | [663:70](../PluginEntryPoint.cs#L663) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.SetResumeProtection.positionTicks | [663:87](../PluginEntryPoint.cs#L663) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.SetResumeProtection.current | [665:63](../PluginEntryPoint.cs#L665) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.ClearResumeProtection | [677:9](../PluginEntryPoint.cs#L677) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.ClearResumeProtection.key | [677:44](../PluginEntryPoint.cs#L677) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.ClearResumeProtection.userId | [677:56](../PluginEntryPoint.cs#L677) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.ClearResumeProtection.sessionId | [677:72](../PluginEntryPoint.cs#L677) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.HasOtherActiveResumePlayback | [683:9](../PluginEntryPoint.cs#L683) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.HasOtherActiveResumePlayback.sessionId | [683:51](../PluginEntryPoint.cs#L683) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.HasOtherActiveResumePlayback.key | [683:69](../PluginEntryPoint.cs#L683) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.HasOtherActiveResumePlayback.prefix | [685:17](../PluginEntryPoint.cs#L685) |
+| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.HasOtherActiveResumePlayback.anonymous@31684 | [686:45](../PluginEntryPoint.cs#L686) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.HasOtherActiveResumePlayback.anonymous@31684.terminal | [686:45](../PluginEntryPoint.cs#L686) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.TerminalizePendingResumeSeek | [692:9](../PluginEntryPoint.cs#L692) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TerminalizePendingResumeSeek.key | [693:13](../PluginEntryPoint.cs#L693) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TerminalizePendingResumeSeek.pending | [694:13](../PluginEntryPoint.cs#L694) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TerminalizePendingResumeSeek.reason | [695:13](../PluginEntryPoint.cs#L695) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TerminalizePendingResumeSeek.current | [701:71](../PluginEntryPoint.cs#L701) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TerminalizePendingResumeSeek.terminal | [708:25](../PluginEntryPoint.cs#L708) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TerminalizePendingResumeSeek.terminal.existing | [708:82](../PluginEntryPoint.cs#L708) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.RetireResumeSeekTerminal | [722:9](../PluginEntryPoint.cs#L722) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.RetireResumeSeekTerminal.key | [722:47](../PluginEntryPoint.cs#L722) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.RetireResumeSeekTerminal.userId | [722:59](../PluginEntryPoint.cs#L722) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.RetireResumeSeekTerminal.reason | [722:75](../PluginEntryPoint.cs#L722) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.RetireResumeSeekTerminal.current | [724:63](../PluginEntryPoint.cs#L724) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.RetireOtherResumeSeekTerminals | [734:9](../PluginEntryPoint.cs#L734) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.RetireOtherResumeSeekTerminals.sessionId | [734:53](../PluginEntryPoint.cs#L734) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.RetireOtherResumeSeekTerminals.exceptKey | [734:71](../PluginEntryPoint.cs#L734) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.RetireOtherResumeSeekTerminals.reason | [734:89](../PluginEntryPoint.cs#L734) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.RetireOtherResumeSeekTerminals.prefix | [736:17](../PluginEntryPoint.cs#L736) |
+| iteration-variable | Emby.YouTubePlugin.PluginEntryPoint.RetireOtherResumeSeekTerminals.terminal | [737:13](../PluginEntryPoint.cs#L737) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.CleanupResumeSeekTerminals | [747:9](../PluginEntryPoint.cs#L747) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.CleanupResumeSeekTerminals.now | [749:17](../PluginEntryPoint.cs#L749) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.CleanupResumeSeekTerminals.liveSessionIds | [750:30](../PluginEntryPoint.cs#L750) |
+| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.CleanupResumeSeekTerminals.anonymous@34436 | [756:32](../PluginEntryPoint.cs#L756) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.CleanupResumeSeekTerminals.anonymous@34436.session | [756:32](../PluginEntryPoint.cs#L756) |
+| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.CleanupResumeSeekTerminals.anonymous@34514 | [757:33](../PluginEntryPoint.cs#L757) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.CleanupResumeSeekTerminals.anonymous@34514.session | [757:33](../PluginEntryPoint.cs#L757) |
+| iteration-variable | Emby.YouTubePlugin.PluginEntryPoint.CleanupResumeSeekTerminals.pendingEntry | [771:13](../PluginEntryPoint.cs#L771) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.CleanupResumeSeekTerminals.pendingEntry.pending | [773:21](../PluginEntryPoint.cs#L773) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.CleanupResumeSeekTerminals.pendingEntry.sessionDisappeared | [774:21](../PluginEntryPoint.cs#L774) |
+| iteration-variable | Emby.YouTubePlugin.PluginEntryPoint.CleanupResumeSeekTerminals.terminal | [785:13](../PluginEntryPoint.cs#L785) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.CleanupResumeSeekTerminals.terminal.sessionIdEnd | [787:21](../PluginEntryPoint.cs#L787) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.CleanupResumeSeekTerminals.terminal.terminalSessionId | [788:21](../PluginEntryPoint.cs#L788) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgress | [813:9](../PluginEntryPoint.cs#L813) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgress.sender | [813:41](../PluginEntryPoint.cs#L813) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgress.e | [813:57](../PluginEntryPoint.cs#L813) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore | [822:9](../PluginEntryPoint.cs#L822) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.sender | [822:45](../PluginEntryPoint.cs#L822) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.e | [822:61](../PluginEntryPoint.cs#L822) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.item | [827:21](../PluginEntryPoint.cs#L827) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.session | [828:21](../PluginEntryPoint.cs#L828) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.videoId | [832:21](../PluginEntryPoint.cs#L832) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.key | [833:21](../PluginEntryPoint.cs#L833) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.hasPendingSeek | [845:21](../PluginEntryPoint.cs#L845) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.hasPendingSeek.pending | [845:83](../PluginEntryPoint.cs#L845) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.currentTicks | [846:21](../PluginEntryPoint.cs#L846) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.now | [847:21](../PluginEntryPoint.cs#L847) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.reportedSeekTicks | [852:21](../PluginEntryPoint.cs#L852) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.rawProgressTicks | [889:25](../PluginEntryPoint.cs#L889) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.confirmed | [890:25](../PluginEntryPoint.cs#L890) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.observed | [911:29](../PluginEntryPoint.cs#L911) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.observed.manualDiscontinuity | [915:37](../PluginEntryPoint.cs#L915) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.runtimeTicksForCheckpoint | [946:33](../PluginEntryPoint.cs#L946) |
+| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.OnPlaybackProgressCore.ex | [978:19](../PluginEntryPoint.cs#L978) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.CanTrackPlaybackPosition | [984:9](../PluginEntryPoint.cs#L984) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.CanTrackPlaybackPosition.sessionId | [984:47](../PluginEntryPoint.cs#L984) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.CanTrackPlaybackPosition.positionTicks | [984:66](../PluginEntryPoint.cs#L984) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.CanTrackPlaybackPosition.floorTicks | [990:83](../PluginEntryPoint.cs#L990) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.GetResumeSeekKey | [1004:9](../PluginEntryPoint.cs#L1004) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetResumeSeekKey.e | [1004:48](../PluginEntryPoint.cs#L1004) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetResumeSeekKey.item | [1004:77](../PluginEntryPoint.cs#L1004) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.GetResumeSeekKey.sessionId | [1006:17](../PluginEntryPoint.cs#L1006) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.GetResumeSeekKey.userId | [1007:17](../PluginEntryPoint.cs#L1007) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.GetResumeSeekKey.playSessionId | [1008:17](../PluginEntryPoint.cs#L1008) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.GetResumeSeekKey | [1012:9](../PluginEntryPoint.cs#L1012) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetResumeSeekKey.sessionId | [1013:13](../PluginEntryPoint.cs#L1013) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetResumeSeekKey.userId | [1014:13](../PluginEntryPoint.cs#L1014) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetResumeSeekKey.playSessionId | [1015:13](../PluginEntryPoint.cs#L1015) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetResumeSeekKey.itemId | [1016:13](../PluginEntryPoint.cs#L1016) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.GetPlaybackPositionTicks | [1019:9](../PluginEntryPoint.cs#L1019) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetPlaybackPositionTicks.eventPositionTicks | [1019:47](../PluginEntryPoint.cs#L1019) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetPlaybackPositionTicks.session | [1019:73](../PluginEntryPoint.cs#L1019) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.GetPlaybackPositionTicks.positionTicks | [1021:17](../PluginEntryPoint.cs#L1021) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.GetPlaybackPositionTicks.sessionId | [1025:17](../PluginEntryPoint.cs#L1025) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.GetPlaybackPositionTicks.sessionPositionTicks | [1027:66](../PluginEntryPoint.cs#L1027) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.HasUsableFireTvFallbackProgress | [1036:9](../PluginEntryPoint.cs#L1036) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.HasUsableFireTvFallbackProgress.pending | [1037:13](../PluginEntryPoint.cs#L1037) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.HasUsableFireTvFallbackProgress.rawProgressTicks | [1038:13](../PluginEntryPoint.cs#L1038) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.MinimumRawProgressForFallback | [1050:9](../PluginEntryPoint.cs#L1050) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.MinimumRawProgressForFallback.pending | [1050:59](../PluginEntryPoint.cs#L1050) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.ObserveFireTvFallbackProgress | [1057:9](../PluginEntryPoint.cs#L1057) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.ObserveFireTvFallbackProgress.pending | [1058:13](../PluginEntryPoint.cs#L1058) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.ObserveFireTvFallbackProgress.rawProgressTicks | [1059:13](../PluginEntryPoint.cs#L1059) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.ObserveFireTvFallbackProgress.now | [1060:13](../PluginEntryPoint.cs#L1060) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.ObserveFireTvFallbackProgress.manualDiscontinuity | [1061:13](../PluginEntryPoint.cs#L1061) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.ObserveFireTvFallbackProgress.raw | [1074:17](../PluginEntryPoint.cs#L1074) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.ObserveFireTvFallbackProgress.previousUtc | [1103:87](../PluginEntryPoint.cs#L1103) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.ObserveFireTvFallbackProgress.elapsedTicks | [1121:21](../PluginEntryPoint.cs#L1121) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.ObserveFireTvFallbackProgress.progressDelta | [1122:21](../PluginEntryPoint.cs#L1122) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.ObserveFireTvFallbackProgress.isNearIntendedPosition | [1123:21](../PluginEntryPoint.cs#L1123) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.ObserveFireTvFallbackProgress.firstObservedUtc | [1154:17](../PluginEntryPoint.cs#L1154) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.ObserveFireTvFallbackProgress.progressSequence | [1155:17](../PluginEntryPoint.cs#L1155) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.CanDispatchFireTvFallback | [1167:9](../PluginEntryPoint.cs#L1167) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.CanDispatchFireTvFallback.pending | [1168:13](../PluginEntryPoint.cs#L1168) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.CanDispatchFireTvFallback.now | [1169:13](../PluginEntryPoint.cs#L1169) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.CanDispatchFireTvFallback.lastRawProgressUtc | [1177:58](../PluginEntryPoint.cs#L1177) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.IsFireTvRawPositionConfirmed | [1187:9](../PluginEntryPoint.cs#L1187) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.IsFireTvRawPositionConfirmed.pending | [1188:13](../PluginEntryPoint.cs#L1188) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.IsFireTvRawPositionConfirmed.rawProgressTicks | [1189:13](../PluginEntryPoint.cs#L1189) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.IsReportedManualSeek | [1194:9](../PluginEntryPoint.cs#L1194) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.IsReportedManualSeek.e | [1195:13](../PluginEntryPoint.cs#L1195) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.IsReportedManualSeek.seeksToBeginning | [1196:13](../PluginEntryPoint.cs#L1196) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.IsReportedManualSeek.seekPosition | [1198:17](../PluginEntryPoint.cs#L1198) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.ApplyReportedManualSeek | [1205:9](../PluginEntryPoint.cs#L1205) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.ApplyReportedManualSeek.key | [1206:13](../PluginEntryPoint.cs#L1206) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.ApplyReportedManualSeek.session | [1206:25](../PluginEntryPoint.cs#L1206) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.ApplyReportedManualSeek.videoId | [1206:46](../PluginEntryPoint.cs#L1206) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.ApplyReportedManualSeek.seekPositionTicks | [1206:62](../PluginEntryPoint.cs#L1206) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.ApplyReportedManualSeek.pending | [1212:62](../PluginEntryPoint.cs#L1212) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.GetLongProperty | [1223:9](../PluginEntryPoint.cs#L1223) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetLongProperty.source | [1223:46](../PluginEntryPoint.cs#L1223) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetLongProperty.name | [1223:62](../PluginEntryPoint.cs#L1223) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.GetLongProperty.value | [1227:21](../PluginEntryPoint.cs#L1227) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.GetLongProperty.longValue | [1232:26](../PluginEntryPoint.cs#L1232) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.GetLongProperty.intValue | [1233:25](../PluginEntryPoint.cs#L1233) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.CancelPendingResumeSeekForManualPosition | [1243:9](../PluginEntryPoint.cs#L1243) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.CancelPendingResumeSeekForManualPosition.key | [1244:13](../PluginEntryPoint.cs#L1244) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.CancelPendingResumeSeekForManualPosition.pending | [1245:13](../PluginEntryPoint.cs#L1245) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.CancelPendingResumeSeekForManualPosition.reason | [1246:13](../PluginEntryPoint.cs#L1246) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.CancelPendingResumeSeekForManualPosition.clearResumeCheckpoint | [1247:13](../PluginEntryPoint.cs#L1247) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.HasPendingObservedResumeSeek | [1256:9](../PluginEntryPoint.cs#L1256) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.HasPendingObservedResumeSeek.sessionId | [1256:51](../PluginEntryPoint.cs#L1256) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.HasPendingObservedResumeSeek.itemId | [1256:70](../PluginEntryPoint.cs#L1256) |
+| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.HasPendingObservedResumeSeek.anonymous@56399 | [1261:51](../PluginEntryPoint.cs#L1261) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.HasPendingObservedResumeSeek.anonymous@56399.pending | [1261:51](../PluginEntryPoint.cs#L1261) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.IsPlaybackPaused | [1267:9](../PluginEntryPoint.cs#L1267) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.IsPlaybackPaused.e | [1267:46](../PluginEntryPoint.cs#L1267) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.IsPlaybackPaused.session | [1267:75](../PluginEntryPoint.cs#L1267) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.IsPlaybackPaused.playState | [1272:17](../PluginEntryPoint.cs#L1272) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.GetBooleanProperty | [1278:9](../PluginEntryPoint.cs#L1278) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetBooleanProperty.source | [1278:48](../PluginEntryPoint.cs#L1278) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetBooleanProperty.name | [1278:64](../PluginEntryPoint.cs#L1278) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.GetBooleanProperty.value | [1284:48](../PluginEntryPoint.cs#L1284) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.IsDisposingOrDisposed | [1293:9](../PluginEntryPoint.cs#L1293) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.SchedulePendingResumeSeek | [1296:9](../PluginEntryPoint.cs#L1296) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.SchedulePendingResumeSeek.key | [1296:48](../PluginEntryPoint.cs#L1296) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.SchedulePendingResumeSeek.generation | [1296:60](../PluginEntryPoint.cs#L1296) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.SchedulePendingResumeSeek.delay | [1296:77](../PluginEntryPoint.cs#L1296) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.SchedulePendingResumeSeek.reason | [1296:93](../PluginEntryPoint.cs#L1296) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.SchedulePendingResumeSeek.cancellationToken | [1299:17](../PluginEntryPoint.cs#L1299) |
+| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.SchedulePendingResumeSeek.anonymous@57839 | [1300:26](../PluginEntryPoint.cs#L1300) |
+| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.SchedulePendingResumeSeek.anonymous@57839.ex | [1316:23](../PluginEntryPoint.cs#L1316) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.SendPlaystateCommandAsync | [1323:9](../PluginEntryPoint.cs#L1323) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.SendPlaystateCommandAsync.sessionId | [1323:54](../PluginEntryPoint.cs#L1323) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.SendPlaystateCommandAsync.userId | [1323:72](../PluginEntryPoint.cs#L1323) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.SendPlaystateCommandAsync.commandType | [1323:88](../PluginEntryPoint.cs#L1323) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.SendPlaystateCommandAsync.request | [1328:17](../PluginEntryPoint.cs#L1328) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.TrySendPendingResumeSeekAsync | [1342:9](../PluginEntryPoint.cs#L1342) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TrySendPendingResumeSeekAsync.key | [1342:58](../PluginEntryPoint.cs#L1342) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TrySendPendingResumeSeekAsync.generation | [1342:70](../PluginEntryPoint.cs#L1342) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TrySendPendingResumeSeekAsync.reason | [1342:87](../PluginEntryPoint.cs#L1342) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TrySendPendingResumeSeekAsync.pending | [1347:63](../PluginEntryPoint.cs#L1347) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TrySendPendingResumeSeekAsync.dispatchTask | [1351:17](../PluginEntryPoint.cs#L1351) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TrySendPendingResumeSeekAsync.dispatchTask.reserved | [1351:95](../PluginEntryPoint.cs#L1351) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TrySendPendingResumeSeekAsync.current | [1360:70](../PluginEntryPoint.cs#L1360) |
+| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.TrySendPendingResumeSeekAsync.ex | [1374:19](../PluginEntryPoint.cs#L1374) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.TryReserveAndBeginResumeSeek | [1384:9](../PluginEntryPoint.cs#L1384) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryReserveAndBeginResumeSeek.key | [1385:13](../PluginEntryPoint.cs#L1385) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryReserveAndBeginResumeSeek.generation | [1386:13](../PluginEntryPoint.cs#L1386) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryReserveAndBeginResumeSeek.expected | [1387:13](../PluginEntryPoint.cs#L1387) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryReserveAndBeginResumeSeek.reserved | [1388:13](../PluginEntryPoint.cs#L1388) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TryReserveAndBeginResumeSeek.pending | [1397:74](../PluginEntryPoint.cs#L1397) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TryReserveAndBeginResumeSeek.now | [1402:25](../PluginEntryPoint.cs#L1402) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TryReserveAndBeginResumeSeek.playbackStatus | [1403:25](../PluginEntryPoint.cs#L1403) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TryReserveAndBeginResumeSeek.lastRawProgressUtc | [1427:73](../PluginEntryPoint.cs#L1427) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TryReserveAndBeginResumeSeek.lastSeekUtc | [1438:55](../PluginEntryPoint.cs#L1438) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TryReserveAndBeginResumeSeek.commandSessionId | [1451:37](../PluginEntryPoint.cs#L1451) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TryReserveAndBeginResumeSeek.inFlightKey | [1456:25](../PluginEntryPoint.cs#L1456) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TryReserveAndBeginResumeSeek.currentTicks | [1461:82](../PluginEntryPoint.cs#L1461) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TryReserveAndBeginResumeSeek.maxAttempts | [1470:25](../PluginEntryPoint.cs#L1470) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.GetResumeSeekInFlightKey | [1524:9](../PluginEntryPoint.cs#L1524) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetResumeSeekInFlightKey.pending | [1524:56](../PluginEntryPoint.cs#L1524) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.RemovePendingResumeSeek | [1527:9](../PluginEntryPoint.cs#L1527) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.RemovePendingResumeSeek.key | [1527:46](../PluginEntryPoint.cs#L1527) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.RemovePendingResumeSeek.pending | [1527:58](../PluginEntryPoint.cs#L1527) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.RemovePendingResumeSeek.current | [1531:66](../PluginEntryPoint.cs#L1531) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.MarkResumeSeekDispatchComplete | [1542:9](../PluginEntryPoint.cs#L1542) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.MarkResumeSeekDispatchComplete.key | [1542:53](../PluginEntryPoint.cs#L1542) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.MarkResumeSeekDispatchComplete.reserved | [1542:65](../PluginEntryPoint.cs#L1542) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.MarkResumeSeekDispatchComplete.current | [1546:66](../PluginEntryPoint.cs#L1546) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.TryUpdatePendingResumeSeek | [1559:9](../PluginEntryPoint.cs#L1559) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryUpdatePendingResumeSeek.key | [1560:13](../PluginEntryPoint.cs#L1560) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryUpdatePendingResumeSeek.expected | [1561:13](../PluginEntryPoint.cs#L1561) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryUpdatePendingResumeSeek.updated | [1562:13](../PluginEntryPoint.cs#L1562) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TryUpdatePendingResumeSeek.current | [1566:67](../PluginEntryPoint.cs#L1566) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.TryClaimResumeSeekAttempt | [1578:9](../PluginEntryPoint.cs#L1578) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryClaimResumeSeekAttempt.inFlightKey | [1578:48](../PluginEntryPoint.cs#L1578) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryClaimResumeSeekAttempt.now | [1578:68](../PluginEntryPoint.cs#L1578) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TryClaimResumeSeekAttempt.lastAttempt | [1582:75](../PluginEntryPoint.cs#L1582) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.SendSeekCommandAsync | [1598:9](../PluginEntryPoint.cs#L1598) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.SendSeekCommandAsync.pending | [1598:49](../PluginEntryPoint.cs#L1598) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.SendSeekCommandAsync.commandSessionId | [1598:76](../PluginEntryPoint.cs#L1598) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.SendSeekCommandAsync.request | [1603:17](../PluginEntryPoint.cs#L1603) |
+| field | Emby.YouTubePlugin.PluginEntryPoint._sessionPositionPropertyCache | [1621:75](../PluginEntryPoint.cs#L1621) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.TryGetSessionPositionTicks | [1623:9](../PluginEntryPoint.cs#L1623) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryGetSessionPositionTicks.sessionId | [1623:49](../PluginEntryPoint.cs#L1623) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryGetSessionPositionTicks.positionTicks | [1623:67](../PluginEntryPoint.cs#L1623) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TryGetSessionPositionTicks.session | [1629:21](../PluginEntryPoint.cs#L1629) |
+| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.TryGetSessionPositionTicks.session.anonymous@71978 | [1630:37](../PluginEntryPoint.cs#L1630) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryGetSessionPositionTicks.session.anonymous@71978.s | [1630:37](../PluginEntryPoint.cs#L1630) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TryGetSessionPositionTicks.prop | [1634:21](../PluginEntryPoint.cs#L1634) |
+| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.TryGetSessionPositionTicks.prop.anonymous@72240 | [1636:21](../PluginEntryPoint.cs#L1636) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryGetSessionPositionTicks.prop.anonymous@72240.t | [1636:21](../PluginEntryPoint.cs#L1636) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TryGetSessionPositionTicks.longValue | [1637:53](../PluginEntryPoint.cs#L1637) |
+| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.TryGetSessionPositionTicks.ex | [1643:19](../PluginEntryPoint.cs#L1643) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.SaveNativeResumePosition | [1651:9](../PluginEntryPoint.cs#L1651) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.SaveNativeResumePosition.item | [1652:13](../PluginEntryPoint.cs#L1652) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.SaveNativeResumePosition.session | [1653:13](../PluginEntryPoint.cs#L1653) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.SaveNativeResumePosition.positionTicks | [1654:13](../PluginEntryPoint.cs#L1654) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.SaveNativeResumePosition.reason | [1655:13](../PluginEntryPoint.cs#L1655) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.SaveNativeResumePosition.data | [1667:21](../PluginEntryPoint.cs#L1667) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.SaveNativeResumePosition.playedToCompletion | [1671:21](../PluginEntryPoint.cs#L1671) |
+| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.SaveNativeResumePosition.ex | [1682:19](../PluginEntryPoint.cs#L1682) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.GetProtectedResumePosition | [1688:9](../PluginEntryPoint.cs#L1688) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetProtectedResumePosition.key | [1688:49](../PluginEntryPoint.cs#L1688) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetProtectedResumePosition.userId | [1688:61](../PluginEntryPoint.cs#L1688) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetProtectedResumePosition.videoId | [1688:77](../PluginEntryPoint.cs#L1688) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.GetProtectedResumePosition.current | [1690:63](../PluginEntryPoint.cs#L1690) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.GetProtectedResumePosition.checkpoint | [1699:68](../PluginEntryPoint.cs#L1699) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.RestoreProtectedNativeResumePosition | [1704:9](../PluginEntryPoint.cs#L1704) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.RestoreProtectedNativeResumePosition.item | [1705:13](../PluginEntryPoint.cs#L1705) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.RestoreProtectedNativeResumePosition.session | [1705:28](../PluginEntryPoint.cs#L1705) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.RestoreProtectedNativeResumePosition.videoId | [1705:50](../PluginEntryPoint.cs#L1705) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.RestoreProtectedNativeResumePosition.key | [1705:66](../PluginEntryPoint.cs#L1705) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.RestoreProtectedNativeResumePosition.positionTicks | [1710:17](../PluginEntryPoint.cs#L1710) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.GetSessionId | [1722:9](../PluginEntryPoint.cs#L1722) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetSessionId.session | [1722:45](../PluginEntryPoint.cs#L1722) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.GetStringProperty | [1725:9](../PluginEntryPoint.cs#L1725) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetStringProperty.source | [1725:49](../PluginEntryPoint.cs#L1725) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetStringProperty.name | [1725:65](../PluginEntryPoint.cs#L1725) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.ShouldSuppressServerSideResumeSeek | [1730:9](../PluginEntryPoint.cs#L1730) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.ShouldSuppressServerSideResumeSeek.session | [1730:64](../PluginEntryPoint.cs#L1730) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.IsLikelyNativeAndroidTabletSession | [1733:9](../PluginEntryPoint.cs#L1733) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.IsLikelyNativeAndroidTabletSession.session | [1733:64](../PluginEntryPoint.cs#L1733) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.IsLikelyNativeAndroidTabletSession.client | [1738:17](../PluginEntryPoint.cs#L1738) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.IsLikelyNativeAndroidTabletSession.deviceName | [1742:17](../PluginEntryPoint.cs#L1742) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.IsLikelyNativeAndroidTabletSession.userAgent | [1743:17](../PluginEntryPoint.cs#L1743) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.IsLikelyFireTvOrAndroidTvSession | [1758:9](../PluginEntryPoint.cs#L1758) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.IsLikelyFireTvOrAndroidTvSession.session | [1758:62](../PluginEntryPoint.cs#L1758) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.IsLikelyFireTvOrAndroidTvSession.client | [1760:17](../PluginEntryPoint.cs#L1760) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.IsLikelyFireTvOrAndroidTvSession.deviceName | [1761:17](../PluginEntryPoint.cs#L1761) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.IsLikelyFireTvOrAndroidTvSession.userAgent | [1762:17](../PluginEntryPoint.cs#L1762) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.IsLikelyLgOrWebOsSession | [1776:9](../PluginEntryPoint.cs#L1776) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.IsLikelyLgOrWebOsSession.session | [1776:54](../PluginEntryPoint.cs#L1776) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.IsLikelyLgOrWebOsSession.client | [1778:17](../PluginEntryPoint.cs#L1778) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.IsLikelyLgOrWebOsSession.deviceName | [1779:17](../PluginEntryPoint.cs#L1779) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.IsLikelyLgOrWebOsSession.userAgent | [1780:17](../PluginEntryPoint.cs#L1780) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.IsYouTubeLiveItem | [1790:9](../PluginEntryPoint.cs#L1790) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.IsYouTubeLiveItem.item | [1790:47](../PluginEntryPoint.cs#L1790) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.ContainsIgnoreCase | [1794:9](../PluginEntryPoint.cs#L1794) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.ContainsIgnoreCase.value | [1794:48](../PluginEntryPoint.cs#L1794) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.ContainsIgnoreCase.needle | [1794:63](../PluginEntryPoint.cs#L1794) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.Shorten | [1798:9](../PluginEntryPoint.cs#L1798) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.Shorten.value | [1798:39](../PluginEntryPoint.cs#L1798) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.Shorten.maxLength | [1798:53](../PluginEntryPoint.cs#L1798) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.GetResumePlaybackStatus | [1806:9](../PluginEntryPoint.cs#L1806) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetResumePlaybackStatus.pending | [1806:62](../PluginEntryPoint.cs#L1806) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.GetResumePlaybackStatus.session | [1810:21](../PluginEntryPoint.cs#L1810) |
+| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.GetResumePlaybackStatus.session.anonymous@79388 | [1811:37](../PluginEntryPoint.cs#L1811) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetResumePlaybackStatus.session.anonymous@79388.s | [1811:37](../PluginEntryPoint.cs#L1811) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.GetResumePlaybackStatus.currentPlaySessionId | [1831:21](../PluginEntryPoint.cs#L1831) |
+| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.GetResumePlaybackStatus.ex | [1845:19](../PluginEntryPoint.cs#L1845) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.GetCurrentPlaySessionId | [1852:9](../PluginEntryPoint.cs#L1852) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.GetCurrentPlaySessionId.session | [1852:55](../PluginEntryPoint.cs#L1852) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.GetCurrentPlaySessionId.playSessionId | [1854:17](../PluginEntryPoint.cs#L1854) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.GetCurrentPlaySessionId.playState | [1858:17](../PluginEntryPoint.cs#L1858) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.IsSessionPaused | [1864:9](../PluginEntryPoint.cs#L1864) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.IsSessionPaused.session | [1864:45](../PluginEntryPoint.cs#L1864) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.IsSessionPaused.playState | [1866:17](../PluginEntryPoint.cs#L1866) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.TrackResumeCheckpoint | [1872:9](../PluginEntryPoint.cs#L1872) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TrackResumeCheckpoint.sessionId | [1873:13](../PluginEntryPoint.cs#L1873) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TrackResumeCheckpoint.userId | [1874:13](../PluginEntryPoint.cs#L1874) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TrackResumeCheckpoint.videoId | [1875:13](../PluginEntryPoint.cs#L1875) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TrackResumeCheckpoint.positionTicks | [1876:13](../PluginEntryPoint.cs#L1876) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TrackResumeCheckpoint.runtimeTicks | [1877:13](../PluginEntryPoint.cs#L1877) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TrackResumeCheckpoint.forceSave | [1878:13](../PluginEntryPoint.cs#L1878) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TrackResumeCheckpoint.normalizedUserId | [1885:17](../PluginEntryPoint.cs#L1885) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TrackResumeCheckpoint.normalizedVideoId | [1886:17](../PluginEntryPoint.cs#L1886) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TrackResumeCheckpoint.checkpoint | [1901:17](../PluginEntryPoint.cs#L1901) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TrackResumeCheckpoint.key | [1914:17](../PluginEntryPoint.cs#L1914) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TrackResumeCheckpoint.existing | [1916:64](../PluginEntryPoint.cs#L1916) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TrackResumeCheckpoint.lastFlush | [1926:78](../PluginEntryPoint.cs#L1926) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.TryGetResumeCheckpoint | [1934:9](../PluginEntryPoint.cs#L1934) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryGetResumeCheckpoint.userId | [1934:45](../PluginEntryPoint.cs#L1934) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryGetResumeCheckpoint.videoId | [1934:61](../PluginEntryPoint.cs#L1934) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryGetResumeCheckpoint.checkpoint | [1934:77](../PluginEntryPoint.cs#L1934) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TryGetResumeCheckpoint.normalizedUserId | [1937:17](../PluginEntryPoint.cs#L1937) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TryGetResumeCheckpoint.normalizedVideoId | [1938:17](../PluginEntryPoint.cs#L1938) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TryGetResumeCheckpoint.key | [1942:17](../PluginEntryPoint.cs#L1942) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TryGetResumeCheckpoint.candidate | [1943:62](../PluginEntryPoint.cs#L1943) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.TryGetRecentSessionCheckpoint | [1958:9](../PluginEntryPoint.cs#L1958) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryGetRecentSessionCheckpoint.sessionId | [1958:52](../PluginEntryPoint.cs#L1958) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryGetRecentSessionCheckpoint.videoId | [1958:71](../PluginEntryPoint.cs#L1958) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryGetRecentSessionCheckpoint.checkpoint | [1958:87](../PluginEntryPoint.cs#L1958) |
+| pattern-variable | Emby.YouTubePlugin.PluginEntryPoint.TryGetRecentSessionCheckpoint.candidate | [1964:78](../PluginEntryPoint.cs#L1964) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.CleanupRecentSessionCheckpoints | [1979:9](../PluginEntryPoint.cs#L1979) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.CleanupRecentSessionCheckpoints.now | [1984:17](../PluginEntryPoint.cs#L1984) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.CleanupRecentSessionCheckpoints.cutoff | [1989:17](../PluginEntryPoint.cs#L1989) |
+| iteration-variable | Emby.YouTubePlugin.PluginEntryPoint.CleanupRecentSessionCheckpoints.kvp | [1990:13](../PluginEntryPoint.cs#L1990) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.RemoveResumeCheckpoint | [1998:9](../PluginEntryPoint.cs#L1998) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.RemoveResumeCheckpoint.userId | [1998:45](../PluginEntryPoint.cs#L1998) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.RemoveResumeCheckpoint.videoId | [1998:61](../PluginEntryPoint.cs#L1998) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.RemoveResumeCheckpoint.normalizedUserId | [2001:17](../PluginEntryPoint.cs#L2001) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.RemoveResumeCheckpoint.normalizedVideoId | [2002:17](../PluginEntryPoint.cs#L2002) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.RemoveResumeCheckpoint.key | [2006:17](../PluginEntryPoint.cs#L2006) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.LoadResumeCheckpoints | [2014:9](../PluginEntryPoint.cs#L2014) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.LoadResumeCheckpoints.path | [2019:21](../PluginEntryPoint.cs#L2019) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.LoadResumeCheckpoints.json | [2023:21](../PluginEntryPoint.cs#L2023) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.LoadResumeCheckpoints.loaded | [2024:21](../PluginEntryPoint.cs#L2024) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.LoadResumeCheckpoints.cutoff | [2028:21](../PluginEntryPoint.cs#L2028) |
+| iteration-variable | Emby.YouTubePlugin.PluginEntryPoint.LoadResumeCheckpoints.kvp | [2029:17](../PluginEntryPoint.cs#L2029) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.LoadResumeCheckpoints.kvp.checkpoint | [2031:25](../PluginEntryPoint.cs#L2031) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.LoadResumeCheckpoints.kvp.key | [2043:25](../PluginEntryPoint.cs#L2043) |
+| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.LoadResumeCheckpoints.ex | [2049:19](../PluginEntryPoint.cs#L2049) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.MarkResumeCheckpointsDirty | [2055:9](../PluginEntryPoint.cs#L2055) |
+| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.MarkResumeCheckpointsDirty.anonymous@89949 | [2062:58](../PluginEntryPoint.cs#L2062) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.MarkResumeCheckpointsDirty.anonymous@89949._ | [2062:58](../PluginEntryPoint.cs#L2062) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.SaveResumeCheckpoints | [2067:9](../PluginEntryPoint.cs#L2067) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.SaveResumeCheckpointsLocked | [2077:9](../PluginEntryPoint.cs#L2077) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.SaveResumeCheckpointsLocked.cutoff | [2085:21](../PluginEntryPoint.cs#L2085) |
+| iteration-variable | Emby.YouTubePlugin.PluginEntryPoint.SaveResumeCheckpointsLocked.kvp | [2086:17](../PluginEntryPoint.cs#L2086) |
+| iteration-variable | Emby.YouTubePlugin.PluginEntryPoint.SaveResumeCheckpointsLocked.flushKey | [2097:17](../PluginEntryPoint.cs#L2097) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.SaveResumeCheckpointsLocked.snapshot | [2103:21](../PluginEntryPoint.cs#L2103) |
+| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.SaveResumeCheckpointsLocked.snapshot.anonymous@91813 | [2103:64](../PluginEntryPoint.cs#L2103) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.SaveResumeCheckpointsLocked.snapshot.anonymous@91813.kvp | [2103:64](../PluginEntryPoint.cs#L2103) |
+| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.SaveResumeCheckpointsLocked.snapshot.anonymous@91829 | [2103:80](../PluginEntryPoint.cs#L2103) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.SaveResumeCheckpointsLocked.snapshot.anonymous@91829.kvp | [2103:80](../PluginEntryPoint.cs#L2103) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.SaveResumeCheckpointsLocked.path | [2104:21](../PluginEntryPoint.cs#L2104) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.SaveResumeCheckpointsLocked.dir | [2105:21](../PluginEntryPoint.cs#L2105) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.SaveResumeCheckpointsLocked.json | [2109:21](../PluginEntryPoint.cs#L2109) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.SaveResumeCheckpointsLocked.tempPath | [2112:21](../PluginEntryPoint.cs#L2112) |
+| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.SaveResumeCheckpointsLocked.ex | [2119:19](../PluginEntryPoint.cs#L2119) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.MakeResumeCheckpointKey | [2139:9](../PluginEntryPoint.cs#L2139) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.MakeResumeCheckpointKey.userId | [2139:55](../PluginEntryPoint.cs#L2139) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.MakeResumeCheckpointKey.videoId | [2139:70](../PluginEntryPoint.cs#L2139) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.NormalizeResumeComponent | [2142:9](../PluginEntryPoint.cs#L2142) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.NormalizeResumeComponent.value | [2142:56](../PluginEntryPoint.cs#L2142) |
+| property | Emby.YouTubePlugin.PluginEntryPoint.PluginVersionStampPath | [2145:9](../PluginEntryPoint.cs#L2145) |
+| field | Emby.YouTubePlugin.PluginEntryPoint.PluginBuildRevision | [2148:30](../PluginEntryPoint.cs#L2148) |
+| property | Emby.YouTubePlugin.PluginEntryPoint.ChannelSurfaceStampPath | [2154:9](../PluginEntryPoint.cs#L2154) |
+| field | Emby.YouTubePlugin.PluginEntryPoint.ChannelSurfaceStamp | [2157:30](../PluginEntryPoint.cs#L2157) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.WipeCachesIfPluginUpgraded | [2159:9](../PluginEntryPoint.cs#L2159) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.WipeCachesIfPluginUpgraded.version | [2163:21](../PluginEntryPoint.cs#L2163) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.WipeCachesIfPluginUpgraded.current | [2164:21](../PluginEntryPoint.cs#L2164) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.WipeCachesIfPluginUpgraded.previous | [2165:25](../PluginEntryPoint.cs#L2165) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.WipeCachesIfPluginUpgraded.stampPath | [2166:21](../PluginEntryPoint.cs#L2166) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.WipeCachesIfPluginUpgraded.cacheDir | [2179:21](../PluginEntryPoint.cs#L2179) |
+| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.WipeCachesIfPluginUpgraded.ex | [2183:27](../PluginEntryPoint.cs#L2183) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.WipeCachesIfPluginUpgraded.dataDir | [2187:21](../PluginEntryPoint.cs#L2187) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.WipeCachesIfPluginUpgraded.legacyShortsProbe | [2190:25](../PluginEntryPoint.cs#L2190) |
+| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.WipeCachesIfPluginUpgraded.ex | [2195:23](../PluginEntryPoint.cs#L2195) |
+| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.WipeCachesIfPluginUpgraded.anonymous@96400 | [2200:30](../PluginEntryPoint.cs#L2200) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.WipeCachesIfPluginUpgraded.anonymous@96400.refreshDepth | [2214:29](../PluginEntryPoint.cs#L2214) |
+| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.WipeCachesIfPluginUpgraded.anonymous@96400.ex | [2226:27](../PluginEntryPoint.cs#L2226) |
+| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.WipeCachesIfPluginUpgraded.ex | [2233:19](../PluginEntryPoint.cs#L2233) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.EnsureChannelSurfaceMigration | [2240:9](../PluginEntryPoint.cs#L2240) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.EnsureChannelSurfaceMigration.upgradeRefreshAlreadyQueued | [2240:52](../PluginEntryPoint.cs#L2240) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.EnsureChannelSurfaceMigration.stampPath | [2244:21](../PluginEntryPoint.cs#L2244) |
+| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.EnsureChannelSurfaceMigration.anonymous@99209 | [2260:30](../PluginEntryPoint.cs#L2260) |
+| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.EnsureChannelSurfaceMigration.anonymous@99209.ex | [2276:27](../PluginEntryPoint.cs#L2276) |
+| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.EnsureChannelSurfaceMigration.ex | [2282:19](../PluginEntryPoint.cs#L2282) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.TryWriteChannelSurfaceStamp | [2288:9](../PluginEntryPoint.cs#L2288) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TryWriteChannelSurfaceStamp.stampPath | [2288:57](../PluginEntryPoint.cs#L2288) |
+| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.TryWriteChannelSurfaceStamp.ex | [2291:19](../PluginEntryPoint.cs#L2291) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.AttachImageRepairHook | [2294:9](../PluginEntryPoint.cs#L2294) |
+| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.AttachImageRepairHook.ex | [2307:19](../PluginEntryPoint.cs#L2307) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.OnItemUpdated | [2313:9](../PluginEntryPoint.cs#L2313) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnItemUpdated.sender | [2313:36](../PluginEntryPoint.cs#L2313) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.OnItemUpdated.e | [2313:52](../PluginEntryPoint.cs#L2313) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnItemUpdated.item | [2315:17](../PluginEntryPoint.cs#L2315) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.OnItemUpdated.itemId | [2324:17](../PluginEntryPoint.cs#L2324) |
+| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.OnItemUpdated.anonymous@101917 | [2328:26](../PluginEntryPoint.cs#L2328) |
+| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.OnItemUpdated.anonymous@101917.ex | [2348:23](../PluginEntryPoint.cs#L2348) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.QueueLazyThumbnailMigration | [2362:9](../PluginEntryPoint.cs#L2362) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.QueueLazyThumbnailMigration.libraryManager | [2364:17](../PluginEntryPoint.cs#L2364) |
+| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.QueueLazyThumbnailMigration.anonymous@103515 | [2368:26](../PluginEntryPoint.cs#L2368) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.QueueLazyThumbnailMigration.anonymous@103515.migrated | [2373:25](../PluginEntryPoint.cs#L2373) |
+| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.QueueLazyThumbnailMigration.anonymous@103515.migrated.anonymous@103785 | [2374:41](../PluginEntryPoint.cs#L2374) |
+| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.QueueLazyThumbnailMigration.anonymous@103515.ex | [2381:23](../PluginEntryPoint.cs#L2381) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.QueueExistingSortNameRepair | [2388:9](../PluginEntryPoint.cs#L2388) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.QueueExistingSortNameRepair.reason | [2388:50](../PluginEntryPoint.cs#L2388) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.QueueExistingSortNameRepair.libraryManager | [2390:17](../PluginEntryPoint.cs#L2390) |
+| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.QueueExistingSortNameRepair.anonymous@104886 | [2397:26](../PluginEntryPoint.cs#L2397) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.QueueExistingSortNameRepair.anonymous@104886.items | [2403:25](../PluginEntryPoint.cs#L2403) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.QueueExistingSortNameRepair.anonymous@104886.queued | [2404:25](../PluginEntryPoint.cs#L2404) |
+| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.QueueExistingSortNameRepair.anonymous@104886.ex | [2407:23](../PluginEntryPoint.cs#L2407) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.MarkConfigSaved | [2416:9](../PluginEntryPoint.cs#L2416) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.MarkConfigSaved.config | [2416:48](../PluginEntryPoint.cs#L2416) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.MarkConfigSaved.hash | [2418:17](../PluginEntryPoint.cs#L2418) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.PollTick | [2425:9](../PluginEntryPoint.cs#L2425) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.PollTick.state | [2425:31](../PluginEntryPoint.cs#L2425) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.PollTickAsync | [2444:9](../PluginEntryPoint.cs#L2444) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.PollTickAsync.ct | [2444:42](../PluginEntryPoint.cs#L2444) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.PollTickAsync.config | [2449:21](../PluginEntryPoint.cs#L2449) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.PollTickAsync.apiKey | [2452:21](../PluginEntryPoint.cs#L2452) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.PollTickAsync.watchLaterRaw | [2453:21](../PluginEntryPoint.cs#L2453) |
+| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.PollTickAsync.ex | [2470:19](../PluginEntryPoint.cs#L2470) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.AdjustPollIntervalToConfig | [2481:9](../PluginEntryPoint.cs#L2481) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.AdjustPollIntervalToConfig.config | [2481:49](../PluginEntryPoint.cs#L2481) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.AdjustPollIntervalToConfig.configured | [2486:17](../PluginEntryPoint.cs#L2486) |
+| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.AdjustPollIntervalToConfig.ex | [2495:19](../PluginEntryPoint.cs#L2495) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.RefreshOnConfigChange | [2501:9](../PluginEntryPoint.cs#L2501) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.RefreshOnConfigChange.apiKey | [2502:13](../PluginEntryPoint.cs#L2502) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.RefreshOnConfigChange.config | [2503:13](../PluginEntryPoint.cs#L2503) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.RefreshOnConfigChange.ct | [2504:13](../PluginEntryPoint.cs#L2504) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.RefreshOnConfigChange.currentHash | [2507:17](../PluginEntryPoint.cs#L2507) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.RefreshOnConfigChange.configChanged | [2508:17](../PluginEntryPoint.cs#L2508) |
+| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.RefreshOnConfigChange.ex | [2521:19](../PluginEntryPoint.cs#L2521) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists | [2528:9](../PluginEntryPoint.cs#L2528) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.apiKey | [2529:13](../PluginEntryPoint.cs#L2529) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.watchLaterRaw | [2530:13](../PluginEntryPoint.cs#L2530) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.ct | [2531:13](../PluginEntryPoint.cs#L2531) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.playlists | [2534:17](../PluginEntryPoint.cs#L2534) |
+| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.playlists.anonymous@110219 | [2536:25](../PluginEntryPoint.cs#L2536) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.playlists.anonymous@110219.s | [2536:25](../PluginEntryPoint.cs#L2536) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.configured | [2543:17](../PluginEntryPoint.cs#L2543) |
+| iteration-variable | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.stalePlaylist | [2552:17](../PluginEntryPoint.cs#L2552) |
+| anonymous-function | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.stalePlaylist.anonymous@110960 | [2553:37](../PluginEntryPoint.cs#L2553) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.stalePlaylist.anonymous@110960.id | [2553:37](../PluginEntryPoint.cs#L2553) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.anyChanged | [2565:17](../PluginEntryPoint.cs#L2565) |
+| iteration-variable | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.playlist | [2566:13](../PluginEntryPoint.cs#L2566) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.playlist.snapshot | [2574:25](../PluginEntryPoint.cs#L2574) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.playlist.current | [2578:25](../PluginEntryPoint.cs#L2578) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.playlist.hasPrevious | [2580:26](../PluginEntryPoint.cs#L2580) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.playlist.previous | [2581:29](../PluginEntryPoint.cs#L2581) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.playlist.changed | [2582:26](../PluginEntryPoint.cs#L2582) |
+| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.PollWatchLaterPlaylists.playlist.ex | [2610:23](../PluginEntryPoint.cs#L2610) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.ComputePlaylistFingerprint | [2630:9](../PluginEntryPoint.cs#L2630) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.ComputePlaylistFingerprint.videoIds | [2630:58](../PluginEntryPoint.cs#L2630) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.ComputePlaylistFingerprint.totalResults | [2630:88](../PluginEntryPoint.cs#L2630) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.ComputePlaylistFingerprint.sha | [2632:23](../PluginEntryPoint.cs#L2632) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.ComputePlaylistFingerprint.value | [2633:17](../PluginEntryPoint.cs#L2633) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.LoadPlaylistFingerprints | [2639:9](../PluginEntryPoint.cs#L2639) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.LoadPlaylistFingerprints.json | [2648:25](../PluginEntryPoint.cs#L2648) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.LoadPlaylistFingerprints.loaded | [2649:25](../PluginEntryPoint.cs#L2649) |
+| iteration-variable | Emby.YouTubePlugin.PluginEntryPoint.LoadPlaylistFingerprints.pair | [2655:25](../PluginEntryPoint.cs#L2655) |
+| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.LoadPlaylistFingerprints.ex | [2667:19](../PluginEntryPoint.cs#L2667) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.SavePlaylistFingerprints | [2673:9](../PluginEntryPoint.cs#L2673) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.SavePlaylistFingerprints.path | [2682:25](../PluginEntryPoint.cs#L2682) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.SavePlaylistFingerprints.tempPath | [2683:25](../PluginEntryPoint.cs#L2683) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.SavePlaylistFingerprints.directory | [2686:29](../PluginEntryPoint.cs#L2686) |
+| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.SavePlaylistFingerprints.ex | [2697:27](../PluginEntryPoint.cs#L2697) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.TrySaveConfigHash | [2707:9](../PluginEntryPoint.cs#L2707) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.TrySaveConfigHash.currentHash | [2707:47](../PluginEntryPoint.cs#L2707) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.TrySaveConfigHash.dir | [2711:21](../PluginEntryPoint.cs#L2711) |
+| catch-variable | Emby.YouTubePlugin.PluginEntryPoint.TrySaveConfigHash.ex | [2717:19](../PluginEntryPoint.cs#L2717) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.ComputeConfigHash | [2723:9](../PluginEntryPoint.cs#L2723) |
+| parameter | Emby.YouTubePlugin.PluginEntryPoint.ComputeConfigHash.c | [2723:50](../PluginEntryPoint.cs#L2723) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.ComputeConfigHash.sha | [2725:23](../PluginEntryPoint.cs#L2725) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.ComputeConfigHash.blob | [2726:17](../PluginEntryPoint.cs#L2726) |
+| method | Emby.YouTubePlugin.PluginEntryPoint.Dispose | [2755:9](../PluginEntryPoint.cs#L2755) |
+| local-variable | Emby.YouTubePlugin.PluginEntryPoint.Dispose.pollStopped | [2786:17](../PluginEntryPoint.cs#L2786) |
+| type | Emby.YouTubePlugin.ChannelRefreshInvoker | [2802:5](../PluginEntryPoint.cs#L2802) |
+| field | Emby.YouTubePlugin.ChannelRefreshInvoker.RootRefreshDepth | [2804:26](../PluginEntryPoint.cs#L2804) |
+| property | Emby.YouTubePlugin.ChannelRefreshInvoker.ContentRefreshDepth | [2805:9](../PluginEntryPoint.cs#L2805) |
+| pattern-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.ContentRefreshDepth.config | [2805:82](../PluginEntryPoint.cs#L2805) |
+| field | Emby.YouTubePlugin.ChannelRefreshInvoker._channelMgr | [2807:41](../PluginEntryPoint.cs#L2807) |
+| field | Emby.YouTubePlugin.ChannelRefreshInvoker._registeredChannel | [2808:34](../PluginEntryPoint.cs#L2808) |
+| field | Emby.YouTubePlugin.ChannelRefreshInvoker._refreshAgainRequested | [2809:28](../PluginEntryPoint.cs#L2809) |
+| field | Emby.YouTubePlugin.ChannelRefreshInvoker._nonSkippableRefreshRequested | [2810:28](../PluginEntryPoint.cs#L2810) |
+| field | Emby.YouTubePlugin.ChannelRefreshInvoker._nextRefreshDepth | [2811:28](../PluginEntryPoint.cs#L2811) |
+| field | Emby.YouTubePlugin.ChannelRefreshInvoker.RefreshGate | [2816:47](../PluginEntryPoint.cs#L2816) |
+| field | Emby.YouTubePlugin.ChannelRefreshInvoker._refreshActive | [2822:28](../PluginEntryPoint.cs#L2822) |
+| field | Emby.YouTubePlugin.ChannelRefreshInvoker._lastChannelScanTicks | [2829:29](../PluginEntryPoint.cs#L2829) |
+| field | Emby.YouTubePlugin.ChannelRefreshInvoker.ScanQuietWindowMs | [2837:28](../PluginEntryPoint.cs#L2837) |
+| field | Emby.YouTubePlugin.ChannelRefreshInvoker.MaxScanWait | [2844:42](../PluginEntryPoint.cs#L2844) |
+| field | Emby.YouTubePlugin.ChannelRefreshInvoker.ScanWaitPollDelay | [2845:42](../PluginEntryPoint.cs#L2845) |
+| method | Emby.YouTubePlugin.ChannelRefreshInvoker.NoteChannelScanActivity | [2847:9](../PluginEntryPoint.cs#L2847) |
+| property | Emby.YouTubePlugin.ChannelRefreshInvoker.IsRefreshInProgress | [2850:9](../PluginEntryPoint.cs#L2850) |
+| accessor | Emby.YouTubePlugin.ChannelRefreshInvoker.IsRefreshInProgress.get | [2852:13](../PluginEntryPoint.cs#L2852) |
+| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.IsRefreshInProgress.get.last | [2857:21](../PluginEntryPoint.cs#L2857) |
+| method | Emby.YouTubePlugin.ChannelRefreshInvoker.Initialize | [2862:9](../PluginEntryPoint.cs#L2862) |
+| parameter | Emby.YouTubePlugin.ChannelRefreshInvoker.Initialize.channelManager | [2862:39](../PluginEntryPoint.cs#L2862) |
+| method | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshAsync | [2868:9](../PluginEntryPoint.cs#L2868) |
+| parameter | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshAsync.requestedDepth | [2868:54](../PluginEntryPoint.cs#L2868) |
+| parameter | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshAsync.skipIfScanActive | [2868:93](../PluginEntryPoint.cs#L2868) |
+| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshAsync.refreshDepth | [2887:25](../PluginEntryPoint.cs#L2887) |
+| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshAsync.maySkipIfScanActive | [2888:25](../PluginEntryPoint.cs#L2888) |
+| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshAsync.maySkipIfScanActive | [2905:25](../PluginEntryPoint.cs#L2905) |
+| anonymous-function | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshAsync.anonymous@126806 | [2906:34](../PluginEntryPoint.cs#L2906) |
+| method | Emby.YouTubePlugin.ChannelRefreshInvoker.RefreshMaterializationAsync | [2914:9](../PluginEntryPoint.cs#L2914) |
+| parameter | Emby.YouTubePlugin.ChannelRefreshInvoker.RefreshMaterializationAsync.cancellation | [2914:70](../PluginEntryPoint.cs#L2914) |
+| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.RefreshMaterializationAsync.ownsActivity | [2917:18](../PluginEntryPoint.cs#L2917) |
+| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.RefreshMaterializationAsync.task | [2927:21](../PluginEntryPoint.cs#L2927) |
+| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.RefreshMaterializationAsync.maySkip | [2940:25](../PluginEntryPoint.cs#L2940) |
+| anonymous-function | Emby.YouTubePlugin.ChannelRefreshInvoker.RefreshMaterializationAsync.anonymous@128817 | [2941:34](../PluginEntryPoint.cs#L2941) |
+| field | Emby.YouTubePlugin.ChannelRefreshInvoker.FillFolderMethod | [2946:51](../PluginEntryPoint.cs#L2946) |
+| method | Emby.YouTubePlugin.ChannelRefreshInvoker.FillFolderDirectAsync | [2957:9](../PluginEntryPoint.cs#L2957) |
+| parameter | Emby.YouTubePlugin.ChannelRefreshInvoker.FillFolderDirectAsync.folder | [2957:64](../PluginEntryPoint.cs#L2957) |
+| parameter | Emby.YouTubePlugin.ChannelRefreshInvoker.FillFolderDirectAsync.cancellation | [2957:81](../PluginEntryPoint.cs#L2957) |
+| pattern-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.FillFolderDirectAsync.channel | [2959:81](../PluginEntryPoint.cs#L2959) |
+| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.FillFolderDirectAsync.method | [2960:17](../PluginEntryPoint.cs#L2960) |
+| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.FillFolderDirectAsync.task | [2965:21](../PluginEntryPoint.cs#L2965) |
+| method | Emby.YouTubePlugin.ChannelRefreshInvoker.FindFillFolderMethod | [2979:9](../PluginEntryPoint.cs#L2979) |
+| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.FindFillFolderMethod.signature | [2981:17](../PluginEntryPoint.cs#L2981) |
+| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.FindFillFolderMethod.method | [2982:25](../PluginEntryPoint.cs#L2982) |
+| anonymous-function | Emby.YouTubePlugin.ChannelRefreshInvoker.FindFillFolderMethod.anonymous@131150 | [2989:37](../PluginEntryPoint.cs#L2989) |
+| parameter | Emby.YouTubePlugin.ChannelRefreshInvoker.FindFillFolderMethod.anonymous@131150.candidate | [2989:37](../PluginEntryPoint.cs#L2989) |
+| anonymous-function | Emby.YouTubePlugin.ChannelRefreshInvoker.FindFillFolderMethod.anonymous@131150.anonymous@131268 | [2990:61](../PluginEntryPoint.cs#L2990) |
+| parameter | Emby.YouTubePlugin.ChannelRefreshInvoker.FindFillFolderMethod.anonymous@131150.anonymous@131268.parameter | [2990:61](../PluginEntryPoint.cs#L2990) |
+| catch-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.FindFillFolderMethod.error | [2992:19](../PluginEntryPoint.cs#L2992) |
+| method | Emby.YouTubePlugin.ChannelRefreshInvoker.RefreshFolderAsync | [3005:9](../PluginEntryPoint.cs#L3005) |
+| parameter | Emby.YouTubePlugin.ChannelRefreshInvoker.RefreshFolderAsync.externalFolderId | [3005:55](../PluginEntryPoint.cs#L3005) |
+| parameter | Emby.YouTubePlugin.ChannelRefreshInvoker.RefreshFolderAsync.refreshDepth | [3005:80](../PluginEntryPoint.cs#L3005) |
+| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.RefreshFolderAsync.ownsActivity | [3008:18](../PluginEntryPoint.cs#L3008) |
+| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.RefreshFolderAsync.task | [3013:21](../PluginEntryPoint.cs#L3013) |
+| catch-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.RefreshFolderAsync.ex | [3016:19](../PluginEntryPoint.cs#L3016) |
+| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.RefreshFolderAsync.maySkip | [3026:25](../PluginEntryPoint.cs#L3026) |
+| anonymous-function | Emby.YouTubePlugin.ChannelRefreshInvoker.RefreshFolderAsync.anonymous@133207 | [3027:34](../PluginEntryPoint.cs#L3027) |
+| method | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshCoreAsync | [3032:9](../PluginEntryPoint.cs#L3032) |
+| parameter | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshCoreAsync.refreshDepth | [3032:59](../PluginEntryPoint.cs#L3032) |
+| parameter | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshCoreAsync.skipIfScanActive | [3032:77](../PluginEntryPoint.cs#L3032) |
+| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshCoreAsync.waited | [3067:25](../PluginEntryPoint.cs#L3067) |
+| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshCoreAsync.gateHandedOff | [3092:21](../PluginEntryPoint.cs#L3092) |
+| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshCoreAsync.task | [3095:25](../PluginEntryPoint.cs#L3095) |
+| anonymous-function | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshCoreAsync.anonymous@137824 | [3111:25](../PluginEntryPoint.cs#L3111) |
+| parameter | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshCoreAsync.anonymous@137824.completedTask | [3111:25](../PluginEntryPoint.cs#L3111) |
+| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshCoreAsync.completed | [3125:25](../PluginEntryPoint.cs#L3125) |
+| catch-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.TriggerRefreshCoreAsync.ex | [3147:19](../PluginEntryPoint.cs#L3147) |
+| method | Emby.YouTubePlugin.ChannelRefreshInvoker.RaiseNextRefreshDepth | [3153:9](../PluginEntryPoint.cs#L3153) |
+| parameter | Emby.YouTubePlugin.ChannelRefreshInvoker.RaiseNextRefreshDepth.requestedDepth | [3153:51](../PluginEntryPoint.cs#L3153) |
+| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.RaiseNextRefreshDepth.normalized | [3155:17](../PluginEntryPoint.cs#L3155) |
+| local-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.RaiseNextRefreshDepth.current | [3159:21](../PluginEntryPoint.cs#L3159) |
+| method | Emby.YouTubePlugin.ChannelRefreshInvoker.ConsumeNextRefreshDepth | [3168:9](../PluginEntryPoint.cs#L3168) |
+| method | Emby.YouTubePlugin.ChannelRefreshInvoker.NormalizeRefreshDepth | [3174:9](../PluginEntryPoint.cs#L3174) |
+| parameter | Emby.YouTubePlugin.ChannelRefreshInvoker.NormalizeRefreshDepth.requestedDepth | [3174:50](../PluginEntryPoint.cs#L3174) |
+| method | Emby.YouTubePlugin.ChannelRefreshInvoker.EnsureChannelManager | [3182:9](../PluginEntryPoint.cs#L3182) |
+| method | Emby.YouTubePlugin.ChannelRefreshInvoker.FindRegisteredYouTubeChannel | [3193:9](../PluginEntryPoint.cs#L3193) |
+| catch-variable | Emby.YouTubePlugin.ChannelRefreshInvoker.FindRegisteredYouTubeChannel.ex | [3202:19](../PluginEntryPoint.cs#L3202) |
 
 </details>
 
@@ -10959,6 +10954,206 @@ Plugin Compile source (SDK default); 28834 bytes; 498 lines.
 
 </details>
 
+<a id="file-d77086c31931a5a2"></a>
+## [YouTubePluginUpdater.cs](../YouTubePluginUpdater.cs)
+
+Plugin Compile source (SDK default); 22344 bytes; 540 lines.
+
+<details>
+<summary>All 187 declarations / anchors</summary>
+
+| Kind | Owner / name | Source |
+|---|---|---|
+| namespace | Emby.YouTubePlugin | [16:1](../YouTubePluginUpdater.cs#L16) |
+| type | Emby.YouTubePlugin.GetYouTubePluginUpdateStatus | [18:5](../YouTubePluginUpdater.cs#L18) |
+| property | Emby.YouTubePlugin.GetYouTubePluginUpdateStatus.Refresh | [22:9](../YouTubePluginUpdater.cs#L22) |
+| accessor | Emby.YouTubePlugin.GetYouTubePluginUpdateStatus.Refresh.get | [22:31](../YouTubePluginUpdater.cs#L22) |
+| accessor | Emby.YouTubePlugin.GetYouTubePluginUpdateStatus.Refresh.set | [22:36](../YouTubePluginUpdater.cs#L22) |
+| type | Emby.YouTubePlugin.InstallYouTubePluginUpdate | [25:5](../YouTubePluginUpdater.cs#L25) |
+| type | Emby.YouTubePlugin.YouTubePluginUpdateStatus | [31:5](../YouTubePluginUpdater.cs#L31) |
+| property | Emby.YouTubePlugin.YouTubePluginUpdateStatus.InstalledVersion | [33:9](../YouTubePluginUpdater.cs#L33) |
+| accessor | Emby.YouTubePlugin.YouTubePluginUpdateStatus.InstalledVersion.get | [33:42](../YouTubePluginUpdater.cs#L33) |
+| accessor | Emby.YouTubePlugin.YouTubePluginUpdateStatus.InstalledVersion.set | [33:47](../YouTubePluginUpdater.cs#L33) |
+| property | Emby.YouTubePlugin.YouTubePluginUpdateStatus.LatestVersion | [34:9](../YouTubePluginUpdater.cs#L34) |
+| accessor | Emby.YouTubePlugin.YouTubePluginUpdateStatus.LatestVersion.get | [34:40](../YouTubePluginUpdater.cs#L34) |
+| accessor | Emby.YouTubePlugin.YouTubePluginUpdateStatus.LatestVersion.set | [34:45](../YouTubePluginUpdater.cs#L34) |
+| property | Emby.YouTubePlugin.YouTubePluginUpdateStatus.UpdateAvailable | [35:9](../YouTubePluginUpdater.cs#L35) |
+| accessor | Emby.YouTubePlugin.YouTubePluginUpdateStatus.UpdateAvailable.get | [35:39](../YouTubePluginUpdater.cs#L35) |
+| accessor | Emby.YouTubePlugin.YouTubePluginUpdateStatus.UpdateAvailable.set | [35:44](../YouTubePluginUpdater.cs#L35) |
+| property | Emby.YouTubePlugin.YouTubePluginUpdateStatus.ReleaseUrl | [36:9](../YouTubePluginUpdater.cs#L36) |
+| accessor | Emby.YouTubePlugin.YouTubePluginUpdateStatus.ReleaseUrl.get | [36:37](../YouTubePluginUpdater.cs#L36) |
+| accessor | Emby.YouTubePlugin.YouTubePluginUpdateStatus.ReleaseUrl.set | [36:42](../YouTubePluginUpdater.cs#L36) |
+| property | Emby.YouTubePlugin.YouTubePluginUpdateStatus.PublishedAt | [37:9](../YouTubePluginUpdater.cs#L37) |
+| accessor | Emby.YouTubePlugin.YouTubePluginUpdateStatus.PublishedAt.get | [37:38](../YouTubePluginUpdater.cs#L37) |
+| accessor | Emby.YouTubePlugin.YouTubePluginUpdateStatus.PublishedAt.set | [37:43](../YouTubePluginUpdater.cs#L37) |
+| property | Emby.YouTubePlugin.YouTubePluginUpdateStatus.CanInstall | [38:9](../YouTubePluginUpdater.cs#L38) |
+| accessor | Emby.YouTubePlugin.YouTubePluginUpdateStatus.CanInstall.get | [38:34](../YouTubePluginUpdater.cs#L38) |
+| accessor | Emby.YouTubePlugin.YouTubePluginUpdateStatus.CanInstall.set | [38:39](../YouTubePluginUpdater.cs#L38) |
+| property | Emby.YouTubePlugin.YouTubePluginUpdateStatus.InstallBlockedReason | [39:9](../YouTubePluginUpdater.cs#L39) |
+| accessor | Emby.YouTubePlugin.YouTubePluginUpdateStatus.InstallBlockedReason.get | [39:47](../YouTubePluginUpdater.cs#L39) |
+| accessor | Emby.YouTubePlugin.YouTubePluginUpdateStatus.InstallBlockedReason.set | [39:52](../YouTubePluginUpdater.cs#L39) |
+| property | Emby.YouTubePlugin.YouTubePluginUpdateStatus.PendingRestartVersion | [40:9](../YouTubePluginUpdater.cs#L40) |
+| accessor | Emby.YouTubePlugin.YouTubePluginUpdateStatus.PendingRestartVersion.get | [40:48](../YouTubePluginUpdater.cs#L40) |
+| accessor | Emby.YouTubePlugin.YouTubePluginUpdateStatus.PendingRestartVersion.set | [40:53](../YouTubePluginUpdater.cs#L40) |
+| property | Emby.YouTubePlugin.YouTubePluginUpdateStatus.CanSelfRestart | [41:9](../YouTubePluginUpdater.cs#L41) |
+| accessor | Emby.YouTubePlugin.YouTubePluginUpdateStatus.CanSelfRestart.get | [41:38](../YouTubePluginUpdater.cs#L41) |
+| accessor | Emby.YouTubePlugin.YouTubePluginUpdateStatus.CanSelfRestart.set | [41:43](../YouTubePluginUpdater.cs#L41) |
+| property | Emby.YouTubePlugin.YouTubePluginUpdateStatus.ActivePlaybacks | [42:9](../YouTubePluginUpdater.cs#L42) |
+| accessor | Emby.YouTubePlugin.YouTubePluginUpdateStatus.ActivePlaybacks.get | [42:38](../YouTubePluginUpdater.cs#L42) |
+| accessor | Emby.YouTubePlugin.YouTubePluginUpdateStatus.ActivePlaybacks.set | [42:43](../YouTubePluginUpdater.cs#L42) |
+| property | Emby.YouTubePlugin.YouTubePluginUpdateStatus.CheckedAt | [43:9](../YouTubePluginUpdater.cs#L43) |
+| accessor | Emby.YouTubePlugin.YouTubePluginUpdateStatus.CheckedAt.get | [43:36](../YouTubePluginUpdater.cs#L43) |
+| accessor | Emby.YouTubePlugin.YouTubePluginUpdateStatus.CheckedAt.set | [43:41](../YouTubePluginUpdater.cs#L43) |
+| property | Emby.YouTubePlugin.YouTubePluginUpdateStatus.Error | [44:9](../YouTubePluginUpdater.cs#L44) |
+| accessor | Emby.YouTubePlugin.YouTubePluginUpdateStatus.Error.get | [44:32](../YouTubePluginUpdater.cs#L44) |
+| accessor | Emby.YouTubePlugin.YouTubePluginUpdateStatus.Error.set | [44:37](../YouTubePluginUpdater.cs#L44) |
+| type | Emby.YouTubePlugin.YouTubePluginUpdateService | [47:5](../YouTubePluginUpdater.cs#L47) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdateService.Get | [49:9](../YouTubePluginUpdater.cs#L49) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdateService.Get.request | [49:39](../YouTubePluginUpdater.cs#L49) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdateService.Post | [55:9](../YouTubePluginUpdater.cs#L55) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdateService.Post.request | [55:40](../YouTubePluginUpdater.cs#L55) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdateService.Post.timeout | [57:23](../YouTubePluginUpdater.cs#L57) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdateService.Post.error | [58:17](../YouTubePluginUpdater.cs#L58) |
+| type | Emby.YouTubePlugin.YouTubePluginUpdater | [68:5](../YouTubePluginUpdater.cs#L68) |
+| field | Emby.YouTubePlugin.YouTubePluginUpdater.Repository | [70:30](../YouTubePluginUpdater.cs#L70) |
+| field | Emby.YouTubePlugin.YouTubePluginUpdater.AssetName | [71:30](../YouTubePluginUpdater.cs#L71) |
+| field | Emby.YouTubePlugin.YouTubePluginUpdater.ExpectedAssemblyName | [72:30](../YouTubePluginUpdater.cs#L72) |
+| field | Emby.YouTubePlugin.YouTubePluginUpdater.DownloadSuffix | [73:30](../YouTubePluginUpdater.cs#L73) |
+| field | Emby.YouTubePlugin.YouTubePluginUpdater.ReplacedSuffix | [74:30](../YouTubePluginUpdater.cs#L74) |
+| field | Emby.YouTubePlugin.YouTubePluginUpdater.MaxAssetBytes | [75:28](../YouTubePluginUpdater.cs#L75) |
+| field | Emby.YouTubePlugin.YouTubePluginUpdater.CacheLifetime | [77:42](../YouTubePluginUpdater.cs#L77) |
+| field | Emby.YouTubePlugin.YouTubePluginUpdater.FirstCheckDelay | [78:42](../YouTubePluginUpdater.cs#L78) |
+| field | Emby.YouTubePlugin.YouTubePluginUpdater.CheckInterval | [79:42](../YouTubePluginUpdater.cs#L79) |
+| field | Emby.YouTubePlugin.YouTubePluginUpdater.InstalledVersion | [81:41](../YouTubePluginUpdater.cs#L81) |
+| field | Emby.YouTubePlugin.YouTubePluginUpdater.Http | [84:44](../YouTubePluginUpdater.cs#L84) |
+| field | Emby.YouTubePlugin.YouTubePluginUpdater.CheckGate | [85:47](../YouTubePluginUpdater.cs#L85) |
+| field | Emby.YouTubePlugin.YouTubePluginUpdater.InstallGate | [86:47](../YouTubePluginUpdater.cs#L86) |
+| field | Emby.YouTubePlugin.YouTubePluginUpdater._latest | [88:33](../YouTubePluginUpdater.cs#L88) |
+| field | Emby.YouTubePlugin.YouTubePluginUpdater._checkedUtc | [89:33](../YouTubePluginUpdater.cs#L89) |
+| field | Emby.YouTubePlugin.YouTubePluginUpdater._lastError | [90:32](../YouTubePluginUpdater.cs#L90) |
+| field | Emby.YouTubePlugin.YouTubePluginUpdater._pendingRestartVersion | [91:33](../YouTubePluginUpdater.cs#L91) |
+| field | Emby.YouTubePlugin.YouTubePluginUpdater._timer | [92:31](../YouTubePluginUpdater.cs#L92) |
+| type | Emby.YouTubePlugin.YouTubePluginUpdater.Release | [94:9](../YouTubePluginUpdater.cs#L94) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.Release.Version | [95:13](../YouTubePluginUpdater.cs#L95) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.Release.Tag | [96:13](../YouTubePluginUpdater.cs#L96) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.Release.HtmlUrl | [97:13](../YouTubePluginUpdater.cs#L97) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.Release.PublishedAt | [98:13](../YouTubePluginUpdater.cs#L98) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.Release.AssetUrl | [99:13](../YouTubePluginUpdater.cs#L99) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.Release.AssetSize | [100:13](../YouTubePluginUpdater.cs#L100) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.Release.AssetSha256 | [101:13](../YouTubePluginUpdater.cs#L101) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.CreateClient | [103:9](../YouTubePluginUpdater.cs#L103) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.CreateClient.client | [105:17](../YouTubePluginUpdater.cs#L105) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.Start | [115:9](../YouTubePluginUpdater.cs#L115) |
+| anonymous-function | Emby.YouTubePlugin.YouTubePluginUpdater.Start.anonymous@4940 | [119:32](../YouTubePluginUpdater.cs#L119) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.Start.anonymous@4940._ | [119:32](../YouTubePluginUpdater.cs#L119) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.Stop | [122:9](../YouTubePluginUpdater.cs#L122) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.PeriodicCheckAsync | [128:9](../YouTubePluginUpdater.cs#L128) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.PeriodicCheckAsync.timeout | [132:27](../YouTubePluginUpdater.cs#L132) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.PeriodicCheckAsync.latest | [134:21](../YouTubePluginUpdater.cs#L134) |
+| catch-variable | Emby.YouTubePlugin.YouTubePluginUpdater.PeriodicCheckAsync.ex | [138:19](../YouTubePluginUpdater.cs#L138) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshAsync | [144:9](../YouTubePluginUpdater.cs#L144) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshAsync.force | [144:49](../YouTubePluginUpdater.cs#L144) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshAsync.cancellationToken | [144:61](../YouTubePluginUpdater.cs#L144) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshAsync.request | [155:27](../YouTubePluginUpdater.cs#L155) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshAsync.response | [159:27](../YouTubePluginUpdater.cs#L159) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshAsync.body | [167:33](../YouTubePluginUpdater.cs#L167) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshAsync.doc | [168:27](../YouTubePluginUpdater.cs#L168) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshAsync.release | [169:21](../YouTubePluginUpdater.cs#L169) |
+| catch-variable | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshAsync.ex | [181:19](../YouTubePluginUpdater.cs#L181) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease | [193:9](../YouTubePluginUpdater.cs#L193) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.root | [193:46](../YouTubePluginUpdater.cs#L193) |
+| pattern-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.draft | [195:54](../YouTubePluginUpdater.cs#L195) |
+| pattern-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.pre | [197:59](../YouTubePluginUpdater.cs#L197) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.tag | [200:17](../YouTubePluginUpdater.cs#L200) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.version | [201:17](../YouTubePluginUpdater.cs#L201) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.assetUrl | [205:21](../YouTubePluginUpdater.cs#L205) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.sha256 | [206:21](../YouTubePluginUpdater.cs#L206) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.size | [207:18](../YouTubePluginUpdater.cs#L207) |
+| pattern-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.assets | [208:55](../YouTubePluginUpdater.cs#L208) |
+| iteration-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.asset | [210:17](../YouTubePluginUpdater.cs#L210) |
+| pattern-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.asset.s | [215:62](../YouTubePluginUpdater.cs#L215) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.asset.digest | [217:25](../YouTubePluginUpdater.cs#L217) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.BuildStatus | [234:9](../YouTubePluginUpdater.cs#L234) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.BuildStatus.error | [234:63](../YouTubePluginUpdater.cs#L234) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.BuildStatus.latest | [236:17](../YouTubePluginUpdater.cs#L236) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.BuildStatus.pending | [237:17](../YouTubePluginUpdater.cs#L237) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.BuildStatus.host | [238:17](../YouTubePluginUpdater.cs#L238) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.BuildStatus.status | [239:17](../YouTubePluginUpdater.cs#L239) |
+| anonymous-function | Emby.YouTubePlugin.YouTubePluginUpdater.BuildStatus.status.anonymous@10424 | [247:42](../YouTubePluginUpdater.cs#L247) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.InstallBlockedReason | [258:9](../YouTubePluginUpdater.cs#L258) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.InstallBlockedReason.latest | [258:53](../YouTubePluginUpdater.cs#L258) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.InstallBlockedReason.pending | [258:70](../YouTubePluginUpdater.cs#L258) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync | [275:9](../YouTubePluginUpdater.cs#L275) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.cancellationToken | [275:58](../YouTubePluginUpdater.cs#L275) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.tempPath | [280:21](../YouTubePluginUpdater.cs#L280) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.latest | [284:21](../YouTubePluginUpdater.cs#L284) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.blocked | [289:21](../YouTubePluginUpdater.cs#L289) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.targetPath | [293:21](../YouTubePluginUpdater.cs#L293) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.response | [297:28](../YouTubePluginUpdater.cs#L297) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.source | [302:37](../YouTubePluginUpdater.cs#L302) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.target | [303:37](../YouTubePluginUpdater.cs#L303) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.buffer | [304:25](../YouTubePluginUpdater.cs#L304) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.total | [305:26](../YouTubePluginUpdater.cs#L305) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.read | [306:25](../YouTubePluginUpdater.cs#L306) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.check | [316:21](../YouTubePluginUpdater.cs#L316) |
+| catch-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.ex | [329:23](../YouTubePluginUpdater.cs#L329) |
+| catch-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.ex | [341:19](../YouTubePluginUpdater.cs#L341) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.VerifyDownload | [354:9](../YouTubePluginUpdater.cs#L354) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.VerifyDownload.path | [354:47](../YouTubePluginUpdater.cs#L354) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.VerifyDownload.release | [354:60](../YouTubePluginUpdater.cs#L354) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.VerifyDownload.info | [356:17](../YouTubePluginUpdater.cs#L356) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.VerifyDownload.actual | [360:20](../YouTubePluginUpdater.cs#L360) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.VerifyDownload.stream | [361:24](../YouTubePluginUpdater.cs#L361) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.VerifyDownload.sha | [362:24](../YouTubePluginUpdater.cs#L362) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.VerifyDownload.name | [367:26](../YouTubePluginUpdater.cs#L367) |
+| catch-variable | Emby.YouTubePlugin.YouTubePluginUpdater.VerifyDownload.ex | [369:19](../YouTubePluginUpdater.cs#L369) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.ReplaceFile | [384:9](../YouTubePluginUpdater.cs#L384) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.ReplaceFile.source | [384:41](../YouTubePluginUpdater.cs#L384) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.ReplaceFile.target | [384:56](../YouTubePluginUpdater.cs#L384) |
+| catch-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ReplaceFile.ex | [391:19](../YouTubePluginUpdater.cs#L391) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ReplaceFile.aside | [396:17](../YouTubePluginUpdater.cs#L396) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.ResolveTargetPath | [410:9](../YouTubePluginUpdater.cs#L410) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ResolveTargetPath.path | [412:17](../YouTubePluginUpdater.cs#L412) |
+| anonymous-function | Emby.YouTubePlugin.YouTubePluginUpdater.ResolveTargetPath.path.anonymous@17876 | [412:32](../YouTubePluginUpdater.cs#L412) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ResolveTargetPath.pluginsPath | [420:17](../YouTubePluginUpdater.cs#L420) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ResolveTargetPath.candidate | [423:21](../YouTubePluginUpdater.cs#L423) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.RemoveLeftovers | [430:9](../YouTubePluginUpdater.cs#L430) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.RemoveLeftovers.target | [432:17](../YouTubePluginUpdater.cs#L432) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.AnnounceOnce | [439:9](../YouTubePluginUpdater.cs#L439) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.AnnounceOnce.latest | [439:42](../YouTubePluginUpdater.cs#L439) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.AnnounceOnce.markerPath | [444:17](../YouTubePluginUpdater.cs#L444) |
+| catch-variable | Emby.YouTubePlugin.YouTubePluginUpdater.AnnounceOnce.ex | [461:19](../YouTubePluginUpdater.cs#L461) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.CreateActivity | [464:9](../YouTubePluginUpdater.cs#L464) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.CreateActivity.name | [464:44](../YouTubePluginUpdater.cs#L464) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.CreateActivity.overview | [464:57](../YouTubePluginUpdater.cs#L464) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.CreateActivity.type | [464:74](../YouTubePluginUpdater.cs#L464) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.CreateActivity.manager | [468:21](../YouTubePluginUpdater.cs#L468) |
+| catch-variable | Emby.YouTubePlugin.YouTubePluginUpdater.CreateActivity.ex | [479:19](../YouTubePluginUpdater.cs#L479) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.CountActivePlaybacks | [485:9](../YouTubePluginUpdater.cs#L485) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.CountActivePlaybacks.sessions | [489:21](../YouTubePluginUpdater.cs#L489) |
+| anonymous-function | Emby.YouTubePlugin.YouTubePluginUpdater.CountActivePlaybacks.anonymous@20785 | [490:40](../YouTubePluginUpdater.cs#L490) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.CountActivePlaybacks.anonymous@20785.session | [490:40](../YouTubePluginUpdater.cs#L490) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.ParseVersion | [498:9](../YouTubePluginUpdater.cs#L498) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.ParseVersion.tag | [498:46](../YouTubePluginUpdater.cs#L498) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseVersion.text | [502:17](../YouTubePluginUpdater.cs#L502) |
+| pattern-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseVersion.version | [503:51](../YouTubePluginUpdater.cs#L503) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.Normalize | [506:9](../YouTubePluginUpdater.cs#L506) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.Normalize.version | [506:43](../YouTubePluginUpdater.cs#L506) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.GetString | [517:9](../YouTubePluginUpdater.cs#L517) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.GetString.element | [517:42](../YouTubePluginUpdater.cs#L517) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.GetString.property | [517:63](../YouTubePluginUpdater.cs#L517) |
+| pattern-variable | Emby.YouTubePlugin.YouTubePluginUpdater.GetString.value | [518:54](../YouTubePluginUpdater.cs#L518) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.SafeGet | [522:9](../YouTubePluginUpdater.cs#L522) |
+| type-parameter | Emby.YouTubePlugin.YouTubePluginUpdater.SafeGet.T | [522:34](../YouTubePluginUpdater.cs#L522) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.SafeGet.read | [522:37](../YouTubePluginUpdater.cs#L522) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.TryDelete | [528:9](../YouTubePluginUpdater.cs#L528) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.TryDelete.path | [528:39](../YouTubePluginUpdater.cs#L528) |
+| catch-variable | Emby.YouTubePlugin.YouTubePluginUpdater.TryDelete.ex | [535:19](../YouTubePluginUpdater.cs#L535) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.Log | [538:9](../YouTubePluginUpdater.cs#L538) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.Log.message | [538:33](../YouTubePluginUpdater.cs#L538) |
+
+</details>
+
 <a id="file-7a9c7096d206cd40"></a>
 ## [YouTubeRequestBackoff.cs](../YouTubeRequestBackoff.cs)
 
@@ -12084,7 +12279,7 @@ Plugin Compile source (SDK default); 4535 bytes; 92 lines.
 <a id="file-8a63fe1dcd96b301"></a>
 ## [docs/CODE_GUIDE.md](../docs/CODE_GUIDE.md)
 
-Documentation/resource; 72682 bytes; 390 lines.
+Documentation/resource; 74107 bytes; 393 lines.
 
 <a id="file-24c05485c45ad84d"></a>
 ## [docs/CODE_MAP_MAINTENANCE.md](../docs/CODE_MAP_MAINTENANCE.md)
@@ -12104,7 +12299,7 @@ Documentation/resource; 3967 bytes; 61 lines.
 <a id="file-31e2cff7937d621c"></a>
 ## [docs/code-map.flows.json](../docs/code-map.flows.json)
 
-Documentation/resource; 19213 bytes; 247 lines.
+Documentation/resource; 19657 bytes; 248 lines.
 
 <a id="file-51ccab4fa46b4e7f"></a>
 ## [docs/screenshots/.gitkeep](../docs/screenshots/.gitkeep)
@@ -12616,11 +12811,6 @@ Development tooling; 29814 bytes; 455 lines.
 | catch-variable | error | [454:12](../tools/code-map.mjs#L454) |
 
 </details>
-
-<a id="file-0cc43347597de459"></a>
-## [tools/package-lock.json](../tools/package-lock.json)
-
-Development tooling; 681 bytes; 29 lines.
 
 <a id="file-fd2585028b28d5cf"></a>
 ## [tools/package.json](../tools/package.json)

@@ -318,127 +318,133 @@ define([
         }
     }
 
-    // Compares two version strings ("2.0.9.8") numerically. Returns >0 if
-    // a > b, <0 if a < b, 0 if equal. Tolerates a leading "v" and missing
-    // tail components.
-    function compareVersions(a, b) {
-        const norm = v => String(v || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
-        const av = norm(a);
-        const bv = norm(b);
-        const len = Math.max(av.length, bv.length);
-        for (let i = 0; i < len; i++) {
-            const d = (av[i] || 0) - (bv[i] || 0);
-            if (d !== 0) return d;
-        }
-        return 0;
+    // Update notice and one-click update. The server checks GitHub (see
+    // YouTubePluginUpdater.cs), so the page only asks the plugin.
+    function requestUpdateStatus(apiClient, refresh) {
+        return apiClient.ajax({
+            type: 'GET',
+            url: apiClient.getUrl('YouTubePlugin/Update/Status', refresh ? { Refresh: true } : {}),
+            dataType: 'json'
+        });
     }
 
-    // Cache the latest-release lookup briefly in sessionStorage so we don't
-    // hammer GitHub on every page open, but still pick up new releases fast.
-    function fetchLatestGithubVersion() {
-        const cacheKey = 'ytPluginLatestRelease';
-        // Only cache positive results — never cache "no release found"
-        // (otherwise a single hiccup hides updates for the whole session).
-        try {
-            const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
-            if (cached && cached.v && (Date.now() - cached.t) < 60 * 1000) {
-                return Promise.resolve(cached.v);
+    function askConfirmation(text, title, primaryText) {
+        return new Promise(resolve => {
+            try {
+                require(['confirm'], confirm => {
+                    Promise.resolve(confirm({ text: text, title: title, confirmText: primaryText }))
+                        .then(() => resolve(true), () => resolve(false));
+                }, () => resolve(window.confirm(text)));
+            } catch (e) {
+                resolve(window.confirm(text));
             }
-        } catch (e) { /* ignore */ }
+        });
+    }
 
-        const repo = 'eliasbruno124-dev/Emby-Youtube-Plugin';
-        const headers = { 'Accept': 'application/vnd.github+json' };
-        const opts = { headers, cache: 'no-store' };
-        const bust = '?_=' + Date.now();
+    function renderUpdateStatus(view, apiClient, status) {
+        const card = view.querySelector('#ytUpdateCard');
+        const title = view.querySelector('#ytUpdateTitle');
+        const text = view.querySelector('#ytUpdateText');
+        const message = view.querySelector('#ytUpdateMessage');
+        const installButton = view.querySelector('#btnInstallUpdate');
+        const restartButton = view.querySelector('#btnRestartServer');
+        const releaseLink = view.querySelector('#ytUpdateReleaseLink');
+        const badgeEl = view.querySelector('#ytUpdateBadge');
+        const versionEl = view.querySelector('#ytPluginVersion');
+        if (!card || !status) return;
 
-        // /releases/latest only returns releases marked as "latest". Fall back
-        // to /releases?per_page=1 if the tag was published without that flag
-        // (or if the user is using a draft / pre-release).
-        return fetch('https://api.github.com/repos/' + repo + '/releases/latest' + bust, opts)
-            .then(r => {
-                if (!r.ok) {
-                    console.log('[YT] /releases/latest returned', r.status);
-                    return null;
+        if (versionEl && status.InstalledVersion) versionEl.textContent = status.InstalledVersion;
+        if (releaseLink && status.ReleaseUrl) releaseLink.href = status.ReleaseUrl;
+
+        const pending = status.PendingRestartVersion;
+        const playing = status.ActivePlaybacks || 0;
+        const playingNote = playing > 0
+            ? ' ' + playing + (playing === 1 ? ' stream is' : ' streams are') + ' playing right now; a restart stops them.'
+            : '';
+
+        if (pending) {
+            title.textContent = 'Restart Emby to finish the update';
+            text.textContent = 'Version ' + pending + ' is installed. Emby loads it after the next restart. Your settings are kept.' + playingNote;
+            installButton.style.display = 'none';
+            restartButton.style.display = status.CanSelfRestart ? '' : 'none';
+            if (!status.CanSelfRestart) text.textContent += ' Restart Emby Server the way you usually do.';
+        } else if (status.UpdateAvailable) {
+            title.textContent = 'Update available: ' + status.LatestVersion;
+            text.textContent = 'Installed: ' + status.InstalledVersion + '. '
+                + (status.CanInstall
+                    ? 'Install downloads the new version from GitHub, checks it and replaces the plugin file. Emby needs a restart afterwards.'
+                    : (status.InstallBlockedReason || 'Update by hand.'));
+            installButton.style.display = status.CanInstall ? '' : 'none';
+            restartButton.style.display = 'none';
+        } else {
+            card.style.display = 'none';
+            if (badgeEl) badgeEl.style.display = 'none';
+            return;
+        }
+
+        card.style.display = '';
+        if (message) message.textContent = status.Error || '';
+        if (badgeEl) {
+            badgeEl.textContent = pending ? 'Restart needed' : 'Update available: ' + status.LatestVersion;
+            badgeEl.style.display = 'inline-block';
+            badgeEl.onclick = e => { e.preventDefault(); card.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+        }
+
+        installButton.onclick = () => {
+            installButton.disabled = true;
+            if (message) message.textContent = 'Downloading and checking ' + status.LatestVersion + ' …';
+            loading.show();
+            apiClient.ajax({
+                type: 'POST',
+                url: apiClient.getUrl('YouTubePlugin/Update/Install'),
+                dataType: 'json'
+            }).then(result => {
+                loading.hide();
+                installButton.disabled = false;
+                renderUpdateStatus(view, apiClient, result);
+                if (result && result.Error && !result.PendingRestartVersion) {
+                    if (message) message.textContent = result.Error;
+                } else if (message) {
+                    message.textContent = '';
                 }
-                return r.json();
-            })
-            .then(json => json && (json.tag_name || json.name))
-            .catch(err => { console.log('[YT] /releases/latest failed', err); return null; })
-            .then(tag => {
-                if (tag) return tag;
-                return fetch('https://api.github.com/repos/' + repo + '/releases' + bust + '&per_page=5', opts)
-                    .then(r => r.ok ? r.json() : null)
-                    .then(arr => {
-                        if (!Array.isArray(arr) || arr.length === 0) return null;
-                        // Prefer non-draft, anything else if all are drafts.
-                        const pick = arr.find(x => x && !x.draft) || arr[0];
-                        return pick.tag_name || pick.name || null;
-                    })
-                    .catch(err => { console.log('[YT] /releases fallback failed', err); return null; });
-            })
-            .then(tag => {
-                if (!tag) {
-                    console.log('[YT] No GitHub release found for update check');
-                    return null;
-                }
-                console.log('[YT] Latest GitHub tag:', tag);
-                try { sessionStorage.setItem(cacheKey, JSON.stringify({ v: tag, t: Date.now() })); } catch (e) { }
-                return tag;
+            }, err => {
+                loading.hide();
+                installButton.disabled = false;
+                console.log('[YT] Update install failed', err);
+                if (message) message.textContent = 'The update could not be installed. Details are in the Emby server log.';
             });
+        };
+
+        restartButton.onclick = () => {
+            const question = playing > 0
+                ? playing + (playing === 1 ? ' stream is' : ' streams are') + ' playing right now and will stop. Restart Emby Server now?'
+                : 'Restart Emby Server now?';
+            askConfirmation(question, 'Restart Emby', 'Restart').then(ok => {
+                if (!ok) return;
+                const restart = typeof apiClient.restartServer === 'function'
+                    ? apiClient.restartServer()
+                    : apiClient.ajax({ type: 'POST', url: apiClient.getUrl('System/Restart') });
+                Promise.resolve(restart).then(() => {
+                    if (message) message.textContent = 'Emby is restarting. Reload this page in a minute.';
+                    restartButton.disabled = true;
+                }, err => {
+                    console.log('[YT] Restart failed', err);
+                    if (message) message.textContent = 'Emby could not be restarted from here.';
+                });
+            });
+        };
     }
 
     function renderPluginCredits(view, apiClient) {
         const versionEl = view.querySelector('#ytPluginVersion');
-        const badgeEl = view.querySelector('#ytUpdateBadge');
-        if (!versionEl) return;
+        if (!versionEl || !apiClient || typeof apiClient.ajax !== 'function') return;
 
-        const showUpdateBadge = (latest) => {
-            if (!badgeEl) return;
-            badgeEl.textContent = 'Update available: ' + String(latest).replace(/^v/i, '');
-            // Inline overrides win over the HTML's inline display:none.
-            badgeEl.style.cssText = 'display:inline-block;padding:2px 10px;border-radius:999px;background:#d12c2c;color:#fff;font-weight:700;font-size:0.8em;letter-spacing:0.02em;';
-        };
-
-        const finish = (currentVersion) => {
-            versionEl.textContent = currentVersion || 'unknown';
-            console.log('[YT] Installed plugin version =', currentVersion);
-            fetchLatestGithubVersion().then(latest => {
-                if (!latest) return;
-                if (!currentVersion) {
-                    console.log('[YT] Installed version unavailable; update comparison skipped. Latest published tag:', latest);
-                    return;
-                }
-                const cmp = compareVersions(latest, currentVersion);
-                console.log('[YT] Version check installed=' + currentVersion + ' latest=' + latest + ' cmp=' + cmp);
-                if (cmp > 0) showUpdateBadge(latest);
+        requestUpdateStatus(apiClient, false).then(
+            status => renderUpdateStatus(view, apiClient, status),
+            err => {
+                console.log('[YT] Update status failed', err);
+                if (versionEl.textContent === '…') versionEl.textContent = 'unknown';
             });
-        };
-
-        const findPlugin = (plugins) => {
-            if (!Array.isArray(plugins)) return null;
-            // Match by Id first (case-insensitive). Some Emby builds drop
-            // dashes from the GUID, so compare normalized too.
-            const wantA = pluginId.toLowerCase();
-            const wantB = wantA.replace(/-/g, '');
-            const byId = plugins.find(p => {
-                const id = ((p && p.Id) || '').toLowerCase();
-                return id === wantA || id.replace(/-/g, '') === wantB;
-            });
-            if (byId) return byId;
-            // Fall back to matching by name.
-            return plugins.find(p =>
-                p && typeof p.Name === 'string'
-                && p.Name.toLowerCase().indexOf('youtube') >= 0);
-        };
-
-        if (apiClient && typeof apiClient.getInstalledPlugins === 'function') {
-            apiClient.getInstalledPlugins().then(plugins => {
-                const me = findPlugin(plugins);
-                finish(me ? me.Version : null);
-            }, err => { console.log('[YT] getInstalledPlugins failed', err); finish(null); });
-        } else {
-            finish(null);
-        }
     }
 
     return class extends BaseView {

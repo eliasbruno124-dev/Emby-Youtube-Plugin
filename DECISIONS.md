@@ -63,6 +63,21 @@ Verworfen:
 - `PlatformTriple.SetPlatformTriple`: wirft in 2.4.2 „already initialized“, gerade wenn noch keine Plattform gesetzt ist (IL: `brtrue` vor `ThrowTripleAlreadyExists`).
 
 
+## 2026-12-08: Update-Hinweis und Update-Knopf im Plugin (2.1.0.7)
+
+Anlass: Elias will, dass Nutzer des Plugins ein neues GitHub-Release mitbekommen und es möglichst selbst einspielen können. Bis 2.1.0.6 gab es nur ein rotes Abzeichen ganz unten auf der Einstellungsseite. Der Browser fragte GitHub dafür direkt ab. Wer die Seite nicht öffnete, sah nichts, und das Einspielen blieb Handarbeit.
+
+Entscheidung (Elias, 08.12.2026, Variante "Hinweis + Update-Knopf"): Der Server prüft einmal täglich `releases/latest` und schreibt je neuer Version einen Eintrag ins Emby-Aktivitätsprotokoll. Die Einstellungsseite zeigt oben eine Update-Karte mit "Install update". Der Knopf lädt die DLL aus dem Release, prüft Größe, den SHA-256-Wert aus GitHubs Asset-Angabe (`digest`) sowie Assembly-Name und Version und ersetzt dann die Plugin-Datei. Emby bekommt `NotifyPendingRestart`. Den Neustart löst der Admin selbst aus ("Restart Emby now", mit Hinweis auf laufende Wiedergaben). Fehlt der SHA-256-Wert, bietet die Seite nur den Link zum Release.
+
+Ergebnis: Auf einem Wegwerf-Emby 4.10.3 (Linux/Docker) mit einer Testfassung 2.1.0.0 zeigte die Seite "Update available: 2.1.0.5". Nach zwei Minuten stand der Eintrag im Aktivitätsprotokoll. Der Knopf hat das echte Release V2.1.0.5 geladen, und der Neustart über die Seite lief durch. Danach meldete Emby das Plugin als 2.1.0.5, und die Datei hatte denselben SHA-256-Wert wie das Release-Asset. Nicht geprüft sind Windows (Dateisperre, dafür der Umbenennen-Rückweg) und macOS.
+
+Verworfen:
+- Vollautomatisch einspielen und neu starten: Ein öffentliches Plugin darf fremden Servern weder ungefragt neuen Code laden noch Wiedergaben abbrechen.
+- Nur den Hinweis verbessern: Elias wollte ausdrücklich das Selbst-Update.
+- Auf Embys eigene Plugin-Updates warten: Das Plugin steht nicht in Embys Katalog, deshalb zeigt Emby dafür nie ein Update an.
+- Weiter im Browser bei GitHub fragen: Dann erreicht der Hinweis das Aktivitätsprotokoll nicht. Außerdem hätten Seite und Server zwei Quellen für dieselbe Antwort.
+- Eine Sicherung der alten DLL behalten: Alle Versionen liegen als Release auf GitHub (Elias, 29.11.2026). Nur unter Windows bleibt sie bis zum nächsten Start als `.replaced` liegen, weil die geladene Datei dort nicht überschrieben werden kann.
+
 ## 2026-11-29: View-Hook liest Elternordner über die laufende Datenbankverbindung (2.1.0.5)
 
 Anlass: Seltener Server-Hänger. Bibliotheksanfragen (`/Views`, `/Items`, `/Studios`) blieben bei 0 % CPU stehen, nur `/System/Info` antwortete. Auf Wegwerf-Emby 4.10.2 (nur dieses Plugin) und 4.11.0.20 (mit MediathekOrder, NativeFixes und ModelCompat) ließ er sich mit Neustart plus 8 parallelen Abfrageschleifen jeweils in der ersten Runde auslösen. Belegt per Speicherabzug (createdump, `dotnet-dump clrstack -all`): Auf 4.10.2 warteten 72 Threads auf eine Verbindung, 64 davon in `ViewsPostfix → CanSee → LibraryManager.GetItemById`; auf 4.11.0.20 dasselbe Muster. Der frühere Verdacht `GuardQuery` stimmte nicht: Seine Threads waren dort nur Wartende mit `IDataContext = null` (aus `GetStudios`), keine Halter.
