@@ -4,8 +4,9 @@ Optional and off by default. When an administrator enables it, each Emby user
 can connect their own YouTube account under **My YouTube** and gets a private
 folder **My YouTube account** with:
 
-- **Subscriptions**: one folder per subscribed channel, browsed like any other
-  channel.
+- **Subscriptions**: one folder per subscribed channel with its uploads,
+  newest first. Shorts are included when Shorts are enabled; unlike a normal
+  channel there are no separate Videos, Shorts and Live subfolders.
 - **Playlists**: the user's own playlists, including private and unlisted ones.
 - **Liked videos**.
 
@@ -72,17 +73,22 @@ The page then shows that the user must sign in again.
 ## Quota
 
 All account requests count against the project that owns the OAuth client.
-Every list call costs 1 unit per page of 50 entries:
+Emby fills these folders during its channel refresh (after a restart, a
+settings change, a sign-in, and Emby's scheduled **Refresh Internet Channels**
+task), not when a folder is opened. Each refresh reads the whole account
+folder; every list call costs 1 unit per page of 50 entries:
 
-| Action | Request | Cost |
+| Part | Request | Cost per refresh |
 | --- | --- | --- |
-| Sign-in (account name) | `channels.list mine=true` | 1 |
-| Open Subscriptions | `subscriptions.list mine=true` | 1 per 50 channels (max. 20) |
-| Open Playlists | `playlists.list mine=true` | 1 per 50 playlists (max. 10) |
-| Open Liked videos | `channels.list mine=true`, then `playlistItems.list` + `videos.list` | 1 + 2 per 50 videos |
-| Open a subscribed channel or playlist | as for normal channels and playlists | unchanged |
+| Sign-in (account name, once) | `channels.list mine=true` | 1 |
+| Subscriptions | `subscriptions.list mine=true` | 1 per 50 channels (max. 20) |
+| Each subscribed channel | `playlistItems.list` (uploads) + `videos.list` | 2 per 50 videos, up to **Max channel videos** |
+| Playlists | `playlists.list mine=true`, then as above per playlist | 1 per 50 playlists + 2 per 50 videos |
+| Liked videos | `channels.list mine=true`, then as above | 1 + 2 per 50 videos |
 
-Lists are cached for 30 minutes.
+Example: 150 subscriptions with **Max channel videos** at 50 cost about 300
+units per refresh, out of a default daily quota of 10,000. A higher video limit
+multiplies the channel part. Lists are cached for 30 minutes.
 
 ## Clients
 

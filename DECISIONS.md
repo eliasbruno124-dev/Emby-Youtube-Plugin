@@ -2,6 +2,20 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
+## 2026-12-08: Abos im Google-Konto zeigen die Upload-Liste statt Videos/Shorts/Live
+
+Problem: Im ersten Test auf Synology DSM 7.2 (Emby 4.10.2, 150 Abos) waren abonnierte Kanäle mit Shorts oder Live leer: Der Kanal zeigte die Unterordner „Videos“ und „Shorts“, beide ohne Inhalt. Kanäle ohne Shorts/Live funktionierten.
+
+Ursache: Emby füllt Kanalordner nur beim Einlesen (`RefreshChannelContent`) bis zur Tiefe `ContentRefreshDepth`, für persönliche Ordner 4, und fragt das Plugin beim Öffnen eines Ordners nicht. Belegt mit den Log-Zeilen von 2.1.0.8: Beim Einlesen lieferte jeder Kanal entweder Videos (`0 folders, 60 videos`) oder zwei Unterordner (`2 folders, 0 videos`). Für die Unterordner gab es keinen einzigen Aufruf, auch nicht beim Öffnen durch den Nutzer. Im Kontoordner liegen diese Videos auf Ebene 5 (Wurzel, Konto, Subscriptions, Kanal, Videos).
+
+Lösung: Ein Abo verweist auf die Upload-Playlist des Kanals (`UU…`, abgeleitet aus der Kanal-ID). Die Videos liegen damit auf Ebene 4. Shorts sind enthalten, wenn Shorts eingeschaltet sind. Das spart pro Kanal und Einlesen die Abfragen der Shorts- und Live-Seiten.
+
+Lehre: Bei Embys Kanälen bestimmt die Einlesetiefe, was sichtbar wird. Jede zusätzliche Ordnerebene muss gegen `ContentRefreshDepth` geprüft werden.
+
+Verworfen:
+- `ContentRefreshDepth` auf 5 erhöhen: Jedes Einlesen hätte dann für alle 150 Abos zusätzlich Shorts- und Live-Seiten abgefragt und für jeden Unterordner eigene Listen geladen, also etwa doppelt so viel Quota und Laufzeit, nur für die Aufteilung.
+- Inhalte beim Öffnen nachladen: Emby ruft das Plugin dabei nicht auf (siehe Log); ein eigener Nachladeweg wäre ein Eingriff in Embys Kanalverwaltung.
+
 ## 2026-12-08: Optionale Google-Anmeldung über den OAuth-Gerätefluss
 
 Anlass: Nutzer wollen ihre eigenen YouTube-Abos, Playlists und „Mag ich“-Videos sehen, ohne Kanäle von Hand unter **My YouTube** einzutragen. Bisher galt „keine Google-Anmeldung“ (README); das ist eine bewusste neue Richtung, daher standardmäßig aus.

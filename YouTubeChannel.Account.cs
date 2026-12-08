@@ -119,7 +119,14 @@ public partial class YouTubeChannel
                     var channelId = snippet.TryGetProperty("resourceId", out var resource)
                         && resource.TryGetProperty("channelId", out var idValue) ? idValue.GetString() : null;
                     if (channelId == null || !IsCanonicalChannelId(channelId) || !seen.Add(channelId)) continue;
-                    folders.Add(Folder(AccountText(snippet, "title") ?? channelId, "channel" + FolderSeparator + channelId, AccountThumbnail(snippet)));
+                    // The channel's uploads list (UU…), not the Videos/Shorts/Live
+                    // split of a normal channel: Emby fills channel folders only
+                    // during its refresh, to ContentRefreshDepth (4) levels, and
+                    // never on browse. The split put the videos on level 5
+                    // (root, account, Subscriptions, channel, Videos), so they
+                    // stayed empty. Uploads include Shorts when enabled.
+                    folders.Add(Folder(AccountText(snippet, "title") ?? channelId,
+                        "playlist" + FolderSeparator + "UU" + channelId.Substring(2), AccountThumbnail(snippet)));
                 }
             pageToken = doc.RootElement.TryGetProperty("nextPageToken", out var next) ? next.GetString() : null;
             if (string.IsNullOrEmpty(pageToken)) break;
