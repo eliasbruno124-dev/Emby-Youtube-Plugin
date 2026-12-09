@@ -23,7 +23,7 @@
     },
     {
       "path": "Configuration/YouTubeConfiguration.html",
-      "sha256": "f405dc9e9736d30ab3602c9960559c1d44a6402e762895d7912850b93820fb91"
+      "sha256": "0890bd0372afeb667e56d2b1555ad912f6b187a793c5f8acb7c2095b84900fb9"
     },
     {
       "path": "Configuration/YouTubeConfiguration.js",
@@ -63,19 +63,19 @@
     },
     {
       "path": "Configuration/guide/step1.png",
-      "sha256": "a3f4556e315966a5b7393e766c51ac97a70d36cb9d66a8205c6a4c1bdc95a87f"
+      "sha256": "382299ae083a159dc4f5687701f5831fde858bd344120030f67f6b0a1e84d09f"
     },
     {
       "path": "Configuration/guide/step2.png",
-      "sha256": "f85798e55c0fd8c9fd66dd09de9ddfddff2025213d56428cbb8a8802398fc286"
+      "sha256": "ff52510de794b6e226c7f2a9a78551cc96b09d183bf400e513e412c9e3ed95ab"
     },
     {
       "path": "Configuration/guide/step34.png",
-      "sha256": "b374b35bec0365f1116f9c201ebfc5ecd3d4997a3d9405e2c50a8f85fae21f2d"
+      "sha256": "5a0bce57279a1e682553c85f642dde4fc5170f20ae5053c6b4807694232ba42d"
     },
     {
       "path": "Configuration/guide/step5.png",
-      "sha256": "7f5a4bb04defd0d5f8017b4da993494483bc9eab53bf299166d5e8ae52a12895"
+      "sha256": "81cedde5302780e4727ffae17e716260b5a1d53546384793502c1e64a5fdf87a"
     },
     {
       "path": "Configuration/guide/step6.png",
@@ -83,19 +83,19 @@
     },
     {
       "path": "Configuration/guide/step7.png",
-      "sha256": "3588e75cebdfac6c0fa95e60a26f7b26ad3ed5d30e5a9fb2613f78af904ec9d9"
+      "sha256": "4bafcdb24bd1b5b6876e50d307607555ee95cd9bb513f450849e2329809ccbf8"
     },
     {
       "path": "Configuration/guide/step8.png",
-      "sha256": "c2b24bcde14c235b082b3219636f8137f96176d8732e103e5484f0f82ff5c654"
+      "sha256": "7246fe213db73fe6972cb8417b3da2d57569976b6bb6d41ffb0993db7b9f59ca"
     },
     {
       "path": "DECISIONS.md",
-      "sha256": "5996b55595dd063a9fdfecccd639c0fd6eb3ab1e5d82665bbadfa1537a4f8a80"
+      "sha256": "d9ba373d16a4aa2a90829e271939b9f0c917b065868f9ba1378b08862e0589c2"
     },
     {
       "path": "DashboardYouTubePlayerInterceptor.cs",
-      "sha256": "f2c4149f67833107231c7ecfe6f88a44590d9023e79b99298de4929b8303f199"
+      "sha256": "ca763c0d00ce3876e90448687152f732ab90896e1dc5998f6ddc97b705ea3996"
     },
     {
       "path": "EmbeddedDependencyLoader.cs",
@@ -259,7 +259,7 @@
     },
     {
       "path": "YouTubeChannel.DirectPlayback.cs",
-      "sha256": "e45be308f13de80d2c50a0045a44193513ba6bd96df2ce7ac41ea88e62c9ff5e"
+      "sha256": "c6aea587395dbdb71236a915f50f770922628ddd91fe0b29de65219369790b00"
     },
     {
       "path": "YouTubeChannel.Enrichment.cs",
@@ -419,7 +419,7 @@
     },
     {
       "path": "YouTubePersonalVisibility.cs",
-      "sha256": "94db59cc0f5af4478c1402b3f5c8c1f52873907b3ae25461674bfa8061f4d78a"
+      "sha256": "95f3bc35d930a619cbf068b33baf7a6985667c0a4ee468885825baa036d3f0d2"
     },
     {
       "path": "YouTubePluginUpdater.cs",
@@ -467,7 +467,7 @@
     },
     {
       "path": "docs/CODE_GUIDE.md",
-      "sha256": "bc390ef65c66d628ef7c450bc552354a6336848e29f1eb0e1281df3ccd5fca7b"
+      "sha256": "6e0d5a90004418f7a8f326f53869aded13b442ca06a28e0a331e6c4fbfee5707"
     },
     {
       "path": "docs/CODE_MAP_MAINTENANCE.md",
@@ -546,10 +546,6 @@
       "sha256": "8cc071fc4f525548b03d296373f90dc1607a5ac27c8f767f471c9865beba377f"
     },
     {
-      "path": "tools/package-lock.json",
-      "sha256": "3c7b27cdb0e787d0672bdd45828e685d289e0c10d7ba292f543efb4f5dc5ff57"
-    },
-    {
       "path": "tools/package.json",
       "sha256": "faab57549c272be7e6e9d98335c6b546c8a1fb04f496a39d55fbad437dca8673"
     }
@@ -557,11 +553,11 @@
   "outputs": [
     {
       "path": "docs/CODE_MAP.md",
-      "sha256": "ded393087077d6b54b3db47011d7479d170b1291a089319e7f1889e6dac20924"
+      "sha256": "b6586b59ee5f137dd5b3549691499f58a5ea8759eeece004d7915d9403620b04"
     },
     {
       "path": "docs/code-map.json",
-      "sha256": "3f361a888a65e6f76cfc781b627454d1bd91644586793a245097e6c538680590"
+      "sha256": "3c6506a48bb8017f4f24ece6b7f32ac276fd5c684519aab699b99acc2fcaeb74"
     }
   ],
   "parsers": {
@@ -572,7 +568,7 @@
     },
     "javascript": {
       "engine": "Acorn",
-      "version": "8.8.1"
+      "version": "8.17.0"
     },
     "html": "Quoted-tag/comment/rawtext scanner; not a DOM validator"
   }

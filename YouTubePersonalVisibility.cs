@@ -46,6 +46,10 @@ namespace Emby.YouTubePlugin
                 _installed = false;
                 _state = null;
                 InstalledTargets.Clear();
+                _snapshotTimer?.Dispose();
+                _snapshotTimer = null;
+                _snapshot = null;
+                KnownUsers.Clear();
             }
         }
 
@@ -99,21 +103,41 @@ namespace Emby.YouTubePlugin
                             && method.GetParameters().Any(parameter => parameter.Name == "postfix"));
                     if (patch == null) return 0;
                     try { EmbyPatchSafety.RequirePatchable(targets); } catch (InvalidOperationException) { return 0; }
-                    string[] handlers = { nameof(QueryPostfix), nameof(ViewsPostfix), nameof(OneDtoPrefix), nameof(ManyDtoPrefix) };
-                    for (int i = 0; i < targets.Length; i++)
+                    void Apply(MethodInfo target, string handlerName, bool postfix)
                     {
-                        if (targets[i] == null || i == 0 && !complete) continue;
-                        if (InstalledTargets.Contains(targets[i]!)) continue;
-                        var handler = typeof(YouTubePersonalVisibility).GetMethod(handlers[i], BindingFlags.NonPublic | BindingFlags.Static)!;
+                        if (InstalledTargets.Contains(target)) return;
+                        var handler = typeof(YouTubePersonalVisibility).GetMethod(handlerName, BindingFlags.NonPublic | BindingFlags.Static)!;
                         var descriptor = Activator.CreateInstance(harmonyMethodType, handler)
                             ?? throw new InvalidOperationException("Native visibility patch unavailable.");
                         var parameters = patch.GetParameters();
                         var arguments = new object?[parameters.Length];
-                        arguments[0] = targets[i];
+                        arguments[0] = target;
                         for (int j = 1; j < parameters.Length; j++)
-                            if (parameters[j].Name == (i < 2 ? "postfix" : "prefix")) arguments[j] = descriptor;
+                            if (parameters[j].Name == (postfix ? "postfix" : "prefix")) arguments[j] = descriptor;
                         patch.Invoke(harmony, arguments);
-                        InstalledTargets.Add(targets[i]!);
+                        InstalledTargets.Add(target);
+                    }
+                    string[] handlers = { nameof(QueryPostfix), nameof(ViewsPostfix), nameof(OneDtoPrefix), nameof(ManyDtoPrefix) };
+                    for (int i = 0; i < targets.Length; i++)
+                    {
+                        if (targets[i] == null || i == 0 && !complete) continue;
+                        if (i > 0)
+                        {
+                            Apply(targets[i]!, handlers[i], i < 2);
+                            continue;
+                        }
+                        try { Apply(targets[0]!, handlers[0], true); }
+                        catch (Exception error) when (error is not OutOfMemoryException)
+                        {
+                            // Emby 4.11.0.24: no LibraryManager method can be
+                            // patched. Guard the repository's WHERE builder from
+                            // a folder snapshot instead (see WherePrefix).
+                            var where = WhereClauses(state.LibraryType.Assembly) ?? throw new InvalidOperationException("WHERE builder missing.");
+                            EmbyPatchSafety.RequirePatchable(new[] { where });
+                            Apply(where, nameof(WherePrefix), false);
+                            _snapshotTimer ??= new Timer(RefreshSnapshot, null, TimeSpan.Zero, Timeout.InfiniteTimeSpan);
+                            YouTubeChannel.LogPublic("[YT] Personal catalog visibility uses the snapshot fallback (" + error.GetType().Name + " on the library hook).");
+                        }
                     }
                     _installed = complete;
                     _ready = complete;
@@ -286,25 +310,33 @@ namespace Emby.YouTubePlugin
             if (state == null || userId <= 0) return;
             long channel = state.ChannelId();
             if (channel <= 0) return;
+            var folders = ReadFolders(state, channel, context, cancellation);
+            Exclude(query, Denied(state, folders, channel, userId, cancellation));
+        }
+
+        private static BaseItem[] ReadFolders(State state, long channel, IDataContext? context, CancellationToken cancellation)
+        {
             var folders = state.Read(new InternalItemsQuery
             {
                 AncestorIds = new[] { channel }, IsFolder = true, Recursive = true,
                 GroupByPresentationUniqueKey = false, EnableTotalRecordCount = false,
                 ForceOriginalFolders = true
             }, context, cancellation);
+            if (folders.Any(folder => IsGuarded(folder, channel))) Interlocked.Exchange(ref state.Presence, 2);
+            else Interlocked.CompareExchange(ref state.Presence, 1, 0);
+            return folders;
+        }
+
+        private static HashSet<long> Denied(State state, BaseItem[] folders, long channel, long userId, CancellationToken cancellation)
+        {
             var byId = folders.Where(item => item.InternalId > 0)
                 .GroupBy(item => item.InternalId).ToDictionary(group => group.Key, group => group.First());
             var denied = new HashSet<long>();
-            bool containsPersonal = false;
             foreach (var folder in folders)
             {
                 cancellation.ThrowIfCancellationRequested();
-                if (!IsGuarded(folder, channel)) continue;
-                containsPersonal = true;
-                if (!Allowed(state, folder.ExternalId, userId)) denied.Add(folder.InternalId);
+                if (IsGuarded(folder, channel) && !Allowed(state, folder.ExternalId, userId)) denied.Add(folder.InternalId);
             }
-            if (containsPersonal) Interlocked.Exchange(ref state.Presence, 2);
-            else Interlocked.CompareExchange(ref state.Presence, 1, 0);
             // Also cover a legacy/unwrapped intermediate folder. Every video is
             // excluded by its direct parent; video IDs and source data stay intact.
             foreach (var folder in folders)
@@ -317,11 +349,81 @@ namespace Emby.YouTubePlugin
                     if (!byId.TryGetValue(cursor.ParentId, out cursor!)) break;
                 }
             }
+            return denied;
+        }
+
+        private static void Exclude(InternalItemsQuery query, ICollection<long> denied)
+        {
             if (denied.Count == 0) return;
             // These are native WHERE predicates, not page-size-changing result
             // filters. Existing caller exclusions, sort and paging are retained.
             query.ExcludeItemIds = (query.ExcludeItemIds ?? Array.Empty<long>()).Concat(denied).Distinct().ToArray();
             query.ExcludeParentIds = (query.ExcludeParentIds ?? Array.Empty<long>()).Concat(denied).Distinct().ToArray();
+        }
+
+        // Emby 4.11.0.24 fallback. Harmony cannot copy any method of that
+        // build's LibraryManager (its obfuscated type name contains ',', '+'
+        // and '\\', which the patcher misreads), so the guard moves to the
+        // repository's WHERE builder. That runs inside open database reads, and
+        // reading there again deadlocked the server before (2.1.0.5). The prefix
+        // therefore only uses a folder snapshot that a timer reads outside any
+        // query. Between snapshots (at most SnapshotInterval) a new or newly
+        // revoked folder can miss the query filter; the DTO and view hooks check
+        // every item uncached and still hide it.
+        private static readonly TimeSpan SnapshotInterval = TimeSpan.FromSeconds(15);
+        // Folders and every known user's exclusions are computed together by the
+        // timer, outside any query, and swapped in one step: the WHERE prefix
+        // neither reads the library nor asks the user manager.
+        private sealed record Snapshot(long Channel, IReadOnlyDictionary<long, long[]> Denied);
+        private static volatile Snapshot? _snapshot;
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<long, byte> KnownUsers = new();
+        private static Timer? _snapshotTimer;
+        private static int _refreshing;
+        private static int _snapshotFailureLogged;
+
+        private static void WherePrefix(InternalItemsQuery __0)
+        {
+            var state = _state;
+            long userId = __0?.User?.InternalId ?? 0;
+            if (state == null || userId <= 0) return;
+            var snapshot = _snapshot;
+            if (snapshot != null && snapshot.Channel > 0 && snapshot.Channel == state.ChannelId()
+                && snapshot.Denied.TryGetValue(userId, out var denied))
+            {
+                Exclude(__0!, denied);
+                return;
+            }
+            // Unknown user or stale channel: schedule an immediate snapshot. Until
+            // it lands, the uncached view and DTO hooks still hide the folders.
+            KnownUsers.TryAdd(userId, 0);
+            try { _snapshotTimer?.Change(TimeSpan.Zero, Timeout.InfiniteTimeSpan); } catch (ObjectDisposedException) { }
+        }
+
+        private static void RefreshSnapshot(object? ignored)
+        {
+            var state = _state;
+            if (state == null || Interlocked.CompareExchange(ref _refreshing, 1, 0) != 0) return;
+            try
+            {
+                long channel = state.ChannelId();
+                var folders = channel > 0 ? ReadFolders(state, channel, null, CancellationToken.None) : Array.Empty<BaseItem>();
+                var denied = KnownUsers.Keys.ToDictionary(user => user,
+                    user => Denied(state, folders, channel, user, CancellationToken.None).ToArray());
+                // A plugin shutdown during the read must not publish into the
+                // next lifetime.
+                if (ReferenceEquals(_state, state)) _snapshot = new Snapshot(channel, denied);
+            }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            {
+                if (Interlocked.Exchange(ref _snapshotFailureLogged, 1) == 0)
+                    YouTubeChannel.LogPublic("[YT] Personal visibility snapshot failed (" + error.GetType().Name + "); folders stay hidden by the item hooks.");
+            }
+            finally
+            {
+                Interlocked.Exchange(ref _refreshing, 0);
+                try { if (ReferenceEquals(_state, state)) _snapshotTimer?.Change(SnapshotInterval, Timeout.InfiniteTimeSpan); }
+                catch (ObjectDisposedException) { }
+            }
         }
 
         // GetUserViews runs while its caller holds a pooled reader connection

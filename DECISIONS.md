@@ -2,6 +2,32 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
+## 2026-12-09: Emby 4.11 (.22/.24): Plan-Ablehnung durchreichen, persönliche Ordner per Momentaufnahme, Trailer-Umrechnung, Web-Ordner ohne DashboardUIPath
+
+Problem: Im Test gegen die Beta 4.11.0.24 brach jede Wiedergabe mit HTTP 500 „YouTube direct playback is unavailable“ ab, persönliche Ordner waren abgeschaltet („Personal catalog visibility unavailable“). Auf allen 4.11-Versionen (.22 und .24) scheiterten native Trailer mit 500 („audio/video input synchronization could not be verified“), und ohne Direktmodus bekam `app.js` keinen Cache-Token.
+
+Ursachen (belegt mit Reflexions-Sonde, Dekompilat .22 gegen .24 und Diagnosezeilen in Wegwerf-Containern):
+- Wiedergabe: 4.11.0.24 prüft bei `IsPlayback=true` ohne `CurrentPlaySessionId` neu `ValidateDevice` (Geräte-/Planfreigabe) und antwortet sonst mit `ErrorCode = PlanLimitExceeded` ohne Quelle. Das ist Embys eigenes Verhalten: Ein .24 ohne YouTube-Plugin liefert für einen lokalen Film dasselbe. Das Plugin fand dann seine Quelle nicht und warf 500 statt Embys Grund.
+- Persönliche Ordner: Harmony kann in .24 keine einzige Methode des verschleierten LibraryManager kopieren („Unexpected null … DMD<…>“, auch bei `GetItemList`, `GetStudios` usw.; der Typname enthält `,`, `+` und `\`). Auf .22 und 4.10 klappt der Patch auf `SetUserAndParents`. Repository, View- und DTO-Dienst lassen sich in .24 patchen.
+- Trailer: 4.11 hat eine zweite Überladung `EncodingHelpers.TryVideoStreamCopy(state, ffmpegManager)`, und Emby ruft nur diese auf. Der Prefix aus 2.1.0.3 hing an der Ein-Argument-Form, lief nie, Emby kopierte das Video (`OutputVideoCodec = copy`), und der Sync-Guard brach ab.
+- `app.js`: Der Prefix auf `WebAppService.Get` liest den Web-Ordner über `DashboardUIPath`. Diesen Namen gibt es in 4.11 nicht mehr (in 4.10.3 schon), also wurde kein Web-Modul gepatcht.
+
+Entscheidung:
+- Hat Embys Antwort einen `ErrorCode` und keine Quelle, gibt das Plugin sie unverändert weiter und loggt den Grund. Embys Plan-Prüfung wird weder umgangen noch gepatcht. Sonst bleibt es beim fail-closed 500, jetzt mit einer Diagnosezeile (Anzahl, IDs, Protokoll und Spurarten der Quellen, keine Pfade oder URLs).
+- Scheitert der Patch auf `SetUserAndParents`, setzt das Plugin den Ausschluss im WHERE-Builder des Repositorys (`GetWhereClauses`, die Stelle, die `ExcludeItemIds`/`ExcludeParentIds` in SQL übersetzt). Dort laufen schon Datenbank-Lesevorgänge, und ein zweiter Lesezugriff hat 2.1.0.5 den Server blockiert. Der Prefix liest deshalb nichts und fragt auch keine Benutzerrechte ab: Ein Timer berechnet alle 15 s außerhalb jeder Abfrage die Kanalordner und die Ausschlussliste jedes bekannten Nutzers und tauscht beides in einem Schritt aus (nach Opus-Review; der erste Entwurf rechnete die Liste im Prefix und konnte eine veraltete Liste zwischenspeichern). Ein neuer Nutzer oder Kanal stößt sofort eine neue Aufnahme an; Läufe überlappen nicht. In diesem Fenster kann ein neuer oder gerade entzogener Ordner im SQL-Filter fehlen. View- und DTO-Hooks prüfen aber jedes Element ungecacht und verbergen ihn weiter.
+- Der Video-Kopier-Prefix sitzt auf allen `TryVideoStreamCopy`-Überladungen mit Zustand als erstem Argument (höchstens zwei, sonst bricht die Einrichtung ab). Die Sync-Prüfung loggt bei Abbruch die Stufe.
+- Den Web-Ordner nimmt das Plugin aus `DashboardUIPath`, sonst aus einem String-Member des Dienstes, der auf einen Ordner mit `app.js` und `index.html` zeigt, sonst aus `dashboard-ui` neben den Server-Dateien. Die Guard-Prüfung für den Token bleibt unverändert.
+
+Verworfen:
+- Die Plan-Prüfung umgehen (eigene `CurrentPlaySessionId`, Patch an `ValidateDevice`): greift in Embys Lizenzlogik ein. Im Test setzte nur das Testskript `CurrentPlaySessionId` in der Anfrage, um hinter die Prüfung zu kommen; das Plugin tut es nicht.
+- Bei fehlender Quelle auf den YouTube-Player ausweichen: Der Direktmodus fällt nie still auf eine Watch-URL zurück.
+- Prefix auf alle 26 Aufrufer von `SetUserAndParents`: geprüft, in .24 ist kein einziger patchbar (gleicher Fehler).
+- Im WHERE-Builder live lesen wie `GuardQuery`: Verschachtelter Lesezugriff im offenen Lesevorgang, genau das Muster des Server-Hängers von 2.1.0.5.
+- Persönliche Ordner auf .24 abgeschaltet lassen: sicher, aber Elias will die Funktion auf der Beta.
+- Web-Ordner fest auf `/system/dashboard-ui`: stimmt nicht für Windows, macOS, Synology und einen eigenen `DashboardSourcePath`.
+
+Beleg (Wegwerf .24, .22, 4.10.3.0, Cache-Kopie, Höhe auf 720p begrenzt, weil die Container ohne GPU in Software umrechnen; .24 mit `CurrentPlaySessionId` im Testskript): Kanalvideos 0/300 s und Trailer Stalker/dQw4w9WgXcQ 0/60/100 s mit Bild/Ton-Abstand höchstens 0,02 s auf allen drei; persönlicher Ordner nur für den Besitzer sichtbar; `app.js` mit Direktmodus aus 5 Tokens, `plugin.js` gepatcht; Kapitel, eingebrannte Untertitel an/aus, Musik, Guide 13/13, Update-Check, kein Hänger.
+
 ## 2026-12-09: Startmessung der Auto-Qualität ohne Verbindungsaufbau, größere Probe, Logzeile pro Start
 
 Problem: Elias sah gelegentlich Starts in 480p, obwohl „Automatisch“ und 1080p eingestellt waren. Im Log stand dazu nichts.

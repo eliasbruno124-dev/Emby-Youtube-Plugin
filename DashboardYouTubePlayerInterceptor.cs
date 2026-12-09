@@ -252,7 +252,7 @@ namespace Emby.YouTubePlugin
         {
             patchedBytes = Array.Empty<byte>();
 
-            var dashboardPath = GetStringProperty(service, "DashboardUIPath");
+            var dashboardPath = GetDashboardPath(service);
             if (string.IsNullOrWhiteSpace(dashboardPath))
                 return false;
 
@@ -1100,6 +1100,45 @@ function ytPluginDisposePlayback20260908(instance,triggerStopped){
             return source.GetType()
                 .GetProperty(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
                 ?.GetValue(source);
+        }
+
+        private static string? _dashboardPath;
+
+        // Emby 4.10 exposes WebAppService.DashboardUIPath; 4.11 obfuscates the
+        // name, so without it no web module was patched at all. Fall back to
+        // any string member of the service that names the folder serving
+        // app.js, then to the default "dashboard-ui" beside the server binaries.
+        private static string? GetDashboardPath(object service)
+        {
+            var named = GetStringProperty(service, "DashboardUIPath");
+            if (!string.IsNullOrWhiteSpace(named))
+                return named;
+            if (_dashboardPath != null)
+                return _dashboardPath;
+
+            static bool IsWebRoot(string? path) =>
+                !string.IsNullOrWhiteSpace(path) && Path.IsPathRooted(path)
+                && File.Exists(Path.Combine(path, "app.js")) && File.Exists(Path.Combine(path, "index.html"));
+
+            const BindingFlags Members = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            string? found = null;
+            try
+            {
+                found = service.GetType().GetProperties(Members)
+                    .Where(property => property.PropertyType == typeof(string) && property.GetIndexParameters().Length == 0)
+                    .Select(property => { try { return property.GetValue(service) as string; } catch { return null; } })
+                    .Concat(service.GetType().GetFields(Members).Where(field => field.FieldType == typeof(string))
+                        .Select(field => field.GetValue(service) as string))
+                    .FirstOrDefault(IsWebRoot);
+            }
+            catch (Exception) { }
+            found ??= new[] { Path.Combine(AppContext.BaseDirectory, "dashboard-ui") }.FirstOrDefault(IsWebRoot);
+            if (found != null)
+            {
+                _dashboardPath = found;
+                YouTubeChannel.LogPublic("[YT] Dashboard web folder resolved without DashboardUIPath.");
+            }
+            return found;
         }
 
         private static string? GetStringProperty(object source, string name)
