@@ -35,16 +35,26 @@ No redirect URL, port forwarding or public hostname is needed.
 
 Use the same Google Cloud project as your YouTube Data API key.
 
-1. **APIs & Services → OAuth consent screen**: choose *External*, fill in the
-   app name and your e-mail, and add the scope
+The setup guide in the plugin settings shows each step with a screenshot and a
+direct link. Short version:
+
+1. **Google Auth Platform → Branding** (choose *External* if Google asks):
+   app name, your e-mail, **Application home page** and **Application privacy
+   policy link**, and their domain under **Authorized domains**. Without the two
+   links Google keeps *Publish app* greyed out. The plugin's own pages work:
+   `https://github.com/eliasbruno124-dev/Emby-Youtube-Plugin`, this file as
+   privacy policy, and `github.com` as authorized domain.
+2. **Data Access**: add the scope
    `https://www.googleapis.com/auth/youtube.readonly`.
-2. Set the publishing status to **In production**. While it is in *Testing*,
-   Google ends every sign-in after 7 days. Google does not need to verify a
-   household app; users only see a "Google hasn't verified this app" notice
-   once and continue via *Advanced*.
-3. **Credentials → Create credentials → OAuth client ID**, application type
-   **TV and Limited Input devices**.
-4. In the plugin settings, under **Google Sign-In**, enable the option and
+3. **Audience → Publish app**, so the status is **In production**. While it is
+   in *Testing*, Google ends every sign-in after 7 days. Google does not need to
+   verify a household app (up to 100 users); the yellow "requires verification"
+   banner can be ignored, and users only see a "Google hasn't verified this
+   app" notice once and continue via *Advanced*. None of this costs anything.
+4. **Clients → Create client**, application type **TVs and Limited Input
+   devices**. Copy the client secret before closing the dialog; if it is lost,
+   use *Add secret* on the client page.
+5. In the plugin settings, under **Google Sign-In**, enable the option and
    enter the client ID and client secret. Save.
 
 Changing the client ID later invalidates all existing sign-ins; users must

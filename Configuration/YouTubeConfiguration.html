@@ -234,6 +234,16 @@
             justify-self: start;
         }
 
+        #youtubeConfigurationRoot .guideStep .fieldDescription a {
+            color: #52b54b;
+            font-weight: 700;
+            text-decoration: underline;
+        }
+
+        #youtubeConfigurationRoot .guideStep .fieldDescription code {
+            word-break: break-all;
+        }
+
         #youtubeConfigurationRoot .guideStep.noImage {
             gap: 0.4em;
         }
@@ -852,52 +862,76 @@
                 </div>
 
                 <div class="guideSteps">
-                    <div class="guideStep noImage">
-                        <strong>1. Set up the consent screen</strong>
+                    <div class="guideStep">
+                        <strong>1. Fill in the branding</strong>
                         <div class="fieldDescription">
-                            Click <strong>Open Google Auth Platform</strong>. If Google asks, click <strong>Get
-                                started</strong>, enter an app name (for example <em>Emby</em>) and your e-mail address,
-                            choose <strong>External</strong> as audience and finish. In older consoles this page is
-                            called <strong>OAuth consent screen</strong>.
+                            Open <a href="https://console.cloud.google.com/auth/branding" target="_blank" rel="noopener noreferrer">Branding</a>. If Google asks, click
+                            <strong>Get started</strong> first, choose <strong>External</strong> as audience and finish.
+                            Enter an app name (for example <em>Emby</em>) and your e-mail address. Google only lets you
+                            publish once <strong>Application home page</strong> and <strong>Application privacy policy
+                                link</strong> are filled in and their domain is listed under <strong>Authorized
+                                domains</strong>. You can use the plugin's pages:
+                            <code>https://github.com/eliasbruno124-dev/Emby-Youtube-Plugin</code> as home page,
+                            <code>https://github.com/eliasbruno124-dev/Emby-Youtube-Plugin/blob/main/docs/GOOGLE_SIGNIN.md</code>
+                            as privacy policy and <code>github.com</code> as authorized domain. Click <strong>Save</strong>.
                         </div>
+                        <img class="guideImage" loading="lazy" decoding="async"
+                            data-guide-image="oauth1.png" alt="App name and support e-mail on the Branding page" />
+                        <img class="guideImage" loading="lazy" decoding="async"
+                            data-guide-image="oauth1b.png" alt="Home page, privacy policy and authorized domain" />
                     </div>
 
-                    <div class="guideStep noImage">
+                    <div class="guideStep">
                         <strong>2. Add the YouTube read-only scope</strong>
                         <div class="fieldDescription">
-                            Open <strong>Data Access</strong>, click <strong>Add or remove scopes</strong>, tick
-                            <code>.../auth/youtube.readonly</code> (YouTube Data API v3) and click <strong>Update</strong>,
-                            then <strong>Save</strong>.
+                            Open <a href="https://console.cloud.google.com/auth/scopes" target="_blank" rel="noopener noreferrer">Data Access</a>, click <strong>Add or
+                                remove scopes</strong>, tick <code>.../auth/youtube.readonly</code> (YouTube Data API v3),
+                            click <strong>Update</strong>, then <strong>Save</strong>. The scope then appears under
+                            <strong>Your sensitive scopes</strong>.
                         </div>
+                        <img class="guideImage" loading="lazy" decoding="async"
+                            data-guide-image="oauth2.png" alt="youtube.readonly under Your sensitive scopes" />
                     </div>
 
-                    <div class="guideStep noImage">
+                    <div class="guideStep">
                         <strong>3. Publish the app</strong>
                         <div class="fieldDescription">
-                            Open <strong>Audience</strong> and click <strong>Publish app</strong> so the status reads
-                            <strong>In production</strong>. In <em>Testing</em>, Google ends every sign-in after 7 days.
-                            Google does not need to verify a household app: on sign-in, users see
-                            <em>Google hasn't verified this app</em> once and continue via <strong>Advanced</strong>.
+                            Open <a href="https://console.cloud.google.com/auth/audience" target="_blank" rel="noopener noreferrer">Audience</a>, click <strong>Publish
+                                app</strong> and confirm, so the status reads <strong>In production</strong>. In
+                            <em>Testing</em>, Google ends every sign-in after 7 days. If <strong>Publish app</strong> is
+                            greyed out, step 1 is incomplete. The yellow banner <em>Your app requires verification</em> can
+                            be ignored: a household app works without verification for up to 100 users. On sign-in,
+                            users see <em>Google hasn't verified this app</em> once and continue via
+                            <strong>Advanced</strong>. All of this is free.
                         </div>
+                        <img class="guideImage" loading="lazy" decoding="async"
+                            data-guide-image="oauth3.png" alt="Publishing status In production" />
                     </div>
 
-                    <div class="guideStep noImage">
+                    <div class="guideStep">
                         <strong>4. Create the OAuth client</strong>
                         <div class="fieldDescription">
-                            Click <strong>Open OAuth Clients</strong>, then <strong>Create client</strong>. As application
-                            type choose <strong>TV and Limited Input devices</strong> and enter a name. This type asks
-                            for no redirect URIs or JavaScript origins. If you see those fields, you picked
-                            <em>Web application</em>, which does not work here.
+                            Open <a href="https://console.cloud.google.com/auth/clients/create" target="_blank" rel="noopener noreferrer">Create client</a>. As application
+                            type choose <strong>TVs and Limited Input devices</strong>, enter a name and click
+                            <strong>Create</strong>. This type asks for no redirect URIs or JavaScript origins. If you see
+                            those fields, you picked <em>Web application</em>, which does not work here.
                         </div>
+                        <img class="guideImage" loading="lazy" decoding="async"
+                            data-guide-image="oauth4.png" alt="Create a TVs and Limited Input devices client" />
                     </div>
 
-                    <div class="guideStep noImage">
+                    <div class="guideStep">
                         <strong>5. Enter the client in the plugin</strong>
                         <div class="fieldDescription">
-                            Copy the <strong>Client ID</strong> and <strong>Client secret</strong> into the
-                            <strong>Google Sign-In</strong> card on the <strong>Settings</strong> tab, tick
-                            <strong>Allow users to sign in with Google</strong> and save.
+                            Google now shows the <strong>Client ID</strong> and <strong>Client secret</strong>. Copy both
+                            into the <strong>Google Sign-In</strong> card on the <strong>Settings</strong> tab, tick
+                            <strong>Allow users to sign in with Google</strong> and save. Copy the secret before you close
+                            the dialog, Google never shows it again. If it is lost, open the client under
+                            <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener noreferrer">Clients</a> and click <strong>Add
+                                secret</strong>.
                         </div>
+                        <img class="guideImage" loading="lazy" decoding="async"
+                            data-guide-image="oauth5.png" alt="Client ID and Add secret on the client page" />
                     </div>
 
                     <div class="guideStep noImage">

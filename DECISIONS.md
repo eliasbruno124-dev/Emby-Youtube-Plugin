@@ -2,6 +2,19 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
+## 2026-12-09: Setup-Guide für die Google-Anmeldung mit Screenshots, Direktlinks und Branding-Links
+
+Problem: Bei Elias blieb der OAuth-Client im Status „Testing“ (Anmeldung läuft nach 7 Tagen ab). „App veröffentlichen“ war ausgegraut mit dem Hinweis, die Seite „Branding“ sei unvollständig, obwohl alle als Pflicht markierten Felder (App-Name, Support-E-Mail, Entwickler-E-Mail) gespeichert waren.
+
+Ursache: Google verlangt fürs Veröffentlichen zusätzlich „Startseite der Anwendung“ und „Link zur Datenschutzerklärung“ samt ihrer Domain unter „Autorisierte Domains“. Die Felder sind im Status „Testing“ nicht als Pflicht markiert, die Fehlermeldung nennt sie nicht. Belegt am 09.12.2026 in Elias' Console: Nach dem Eintragen von Repo-Link, `docs/GOOGLE_SIGNIN.md` und `github.com` wurde der Knopf sofort aktiv, danach stand der Status auf „In production“. Dieselbe Beschreibung gibt es mehrfach im Google-Developer-Forum ohne offizielle Antwort.
+
+Entscheidung: Der Setup-Guide nennt die beiden Links und die Domain ausdrücklich und schlägt die Plugin-Seiten auf GitHub vor. Jeder Schritt hat einen Direktlink in die Google Auth Platform und einen Screenshot (englische Console, E-Mail, Client-ID und Secret geschwärzt). Das gelbe Banner „requires verification“ wird als ignorierbar erklärt (bis 100 Nutzer ohne Prüfung).
+
+Verworfen:
+- Platzhalter-URLs (z. B. `example.com`): Google verlangt, dass die Domain autorisiert ist, und eine fremde Domain wäre irreführend.
+- Eine eigene Datenschutzseite pro Nutzer verlangen: für einen Haushalts-Client unnötige Hürde; `GOOGLE_SIGNIN.md` beschreibt schon, welche Daten das Plugin speichert.
+- Screenshots in der deutschen Console: Der übrige Guide und die Plugin-Oberfläche sind englisch.
+
 ## 2026-12-08: Abos im Google-Konto zeigen die Upload-Liste statt Videos/Shorts/Live
 
 Problem: Im ersten Test auf Synology DSM 7.2 (Emby 4.10.2, 150 Abos) waren abonnierte Kanäle mit Shorts oder Live leer: Der Kanal zeigte die Unterordner „Videos“ und „Shorts“, beide ohne Inhalt. Kanäle ohne Shorts/Live funktionierten.
