@@ -154,7 +154,9 @@ separate.
 - Audio tracks, subtitles and chapters are available when the video has them; how you pick them depends on the Emby app.
 - Resume and player cleanup depend on the Emby client. Bundled players may not use the server-side fixes.
 - Google sign-in is optional, read-only and off by default ([details](docs/GOOGLE_SIGNIN.md)). Watch Later and watch history are not available through YouTube's API. Personal API keys and channel lists are set under **My YouTube**.
-- Tested with Emby Server 4.9.1, 4.10.2 and 4.11 (beta) on Linux/Docker.
+- Tested with Emby Server 4.9.1, 4.10.2, 4.10.3 and 4.11.0.24 (beta) on Linux/Docker.
+- Emby 4.11.0.24 checks every device against your Emby plan when playback starts. If Emby refuses a device (`PlanLimitExceeded`), the plugin passes Emby's message on; this affects all media, not only YouTube.
+- In automatic quality the plugin measures the server's connection to YouTube once when a video starts or after seeking, and picks the best quality that fits. Every start writes a line with the measured speed and the chosen quality to the Emby log.
 - After updating, restart Emby. If the web app still looks outdated, clear its browser cache.
 
 ## License

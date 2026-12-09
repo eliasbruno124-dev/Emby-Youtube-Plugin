@@ -39487,10 +39487,10 @@
     },
     {
       "path": "README.md",
-      "sha256": "f29a1f16c77980dcffc588796f9dc871e95a8005e5fc41a97f444296f54244e2",
-      "bytes": 9273,
+      "sha256": "1aeaa6e64854158df83877bb436a8072dc770228475d53e5dc35e3d1fddbb0bc",
+      "bytes": 9744,
       "anchor": "file-b335630551682c19",
-      "lines": 172,
+      "lines": 174,
       "buildRole": "Documentation/resource",
       "symbols": [],
       "resources": []

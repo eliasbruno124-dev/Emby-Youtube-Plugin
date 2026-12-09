@@ -219,7 +219,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "f29a1f16c77980dcffc588796f9dc871e95a8005e5fc41a97f444296f54244e2"
+      "sha256": "1aeaa6e64854158df83877bb436a8072dc770228475d53e5dc35e3d1fddbb0bc"
     },
     {
       "path": "YouTubeAdaptiveSourceBudget.cs",
@@ -553,11 +553,11 @@
   "outputs": [
     {
       "path": "docs/CODE_MAP.md",
-      "sha256": "b6586b59ee5f137dd5b3549691499f58a5ea8759eeece004d7915d9403620b04"
+      "sha256": "4e5b9fb0a277a13333114f347c108a782dbeee0da044f0695f8d7705c408a428"
     },
     {
       "path": "docs/code-map.json",
-      "sha256": "3c6506a48bb8017f4f24ece6b7f32ac276fd5c684519aab699b99acc2fcaeb74"
+      "sha256": "c4917ce652b0de1956fa45be89dc972068d7ba54dda9845ad71c2b3ee33844d4"
     }
   ],
   "parsers": {
