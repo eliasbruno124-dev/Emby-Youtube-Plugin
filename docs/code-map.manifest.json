@@ -91,7 +91,7 @@
     },
     {
       "path": "DECISIONS.md",
-      "sha256": "fe78e223150cfd9dbe18ea651749f5b37faf126cf8a30491a34b44f25da07212"
+      "sha256": "860b6f26c6cda02e1bae2c95da1166aeea57991659b1fdeb1afec080070e2632"
     },
     {
       "path": "DashboardYouTubePlayerInterceptor.cs",
@@ -463,7 +463,7 @@
     },
     {
       "path": "YouTubeUploadWatcher.cs",
-      "sha256": "551d1707b06b29c3551673e62910029ba09ad874400e3b92fd84a03d3b34ed9d"
+      "sha256": "73174feadb29ecbe61daa5bc20509851476d6d82c5c628124a8e949c6b6adae2"
     },
     {
       "path": "YouTubeVideoPresentation.cs",
@@ -471,7 +471,7 @@
     },
     {
       "path": "docs/CODE_GUIDE.md",
-      "sha256": "f4c3e6f0188b794fb981dc870dfc43bb8ddfef666a15b563336b20661654cbe2"
+      "sha256": "060188b560912b63061b8efa0f2c88d8d35826ee95418453eabf56e74eb23ac1"
     },
     {
       "path": "docs/CODE_MAP_MAINTENANCE.md",
@@ -557,11 +557,11 @@
   "outputs": [
     {
       "path": "docs/CODE_MAP.md",
-      "sha256": "3018874d728491978b4bc66ce0f52a32668385728964be44fafe0f2f67e5cdd2"
+      "sha256": "2588cd2830f2f5dfbe7dddc0e5e0674ca7ab24bba02395f0c8623639bc485af5"
     },
     {
       "path": "docs/code-map.json",
-      "sha256": "9ee4414bf97a0ab3be6d4b768961190b2170121cea85f2213c16cd9885dcd5e5"
+      "sha256": "2485e1affe0ce5cd0fec7358834fe6f9bc6d5c4809ed0217a5777c9dab11490c"
     }
   ],
   "parsers": {
@@ -572,7 +572,7 @@
     },
     "javascript": {
       "engine": "Acorn",
-      "version": "8.8.1"
+      "version": "8.17.0"
     },
     "html": "Quoted-tag/comment/rawtext scanner; not a DOM validator"
   }

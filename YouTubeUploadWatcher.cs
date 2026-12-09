@@ -30,13 +30,13 @@ namespace Emby.YouTubePlugin
     //
     // The feeds have failed intermittently since December 2025 (404/500 for
     // active channels). A failed feed changes nothing; the scheduled scan
-    // still applies. Requests are spread over the round, at most one every two
-    // seconds (the round grows beyond a minute above 30 feeds), and pause for
-    // half an hour when YouTube answers 429.
+    // still applies. Every feed is read once a minute however many there are:
+    // the requests are spread evenly over the minute, at most four at a time,
+    // and pause for half an hour when YouTube answers 429.
     internal static class YouTubeUploadWatcher
     {
-        private static readonly TimeSpan MinRound = TimeSpan.FromMinutes(1);
-        private static readonly TimeSpan FeedSpacing = TimeSpan.FromSeconds(2);
+        private static readonly TimeSpan Round = TimeSpan.FromMinutes(1);
+        private const int ParallelReads = 4;
         private static readonly TimeSpan FirstDelay = TimeSpan.FromMinutes(3);
         private static readonly TimeSpan NoFeedPause = TimeSpan.FromHours(24);
         private const int NoFeedFailures = 3;
@@ -123,15 +123,14 @@ namespace Emby.YouTubePlugin
                 while (!token.IsCancellationRequested)
                 {
                     var started = DateTime.UtcNow;
-                    var round = MinRound;
-                    try { round = await RunRoundAsync(started, token).ConfigureAwait(false); }
+                    try { await RunRoundAsync(token).ConfigureAwait(false); }
                     catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
                     catch (Exception error) when (error is not OutOfMemoryException)
                     {
                         YouTubeChannel.LogPublic($"[YT] Upload watch round failed ({error.GetType().Name}: {error.Message}).");
                     }
                     Save();
-                    var wait = started + round - DateTime.UtcNow;
+                    var wait = started + Round - DateTime.UtcNow;
                     if (wait < TimeSpan.FromSeconds(10)) wait = TimeSpan.FromSeconds(10);
                     await Task.Delay(wait, token).ConfigureAwait(false);
                 }
@@ -139,20 +138,18 @@ namespace Emby.YouTubePlugin
             catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         }
 
-        // Returns the length of this round: one minute, or two seconds per
-        // feed when there are more than 30.
-        private static async Task<TimeSpan> RunRoundAsync(DateTime started, CancellationToken token)
+        private static async Task RunRoundAsync(CancellationToken token)
         {
-            if (DateTime.UtcNow < _pausedUntil) return MinRound;
-            if (string.IsNullOrWhiteSpace(Plugin.Instance?.Options.ApiKey)) return MinRound;
+            if (DateTime.UtcNow < _pausedUntil) return;
+            if (string.IsNullOrWhiteSpace(Plugin.Instance?.Options.ApiKey)) return;
             var library = Plugin.ResolveService<ILibraryManager>();
-            if (library == null) return MinRound;
+            if (library == null) return;
             Load();
 
             var watched = FindChannelFolders(library, token);
             // An empty answer (no channel yet, a migration rebuilding the
             // roots) must not throw away every baseline.
-            if (watched.Count == 0) return MinRound;
+            if (watched.Count == 0) return;
             lock (StateLock)
             {
                 foreach (var gone in _state.Keys.Where(id => !watched.ContainsKey(id)).ToList())
@@ -162,17 +159,18 @@ namespace Emby.YouTubePlugin
                 }
             }
 
-            var round = TimeSpan.FromTicks(Math.Max(MinRound.Ticks, FeedSpacing.Ticks * watched.Count));
-            // Spread over 90 % of the round so the next one starts on time.
-            var spacing = TimeSpan.FromTicks(round.Ticks * 9 / 10 / watched.Count);
+            var feeds = watched.OrderBy(pair => pair.Key, StringComparer.Ordinal)
+                .Where(pair => !SkipFeed(pair.Key))
+                .ToList();
+            var results = await ReadFeedsAsync(feeds.Select(pair => pair.Key).ToList(), token).ConfigureAwait(false);
 
             int read = 0, failed = 0, baseline = 0, fills = 0;
             var refilled = false;
-            foreach (var pair in watched.OrderBy(pair => pair.Key, StringComparer.Ordinal))
+            for (var index = 0; index < feeds.Count; index++)
             {
                 token.ThrowIfCancellationRequested();
-                if (SkipFeed(pair.Key)) continue;
-                var (ids, throttled, notFound) = await ReadFeedAsync(pair.Key, token).ConfigureAwait(false);
+                var pair = feeds[index];
+                var (ids, throttled, notFound) = results[index];
                 if (throttled)
                 {
                     _pausedUntil = DateTime.UtcNow + ThrottlePause;
@@ -206,14 +204,49 @@ namespace Emby.YouTubePlugin
                         ? $"[YT] Upload watch: {pending.Count} new video(s) on {pair.Key}, {filled} folder(s) refilled, {visible.Count} now in the library."
                         : $"[YT] Upload watch: {pending.Count} new video(s) on {pair.Key}, cache dropped; a channel scan is running.");
                 }
-
-                await Task.Delay(spacing, token).ConfigureAwait(false);
             }
 
             if (refilled) PluginEntryPoint.RequestHomeSectionSync("new uploads", TimeSpan.FromSeconds(5));
             if (baseline > 0 || failed > 0 && read == 0)
-                YouTubeChannel.LogPublic($"[YT] Upload watch: {watched.Count} feeds, {read} read, {failed} failed, {baseline} new baselines, round {round.TotalSeconds:0} s.");
-            return round;
+                YouTubeChannel.LogPublic($"[YT] Upload watch: {watched.Count} feeds, {read} read, {failed} failed, {baseline} new baselines, round {Round.TotalSeconds:0} s.");
+        }
+
+        // Reads the feeds spread evenly over 90 % of the minute, so the next
+        // round starts on time, with at most ParallelReads requests open. A
+        // 429 stops the remaining reads; they count as throttled.
+        private static async Task<(List<string>? Ids, bool Throttled, bool NotFound)[]> ReadFeedsAsync(List<string> keys, CancellationToken token)
+        {
+            var results = new (List<string>? Ids, bool Throttled, bool NotFound)[keys.Count];
+            if (keys.Count == 0) return results;
+            var spacing = TimeSpan.FromTicks(Round.Ticks * 9 / 10 / keys.Count);
+            var started = DateTime.UtcNow;
+            var throttled = false;
+            using var slots = new SemaphoreSlim(ParallelReads);
+            var reads = new List<Task>(keys.Count);
+            for (var index = 0; index < keys.Count; index++)
+            {
+                var wait = started + TimeSpan.FromTicks(spacing.Ticks * index) - DateTime.UtcNow;
+                if (wait > TimeSpan.Zero) await Task.Delay(wait, token).ConfigureAwait(false);
+                await slots.WaitAsync(token).ConfigureAwait(false);
+                if (Volatile.Read(ref throttled))
+                {
+                    slots.Release();
+                    for (var rest = index; rest < keys.Count; rest++) results[rest] = (null, true, false);
+                    break;
+                }
+                var slot = index;
+                reads.Add(Task.Run(async () =>
+                {
+                    try
+                    {
+                        results[slot] = await ReadFeedAsync(keys[slot], token).ConfigureAwait(false);
+                        if (results[slot].Throttled) Volatile.Write(ref throttled, true);
+                    }
+                    finally { slots.Release(); }
+                }, token));
+            }
+            await Task.WhenAll(reads).ConfigureAwait(false);
+            return results;
         }
 
         private static bool SkipFeed(string key)

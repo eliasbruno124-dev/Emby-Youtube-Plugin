@@ -4,7 +4,7 @@ Generated syntax inventory. Start with [the reviewed change guide](CODE_GUIDE.md
 
 Run `node tools/code-map.mjs check` before trusting this snapshot. A generated map is not a compiler-bound call graph or a runtime capability test.
 
-Scope: 138 files; 11576 syntax declarations/HTML anchors.
+Scope: 138 files; 11599 syntax declarations/HTML anchors.
 
 C# includes namespace/type/member/local/parameter declarations and anonymous functions. JavaScript includes functions, classes/methods, bindings and parameters. HTML records IDs, script/style blocks and resource references. Compiler-synthesized members and external Emby bundle code are not repository declarations.
 
@@ -127,7 +127,7 @@ C# constant JavaScript payload coordinates point to the owning constant; decoded
 | [YouTubeStreamResolver.cs](#file-a5337fff5b60437f) | Plugin Compile source (SDK default) | 146 |
 | [YouTubeSubtitleDelivery.cs](#file-8b85a2815c8e321e) | Plugin Compile source (SDK default) | 229 |
 | [YouTubeTrailers.cs](#file-2c3004d965267f89) | Plugin Compile source (SDK default) | 169 |
-| [YouTubeUploadWatcher.cs](#file-30d3b9c9bf298272) | Plugin Compile source (SDK default) | 203 |
+| [YouTubeUploadWatcher.cs](#file-30d3b9c9bf298272) | Plugin Compile source (SDK default) | 226 |
 | [YouTubeVideoPresentation.cs](#file-39d5ac61905a017e) | Plugin Compile source (SDK default) | 33 |
 | [docs/CODE_GUIDE.md](#file-8a63fe1dcd96b301) | Documentation/resource | 0 |
 | [docs/CODE_MAP_MAINTENANCE.md](#file-24c05485c45ad84d) | Documentation/resource | 0 |
@@ -921,7 +921,7 @@ EmbeddedResource; 87137 bytes.
 <a id="file-be5c3eb56c8a1eeb"></a>
 ## [DECISIONS.md](../DECISIONS.md)
 
-Documentation/resource; 35129 bytes; 218 lines.
+Documentation/resource; 37210 bytes; 233 lines.
 
 <a id="file-d1ed9d5e47f4e374"></a>
 ## [DashboardYouTubePlayerInterceptor.cs](../DashboardYouTubePlayerInterceptor.cs)
@@ -12406,17 +12406,17 @@ Plugin Compile source (SDK default); 20908 bytes; 395 lines.
 <a id="file-30d3b9c9bf298272"></a>
 ## [YouTubeUploadWatcher.cs](../YouTubeUploadWatcher.cs)
 
-Plugin Compile source (SDK default); 24702 bytes; 494 lines.
+Plugin Compile source (SDK default); 26204 bytes; 527 lines.
 
 <details>
-<summary>All 203 declarations / anchors</summary>
+<summary>All 226 declarations / anchors</summary>
 
 | Kind | Owner / name | Source |
 |---|---|---|
 | namespace | Emby.YouTubePlugin | [14:1](../YouTubeUploadWatcher.cs#L14) |
 | type | Emby.YouTubePlugin.YouTubeUploadWatcher | [36:5](../YouTubeUploadWatcher.cs#L36) |
-| field | Emby.YouTubePlugin.YouTubeUploadWatcher.MinRound | [38:42](../YouTubeUploadWatcher.cs#L38) |
-| field | Emby.YouTubePlugin.YouTubeUploadWatcher.FeedSpacing | [39:42](../YouTubeUploadWatcher.cs#L39) |
+| field | Emby.YouTubePlugin.YouTubeUploadWatcher.Round | [38:42](../YouTubeUploadWatcher.cs#L38) |
+| field | Emby.YouTubePlugin.YouTubeUploadWatcher.ParallelReads | [39:27](../YouTubeUploadWatcher.cs#L39) |
 | field | Emby.YouTubePlugin.YouTubeUploadWatcher.FirstDelay | [40:42](../YouTubeUploadWatcher.cs#L40) |
 | field | Emby.YouTubePlugin.YouTubeUploadWatcher.NoFeedPause | [41:42](../YouTubeUploadWatcher.cs#L41) |
 | field | Emby.YouTubePlugin.YouTubeUploadWatcher.NoFeedFailures | [42:27](../YouTubeUploadWatcher.cs#L42) |
@@ -12462,160 +12462,183 @@ Plugin Compile source (SDK default); 24702 bytes; 494 lines.
 | local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.CreateClient.client | [88:17](../YouTubeUploadWatcher.cs#L88) |
 | method | Emby.YouTubePlugin.YouTubeUploadWatcher.Start | [99:9](../YouTubeUploadWatcher.cs#L99) |
 | local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Start.cts | [102:17](../YouTubeUploadWatcher.cs#L102) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.Start.anonymous@5405 | [104:30](../YouTubeUploadWatcher.cs#L104) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.Start.anonymous@5380 | [104:30](../YouTubeUploadWatcher.cs#L104) |
 | method | Emby.YouTubePlugin.YouTubeUploadWatcher.Stop | [107:9](../YouTubeUploadWatcher.cs#L107) |
 | local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Stop.cts | [109:17](../YouTubeUploadWatcher.cs#L109) |
 | method | Emby.YouTubePlugin.YouTubeUploadWatcher.RunAsync | [118:9](../YouTubeUploadWatcher.cs#L118) |
 | parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RunAsync.token | [118:44](../YouTubeUploadWatcher.cs#L118) |
 | local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunAsync.started | [125:25](../YouTubeUploadWatcher.cs#L125) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunAsync.round | [126:25](../YouTubeUploadWatcher.cs#L126) |
-| catch-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunAsync.error | [129:27](../YouTubeUploadWatcher.cs#L129) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunAsync.wait | [134:25](../YouTubeUploadWatcher.cs#L134) |
-| method | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync | [144:9](../YouTubeUploadWatcher.cs#L144) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.started | [144:59](../YouTubeUploadWatcher.cs#L144) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.token | [144:77](../YouTubeUploadWatcher.cs#L144) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.library | [148:17](../YouTubeUploadWatcher.cs#L148) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.watched | [152:17](../YouTubeUploadWatcher.cs#L152) |
-| iteration-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.gone | [158:17](../YouTubeUploadWatcher.cs#L158) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.gone.anonymous@7832 | [158:56](../YouTubeUploadWatcher.cs#L158) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.gone.anonymous@7832.id | [158:56](../YouTubeUploadWatcher.cs#L158) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.round | [165:17](../YouTubeUploadWatcher.cs#L165) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.spacing | [167:17](../YouTubeUploadWatcher.cs#L167) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.read | [169:17](../YouTubeUploadWatcher.cs#L169) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.failed | [169:27](../YouTubeUploadWatcher.cs#L169) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.baseline | [169:39](../YouTubeUploadWatcher.cs#L169) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.fills | [169:53](../YouTubeUploadWatcher.cs#L169) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.refilled | [170:17](../YouTubeUploadWatcher.cs#L170) |
-| iteration-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.pair | [171:13](../YouTubeUploadWatcher.cs#L171) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.pair.anonymous@8414 | [171:50](../YouTubeUploadWatcher.cs#L171) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.pair.anonymous@8414.pair | [171:50](../YouTubeUploadWatcher.cs#L171) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.pair.ids | [175:22](../YouTubeUploadWatcher.cs#L175) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.pair.throttled | [175:27](../YouTubeUploadWatcher.cs#L175) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.pair.notFound | [175:38](../YouTubeUploadWatcher.cs#L175) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.pair.pending | [190:21](../YouTubeUploadWatcher.cs#L190) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.pair.filled | [200:25](../YouTubeUploadWatcher.cs#L200) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.pair.visible | [202:25](../YouTubeUploadWatcher.cs#L202) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.pair.anonymous@10115 | [204:70](../YouTubeUploadWatcher.cs#L204) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.pair.anonymous@10115.id | [204:70](../YouTubeUploadWatcher.cs#L204) |
-| method | Emby.YouTubePlugin.YouTubeUploadWatcher.SkipFeed | [219:9](../YouTubeUploadWatcher.cs#L219) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.SkipFeed.key | [219:38](../YouTubeUploadWatcher.cs#L219) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.SkipFeed.entry | [222:56](../YouTubeUploadWatcher.cs#L222) |
-| method | Emby.YouTubePlugin.YouTubeUploadWatcher.NoteFeedResult | [227:9](../YouTubeUploadWatcher.cs#L227) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.NoteFeedResult.key | [227:44](../YouTubeUploadWatcher.cs#L227) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.NoteFeedResult.notFound | [227:56](../YouTubeUploadWatcher.cs#L227) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.NoteFeedResult.entry | [233:49](../YouTubeUploadWatcher.cs#L233) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.NoteFeedResult.failures | [234:21](../YouTubeUploadWatcher.cs#L234) |
-| method | Emby.YouTubePlugin.YouTubeUploadWatcher.IsChannelKey | [239:9](../YouTubeUploadWatcher.cs#L239) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.IsChannelKey.key | [239:42](../YouTubeUploadWatcher.cs#L239) |
-| method | Emby.YouTubePlugin.YouTubeUploadWatcher.FindChannelFolders | [244:9](../YouTubeUploadWatcher.cs#L244) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.FindChannelFolders.library | [244:83](../YouTubeUploadWatcher.cs#L244) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.FindChannelFolders.token | [244:108](../YouTubeUploadWatcher.cs#L244) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.FindChannelFolders.result | [246:17](../YouTubeUploadWatcher.cs#L246) |
-| iteration-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.FindChannelFolders.channel | [247:13](../YouTubeUploadWatcher.cs#L247) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.FindChannelFolders.channel.folders | [249:21](../YouTubeUploadWatcher.cs#L249) |
-| iteration-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.FindChannelFolders.channel.folder | [258:17](../YouTubeUploadWatcher.cs#L258) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.FindChannelFolders.channel.folder.externalId | [260:25](../YouTubeUploadWatcher.cs#L260) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.FindChannelFolders.channel.folder.channelId | [262:28](../YouTubeUploadWatcher.cs#L262) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.FindChannelFolders.channel.folder.kind | [262:39](../YouTubeUploadWatcher.cs#L262) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.FindChannelFolders.channel.folder.match | [263:25](../YouTubeUploadWatcher.cs#L263) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.FindChannelFolders.channel.folder.playlistId | [272:29](../YouTubeUploadWatcher.cs#L272) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.FindChannelFolders.channel.folder.uploads | [273:29](../YouTubeUploadWatcher.cs#L273) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.FindChannelFolders.channel.folder.list | [278:64](../YouTubeUploadWatcher.cs#L278) |
-| method | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedAsync | [285:9](../YouTubeUploadWatcher.cs#L285) |
-| tuple-element | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedAsync.Ids | [285:36](../YouTubeUploadWatcher.cs#L285) |
-| tuple-element | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedAsync.Throttled | [285:55](../YouTubeUploadWatcher.cs#L285) |
-| tuple-element | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedAsync.NotFound | [285:71](../YouTubeUploadWatcher.cs#L285) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedAsync.key | [285:101](../YouTubeUploadWatcher.cs#L285) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedAsync.token | [285:113](../YouTubeUploadWatcher.cs#L285) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedAsync.url | [289:21](../YouTubeUploadWatcher.cs#L289) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedAsync.response | [290:27](../YouTubeUploadWatcher.cs#L290) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedAsync.body | [293:21](../YouTubeUploadWatcher.cs#L293) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedAsync.ids | [294:21](../YouTubeUploadWatcher.cs#L294) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedAsync.ids.anonymous@15057 | [294:60](../YouTubeUploadWatcher.cs#L294) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedAsync.ids.anonymous@15057.match | [294:60](../YouTubeUploadWatcher.cs#L294) |
-| method | Emby.YouTubePlugin.YouTubeUploadWatcher.Remember | [304:9](../YouTubeUploadWatcher.cs#L304) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.Remember.channelId | [304:38](../YouTubeUploadWatcher.cs#L304) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.Remember.feedIds | [304:56](../YouTubeUploadWatcher.cs#L304) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Remember.state | [308:60](../YouTubeUploadWatcher.cs#L308) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Remember.known | [314:21](../YouTubeUploadWatcher.cs#L314) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Remember.fresh | [315:21](../YouTubeUploadWatcher.cs#L315) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.Remember.fresh.anonymous@16147 | [315:43](../YouTubeUploadWatcher.cs#L315) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.Remember.fresh.anonymous@16147.id | [315:43](../YouTubeUploadWatcher.cs#L315) |
-| iteration-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Remember.id | [317:17](../YouTubeUploadWatcher.cs#L317) |
-| method | Emby.YouTubePlugin.YouTubeUploadWatcher.PendingOf | [328:9](../YouTubeUploadWatcher.cs#L328) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.PendingOf.channelId | [328:47](../YouTubeUploadWatcher.cs#L328) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.PendingOf.dueOnly | [328:65](../YouTubeUploadWatcher.cs#L328) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.PendingOf.now | [330:17](../YouTubeUploadWatcher.cs#L330) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.PendingOf.state | [332:62](../YouTubeUploadWatcher.cs#L332) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.PendingOf.anonymous@17010 | [333:43](../YouTubeUploadWatcher.cs#L333) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.PendingOf.anonymous@17010.entry | [333:43](../YouTubeUploadWatcher.cs#L333) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.PendingOf.anonymous@17066 | [333:99](../YouTubeUploadWatcher.cs#L333) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.PendingOf.anonymous@17066.entry | [333:99](../YouTubeUploadWatcher.cs#L333) |
-| method | Emby.YouTubePlugin.YouTubeUploadWatcher.Resolve | [340:9](../YouTubeUploadWatcher.cs#L340) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.Resolve.channelId | [340:37](../YouTubeUploadWatcher.cs#L340) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.Resolve.visible | [340:55](../YouTubeUploadWatcher.cs#L340) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.Resolve.attempted | [340:80](../YouTubeUploadWatcher.cs#L340) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Resolve.now | [342:17](../YouTubeUploadWatcher.cs#L342) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Resolve.state | [345:60](../YouTubeUploadWatcher.cs#L345) |
-| iteration-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Resolve.id | [346:17](../YouTubeUploadWatcher.cs#L346) |
-| iteration-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Resolve.id | [349:17](../YouTubeUploadWatcher.cs#L349) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Resolve.id.entry | [351:64](../YouTubeUploadWatcher.cs#L351) |
-| method | Emby.YouTubePlugin.YouTubeUploadWatcher.Postpone | [360:9](../YouTubeUploadWatcher.cs#L360) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.Postpone.channelId | [360:38](../YouTubeUploadWatcher.cs#L360) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.Postpone.ids | [360:56](../YouTubeUploadWatcher.cs#L360) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Postpone.next | [362:17](../YouTubeUploadWatcher.cs#L362) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Postpone.state | [365:60](../YouTubeUploadWatcher.cs#L365) |
-| iteration-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Postpone.id | [366:17](../YouTubeUploadWatcher.cs#L366) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Postpone.id.entry | [367:63](../YouTubeUploadWatcher.cs#L367) |
-| method | Emby.YouTubePlugin.YouTubeUploadWatcher.Visible | [374:9](../YouTubeUploadWatcher.cs#L374) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.Visible.library | [374:48](../YouTubeUploadWatcher.cs#L374) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.Visible.folders | [374:73](../YouTubeUploadWatcher.cs#L374) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.Visible.pending | [374:102](../YouTubeUploadWatcher.cs#L374) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.Visible.token | [374:124](../YouTubeUploadWatcher.cs#L374) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Visible.found | [376:17](../YouTubeUploadWatcher.cs#L376) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Visible.items | [377:17](../YouTubeUploadWatcher.cs#L377) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.Visible.items.anonymous@19185 | [379:44](../YouTubeUploadWatcher.cs#L379) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.Visible.items.anonymous@19185.folder | [379:44](../YouTubeUploadWatcher.cs#L379) |
-| iteration-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Visible.item | [385:13](../YouTubeUploadWatcher.cs#L385) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Visible.item.externalId | [387:21](../YouTubeUploadWatcher.cs#L387) |
-| iteration-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Visible.item.id | [389:17](../YouTubeUploadWatcher.cs#L389) |
-| method | Emby.YouTubePlugin.YouTubeUploadWatcher.RefillAsync | [396:9](../YouTubeUploadWatcher.cs#L396) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RefillAsync.channelId | [396:52](../YouTubeUploadWatcher.cs#L396) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RefillAsync.folders | [396:70](../YouTubeUploadWatcher.cs#L396) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RefillAsync.library | [397:13](../YouTubeUploadWatcher.cs#L397) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RefillAsync.token | [397:38](../YouTubeUploadWatcher.cs#L397) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RefillAsync.parents | [405:17](../YouTubeUploadWatcher.cs#L405) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.RefillAsync.parents.anonymous@20489 | [405:60](../YouTubeUploadWatcher.cs#L405) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RefillAsync.parents.anonymous@20489.folder | [405:60](../YouTubeUploadWatcher.cs#L405) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RefillAsync.targets | [406:17](../YouTubeUploadWatcher.cs#L406) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.RefillAsync.targets.anonymous@20727 | [409:24](../YouTubeUploadWatcher.cs#L409) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RefillAsync.targets.anonymous@20727.folder | [409:24](../YouTubeUploadWatcher.cs#L409) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RefillAsync.filled | [411:17](../YouTubeUploadWatcher.cs#L411) |
-| iteration-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RefillAsync.folder | [412:13](../YouTubeUploadWatcher.cs#L412) |
-| catch-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RefillAsync.folder.error | [422:23](../YouTubeUploadWatcher.cs#L422) |
-| method | Emby.YouTubePlugin.YouTubeUploadWatcher.FillAsync | [432:9](../YouTubeUploadWatcher.cs#L432) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.FillAsync.folder | [432:45](../YouTubeUploadWatcher.cs#L432) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.FillAsync.token | [432:62](../YouTubeUploadWatcher.cs#L432) |
-| method | Emby.YouTubePlugin.YouTubeUploadWatcher.RemoveDuplicates | [441:9](../YouTubeUploadWatcher.cs#L441) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RemoveDuplicates.library | [441:46](../YouTubeUploadWatcher.cs#L441) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RemoveDuplicates.folder | [441:71](../YouTubeUploadWatcher.cs#L441) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RemoveDuplicates.extra | [443:17](../YouTubeUploadWatcher.cs#L443) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.RemoveDuplicates.extra.anonymous@22573 | [444:24](../YouTubeUploadWatcher.cs#L444) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RemoveDuplicates.extra.anonymous@22573.item | [444:24](../YouTubeUploadWatcher.cs#L444) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.RemoveDuplicates.extra.anonymous@22646 | [445:26](../YouTubeUploadWatcher.cs#L445) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RemoveDuplicates.extra.anonymous@22646.item | [445:26](../YouTubeUploadWatcher.cs#L445) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.RemoveDuplicates.extra.anonymous@22723 | [446:29](../YouTubeUploadWatcher.cs#L446) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RemoveDuplicates.extra.anonymous@22723.group | [446:29](../YouTubeUploadWatcher.cs#L446) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.RemoveDuplicates.extra.anonymous@22723.anonymous@22746 | [446:52](../YouTubeUploadWatcher.cs#L446) |
-| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RemoveDuplicates.extra.anonymous@22723.anonymous@22746.item | [446:52](../YouTubeUploadWatcher.cs#L446) |
-| iteration-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RemoveDuplicates.item | [448:13](../YouTubeUploadWatcher.cs#L448) |
-| method | Emby.YouTubePlugin.YouTubeUploadWatcher.Load | [454:9](../YouTubeUploadWatcher.cs#L454) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Load.stored | [463:25](../YouTubeUploadWatcher.cs#L463) |
-| catch-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Load.error | [467:23](../YouTubeUploadWatcher.cs#L467) |
-| method | Emby.YouTubePlugin.YouTubeUploadWatcher.Save | [474:9](../YouTubeUploadWatcher.cs#L474) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Save.path | [481:25](../YouTubeUploadWatcher.cs#L481) |
-| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Save.temp | [482:25](../YouTubeUploadWatcher.cs#L482) |
-| catch-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Save.error | [487:23](../YouTubeUploadWatcher.cs#L487) |
+| catch-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunAsync.error | [128:27](../YouTubeUploadWatcher.cs#L128) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunAsync.wait | [133:25](../YouTubeUploadWatcher.cs#L133) |
+| method | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync | [141:9](../YouTubeUploadWatcher.cs#L141) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.token | [141:49](../YouTubeUploadWatcher.cs#L141) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.library | [145:17](../YouTubeUploadWatcher.cs#L145) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.watched | [149:17](../YouTubeUploadWatcher.cs#L149) |
+| iteration-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.gone | [155:17](../YouTubeUploadWatcher.cs#L155) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.gone.anonymous@7563 | [155:56](../YouTubeUploadWatcher.cs#L155) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.gone.anonymous@7563.id | [155:56](../YouTubeUploadWatcher.cs#L155) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.feeds | [162:17](../YouTubeUploadWatcher.cs#L162) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.feeds.anonymous@7772 | [162:41](../YouTubeUploadWatcher.cs#L162) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.feeds.anonymous@7772.pair | [162:41](../YouTubeUploadWatcher.cs#L162) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.feeds.anonymous@7837 | [163:24](../YouTubeUploadWatcher.cs#L163) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.feeds.anonymous@7837.pair | [163:24](../YouTubeUploadWatcher.cs#L163) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.results | [165:17](../YouTubeUploadWatcher.cs#L165) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.results.anonymous@7953 | [165:61](../YouTubeUploadWatcher.cs#L165) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.results.anonymous@7953.pair | [165:61](../YouTubeUploadWatcher.cs#L165) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.read | [167:17](../YouTubeUploadWatcher.cs#L167) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.failed | [167:27](../YouTubeUploadWatcher.cs#L167) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.baseline | [167:39](../YouTubeUploadWatcher.cs#L167) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.fills | [167:53](../YouTubeUploadWatcher.cs#L167) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.refilled | [168:17](../YouTubeUploadWatcher.cs#L168) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.index | [169:22](../YouTubeUploadWatcher.cs#L169) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.pair | [172:21](../YouTubeUploadWatcher.cs#L172) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.ids | [173:22](../YouTubeUploadWatcher.cs#L173) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.throttled | [173:27](../YouTubeUploadWatcher.cs#L173) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.notFound | [173:38](../YouTubeUploadWatcher.cs#L173) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.pending | [188:21](../YouTubeUploadWatcher.cs#L188) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.filled | [198:25](../YouTubeUploadWatcher.cs#L198) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.visible | [200:25](../YouTubeUploadWatcher.cs#L200) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.anonymous@9776 | [202:70](../YouTubeUploadWatcher.cs#L202) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RunRoundAsync.anonymous@9776.id | [202:70](../YouTubeUploadWatcher.cs#L202) |
+| method | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedsAsync | [217:9](../YouTubeUploadWatcher.cs#L217) |
+| tuple-element | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedsAsync.Ids | [217:36](../YouTubeUploadWatcher.cs#L217) |
+| tuple-element | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedsAsync.Throttled | [217:55](../YouTubeUploadWatcher.cs#L217) |
+| tuple-element | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedsAsync.NotFound | [217:71](../YouTubeUploadWatcher.cs#L217) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedsAsync.keys | [217:104](../YouTubeUploadWatcher.cs#L217) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedsAsync.token | [217:123](../YouTubeUploadWatcher.cs#L217) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedsAsync.results | [219:17](../YouTubeUploadWatcher.cs#L219) |
+| tuple-element | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedsAsync.results.Ids | [219:32](../YouTubeUploadWatcher.cs#L219) |
+| tuple-element | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedsAsync.results.Throttled | [219:51](../YouTubeUploadWatcher.cs#L219) |
+| tuple-element | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedsAsync.results.NotFound | [219:67](../YouTubeUploadWatcher.cs#L219) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedsAsync.spacing | [221:17](../YouTubeUploadWatcher.cs#L221) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedsAsync.started | [222:17](../YouTubeUploadWatcher.cs#L222) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedsAsync.throttled | [223:17](../YouTubeUploadWatcher.cs#L223) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedsAsync.slots | [224:23](../YouTubeUploadWatcher.cs#L224) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedsAsync.reads | [225:17](../YouTubeUploadWatcher.cs#L225) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedsAsync.index | [226:22](../YouTubeUploadWatcher.cs#L226) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedsAsync.wait | [228:21](../YouTubeUploadWatcher.cs#L228) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedsAsync.rest | [234:30](../YouTubeUploadWatcher.cs#L234) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedsAsync.slot | [237:21](../YouTubeUploadWatcher.cs#L237) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedsAsync.anonymous@12009 | [238:36](../YouTubeUploadWatcher.cs#L238) |
+| method | Emby.YouTubePlugin.YouTubeUploadWatcher.SkipFeed | [252:9](../YouTubeUploadWatcher.cs#L252) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.SkipFeed.key | [252:38](../YouTubeUploadWatcher.cs#L252) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.SkipFeed.entry | [255:56](../YouTubeUploadWatcher.cs#L255) |
+| method | Emby.YouTubePlugin.YouTubeUploadWatcher.NoteFeedResult | [260:9](../YouTubeUploadWatcher.cs#L260) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.NoteFeedResult.key | [260:44](../YouTubeUploadWatcher.cs#L260) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.NoteFeedResult.notFound | [260:56](../YouTubeUploadWatcher.cs#L260) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.NoteFeedResult.entry | [266:49](../YouTubeUploadWatcher.cs#L266) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.NoteFeedResult.failures | [267:21](../YouTubeUploadWatcher.cs#L267) |
+| method | Emby.YouTubePlugin.YouTubeUploadWatcher.IsChannelKey | [272:9](../YouTubeUploadWatcher.cs#L272) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.IsChannelKey.key | [272:42](../YouTubeUploadWatcher.cs#L272) |
+| method | Emby.YouTubePlugin.YouTubeUploadWatcher.FindChannelFolders | [277:9](../YouTubeUploadWatcher.cs#L277) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.FindChannelFolders.library | [277:83](../YouTubeUploadWatcher.cs#L277) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.FindChannelFolders.token | [277:108](../YouTubeUploadWatcher.cs#L277) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.FindChannelFolders.result | [279:17](../YouTubeUploadWatcher.cs#L279) |
+| iteration-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.FindChannelFolders.channel | [280:13](../YouTubeUploadWatcher.cs#L280) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.FindChannelFolders.channel.folders | [282:21](../YouTubeUploadWatcher.cs#L282) |
+| iteration-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.FindChannelFolders.channel.folder | [291:17](../YouTubeUploadWatcher.cs#L291) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.FindChannelFolders.channel.folder.externalId | [293:25](../YouTubeUploadWatcher.cs#L293) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.FindChannelFolders.channel.folder.channelId | [295:28](../YouTubeUploadWatcher.cs#L295) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.FindChannelFolders.channel.folder.kind | [295:39](../YouTubeUploadWatcher.cs#L295) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.FindChannelFolders.channel.folder.match | [296:25](../YouTubeUploadWatcher.cs#L296) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.FindChannelFolders.channel.folder.playlistId | [305:29](../YouTubeUploadWatcher.cs#L305) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.FindChannelFolders.channel.folder.uploads | [306:29](../YouTubeUploadWatcher.cs#L306) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.FindChannelFolders.channel.folder.list | [311:64](../YouTubeUploadWatcher.cs#L311) |
+| method | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedAsync | [318:9](../YouTubeUploadWatcher.cs#L318) |
+| tuple-element | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedAsync.Ids | [318:36](../YouTubeUploadWatcher.cs#L318) |
+| tuple-element | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedAsync.Throttled | [318:55](../YouTubeUploadWatcher.cs#L318) |
+| tuple-element | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedAsync.NotFound | [318:71](../YouTubeUploadWatcher.cs#L318) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedAsync.key | [318:101](../YouTubeUploadWatcher.cs#L318) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedAsync.token | [318:113](../YouTubeUploadWatcher.cs#L318) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedAsync.url | [322:21](../YouTubeUploadWatcher.cs#L322) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedAsync.response | [323:27](../YouTubeUploadWatcher.cs#L323) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedAsync.body | [326:21](../YouTubeUploadWatcher.cs#L326) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedAsync.ids | [327:21](../YouTubeUploadWatcher.cs#L327) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedAsync.ids.anonymous@16559 | [327:60](../YouTubeUploadWatcher.cs#L327) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.ReadFeedAsync.ids.anonymous@16559.match | [327:60](../YouTubeUploadWatcher.cs#L327) |
+| method | Emby.YouTubePlugin.YouTubeUploadWatcher.Remember | [337:9](../YouTubeUploadWatcher.cs#L337) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.Remember.channelId | [337:38](../YouTubeUploadWatcher.cs#L337) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.Remember.feedIds | [337:56](../YouTubeUploadWatcher.cs#L337) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Remember.state | [341:60](../YouTubeUploadWatcher.cs#L341) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Remember.known | [347:21](../YouTubeUploadWatcher.cs#L347) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Remember.fresh | [348:21](../YouTubeUploadWatcher.cs#L348) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.Remember.fresh.anonymous@17649 | [348:43](../YouTubeUploadWatcher.cs#L348) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.Remember.fresh.anonymous@17649.id | [348:43](../YouTubeUploadWatcher.cs#L348) |
+| iteration-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Remember.id | [350:17](../YouTubeUploadWatcher.cs#L350) |
+| method | Emby.YouTubePlugin.YouTubeUploadWatcher.PendingOf | [361:9](../YouTubeUploadWatcher.cs#L361) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.PendingOf.channelId | [361:47](../YouTubeUploadWatcher.cs#L361) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.PendingOf.dueOnly | [361:65](../YouTubeUploadWatcher.cs#L361) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.PendingOf.now | [363:17](../YouTubeUploadWatcher.cs#L363) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.PendingOf.state | [365:62](../YouTubeUploadWatcher.cs#L365) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.PendingOf.anonymous@18512 | [366:43](../YouTubeUploadWatcher.cs#L366) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.PendingOf.anonymous@18512.entry | [366:43](../YouTubeUploadWatcher.cs#L366) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.PendingOf.anonymous@18568 | [366:99](../YouTubeUploadWatcher.cs#L366) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.PendingOf.anonymous@18568.entry | [366:99](../YouTubeUploadWatcher.cs#L366) |
+| method | Emby.YouTubePlugin.YouTubeUploadWatcher.Resolve | [373:9](../YouTubeUploadWatcher.cs#L373) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.Resolve.channelId | [373:37](../YouTubeUploadWatcher.cs#L373) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.Resolve.visible | [373:55](../YouTubeUploadWatcher.cs#L373) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.Resolve.attempted | [373:80](../YouTubeUploadWatcher.cs#L373) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Resolve.now | [375:17](../YouTubeUploadWatcher.cs#L375) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Resolve.state | [378:60](../YouTubeUploadWatcher.cs#L378) |
+| iteration-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Resolve.id | [379:17](../YouTubeUploadWatcher.cs#L379) |
+| iteration-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Resolve.id | [382:17](../YouTubeUploadWatcher.cs#L382) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Resolve.id.entry | [384:64](../YouTubeUploadWatcher.cs#L384) |
+| method | Emby.YouTubePlugin.YouTubeUploadWatcher.Postpone | [393:9](../YouTubeUploadWatcher.cs#L393) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.Postpone.channelId | [393:38](../YouTubeUploadWatcher.cs#L393) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.Postpone.ids | [393:56](../YouTubeUploadWatcher.cs#L393) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Postpone.next | [395:17](../YouTubeUploadWatcher.cs#L395) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Postpone.state | [398:60](../YouTubeUploadWatcher.cs#L398) |
+| iteration-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Postpone.id | [399:17](../YouTubeUploadWatcher.cs#L399) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Postpone.id.entry | [400:63](../YouTubeUploadWatcher.cs#L400) |
+| method | Emby.YouTubePlugin.YouTubeUploadWatcher.Visible | [407:9](../YouTubeUploadWatcher.cs#L407) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.Visible.library | [407:48](../YouTubeUploadWatcher.cs#L407) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.Visible.folders | [407:73](../YouTubeUploadWatcher.cs#L407) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.Visible.pending | [407:102](../YouTubeUploadWatcher.cs#L407) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.Visible.token | [407:124](../YouTubeUploadWatcher.cs#L407) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Visible.found | [409:17](../YouTubeUploadWatcher.cs#L409) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Visible.items | [410:17](../YouTubeUploadWatcher.cs#L410) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.Visible.items.anonymous@20687 | [412:44](../YouTubeUploadWatcher.cs#L412) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.Visible.items.anonymous@20687.folder | [412:44](../YouTubeUploadWatcher.cs#L412) |
+| iteration-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Visible.item | [418:13](../YouTubeUploadWatcher.cs#L418) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Visible.item.externalId | [420:21](../YouTubeUploadWatcher.cs#L420) |
+| iteration-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Visible.item.id | [422:17](../YouTubeUploadWatcher.cs#L422) |
+| method | Emby.YouTubePlugin.YouTubeUploadWatcher.RefillAsync | [429:9](../YouTubeUploadWatcher.cs#L429) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RefillAsync.channelId | [429:52](../YouTubeUploadWatcher.cs#L429) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RefillAsync.folders | [429:70](../YouTubeUploadWatcher.cs#L429) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RefillAsync.library | [430:13](../YouTubeUploadWatcher.cs#L430) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RefillAsync.token | [430:38](../YouTubeUploadWatcher.cs#L430) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RefillAsync.parents | [438:17](../YouTubeUploadWatcher.cs#L438) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.RefillAsync.parents.anonymous@21991 | [438:60](../YouTubeUploadWatcher.cs#L438) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RefillAsync.parents.anonymous@21991.folder | [438:60](../YouTubeUploadWatcher.cs#L438) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RefillAsync.targets | [439:17](../YouTubeUploadWatcher.cs#L439) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.RefillAsync.targets.anonymous@22229 | [442:24](../YouTubeUploadWatcher.cs#L442) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RefillAsync.targets.anonymous@22229.folder | [442:24](../YouTubeUploadWatcher.cs#L442) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RefillAsync.filled | [444:17](../YouTubeUploadWatcher.cs#L444) |
+| iteration-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RefillAsync.folder | [445:13](../YouTubeUploadWatcher.cs#L445) |
+| catch-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RefillAsync.folder.error | [455:23](../YouTubeUploadWatcher.cs#L455) |
+| method | Emby.YouTubePlugin.YouTubeUploadWatcher.FillAsync | [465:9](../YouTubeUploadWatcher.cs#L465) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.FillAsync.folder | [465:45](../YouTubeUploadWatcher.cs#L465) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.FillAsync.token | [465:62](../YouTubeUploadWatcher.cs#L465) |
+| method | Emby.YouTubePlugin.YouTubeUploadWatcher.RemoveDuplicates | [474:9](../YouTubeUploadWatcher.cs#L474) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RemoveDuplicates.library | [474:46](../YouTubeUploadWatcher.cs#L474) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RemoveDuplicates.folder | [474:71](../YouTubeUploadWatcher.cs#L474) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RemoveDuplicates.extra | [476:17](../YouTubeUploadWatcher.cs#L476) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.RemoveDuplicates.extra.anonymous@24075 | [477:24](../YouTubeUploadWatcher.cs#L477) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RemoveDuplicates.extra.anonymous@24075.item | [477:24](../YouTubeUploadWatcher.cs#L477) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.RemoveDuplicates.extra.anonymous@24148 | [478:26](../YouTubeUploadWatcher.cs#L478) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RemoveDuplicates.extra.anonymous@24148.item | [478:26](../YouTubeUploadWatcher.cs#L478) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.RemoveDuplicates.extra.anonymous@24225 | [479:29](../YouTubeUploadWatcher.cs#L479) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RemoveDuplicates.extra.anonymous@24225.group | [479:29](../YouTubeUploadWatcher.cs#L479) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeUploadWatcher.RemoveDuplicates.extra.anonymous@24225.anonymous@24248 | [479:52](../YouTubeUploadWatcher.cs#L479) |
+| parameter | Emby.YouTubePlugin.YouTubeUploadWatcher.RemoveDuplicates.extra.anonymous@24225.anonymous@24248.item | [479:52](../YouTubeUploadWatcher.cs#L479) |
+| iteration-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.RemoveDuplicates.item | [481:13](../YouTubeUploadWatcher.cs#L481) |
+| method | Emby.YouTubePlugin.YouTubeUploadWatcher.Load | [487:9](../YouTubeUploadWatcher.cs#L487) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Load.stored | [496:25](../YouTubeUploadWatcher.cs#L496) |
+| catch-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Load.error | [500:23](../YouTubeUploadWatcher.cs#L500) |
+| method | Emby.YouTubePlugin.YouTubeUploadWatcher.Save | [507:9](../YouTubeUploadWatcher.cs#L507) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Save.path | [514:25](../YouTubeUploadWatcher.cs#L514) |
+| local-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Save.temp | [515:25](../YouTubeUploadWatcher.cs#L515) |
+| catch-variable | Emby.YouTubePlugin.YouTubeUploadWatcher.Save.error | [520:23](../YouTubeUploadWatcher.cs#L520) |
 
 </details>
 
@@ -12668,7 +12691,7 @@ Plugin Compile source (SDK default); 4535 bytes; 92 lines.
 <a id="file-8a63fe1dcd96b301"></a>
 ## [docs/CODE_GUIDE.md](../docs/CODE_GUIDE.md)
 
-Documentation/resource; 76838 bytes; 400 lines.
+Documentation/resource; 76931 bytes; 400 lines.
 
 <a id="file-24c05485c45ad84d"></a>
 ## [docs/CODE_MAP_MAINTENANCE.md](../docs/CODE_MAP_MAINTENANCE.md)
