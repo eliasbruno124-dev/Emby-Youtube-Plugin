@@ -183,9 +183,10 @@
     {
       "id": "polling",
       "title": "Playlist change detection",
-      "summary": "The poller fetches uncached playlist snapshots, persists compact fingerprints and requests a serialized deep refresh for a changed established snapshot; failed fetches are not valid empty snapshots.",
+      "summary": "The poller fetches uncached playlist snapshots, persists compact fingerprints and requests a serialized deep refresh for a changed established snapshot; failed fetches are not valid empty snapshots. The upload watcher reads quota-free RSS feeds of every library channel and public playlist folder and refills only the folders of a list with a new video id.",
       "sources": [
         "PluginEntryPoint.cs",
+        "YouTubeUploadWatcher.cs",
         "YouTubeApi.cs",
         "PluginConfiguration.cs",
         "YouTubeChannel.State.cs"

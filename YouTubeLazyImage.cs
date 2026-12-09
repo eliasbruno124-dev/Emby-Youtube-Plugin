@@ -420,7 +420,7 @@ namespace Emby.YouTubePlugin
             return image != null && !image.IsLocalFile && IsRemoteImageUrl(image.Path);
         }
 
-        private static Channel[] FindOwnChannels(ILibraryManager library, CancellationToken token)
+        internal static Channel[] FindOwnChannels(ILibraryManager library, CancellationToken token)
         {
             var manager = Plugin.ResolveService<IChannelManager>();
             var provider = EmbyChannelBinding.ProviderMethod(manager);
