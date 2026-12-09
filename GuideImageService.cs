@@ -17,6 +17,9 @@ namespace Emby.YouTubePlugin
 
     public sealed class GuideImageService : IService, IRequiresRequest
     {
+        private static readonly string BuildTag =
+            typeof(Plugin).Assembly.ManifestModule.ModuleVersionId.ToString("N");
+
         public IRequest Request { get; set; } = null!;
 
         public object Get(GetYouTubeGuideImage request)
@@ -36,8 +39,21 @@ namespace Emby.YouTubePlugin
                 return NotFound();
             }
 
+            // The file names never change, so a long max-age kept old pictures in
+            // the browser after a plugin update. no-cache plus an ETag tied to
+            // this build makes the browser ask every time and get a cheap 304
+            // until a new DLL ships different pictures.
+            var etag = "\"" + BuildTag + "-" + name.ToLowerInvariant() + "\"";
+            Request.Response.AddHeader("Cache-Control", "no-cache");
+            Request.Response.AddHeader("ETag", etag);
+            if (string.Equals(Request.Headers["If-None-Match"], etag, StringComparison.Ordinal))
+            {
+                stream.Dispose();
+                SetResponse("image/png", 304);
+                return new MemoryStream();
+            }
+
             SetResponse("image/png", 200);
-            Request.Response.AddHeader("Cache-Control", "public, max-age=86400");
             return stream;
         }
 

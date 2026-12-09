@@ -2,6 +2,19 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
+## 2026-12-09: Guide-Bilder in doppelter Auflösung, ohne Hochskalieren, mit ETag statt Tages-Cache
+
+Problem: Elias fand die Bilder im Setup-Guide „mega verpixelt“. Nach einem Update zeigte sein Browser außerdem noch die alten Bilder, auch mit Strg+F5.
+
+Ursache: Die Screenshots waren 1:1 aufgenommen (480 bis 800 px breit), teils als JPEG und auf 128 Farben reduziert. Das CSS setzte `width: 100%` bis 920 px, der Browser zog sie also bis auf fast das Doppelte hoch. Der Bild-Endpunkt schickte `Cache-Control: public, max-age=86400` bei unveränderten Dateinamen, daher galten alte Bilder einen Tag lang als frisch.
+
+Entscheidung: Die Bilder sind mit 1,5- bis 2-fachem Seitenzoom aufgenommen und verlustfrei als PNG ohne Farbreduktion gespeichert. Das CSS skaliert nur noch herunter (`width: auto; max-width: min(100%, 920px)`). Der Endpunkt schickt `Cache-Control: no-cache` und ein ETag aus der `ModuleVersionId` der DLL und dem Dateinamen. Der Browser fragt bei jedem Öffnen nach und bekommt `304`, bis eine neue DLL ausgeliefert wird. step2 und step5 bleiben die alten 800-px-Bilder: Für sie bräuchte es ein Projekt ohne Schlüssel bzw. einen neu erzeugten API-Schlüssel.
+
+Verworfen:
+- Versions-Token `?v=` im JavaScript: Testbuilds behalten dieselbe Plugin-Version, außerdem kann die Konfigurationsseite selbst aus dem Cache kommen.
+- Dateinamen pro Version ändern: Jeder Bildwechsel müsste HTML und Ressourcen gleichzeitig umbenennen.
+- Hochskalieren mit Schärfefilter: macht Text nicht lesbarer, nur körniger.
+
 ## 2026-12-09: Setup-Guide für die Google-Anmeldung mit Screenshots, Direktlinks und Branding-Links
 
 Problem: Bei Elias blieb der OAuth-Client im Status „Testing“ (Anmeldung läuft nach 7 Tagen ab). „App veröffentlichen“ war ausgegraut mit dem Hinweis, die Seite „Branding“ sei unvollständig, obwohl alle als Pflicht markierten Felder (App-Name, Support-E-Mail, Entwickler-E-Mail) gespeichert waren.
