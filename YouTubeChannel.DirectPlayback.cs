@@ -313,7 +313,20 @@ namespace Emby.YouTubePlugin
                     && s.MediaStreams?.Any(t => t.Type == MediaStreamType.Video) == true
                     && s.MediaStreams.Any(t => t.Type == MediaStreamType.Audio)).ToArray();
             if (property == null || sources == null || sources.Length == 0)
+            {
+                // Emby refused playback itself (4.11.0.24+: PlanLimitExceeded for
+                // devices without a playback grant, also for local media). Hand
+                // that native refusal to the client unchanged when it carries no
+                // source at all; a 500 would hide the reason from the user.
+                if (response is PlaybackInfoResponse { ErrorCode: { } refusal } refused
+                    && (refused.MediaSources == null || refused.MediaSources.Length == 0))
+                {
+                    YouTubeChannel.LogPublic("[YT] Emby refused playback of " + videoId + " (" + refusal + "); passing the native error through.");
+                    return response;
+                }
+                LogMissingDirectSource(response, original, videoId);
                 throw new InvalidOperationException("YouTube direct playback is unavailable. No YouTube-player fallback was used.");
+            }
             if (property.CanWrite && property.PropertyType.IsAssignableFrom(typeof(MediaSourceInfo[])))
                 property.SetValue(response, sources);
             else if (property.CanWrite && property.PropertyType.IsAssignableFrom(typeof(List<MediaSourceInfo>)))
@@ -325,6 +338,21 @@ namespace Emby.YouTubePlugin
             }
             else throw new InvalidOperationException("Native direct source filtering is unavailable.");
             return response;
+        }
+
+        // Only ids, protocols and track kinds: never paths, URLs or tokens.
+        private static void LogMissingDirectSource(object response, IEnumerable? original, string videoId)
+        {
+            try
+            {
+                var shown = original?.Cast<object>().Take(4).Select(item => item is MediaSourceInfo s
+                    ? (s.Id ?? "(no id)") + "/" + s.Protocol + "/"
+                      + string.Join("+", (s.MediaStreams ?? new List<MediaStream>()).Select(t => t.Type.ToString()).Distinct())
+                    : item?.GetType().Name ?? "null").ToArray();
+                YouTubeChannel.LogPublic("[YT] Direct source missing in " + response.GetType().Name + " for " + videoId
+                    + ": " + (shown == null ? "no MediaSources" : shown.Length + " source(s) [" + string.Join(", ", shown) + "]") + ".");
+            }
+            catch (Exception) { }
         }
 
         internal static string SourceId(string videoId) => "youtube-direct-" + videoId;
@@ -550,6 +578,15 @@ namespace Emby.YouTubePlugin
                         "ApplyCodecResolutionLimits", state, typeof(int?), typeof(int?), resolution);
                     stage = "video copy signature";
                     var videoCopy = ExactStaticMethod(FindType(encoder + "EncodingHelpers"), "TryVideoStreamCopy", state);
+                    // 4.11.0.22+ adds TryVideoStreamCopy(state, ffmpegManager);
+                    // Emby's own callers use that one, so the one-argument
+                    // overload alone never ran and trailers were copied.
+                    var videoCopyMore = FindType(encoder + "EncodingHelpers")
+                        .GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)
+                        .Where(m => m.Name == "TryVideoStreamCopy" && m.ReturnType == typeof(void) && m != videoCopy
+                            && m.GetParameters().Length == 2 && m.GetParameters()[0].ParameterType == state)
+                        .ToArray();
+                    if (videoCopyMore.Length > 1) throw new InvalidOperationException();
                     stage = "audio signatures";
                     var outputStream = FindType(encoder + "OutputStreamInfo");
                     stage = "audio channel signature";
@@ -656,7 +693,7 @@ namespace Emby.YouTubePlugin
                         || !typeof(IEnumerable).IsAssignableFrom(binding.SelectedAudioStreams.PropertyType))
                         throw new InvalidOperationException();
                     stage = "protected targets";
-                    EmbyPatchSafety.RequirePatchable(new MethodBase?[] { map, setup, resolutionLimits, videoCopy, frameRateSelector,
+                    EmbyPatchSafety.RequirePatchable(new MethodBase?[] { map, setup, resolutionLimits, videoCopy, videoCopyMore.FirstOrDefault(), frameRateSelector,
                         videoArguments, audioChannels, audioSelector, segmentPolicy }.Concat(codecSelectors));
                     stage = "Harmony load";
                     var assembly = EmbeddedDependencyLoader.LoadHarmonyAssembly();
@@ -685,6 +722,7 @@ namespace Emby.YouTubePlugin
                     Add(setup, nameof(SetupInputPostfix));
                     Add(resolutionLimits, nameof(CodecResolutionPostfix));
                     Add(videoCopy, nameof(RequireVideoEncodePrefix), true);
+                    foreach (var more in videoCopyMore) Add(more, nameof(RequireVideoEncodePrefix), true);
                     foreach (var codecSelector in codecSelectors) Add(codecSelector, nameof(PreferH264Prefix), true);
                     Add(frameRateSelector, nameof(FrameRatePostfix));
                     Add(videoArguments, videoArgumentsCallback);
@@ -842,6 +880,8 @@ namespace Emby.YouTubePlugin
         // videos already ask for this in PlaybackInfo; native trailers do not
         // pass that request path. Sources without external audio keep the
         // native copy decision.
+        private static int _videoEncodeLogsRemaining = 5;
+
         private static void RequireVideoEncodePrefix(object __0)
         {
             var binding = _binding;
@@ -858,6 +898,8 @@ namespace Emby.YouTubePlugin
                 else return;
                 var request = binding.BaseRequest.GetValue(__0) ?? throw new InvalidOperationException();
                 binding.AllowVideoCopy.SetValue(request, false);
+                if (Interlocked.Decrement(ref _videoEncodeLogsRemaining) >= 0)
+                    YouTubeChannel.LogPublic("[YT] Video copy disabled for a direct source with separate audio.");
             }
             catch
             {
@@ -1018,22 +1060,27 @@ namespace Emby.YouTubePlugin
             var source = binding.Source.GetValue(state) as MediaSourceInfo;
             if (!IsCanonicalDirectSource(source)) return;
             if (source == null) return;
+            string stage = "source";
             try
             {
                 bool hls = source.Protocol == MediaProtocol.File && string.Equals(source.Container, "hls", StringComparison.OrdinalIgnoreCase);
                 if (!hls && source.Protocol != MediaProtocol.Http) return;
                 string OwnedPath(string path) => hls ? YouTubeDirectPlayback.RequireOwnedManifestPath(path)
                     : YouTubeDirectPlayback.RequireOwnedMediaUri(path);
+                stage = "owned-video";
                 var videoUrl = OwnedPath(source.Path);
+                stage = "primary-input";
                 var primary = binding.Input0.GetValue(command) ?? throw new InvalidOperationException();
                 if (!string.Equals(binding.Url.GetValue(primary) as string, videoUrl, StringComparison.Ordinal))
                     throw new InvalidOperationException();
+                stage = "primary-options";
                 var primaryOptions = binding.Options.GetValue(primary) ?? throw new InvalidOperationException();
                 if (hls) binding.InputOptions.Single(p => p.Name == "protocol_whitelist")
                     .SetValue(primaryOptions, "file,http,https,tls,tcp,crypto");
                 var advertised = source.MediaStreams?.Where(s => s.Type == MediaStreamType.Audio).ToArray()
                     ?? Array.Empty<MediaStream>();
                 if (!advertised.Any(track => track.IsExternal)) return;
+                stage = "audio-selection";
                 var selected = binding.SelectedAudioStreams.GetValue(state) as IEnumerable;
                 // Selection is native state, not the complete advertised list.
                 // Setup may precede selection; MapStreams must prove it exists.
@@ -1042,6 +1089,7 @@ namespace Emby.YouTubePlugin
                     if (requireMappedInput) throw new InvalidOperationException();
                     return;
                 }
+                stage = "audio-tracks";
                 var tracks = selected.Cast<object>().Select(stream => binding.OriginalAudioStream.GetValue(stream) as MediaStream)
                     .ToArray();
                 if (tracks.Length > YouTubeAudioTracks.MaximumTracks || tracks.Any(track => track == null)
@@ -1052,18 +1100,23 @@ namespace Emby.YouTubePlugin
                         || advertised.Count(candidate => candidate.Index == track.Index && candidate.IsExternal
                             && candidate.Protocol == track.Protocol && string.Equals(candidate.Path, track.Path, StringComparison.Ordinal)) != 1)
                         throw new InvalidOperationException();
+                    stage = "owned-audio";
                     var audioUrl = OwnedPath(track.Path);
                     var inputs = ((IEnumerable)(binding.Inputs.GetValue(command) ?? throw new InvalidOperationException()))
                         .Cast<object>().Where(input => !ReferenceEquals(input, primary)
                             && string.Equals(binding.Url.GetValue(input) as string, audioUrl, StringComparison.Ordinal)).ToArray();
                     if (inputs.Length == 0 && !requireMappedInput) continue;
+                    stage = "audio-inputs (" + inputs.Length + ")";
+                    if (inputs.Length != 1) throw new InvalidOperationException();
                     var outputCodec = binding.OutputCodec.GetValue(state) as string;
-                    if (inputs.Length != 1 || string.IsNullOrWhiteSpace(outputCodec)
+                    stage = "video-codec (" + (string.IsNullOrWhiteSpace(outputCodec) ? "none" : outputCodec) + ")";
+                    if (string.IsNullOrWhiteSpace(outputCodec)
                         || string.Equals(outputCodec, "copy", StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException();
                     var audioOptions = binding.Options.GetValue(inputs[0]) ?? throw new InvalidOperationException();
                     foreach (var property in binding.InputOptions) property.SetValue(audioOptions, property.GetValue(primaryOptions));
                     if (!hls)
                     {
+                        stage = "http-protocol";
                         var protocol = binding.Protocol.GetValue(primary);
                         if (protocol == null || protocol.GetType() != binding.HttpType) throw new InvalidOperationException();
                         var copiedProtocol = Activator.CreateInstance(binding.HttpType) ?? throw new InvalidOperationException();
@@ -1072,8 +1125,9 @@ namespace Emby.YouTubePlugin
                     }
                 }
             }
-            catch
+            catch (Exception error)
             {
+                YouTubeChannel.LogPublic("[YT] Native input synchronization failed at " + stage + " (" + error.GetType().Name + ").");
                 throw new InvalidOperationException("Native YouTube audio/video input synchronization could not be verified.");
             }
         }
