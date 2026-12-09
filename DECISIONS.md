@@ -2,21 +2,6 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
-## 2026-12-09: RSS-Abgleich fest jede Minute für alle Feeds (2.1.0.9, löst „1 Minute mitwachsend“ ab)
-
-Problem: Ab 30 Feeds wuchs die Runde auf zwei Sekunden je Feed. Bei 150 Abos hätte ein neues Video bis zu fünf Minuten gebraucht, bis es überhaupt bemerkt wird.
-
-Entscheidung: Elias will das Intervall für alles auf eine Minute, also jeder Kanal- und Playlist-Feed einmal pro Minute, egal wie viele es sind. Die Abrufe verteilen sich gleichmäßig über 90 % der Minute, höchstens vier laufen gleichzeitig, damit auch langsame Antworten die Runde nicht verlängern. Die Auswertung und das Füllen bleiben der Reihe nach. 429 pausiert weiter 30 Minuten, private Playlists (dreimal 404) weiter einen Tag. Die Wiederholungen eines noch nicht sichtbaren Videos bleiben bei 2, 4, 8, 16 und 32 Minuten: Jede Füllung kostet 1 bis 2 Quota-Einheiten, im Minutentakt würde ein ausgeblendetes Short eine Stunde lang jede Minute Quota kosten.
-
-Abgedeckt sind damit alle Ordner, für die YouTube einen Feed anbietet: Kanäle (Videos/Shorts/Live, auch per Uploads-Playlist `UU…`) und öffentliche Playlists (`PL`/`OL`), in der Kanal-Liste, geteilt, persönlich und im Google-Konto. Keinen Feed haben Suche, Trends, Kategorien, „Mag ich“, „Später ansehen“ und private Playlists. YouTube-Music-Ordner (`ytmpl`) bleiben ausgenommen: Sie sind kuratierte Katalog-Listen und laufen über einen eigenen Ladeweg, dessen Cache `InvalidateCacheContaining` nicht sicher trifft; ungetestet bleiben sie lieber beim Kanalscan.
-
-Risiko: Bei vielen Feeds gehen mehrere Anfragen pro Sekunde von derselben IP an youtube.com, die im Direktmodus auch die Streams lädt. Eine Drosselung (429) pausiert den Abgleich, die Wiedergabe ist davon nicht belegt betroffen, aber nicht ausgeschlossen.
-
-Verworfen:
-- Zwei Sekunden je Feed ab 30 Feeds (vorheriger Stand): Elias will für alle Feeds eine Minute.
-- Alle Feeds gleichzeitig zu Beginn der Minute: Lastspitze gegen youtube.com, wahrscheinlichere 429.
-- Wiederholungen im Minutentakt: Quota-Verbrauch ohne Nutzen bei ausgeblendeten Shorts.
-
 ## 2026-12-09: Neue Uploads per RSS-Feed erkennen und nur den betroffenen Ordner füllen (2.1.0.9)
 
 Problem: Neue Videos gefolgter Kanäle erschienen oft erst Stunden später. Emby fragt das Plugin nur beim Kanalscan (`RefreshChannelContent`, Embys Aufgabe „Internet-Kanäle aktualisieren“ oder Plugin-Trigger bei Konfigurationsänderung) und beim Öffnen eines Ordners nie. Dazu hält der Uploads-Cache 55 Minuten.
