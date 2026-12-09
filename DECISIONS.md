@@ -2,6 +2,20 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
+## 2026-12-09: Startmessung der Auto-Qualität ohne Verbindungsaufbau, größere Probe, Logzeile pro Start
+
+Problem: Elias sah gelegentlich Starts in 480p, obwohl „Automatisch“ und 1080p eingestellt waren. Im Log stand dazu nichts.
+
+Ursache: `YouTubeSourceBudget` misst nur beim Start und nach dem Spulen, mit höchstens 512 KiB. Die Zeit lief ab vor der Anfrage, Verbindungsaufbau, TLS und Wartezeit bis zum ersten Byte zählten also als langsame Übertragung. Bei 512 KiB macht das einen großen Teil der Messzeit aus. Belegt am Server (25.11. bis 09.12.): 24 Starts, 2 davon 480p, keiner mit Fallback-Zeile; ein zu niedriger Messwert erzeugte keine Logzeile. Stichprobe am 09.12.: 512 KiB in 0,84 s, davon 0,32 s bis zum ersten Byte, während nzbdav rund 395 Mbit/s zog. Die ausgelastete Leitung ist vermutlich der Hauptgrund, die Messmethode verstärkt ihn.
+
+Entscheidung (Elias, 09.12.): HLS-Probe bis 2 MiB, Durchsatz ab dem ersten Datenblock (bei zu kurzer Probe der bisherige Gesamtwert, der höhere gilt). Der adaptive Weg holt erst 64 KiB ungemessen und misst dann bis zu 1 MiB auf derselben Verbindung. Fristen (1,8 s gesamt), 40 % Reserve und 90 s Gültigkeit bleiben. Jeder Start loggt gewählte Stufe, beste kompatible Stufe und Budget oder Fallback-Grund, jede Messung den Durchsatz.
+
+Verworfen:
+- Reserve von 40 % senken: macht echte Engpässe häufiger zu Rucklern, die Messmethode war das größere Problem.
+- Während der Wiedergabe nachmessen und hochschalten: Der native HLS-Master hat nur eine Stufe, Emby müsste die Quelle neu starten. Großer Umbau mit Unterbrechung.
+- Immer 1080p ohne Messung: bei wirklich schwacher Leitung ruckelt es dann, statt sauber in 480p zu laufen.
+- Frist verlängern: verzögert jeden Start, auch wenn die Leitung frei ist.
+
 ## 2026-12-09: Guide-Bilder in doppelter Auflösung, ohne Hochskalieren, mit ETag statt Tages-Cache
 
 Problem: Elias fand die Bilder im Setup-Guide „mega verpixelt“. Nach einem Update zeigte sein Browser außerdem noch die alten Bilder, auch mit Strg+F5.

@@ -67,12 +67,35 @@ namespace Emby.YouTubePlugin
             var observation = await GetObservation(preferred.VideoUri, safeHeaders)
                 .WaitAsync(cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
-            return observation.Bitrate is { } bitrate
+            var selected = observation.Bitrate is { } bitrate
                 ? YouTubeDirectManifest.Select(masterText, masterUri, maximumHeight,
                     YouTubeDirectHttp.ValidateMediaUri, "h264",
                     bitrate, "aac")
                 : fallback;
+            LogSelection("HLS", selected.Height, selected.FrameRate, selected.Bitrate,
+                preferred.Height, observation.Bitrate, observation.Reason);
+            return selected;
         }
+
+        // One line per start, so a low start quality can be explained from the
+        // log. Only numbers and fixed words: no video id, URL or header.
+        internal static void LogSelection(string route, int height, double? frameRate, double? bitrate,
+            int bestHeight, double? budget, string reason)
+        {
+            try
+            {
+                var c = CultureInfo.InvariantCulture;
+                string fps = frameRate is > 0 ? Math.Round(frameRate.Value).ToString(c) : "?";
+                string rate = bitrate is > 0 ? Math.Round(bitrate.Value / 1000).ToString(c) + " kbit/s" : "unknown bitrate";
+                string basis = budget is { } b ? "budget " + Mbit(b) + " Mbit/s" : "fallback (" + reason + ")";
+                YouTubeChannel.LogPublic("[YT] Source budget " + route + ": selected " + height.ToString(c) + "p" + fps
+                    + " at " + rate + ", best compatible " + bestHeight.ToString(c) + "p, " + basis + ".");
+            }
+            catch (Exception) { }
+        }
+
+        internal static string Mbit(double bitsPerSecond) =>
+            (bitsPerSecond / 1_000_000).ToString("0.0", CultureInfo.InvariantCulture);
 
         private static Task<Observation> GetObservation(Uri videoUri, IReadOnlyDictionary<string, string> headers)
         {
@@ -124,11 +147,21 @@ namespace Emby.YouTubePlugin
                 if (sample.ReceivedBytes < YouTubeDirectHttp.MinimumProbeBytes
                     || sample.ReceivedBytes > YouTubeDirectHttp.MaximumProbeBytes
                     || sample.Elapsed <= TimeSpan.Zero) return Fallback("insufficient-media");
-                // The minimum interval avoids treating an instantaneous cache
-                // burst as unlimited bandwidth. BANDWIDTH includes the chosen
-                // audio rendition; retain 40% headroom for normal variation.
-                double rate = sample.ReceivedBytes * 8.0 / Math.Max(0.1, sample.Elapsed.TotalSeconds) * ThroughputHeadroom;
+                double throughput = Throughput(sample);
+                // BANDWIDTH includes the chosen audio rendition; retain 40%
+                // headroom for normal variation.
+                double rate = throughput * ThroughputHeadroom;
                 int budget = (int)Math.Min(int.MaxValue, Math.Max(1, Math.Floor(rate)));
+                try
+                {
+                    var c = CultureInfo.InvariantCulture;
+                    YouTubeChannel.LogPublic("[YT] Source budget measured: " + Mbit(throughput) + " Mbit/s over "
+                        + (sample.ReceivedBytes / 1024).ToString(c) + " KB (first byte "
+                        + ((int)sample.FirstByte.TotalMilliseconds).ToString(c) + " ms, total "
+                        + ((int)sample.Elapsed.TotalMilliseconds).ToString(c) + " ms), budget " + Mbit(budget)
+                        + " Mbit/s for " + ((int)SuccessLifetime.TotalSeconds).ToString(c) + " s.");
+                }
+                catch (Exception) { }
                 return new Observation(budget, "measured", _clockMilliseconds() + (long)SuccessLifetime.TotalMilliseconds);
             }
             catch (UnsupportedProbePlaylistException) { return Fallback("unsupported-playlist"); }
@@ -139,6 +172,18 @@ namespace Emby.YouTubePlugin
                 if (acquired) ProbeSlots.Release();
                 Interlocked.Decrement(ref _pendingProbes);
             }
+        }
+
+        // Throughput after the first body chunk, so connection setup and
+        // request latency do not count as slow transfer. The minimum interval
+        // avoids treating an instantaneous cache burst as unlimited bandwidth.
+        // A sample too short for that uses the whole request, as before.
+        internal static double Throughput(YouTubeMediaProbe sample)
+        {
+            double whole = sample.ReceivedBytes * 8.0 / Math.Max(0.1, sample.Elapsed.TotalSeconds);
+            if (sample.TransferBytes < YouTubeDirectHttp.MinimumProbeBytes || sample.TransferElapsed <= TimeSpan.Zero)
+                return whole;
+            return Math.Max(whole, sample.TransferBytes * 8.0 / Math.Max(0.1, sample.TransferElapsed.TotalSeconds));
         }
 
         private static Observation Fallback(string reason)

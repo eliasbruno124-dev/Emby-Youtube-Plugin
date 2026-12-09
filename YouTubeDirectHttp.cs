@@ -13,7 +13,15 @@ using System.Threading.Tasks;
 
 namespace Emby.YouTubePlugin
 {
-    internal sealed record YouTubeMediaProbe(int ReceivedBytes, TimeSpan Elapsed);
+    // Elapsed covers the whole request. Transfer* starts after the first body
+    // chunk, so connection setup, TLS and request latency do not lower the
+    // observed throughput of a short sample.
+    internal sealed record YouTubeMediaProbe(int ReceivedBytes, TimeSpan Elapsed)
+    {
+        internal TimeSpan FirstByte { get; init; }
+        internal int TransferBytes { get; init; }
+        internal TimeSpan TransferElapsed { get; init; }
+    }
 
     // A private, bounded fetcher, never a URL-taking public service. Signed URLs
     // and transport exceptions must not escape through logs or exception chains.
@@ -176,7 +184,10 @@ namespace Emby.YouTubePlugin
             long offset, int count, long totalLength, CancellationToken cancellationToken) =>
             FetchRangeAsync(uri, headers, offset, count, totalLength, cancellationToken, RangeClient);
 
-        internal const int MaximumProbeBytes = 512 * 1024;
+        // 2 MiB: a 512 KiB sample was dominated by TCP slow start and request
+        // latency and regularly understated a fast route. The deadline below
+        // still bounds slow routes; partial data is used after 64 KiB.
+        internal const int MaximumProbeBytes = 2 * 1024 * 1024;
         internal const int MinimumProbeBytes = 64 * 1024;
 
         internal static Task<YouTubeMediaProbe> ProbeMediaAsync(Uri uri,
@@ -200,9 +211,20 @@ namespace Emby.YouTubePlugin
                 throw Failure("YouTube probe capacity is unavailable.");
             }
             bool acquired = false;
-            int received = 0;
+            int received = 0, firstChunk = 0;
+            TimeSpan firstByte = TimeSpan.Zero;
             var prefix = new byte[377];
             var elapsed = Stopwatch.StartNew();
+            YouTubeMediaProbe Sample()
+            {
+                var total = elapsed.Elapsed;
+                return new YouTubeMediaProbe(received, total)
+                {
+                    FirstByte = firstByte,
+                    TransferBytes = Math.Max(0, received - firstChunk),
+                    TransferElapsed = firstChunk > 0 ? total - firstByte : TimeSpan.Zero
+                };
+            }
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             deadline.CancelAfter(TimeSpan.FromMilliseconds(1200));
             bool HasMediaSample() => received >= MinimumProbeBytes
@@ -260,19 +282,24 @@ namespace Emby.YouTubePlugin
                         }
                         if (received < prefix.Length)
                             Array.Copy(buffer, 0, prefix, received, Math.Min(read, prefix.Length - received));
+                        if (firstChunk == 0)
+                        {
+                            firstByte = elapsed.Elapsed;
+                            firstChunk = read;
+                        }
                         received += read;
                         if (received >= prefix.Length
                             && (prefix[0] != 0x47 || prefix[188] != 0x47 || prefix[376] != 0x47))
                             throw Failure("YouTube probe did not return MPEG-TS media.");
                     }
                     if (!HasMediaSample()) throw Failure("YouTube media probe sample is too small.");
-                    return new YouTubeMediaProbe(received, elapsed.Elapsed);
+                    return Sample();
                 }
                 throw Failure("YouTube probe redirect limit exceeded.");
             }
             catch (OperationCanceledException)
             {
-                if (HasMediaSample()) return new YouTubeMediaProbe(received, elapsed.Elapsed);
+                if (HasMediaSample()) return Sample();
                 throw new OperationCanceledException("YouTube media probe timed out or was canceled.", cancellationToken);
             }
             catch (Exception) { throw Failure("YouTube media probe failed."); }

@@ -21,7 +21,10 @@ namespace Emby.YouTubePlugin
     // Only the exact prefix of one real HTTPS representation is sampled.
     internal static class YouTubeAdaptiveSourceBudget
     {
-        internal const int MaximumProbeBytes = 512 * 1024;
+        // The first 64 KiB open the pooled connection (TLS, request latency,
+        // slow start) and are not timed. The next up to 1 MiB are timed.
+        internal const int WarmupProbeBytes = 64 * 1024;
+        internal const int MaximumProbeBytes = 1024 * 1024;
         internal const int MinimumProbeBytes = 64 * 1024;
         internal const int ProbeDeadlineMilliseconds = 1800;
         internal const int MaximumCacheEntries = 64;
@@ -111,6 +114,8 @@ namespace Emby.YouTubePlugin
                     ?? eligible.Where(choice => choice.Bitrate is > 0).OrderBy(choice => choice.Bitrate)
                         .ThenBy(choice => choice.Video.Height).FirstOrDefault() ?? fallback
                 : fallback;
+            YouTubeSourceBudget.LogSelection("adaptive", selected.Video.Height, Number(selected.Video.Format, "fps"),
+                selected.Bitrate, preferred.Video.Height, observation.Bitrate, "probe-unavailable");
             // Do not register an object that expired while its shared sample was
             // queued, even if the route's short observation remains useful.
             if (resolved.ExpiresUtc <= DateTime.UtcNow.AddSeconds(5)
@@ -223,14 +228,33 @@ namespace Emby.YouTubePlugin
                 await Task.Yield(); // Publish the shared task before completing.
                 await ProbeSlots.WaitAsync(deadline.Token).ConfigureAwait(false);
                 acquired = true;
-                int count = (int)Math.Min(MaximumProbeBytes, input.Length);
+                long offset = 0;
+                if (input.Length >= WarmupProbeBytes + MinimumProbeBytes)
+                {
+                    // Untimed: opens the connection the timed request reuses.
+                    var warmup = await _fetchRange(input.Uri, input.Headers, 0, WarmupProbeBytes, input.Length, deadline.Token)
+                        .WaitAsync(deadline.Token).ConfigureAwait(false);
+                    if (warmup == null || warmup.Length != WarmupProbeBytes) return Fallback();
+                    offset = WarmupProbeBytes;
+                }
+                int count = (int)Math.Min(MaximumProbeBytes, input.Length - offset);
                 if (count < MinimumProbeBytes) return Fallback();
                 var watch = Stopwatch.StartNew();
-                var bytes = await _fetchRange(input.Uri, input.Headers, 0, count, input.Length, deadline.Token)
+                var bytes = await _fetchRange(input.Uri, input.Headers, offset, count, input.Length, deadline.Token)
                     .WaitAsync(deadline.Token).ConfigureAwait(false);
                 watch.Stop();
                 if (bytes == null || bytes.Length != count || deadline.IsCancellationRequested) return Fallback();
-                double rate = bytes.Length * 8.0 / Math.Max(0.1, watch.Elapsed.TotalSeconds) * ThroughputHeadroom;
+                double throughput = bytes.Length * 8.0 / Math.Max(0.1, watch.Elapsed.TotalSeconds);
+                double rate = throughput * ThroughputHeadroom;
+                try
+                {
+                    var c = CultureInfo.InvariantCulture;
+                    YouTubeChannel.LogPublic("[YT] Source budget measured (adaptive): " + YouTubeSourceBudget.Mbit(throughput)
+                        + " Mbit/s over " + (bytes.Length / 1024).ToString(c) + " KB in "
+                        + ((int)watch.Elapsed.TotalMilliseconds).ToString(c) + " ms after warm-up, budget "
+                        + YouTubeSourceBudget.Mbit(rate) + " Mbit/s for 90 s.");
+                }
+                catch (Exception) { }
                 return new Observation(rate, false, _clockMilliseconds() + 90_000);
             }
             catch (YouTubeDirectHttp.RangeForbiddenException) { return new Observation(null, true, _clockMilliseconds() + 15_000); }
@@ -242,7 +266,12 @@ namespace Emby.YouTubePlugin
             }
         }
 
-        private static Observation Fallback() => new(null, false, _clockMilliseconds() + 15_000);
+        private static Observation Fallback()
+        {
+            try { YouTubeChannel.LogPublic("[YT] Source budget fallback (adaptive): at most 480p when available; otherwise lowest compatible source."); }
+            catch (Exception) { }
+            return new(null, false, _clockMilliseconds() + 15_000);
+        }
         private static int CodecPreference(string codec) => codec switch { "h264" => 0, "hevc" => 1, "vp9" => 2, _ => 3 };
         private static string Text(JsonElement value, string field) => value.ValueKind == JsonValueKind.Object
             && value.TryGetProperty(field, out var item) && item.ValueKind == JsonValueKind.String ? item.GetString() ?? "" : "";
