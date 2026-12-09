@@ -30,6 +30,7 @@ Google – the built-in setup guide walks you through it.
 - Hide Shorts globally if you prefer a long-form-only view.
 - Hide empty playlists, categories, and Shorts folders.
 - Optionally show the YouTube folders at the top level and, on Emby 4.10+, add a "latest videos" row on the home screen for each saved channel (replaces Emby's combined YouTube row; can be switched back).
+- New uploads of followed channels and public playlists show up within minutes: the plugin checks YouTube's RSS feeds (no API quota) and refreshes only the folder that has a new video.
 - Track estimated daily YouTube API quota usage.
 - **My YouTube:** each Emby user can have their own API key and channel list (optional, enabled by the admin).
 - Ad-free playback in Emby's own player (2.0.12+), up to 1080p. If you switch to the optional YouTube embed player, YouTube may show ads.
@@ -145,6 +146,14 @@ other endpoints share the regular 10,000-unit daily bucket. Cached channel uploa
 lists expire after 55 minutes and refresh on the next request. The quota panel
 estimates requests using the shared server key; personal-key requests are kept
 separate.
+
+New uploads are found through YouTube's public RSS feeds, which use no API quota.
+Every channel and public playlist with a folder in Emby is checked once a minute
+(with more than 30 feeds, at most one feed every 2 seconds). When a feed lists a
+new video, only that channel's or playlist's folder is reloaded, which costs about
+1 to 2 units. A playlist feed shows its first 15 entries only, so videos added at
+the end of a long playlist still appear with the next channel scan. YouTube's
+feeds sometimes fail; the regular channel scan then picks the video up.
 
 ## Notes
 

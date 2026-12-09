@@ -2,6 +2,21 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
+## 2026-12-09: Neue Uploads per RSS-Feed erkennen und nur den betroffenen Ordner füllen (2.1.0.9)
+
+Problem: Neue Videos gefolgter Kanäle erschienen oft erst Stunden später. Emby fragt das Plugin nur beim Kanalscan (`RefreshChannelContent`, Embys Aufgabe „Internet-Kanäle aktualisieren“ oder Plugin-Trigger bei Konfigurationsänderung) und beim Öffnen eines Ordners nie. Dazu hält der Uploads-Cache 55 Minuten.
+
+Entscheidung: `YouTubeUploadWatcher` liest jede Minute die öffentlichen RSS-Feeds aller Kanäle und öffentlichen Playlists, die als Ordner in der Bibliothek stehen (Kanal-Liste, geteilte und eigene Abos, Abos und Playlists des Google-Kontos). Die Feeds kosten keine API-Quota. Bei einer neuen Video-ID verwirft er den Cache dieser Liste und füllt nur deren Ordner mit `FillFolderDirectAsync` (etwa 1 bis 2 Quota-Einheiten), statt einen Kanalscan anzustoßen. Ab 30 Feeds wächst die Runde auf zwei Sekunden je Feed, damit von der Server-IP höchstens eine Feed-Abfrage alle zwei Sekunden an youtube.com geht: Dieselbe IP lädt im Direktmodus die Streams, eine Drosselung träfe auch die Wiedergabe. Elias hat 1 Minute „mitwachsend“ gewählt, fest und ohne Einstellung. Die ID bleibt ausstehend, bis ein Video mit ihr unter dem Ordner liegt (höchstens sechs Füllversuche), weil der Feed ein Video vor der Uploads-Playlist zeigen kann und ausgeblendete Shorts nie erscheinen. Der Stand liegt im Emby-Datenordner, damit nach einem Neustart neue Videos aus der Zwischenzeit erkannt werden, ohne beim ersten Lauf alles auszulösen.
+
+Einschränkungen: Die Feeds liefern seit Dezember 2025 zeitweise 404/500 für aktive Kanäle (Google-Entwicklerforum, Thread 113379). Dann passiert nichts, der Kanalscan bleibt der Rückfall. Ein Playlist-Feed zeigt nur die ersten 15 Einträge in Playlist-Reihenfolge und bemerkt daher nur Neues oben in der Liste. Bei Sortierung nach Aufrufen oder Bewertung (`search.list`, 24 h Cache) bleibt der Kanalordner beim gecachten Stand.
+
+Verworfen:
+- WebSub/PubSubHubbub (Push von YouTube): braucht eine öffentlich erreichbare Callback-URL je Emby-Server und regelmäßige Erneuerung der Abos; für die meisten Installationen hinter NAT nicht nutzbar.
+- Uploads-Cache verkürzen oder öfter scannen: kostet bei jedem Scan Quota für alle Kanäle, auch ohne neues Video.
+- `playlistItems` als Poll statt RSS: 1 Einheit je Kanal und Runde, bei 150 Abos im Minutentakt über 200.000 Einheiten am Tag.
+- Fest 1 Minute für alle Feeds: bei 150 Abos plus Playlists dauerhaft mehrere Anfragen pro Sekunde an youtube.com.
+- Bei neuem Video einen Kanalscan anstoßen: liest alle Kanäle neu (Quota, Minuten Laufzeit) und wartet hinter laufenden Scans.
+
 ## 2026-12-09: Emby 4.11 (.22/.24): Plan-Ablehnung durchreichen, persönliche Ordner per Momentaufnahme, Trailer-Umrechnung, Web-Ordner ohne DashboardUIPath
 
 Problem: Im Test gegen die Beta 4.11.0.24 brach jede Wiedergabe mit HTTP 500 „YouTube direct playback is unavailable“ ab, persönliche Ordner waren abgeschaltet („Personal catalog visibility unavailable“). Auf allen 4.11-Versionen (.22 und .24) scheiterten native Trailer mit 500 („audio/video input synchronization could not be verified“), und ohne Direktmodus bekam `app.js` keinen Cache-Token.

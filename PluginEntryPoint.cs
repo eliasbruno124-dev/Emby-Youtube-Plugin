@@ -219,6 +219,7 @@ namespace Emby.YouTubePlugin
             AttachResumeSeekHook();
             _captionOffGuard.Start();
             YouTubePluginUpdater.Start();
+            YouTubeUploadWatcher.Start();
 
             try
             {
@@ -2768,6 +2769,7 @@ namespace Emby.YouTubePlugin
             catch { YouTubeChannel.LogPublic("[YT] Native range input shutdown did not complete cleanly."); }
             _captionOffGuard.Dispose();
             YouTubePluginUpdater.Stop();
+            YouTubeUploadWatcher.Stop();
             if (ReferenceEquals(_current, this))
                 _current = null;
             if (_libraryManager != null)
@@ -2844,8 +2846,17 @@ namespace Emby.YouTubePlugin
         private static readonly TimeSpan MaxScanWait = TimeSpan.FromMinutes(7);
         private static readonly TimeSpan ScanWaitPollDelay = TimeSpan.FromSeconds(3);
 
+        // Set around the upload watcher's own folder fills. They count as
+        // activity only while they run (_refreshActive), not for the quiet
+        // window, or the watcher would take its own fill for a scan and stop
+        // filling the next channel for two minutes.
+        internal static readonly AsyncLocal<bool> WatcherFill = new();
+
         public static void NoteChannelScanActivity()
-            => Volatile.Write(ref _lastChannelScanTicks, Environment.TickCount64);
+        {
+            if (WatcherFill.Value) return;
+            Volatile.Write(ref _lastChannelScanTicks, Environment.TickCount64);
+        }
 
         public static bool IsRefreshInProgress
         {
