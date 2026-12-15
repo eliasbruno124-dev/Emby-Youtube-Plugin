@@ -45,7 +45,8 @@ namespace Emby.YouTubePlugin
             YouTubeDirectHttp.ProbeMediaAsync;
 
         internal static async Task<YouTubeHlsSelection> SelectAsync(string masterText, Uri masterUri,
-            IReadOnlyDictionary<string, string> headers, int maximumHeight, CancellationToken cancellationToken)
+            IReadOnlyDictionary<string, string> headers, int maximumHeight, CancellationToken cancellationToken,
+            string videoCodec = "h264")
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (masterUri == null) throw new InvalidOperationException("Invalid YouTube source URI.");
@@ -56,17 +57,17 @@ namespace Emby.YouTubePlugin
             // First validate the preferred AVC candidate without hiding bad
             // audio metadata behind a cheaper/AAC-only choice. The complete
             // master parser also validates every variant URI before ranking.
-            YouTubeDirectManifest.Select(masterText, masterUri, maximumHeight, YouTubeDirectHttp.ValidateMediaUri, "h264");
+            YouTubeDirectManifest.Select(masterText, masterUri, maximumHeight, YouTubeDirectHttp.ValidateMediaUri, videoCodec);
             var preferred = YouTubeDirectManifest.Select(masterText, masterUri, maximumHeight,
-                YouTubeDirectHttp.ValidateMediaUri, "h264", requiredAudioCodec: "aac");
+                YouTubeDirectHttp.ValidateMediaUri, videoCodec, requiredAudioCodec: "aac");
             var lowest = YouTubeDirectManifest.Select(masterText, masterUri, maximumHeight,
-                YouTubeDirectHttp.ValidateMediaUri, "h264", maximumBitrate: 0, requiredAudioCodec: "aac");
+                YouTubeDirectHttp.ValidateMediaUri, videoCodec, maximumBitrate: 0, requiredAudioCodec: "aac");
             var fallbackHeight = Math.Min(maximumHeight, FallbackMaximumHeight);
             YouTubeHlsSelection fallback;
             try
             {
                 fallback = YouTubeDirectManifest.Select(masterText, masterUri, fallbackHeight,
-                    YouTubeDirectHttp.ValidateMediaUri, "h264", requiredAudioCodec: "aac");
+                    YouTubeDirectHttp.ValidateMediaUri, videoCodec, requiredAudioCodec: "aac");
             }
             catch (YouTubeNoHlsVariantException) { fallback = lowest; }
 
@@ -76,7 +77,7 @@ namespace Emby.YouTubePlugin
             cancellationToken.ThrowIfCancellationRequested();
             YouTubeHlsSelection Choose(Observation value) => value.Bitrate is { } bitrate
                 ? YouTubeDirectManifest.Select(masterText, masterUri, maximumHeight,
-                    YouTubeDirectHttp.ValidateMediaUri, "h264",
+                    YouTubeDirectHttp.ValidateMediaUri, videoCodec,
                     bitrate, "aac")
                 : fallback;
             var selected = Choose(observation);
@@ -307,6 +308,7 @@ namespace Emby.YouTubePlugin
                     continue;
                 }
                 if (line == "#EXT-X-DISCONTINUITY" || line == "#EXT-X-INDEPENDENT-SEGMENTS"
+                    || line.StartsWith("#EXT-X-MAP:", StringComparison.Ordinal) && !line.Contains("BYTERANGE", StringComparison.Ordinal)
                     || line.StartsWith("#EXT-X-VERSION:", StringComparison.Ordinal)
                     || line.StartsWith("#EXT-X-MEDIA-SEQUENCE:", StringComparison.Ordinal)
                     || line.StartsWith("#EXT-X-DISCONTINUITY-SEQUENCE:", StringComparison.Ordinal)

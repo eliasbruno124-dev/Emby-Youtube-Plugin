@@ -139,9 +139,24 @@ namespace Emby.YouTubePlugin
                     // never a reason to hide master corruption with a downgrade.
                     if (!managedMaster && advertised.Height < Integer(hls[0], "height"))
                         throw new InvalidOperationException("HLS master does not contain the selected source quality.");
+                    // Above 1080p YouTube serves only VP9 (and AV1). The codec
+                    // family is fixed per playback: a VP9 ladder when the video
+                    // has a rung above the best AVC one and adaptive output is
+                    // available, otherwise AVC as before.
+                    string family = "h264";
+                    if (!hookFree && YouTubeAdaptiveOutput.Available && maximumHeight > advertised.Height)
+                    {
+                        try
+                        {
+                            var vp9 = YouTubeDirectManifest.Ladder(master, masterUri, maximumHeight,
+                                YouTubeDirectHttp.ValidateMediaUri, "vp9", "aac");
+                            if (vp9.Count >= 2 && vp9[^1].Height > advertised.Height) family = "vp9";
+                        }
+                        catch (Exception) { family = "h264"; }
+                    }
                     stage = "HLS source budget";
                     var selected = await YouTubeSourceBudget.SelectAsync(master, masterUri, headers,
-                        maximumHeight, cancellationToken).ConfigureAwait(false);
+                        maximumHeight, cancellationToken, family).ConfigureAwait(false);
                     if (hookFree)
                     {
                         // One combined master (video variant + its audio
@@ -169,7 +184,7 @@ namespace Emby.YouTubePlugin
                     else
                     {
                     stage = "HLS adaptive ladder";
-                    var adaptive = AdaptiveVideo(master, masterUri, maximumHeight, selected, headers);
+                    var adaptive = AdaptiveVideo(master, masterUri, maximumHeight, selected, headers, family);
                     var reported = adaptive?.Best ?? selected;
                     var manifestPath = await StoreManifestAsync(adaptive?.Content
                         ?? LoopbackMediaPlaylists(selected.VideoContent ?? selected.Content, headers), cancellationToken).ConfigureAwait(false);
@@ -401,13 +416,13 @@ namespace Emby.YouTubePlugin
         // keeps the previous single-variant source (only one variant, muxed
         // audio, or a start variant that is not part of the ladder).
         private static (YouTubeHlsSelection Best, string Content, string Token)? AdaptiveVideo(string master, Uri masterUri,
-            int maximumHeight, YouTubeHlsSelection selected, IReadOnlyDictionary<string, string> headers)
+            int maximumHeight, YouTubeHlsSelection selected, IReadOnlyDictionary<string, string> headers, string family)
         {
             // Without the command hook the ladder could never switch; then the
             // source keeps reporting what it actually delivers.
             if (selected.VideoContent == null || !YouTubeAdaptiveOutput.Available) return null;
             IReadOnlyList<YouTubeHlsSelection> ladder;
-            try { ladder = YouTubeDirectManifest.Ladder(master, masterUri, maximumHeight, YouTubeDirectHttp.ValidateMediaUri, "h264", "aac"); }
+            try { ladder = YouTubeDirectManifest.Ladder(master, masterUri, maximumHeight, YouTubeDirectHttp.ValidateMediaUri, family, "aac"); }
             catch (Exception) { return null; }
             int start = ladder.ToList().FindIndex(v => v.VideoUri == selected.VideoUri);
             if (ladder.Count < 2 || start < 0 || ladder.Count > 16) return null;

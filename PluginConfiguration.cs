@@ -102,6 +102,10 @@ namespace Emby.YouTubePlugin
             set => _directPlaybackH264MaxHeight = YouTubeDirectQualityPolicy.ClampHeight(value);
         }
 
+        // 0/1: limits stored while 1080p was the plugin's ceiling (that value
+        // meant "highest"). 2: the ceiling is 2160p and the limits are literal.
+        public int DirectPlaybackHeightPolicy { get; set; }
+
         public string Donate { get; set; } = "https://paypal.me/eliasbruno123";
 
         [XmlIgnore]

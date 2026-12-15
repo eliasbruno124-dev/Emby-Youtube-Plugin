@@ -638,11 +638,21 @@ namespace Emby.YouTubePlugin
                         || line.StartsWith("#EXT-X-SESSION-KEY:", StringComparison.Ordinal)
                         || line.StartsWith("#EXT-X-DEFINE:", StringComparison.Ordinal))
                         throw Failure();
-                    // Init sections and byte ranges are not mapped here: such a
-                    // list is passed on unchanged (absolute URIs), as before.
-                    if (line.StartsWith("#EXT-X-MAP:", StringComparison.Ordinal)
-                        || line.StartsWith("#EXT-X-BYTERANGE:", StringComparison.Ordinal))
+                    // Byte ranges are not mapped here: such a list is passed on
+                    // unchanged (absolute URIs), as before. A whole-file init
+                    // section (VP9 rungs, fMP4) stays an absolute upstream URI;
+                    // its segments are mapped like TS segments.
+                    if (line.StartsWith("#EXT-X-BYTERANGE:", StringComparison.Ordinal))
                         return Passthrough(playlist, text);
+                    if (line.StartsWith("#EXT-X-MAP:", StringComparison.Ordinal))
+                    {
+                        var attributes = YouTubeDirectManifest.ParseAttributes(line.Substring(11));
+                        if (attributes.ContainsKey("BYTERANGE")) return Passthrough(playlist, text);
+                        if (!attributes.TryGetValue("URI", out var mapUri)) throw Failure();
+                        output.Append("#EXT-X-MAP:URI=\"")
+                            .Append(YouTubeDirectHttp.ValidateMediaUri(new Uri(playlist.Upstream, mapUri).AbsoluteUri).AbsoluteUri).Append("\"\n");
+                        continue;
+                    }
                     if (line.StartsWith("#EXT-X-MEDIA-SEQUENCE:", StringComparison.Ordinal)
                         && (!long.TryParse(line.Substring(22), NumberStyles.None, CultureInfo.InvariantCulture, out sequence)
                             || sequence > 999_999_999_000)) throw Failure();
@@ -730,7 +740,9 @@ namespace Emby.YouTubePlugin
                     }
                     response.StatusCode = 200;
                     response.KeepAlive = false;
-                    response.ContentType = upstream.AbsolutePath.EndsWith(".aac", StringComparison.OrdinalIgnoreCase) ? "audio/aac" : "video/mp2t";
+                    response.ContentType = upstream.AbsolutePath.EndsWith(".aac", StringComparison.OrdinalIgnoreCase) ? "audio/aac"
+                        : upstream.AbsolutePath.EndsWith(".m4s", StringComparison.OrdinalIgnoreCase)
+                          || upstream.AbsolutePath.EndsWith(".mp4", StringComparison.OrdinalIgnoreCase) ? "video/mp4" : "video/mp2t";
                     response.Headers["Cache-Control"] = "no-store";
                     response.Headers["X-Content-Type-Options"] = "nosniff";
                     total = remaining;

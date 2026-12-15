@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Globalization;
+using System.Linq;
 using System.Reflection;
 
 namespace Emby.YouTubePlugin
@@ -49,14 +50,13 @@ namespace Emby.YouTubePlugin
                 var url = input0?.GetType().GetProperty("Url")?.GetValue(input0) as string;
                 if (url == null || !Manifests.TryGetValue(url, out var registration)) return;
                 YouTubeDirectPlayback.RequireOwnedManifestPath(url);
-                var adjusted = Adjust(__result, url, registration.Width, registration.Height, out var mode);
+                var adjusted = Adjust(__result, url, registration.Width, registration.Height, out var mode, out var target);
                 // Command first, then switching: never switch on an unadjusted command.
                 if (adjusted != null) __result = adjusted;
-                YouTubeDirectRangeProxy.ConfigureAdaptive(registration.Token, adjusted != null, registration.Height);
+                YouTubeDirectRangeProxy.ConfigureAdaptive(registration.Token, adjusted != null, target);
                 if (Logged.TryAdd(registration.Token + mode, true))
                     YouTubeChannel.LogPublic(adjusted != null
-                        ? "[YT] Adaptive output fixed at " + registration.Width.ToString(CultureInfo.InvariantCulture) + "x"
-                            + registration.Height.ToString(CultureInfo.InvariantCulture) + " (" + mode + ")."
+                        ? "[YT] Adaptive output fixed at " + target.ToString(CultureInfo.InvariantCulture) + "p (" + mode + ")."
                         : "[YT] Adaptive output not fixable (" + mode + "); staying at the start quality.");
             }
             catch (Exception)
@@ -65,17 +65,35 @@ namespace Emby.YouTubePlugin
             }
         }
 
-        internal static string? Adjust(string command, string path, int width, int height, out string mode)
+        // Software encoding above 1080p is not real time on ordinary servers
+        // (4K VP9 decode + x264 encode measured below 1x), so the software
+        // path keeps its ladder and output at 1080p; hardware paths go to 2160p.
+        internal const int SoftwareMaximumHeight = 1080;
+
+        internal static string? Adjust(string command, string path, int width, int height, out string mode, out int target)
         {
-            string size = width.ToString(CultureInfo.InvariantCulture) + ":" + height.ToString(CultureInfo.InvariantCulture);
+            target = height;
+            string Size(string separator) => width.ToString(CultureInfo.InvariantCulture) + separator + height.ToString(CultureInfo.InvariantCulture);
+            void Software()
+            {
+                if (height <= SoftwareMaximumHeight) return;
+                width = Math.Max(2, (int)Math.Round(width * (double)SoftwareMaximumHeight / height) & ~1);
+                height = SoftwareMaximumHeight;
+            }
+            string size;
             string quotedInput = "-i \"" + path + "\"";
             int input = command.IndexOf(quotedInput, StringComparison.Ordinal);
             if (input < 0) { mode = "input"; return null; }
-            if (command.LastIndexOf("-hwaccel", input, StringComparison.Ordinal) >= 0) { mode = "hardware decoding"; return null; }
+            // VAAPI decoding (tested on AMD, 4.10.3/4.11.0.24): frames stay on
+            // the GPU, so the size goes into Emby's first scale_vaapi and
+            // -noautoscale stops ffmpeg's software auto scaler at a size change.
+            int previous = command.LastIndexOf(" -i ", Math.Max(0, input - 1), StringComparison.Ordinal);
+            string head = command.Substring(Math.Max(0, previous), input - Math.Max(0, previous));
+            if (head.Contains("-hwaccel", StringComparison.Ordinal))
+                return HardwareDecoded(command, head, input, width, height, out mode, out target);
             // Only Emby's software decoder for this input (tested); a hardware
             // decoder would hand GPU frames to the software scale.
-            int previousInput = command.LastIndexOf(" -i ", input - 1 < 0 ? 0 : input - 1, StringComparison.Ordinal);
-            string decoder = Argument(command.Substring(0, input), "-c:v:0 ", Math.Max(0, previousInput));
+            string decoder = Argument(command.Substring(0, input), "-c:v:0 ", Math.Max(0, previous));
             if (decoder is not ("" or "h264" or "hevc" or "vp9" or "av1")) { mode = "decoder " + decoder; return null; }
             string encoder = Argument(command, "-c:v:0 ", input);
             const string chain = "-filter_complex \"[0:0]";
@@ -95,18 +113,56 @@ namespace Emby.YouTubePlugin
                     || first.Contains("_opencl", StringComparison.Ordinal) || first.Contains("_vulkan", StringComparison.Ordinal))
                 { mode = "filter " + first; return null; }
                 mode = encoder.EndsWith("_vaapi", StringComparison.Ordinal) ? "vaapi" : "software";
+                if (mode == "software") Software();
+                target = height;
+                size = Size(":");
                 if (command.Contains(chain + "scale=" + size + ",", StringComparison.Ordinal)) return command;
                 var scaled = command.Insert(filters + chain.Length, "scale=" + size + ",");
                 return scaled.Replace(quotedInput, "-reinit_filter 0 " + quotedInput, StringComparison.Ordinal);
             }
             if (encoder is not ("libx264" or "libx265")) { mode = "encoder " + encoder; return null; }
             mode = "software";
+            Software();
+            target = height;
             string codec = "-c:v:0 " + encoder;
             int at = command.IndexOf(codec, input, StringComparison.Ordinal);
             if (at < 0) return null;
-            string option = " -s:v:0 " + width.ToString(CultureInfo.InvariantCulture) + "x" + height.ToString(CultureInfo.InvariantCulture);
+            string option = " -s:v:0 " + Size("x");
             if (command.Contains(option, StringComparison.Ordinal)) return command;
             return command.Insert(at + codec.Length, option);
+        }
+
+        private static string? HardwareDecoded(string command, string head, int input, int width, int height, out string mode, out int target)
+        {
+            target = height;
+            mode = "hardware decoding";
+            bool vaapi = (head.Contains("-hwaccel:v:0 vaapi", StringComparison.Ordinal) || head.Contains("-hwaccel vaapi", StringComparison.Ordinal))
+                && (head.Contains("-hwaccel_output_format:v:0 vaapi", StringComparison.Ordinal) || head.Contains("-hwaccel_output_format vaapi", StringComparison.Ordinal));
+            string encoder = Argument(command, "-c:v:0 ", input);
+            if (!vaapi || encoder is not ("h264_vaapi" or "hevc_vaapi")) return null;
+            const string chain = "-filter_complex \"[0:0]scale_vaapi";
+            int filters = command.IndexOf("-filter_complex \"", StringComparison.Ordinal);
+            if (filters < 0 || string.CompareOrdinal(command, filters, chain, 0, chain.Length) != 0) { mode = "vaapi decoding, filter chain"; return null; }
+            int name = filters + chain.Length;
+            // Optional instance label (scale_vaapi@f3), then optional parameters.
+            int at = name;
+            if (at < command.Length && command[at] == '@') while (at < command.Length && (char.IsLetterOrDigit(command[at]) || command[at] == '@')) at++;
+            int end = command.IndexOfAny(new[] { ',', '[', ';', '"' }, at);
+            if (end < 0) { mode = "vaapi decoding, filter chain"; return null; }
+            string parameters = at < end && command[at] == '=' ? command.Substring(at + 1, end - at - 1) : "";
+            var kept = parameters.Split(':', StringSplitOptions.RemoveEmptyEntries)
+                .Where(p => !p.StartsWith("w=", StringComparison.Ordinal) && !p.StartsWith("h=", StringComparison.Ordinal)
+                    && !p.StartsWith("width=", StringComparison.Ordinal) && !p.StartsWith("height=", StringComparison.Ordinal));
+            string sized = "=w=" + width.ToString(CultureInfo.InvariantCulture) + ":h=" + height.ToString(CultureInfo.InvariantCulture)
+                + string.Concat(kept.Select(p => ":" + p));
+            mode = "vaapi decoding";
+            var adjusted = command.Substring(0, at) + sized + command.Substring(end);
+            string codec = "-c:v:0 " + encoder;
+            int encoderAt = adjusted.IndexOf(codec, input, StringComparison.Ordinal);
+            if (encoderAt < 0) return null;
+            if (adjusted.LastIndexOf("-noautoscale", encoderAt, StringComparison.Ordinal) < input)
+                adjusted = adjusted.Insert(encoderAt, "-noautoscale ");
+            return adjusted;
         }
 
         private static string Argument(string command, string name, int from)

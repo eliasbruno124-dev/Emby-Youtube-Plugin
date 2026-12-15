@@ -7,6 +7,7 @@ using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Net.Sockets;
+using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -243,8 +244,15 @@ namespace Emby.YouTubePlugin
             }
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             deadline.CancelAfter(TimeSpan.FromMilliseconds(1200));
-            bool HasMediaSample() => received >= MinimumProbeBytes
-                && prefix[0] == 0x47 && prefix[188] == 0x47 && prefix[376] == 0x47;
+            // MPEG-TS (AVC rungs) or fragmented MP4 (VP9 rungs, a box such as
+            // styp/moof/sidx at the start of the fragment).
+            bool IsTs() => prefix[0] == 0x47 && prefix[188] == 0x47 && prefix[376] == 0x47;
+            bool IsFragment()
+            {
+                var type = Encoding.ASCII.GetString(prefix, 4, 4);
+                return type is "styp" or "moof" or "sidx" or "ftyp" or "emsg" or "prft";
+            }
+            bool HasMediaSample() => received >= MinimumProbeBytes && (IsTs() || IsFragment());
             try
             {
                 await RequestSlots.WaitAsync(deadline.Token).ConfigureAwait(false);
@@ -272,6 +280,7 @@ namespace Emby.YouTubePlugin
                         throw Failure("YouTube probe representation is encoded.");
                     var type = response.Content.Headers.ContentType?.MediaType;
                     if (!string.Equals(type, "video/mp2t", StringComparison.OrdinalIgnoreCase)
+                        && !string.Equals(type, "video/mp4", StringComparison.OrdinalIgnoreCase)
                         && !string.Equals(type, "application/octet-stream", StringComparison.OrdinalIgnoreCase))
                         throw Failure("YouTube probe did not return supported media.");
                     if (response.StatusCode == HttpStatusCode.PartialContent)
@@ -304,9 +313,8 @@ namespace Emby.YouTubePlugin
                             firstChunk = read;
                         }
                         received += read;
-                        if (received >= prefix.Length
-                            && (prefix[0] != 0x47 || prefix[188] != 0x47 || prefix[376] != 0x47))
-                            throw Failure("YouTube probe did not return MPEG-TS media.");
+                        if (received >= prefix.Length && !IsTs() && !IsFragment())
+                            throw Failure("YouTube probe did not return MPEG-TS or fragmented MP4 media.");
                     }
                     if (!HasMediaSample()) throw Failure("YouTube media probe sample is too small.");
                     return Sample();

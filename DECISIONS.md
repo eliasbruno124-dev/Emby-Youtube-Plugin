@@ -2,6 +2,37 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
+## 2026-12-15: Bis 2160p über eine VP9-Leiter, adaptiv auch mit GPU-Entpacken (löst die 1080p-Grenze ab)
+
+Problem: Elias will „hoch bis maximale Qualität“ und 4K. Bisher war im Plugin 1080p fest die Obergrenze (`YouTubeDirectQualityPolicy.MaximumHeight`, nur AVC-Varianten). Außerdem blieb die adaptive Qualität auf Servern bei der Startstufe, die das Video auf der GPU entpacken.
+
+Befund (15.12., Embys ffmpeg 4.10.3.0 und 4.11.0.24, AMD-GPU mit Elias' OK):
+- YouTubes HLS-Master enthält neben AVC (bis 1080p) VP9-Varianten von 144p bis 2160p. Sie sind fMP4 mit EXT-X-MAP, haben AAC-Ton aus derselben Audiogruppe und dieselben Segmentdauern wie AVC. Alle Init-Teile haben dieselbe Zeitbasis (1/1000).
+- Eine gemischte VP9-Playlist (360p → 2160p → 1080p) läuft mit nur dem Init-Teil der Startstufe genauso sauber wie mit einem Init-Teil je Stufe:
+  - Software: 1280x720, 2,0x Echtzeit.
+  - GPU-Encode in 4K: 3840x2160, 1,3–1,5x Echtzeit.
+  - GPU-Entpacken in 4K: 1,2x Echtzeit.
+  - In allen drei Fällen keine Lücken, Bild und Ton höchstens 44 ms auseinander, keine GPU-Fehler.
+- Mit GPU-Entpacken hilft `-reinit_filter 0` nicht: ffmpeg baut die Kette bei einem Größenwechsel trotzdem neu und scheitert am automatischen Software-Skalierer. Sauber und scharf läuft es mit fester Größe im ersten `scale_vaapi` und `-noautoscale`, für AVC und VP9 auf beiden Versionen.
+- 4K komplett in Software (VP9 entpacken, x264 rechnen) schafft mit 4 Kernen nur 0,65x Echtzeit.
+
+Entscheidung:
+- **Obergrenze 2160p** (`MaximumHeight`). Gespeichert war bisher 1080, das damals „höchste“ bedeutete. Ein Merker `DirectPlaybackHeightPolicy` hebt diesen Wert einmal auf 2160 an, für beide Grenzen.
+- **Codec-Familie pro Wiedergabe:** Hat das Video eine VP9-Stufe über der besten AVC-Stufe, und ist der Befehls-Hook da, gilt eine VP9-Leiter, sonst AVC wie bisher. Innerhalb einer Wiedergabe wird nicht zwischen den Codecs gewechselt. Die Startmessung akzeptiert dafür fMP4-Segmente und EXT-X-MAP.
+- **Proxy:** Der Proxy reicht den Init-Teil der Startvariante als absolute Upstream-URL weiter und bildet die fMP4-Segmente wie TS-Segmente ab. Der Init-Teil wird bei einem Stufenwechsel nicht getauscht, das ist belegt (siehe oben).
+- **Feste Ausgabegröße:**
+  - Software-Encoder bleiben bei höchstens 1080p, die Leiter endet dort (`SoftwareMaximumHeight`); grund: die gemessenen 0,65x Echtzeit.
+  - GPU-Wege gehen bis 2160p.
+  - VAAPI-Entpacken (`-hwaccel vaapi` mit Ausgabeformat vaapi, Kette beginnt mit `scale_vaapi`): Größe in diesen Filter und `-noautoscale` vor den Encoder.
+- **Nicht adaptiv:** Intel QSV, NVIDIA und andere GPU-Entpack-Wege bleiben bei der Startstufe. Sie sind nicht getestet, keine Hardware da. Das Log nennt dann den Grund.
+- **Bildrate:** bleibt bei 30 fps (`MaximumFrameRate`). 60 fps würden Encoder-Last und Bitrate verdoppeln; die Entscheidung von 2.0.x gilt weiter.
+
+Verworfen:
+- AV1 als Leiter: Entpacken ist auf älteren Servern und in Embys Software-Decoder deutlich teurer und nicht getestet. VP9 deckt YouTube bis 2160p ab.
+- Mitten im Video zwischen AVC und VP9 wechseln: nicht nötig, weil VP9 die ganze Leiter abdeckt, und ein Codec-Wechsel im selben Strom ist ein unnötiges Risiko.
+- Init-Teil je Stufe im Proxy umschalten: Die statische Playlist von ffmpeg kennt nur den Init-Teil vom Start; der Test zeigt, dass er für alle VP9-Stufen reicht.
+- 4K in Software zulassen: ruckelt auf normalen Servern (0,65x Echtzeit).
+
 ## 2026-12-15: Adaptive Qualität während der Wiedergabe (löst „Während der Wiedergabe nachmessen“ vom 09.12. ab)
 
 Problem: Am 15.12. lief ein Video auf Elias' Fire TV die ganze Zeit in 360p. Die Startmessung war in einem schwachen Moment auf 2,7 Mbit/s gekommen, und das Plugin hielt diese Stufe bis zum Ende. Außerdem meldete das Plugin Emby die Startstufe als Quellgröße. Emby Web begrenzt das Qualitätsmenü nach dieser Breite (`qualityoptions.js`, `videoWidth`), also bot der Client nichts Besseres an. Emby fragt das Plugin auch bei Neustart oder Qualitätswechsel nicht neu, es merkt sich die Quelle. Elias will echte adaptive Qualität.

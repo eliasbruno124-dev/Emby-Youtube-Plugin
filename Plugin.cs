@@ -89,7 +89,27 @@ namespace Emby.YouTubePlugin
                 System.Diagnostics.Debug.WriteLine("[YT] ILoggerFactory not available; falling back to Debug.WriteLine");
         }
 
-        public PluginConfiguration Options => Configuration;
+        public PluginConfiguration Options
+        {
+            get
+            {
+                var config = Configuration;
+                // Loaded settings are migrated in memory too; saving persists it.
+                if (config.DirectPlaybackHeightPolicy < 2) MigrateHeights(config);
+                return config;
+            }
+        }
+
+        private static void MigrateHeights(PluginConfiguration config)
+        {
+            // Until 2.1.1.0 1080 was the ceiling, so a stored 1080 meant
+            // "highest available". Keep that meaning now that 2160p exists.
+            if (config.DirectPlaybackMaxHeight == YouTubeDirectQualityPolicy.MaximumAvcHeight)
+                config.DirectPlaybackMaxHeight = YouTubeDirectQualityPolicy.MaximumHeight;
+            if (config.DirectPlaybackH264MaxHeight == YouTubeDirectQualityPolicy.MaximumAvcHeight)
+                config.DirectPlaybackH264MaxHeight = YouTubeDirectQualityPolicy.MaximumHeight;
+            config.DirectPlaybackHeightPolicy = 2;
+        }
 
         public ImageFormat ThumbImageFormat => ImageFormat.Png;
 
@@ -256,6 +276,7 @@ namespace Emby.YouTubePlugin
             config.YtDlpPath = string.Empty;
             config.YtDlpJsRuntimePath = string.Empty;
             config.YtDlpAutoUpdateEnabled = false;
+            if (config.DirectPlaybackHeightPolicy < 2) MigrateHeights(config);
             config.DirectPlaybackMaxHeight = YouTubeDirectQualityPolicy.ClampHeight(config.DirectPlaybackMaxHeight);
             config.DirectPlaybackH264MaxHeight = YouTubeDirectQualityPolicy.ClampHeight(config.DirectPlaybackH264MaxHeight);
             if (config.HideShorts)
