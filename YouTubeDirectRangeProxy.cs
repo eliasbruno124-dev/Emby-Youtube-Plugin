@@ -98,6 +98,30 @@ namespace Emby.YouTubePlugin
             }
         }
 
+        // Adaptive video: one capability for the whole ladder (cheapest
+        // first). Returns the playlist URL Emby reads and the group token.
+        internal static (string Url, string Token) RegisterAdaptiveGroup(IReadOnlyList<(Uri Uri, int Height, int Bandwidth)> ladder,
+            int start, IReadOnlyDictionary<string, string> headers)
+        {
+            if (ladder == null || ladder.Count < 2 || ladder.Count > 16 || start < 0 || start >= ladder.Count) throw Failure();
+            var uris = ladder.Select(v => YouTubeDirectHttp.ValidateMediaUri(v.Uri?.AbsoluteUri ?? "")).ToArray();
+            var copy = YouTubeDirectHttp.CopyHeaders(headers ?? new Dictionary<string, string>());
+            lock (Gate)
+            {
+                if (_shutdown) throw Failure();
+                _server ??= Server.Start();
+                return _server.RegisterAdaptiveGroup(uris, ladder.Select(v => v.Height).ToArray(),
+                    ladder.Select(v => v.Bandwidth).ToArray(), start, copy);
+            }
+        }
+
+        // Called from the encoder command hook: switching is allowed only
+        // while that command forces one output size (and up to its height).
+        internal static void ConfigureAdaptive(string token, bool enabled, int maximumHeight)
+        {
+            lock (Gate) _server?.ConfigureAdaptive(token, enabled, maximumHeight);
+        }
+
         internal static bool IsOwnedUri(string value)
         {
             lock (Gate) return _server?.Owns(value) == true;
@@ -279,6 +303,34 @@ namespace Emby.YouTubePlugin
             internal byte[]? Body;
             internal DateTime FetchedUtc;
             internal readonly Dictionary<long, Uri> Segments = new();
+            internal readonly Dictionary<long, double> Durations = new();
+            // Set only on the start variant that Emby reads; the other
+            // variants of the ladder are reached through the group.
+            internal AdaptiveGroup? Group;
+        }
+
+        // One video's ladder of compatible variants (cheapest first). Emby
+        // reads the start variant's playlist; each segment request is served
+        // from the variant the measured throughput currently carries. Until
+        // the encoder command is confirmed to hold a fixed output size
+        // (Enabled), every segment comes from the start variant.
+        private sealed class AdaptiveGroup
+        {
+            internal AdaptiveGroup(MediaPlaylist[] variants, int[] heights, int[] bandwidths, int start)
+            { Variants = variants; Heights = heights; Bandwidths = bandwidths; Start = start; Current = start; Ceiling = variants.Length - 1; }
+            internal MediaPlaylist[] Variants { get; }
+            internal int[] Heights { get; }
+            internal int[] Bandwidths { get; }
+            internal int Start { get; }
+            internal object Sync { get; } = new();
+            internal int Current;
+            internal int Ceiling;
+            internal bool Enabled;
+            internal bool Pinned;
+            internal bool Validated;
+            internal double? Estimate;
+            internal int Samples;
+            internal int Good;
         }
 
         private sealed record Identity(string VideoId, string FormatId, long Length, string VideoCodec,
@@ -405,6 +457,147 @@ namespace Emby.YouTubePlugin
                 }
             }
 
+            internal (string Url, string Token) RegisterAdaptiveGroup(Uri[] uris, int[] heights, int[] bandwidths, int start,
+                IReadOnlyDictionary<string, string> headers)
+            {
+                lock (_gate)
+                {
+                    if (_stopped) throw Failure();
+                    Prune();
+                    if (_mediaPlaylists.Count >= MaximumMediaPlaylists)
+                        _mediaPlaylists.Remove(_mediaPlaylists.Values.OrderBy(m => m.LastAccessUtc).First().Token);
+                    string token;
+                    do { token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant(); }
+                    while (_mediaPlaylists.ContainsKey(token));
+                    var variants = uris.Select((uri, i) => i == start ? new MediaPlaylist(uri, headers, token) : new MediaPlaylist(uri, headers, "")).ToArray();
+                    var group = new AdaptiveGroup(variants, heights, bandwidths, start);
+                    variants[start].Group = group;
+                    _mediaPlaylists.Add(token, variants[start]);
+                    return (_origin + "/hlsm/" + token + ".m3u8", token);
+                }
+            }
+
+            internal void ConfigureAdaptive(string token, bool enabled, int maximumHeight)
+            {
+                AdaptiveGroup? group;
+                lock (_gate) group = _mediaPlaylists.TryGetValue(token ?? "", out var media) ? media.Group : null;
+                if (group == null) return;
+                lock (group.Sync)
+                {
+                    int ceiling = 0;
+                    for (int i = 0; i < group.Heights.Length; i++) if (group.Heights[i] <= maximumHeight) ceiling = i;
+                    group.Ceiling = Math.Max(ceiling, 0);
+                    if (enabled && !group.Enabled)
+                        YouTubeChannel.LogPublic("[YT] Adaptive: switching enabled from " + group.Heights[group.Current].ToString(CultureInfo.InvariantCulture)
+                            + "p, up to " + group.Heights[group.Ceiling].ToString(CultureInfo.InvariantCulture) + "p.");
+                    else if (!enabled && group.Enabled)
+                        YouTubeChannel.LogPublic("[YT] Adaptive: switching disabled; staying at " + group.Heights[group.Current].ToString(CultureInfo.InvariantCulture) + "p.");
+                    group.Enabled = enabled;
+                    if (group.Current > group.Ceiling) group.Current = group.Ceiling;
+                }
+            }
+
+            // The variant for one segment request. All variants must expose the
+            // same media sequence numbers with matching durations; otherwise the
+            // group stays on its start variant for good.
+            private async Task<(MediaPlaylist Target, int Index)> PickAsync(MediaPlaylist primary, long number, CancellationToken cancellation)
+            {
+                var group = primary.Group!;
+                bool validate;
+                lock (group.Sync)
+                {
+                    if (!group.Enabled || group.Pinned) return (group.Variants[group.Start], group.Start);
+                    validate = !group.Validated;
+                }
+                if (validate)
+                {
+                    bool same = true;
+                    try
+                    {
+                        foreach (var variant in group.Variants) await MediaPlaylistBodyAsync(variant, cancellation).ConfigureAwait(false);
+                        var reference = group.Variants[group.Start];
+                        long[] keys;
+                        lock (reference.Sync) keys = reference.Segments.Keys.OrderBy(k => k).ToArray();
+                        foreach (var variant in group.Variants)
+                            lock (variant.Sync)
+                            {
+                                if (variant.Segments.Count != keys.Length || keys.Any(k => !variant.Segments.ContainsKey(k))) { same = false; break; }
+                                double drift = 0;
+                                foreach (var k in keys)
+                                {
+                                    drift += (variant.Durations.TryGetValue(k, out var a) ? a : 0) - (reference.Durations.TryGetValue(k, out var b) ? b : 0);
+                                    if (Math.Abs(drift) > 0.1) { same = false; break; }
+                                }
+                                if (!same) break;
+                            }
+                    }
+                    catch (Exception) when (!cancellation.IsCancellationRequested) { same = false; }
+                    lock (group.Sync)
+                    {
+                        if (!group.Validated && !same)
+                        {
+                            group.Pinned = true;
+                            group.Current = group.Start;
+                            YouTubeChannel.LogPublic("[YT] Adaptive: variants are not segment-aligned; staying at "
+                                + group.Heights[group.Start].ToString(CultureInfo.InvariantCulture) + "p.");
+                        }
+                        group.Validated = true;
+                        if (group.Pinned) return (group.Variants[group.Start], group.Start);
+                    }
+                }
+                int index;
+                lock (group.Sync) index = Math.Min(group.Current, group.Ceiling);
+                var target = group.Variants[index];
+                bool known;
+                lock (target.Sync) known = target.Segments.ContainsKey(number);
+                if (!known) await MediaPlaylistBodyAsync(target, cancellation).ConfigureAwait(false);
+                return (target, index);
+            }
+
+            // Throughput is measured from the first received byte, so request
+            // latency does not count as slow transfer (as in the start probe).
+            // Down at once when a segment took more than 80 % of its playback
+            // time, or (from the second segment) when the 60 % budget of the
+            // smoothed estimate no longer carries the variant; up one step
+            // after two segments with room for the next variant.
+            private static void Observe(MediaPlaylist primary, int index, long number, long bytes, TimeSpan transfer, TimeSpan total)
+            {
+                var group = primary.Group;
+                if (group == null || index < 0 || bytes <= 0) return;
+                double duration;
+                lock (group.Variants[index].Sync)
+                    duration = group.Variants[index].Durations.TryGetValue(number, out var d) ? d : 5;
+                double rate = bytes * 8.0 / Math.Max(0.05, transfer.TotalSeconds);
+                lock (group.Sync)
+                {
+                    if (!group.Enabled || group.Pinned || index != group.Current) return;
+                    // Smoothed: one slow or fast segment (TCP start, a burst)
+                    // must not flip the ladder; a segment that could not be
+                    // fetched in time (realtime) still drops at once.
+                    group.Estimate = group.Estimate is { } previous ? 0.6 * previous + 0.4 * rate : rate;
+                    group.Samples++;
+                    double budget = group.Estimate.Value * YouTubeSourceBudget.ThroughputHeadroom;
+                    double realtime = total.TotalSeconds / Math.Max(0.5, duration);
+                    int old = group.Current, next = old;
+                    if ((realtime > 0.8 || group.Samples >= 2 && group.Bandwidths[old] > budget) && old > 0)
+                    {
+                        next = 0;
+                        for (int i = old - 1; i >= 0; i--) if (group.Bandwidths[i] <= budget) { next = i; break; }
+                        group.Good = 0;
+                    }
+                    else if (old < group.Ceiling && group.Bandwidths[old + 1] <= budget && realtime < 0.5)
+                    {
+                        if (++group.Good >= 2) { next = old + 1; group.Good = 0; }
+                    }
+                    else group.Good = 0;
+                    if (next == old) return;
+                    group.Current = next;
+                    YouTubeChannel.LogPublic("[YT] Adaptive: " + group.Heights[old].ToString(CultureInfo.InvariantCulture) + "p -> "
+                        + group.Heights[next].ToString(CultureInfo.InvariantCulture) + "p at segment " + number.ToString(CultureInfo.InvariantCulture)
+                        + " (estimate " + YouTubeSourceBudget.Mbit(group.Estimate.Value) + " Mbit/s).");
+                }
+            }
+
             private async Task<byte[]> MediaPlaylistBodyAsync(MediaPlaylist playlist, CancellationToken cancellation)
             {
                 lock (playlist.Sync)
@@ -421,10 +614,15 @@ namespace Emby.YouTubePlugin
                 var segments = new Dictionary<long, Uri>();
                 long sequence = 0;
                 bool ended = false;
+                double duration = 0;
+                var durations = new Dictionary<long, double>();
                 foreach (var rawLine in text.Split('\n'))
                 {
                     var line = rawLine.Trim();
                     if (line.Length == 0) continue;
+                    if (line.StartsWith("#EXTINF:", StringComparison.Ordinal)
+                        && !double.TryParse(line.Substring(8).Split(',')[0], NumberStyles.Float, CultureInfo.InvariantCulture, out duration))
+                        duration = 0;
                     if (line.StartsWith("#EXT-X-KEY:", StringComparison.Ordinal)
                         || line.StartsWith("#EXT-X-SESSION-KEY:", StringComparison.Ordinal)
                         || line.StartsWith("#EXT-X-DEFINE:", StringComparison.Ordinal))
@@ -447,6 +645,7 @@ namespace Emby.YouTubePlugin
                         : name.EndsWith(".aac", StringComparison.Ordinal) ? "aac" : "ts";
                     long number = sequence + segments.Count;
                     segments[number] = segment;
+                    if (duration is > 0 and < 3600) durations[number] = duration;
                     output.Append(_origin).Append("/hlss/").Append(playlist.Token).Append('/')
                         .Append(number.ToString(CultureInfo.InvariantCulture)).Append('.').Append(extension).Append('\n');
                 }
@@ -455,10 +654,11 @@ namespace Emby.YouTubePlugin
                 lock (playlist.Sync)
                 {
                     foreach (var segment in segments) playlist.Segments[segment.Key] = segment.Value;
+                    foreach (var item in durations) playlist.Durations[item.Key] = item.Value;
                     // Live playlists keep only their recent window.
                     if (playlist.Segments.Count > MaximumSegmentsPerPlaylist)
                         foreach (var old in playlist.Segments.Keys.OrderBy(k => k).Take(playlist.Segments.Count - MaximumSegmentsPerPlaylist).ToArray())
-                            playlist.Segments.Remove(old);
+                        { playlist.Segments.Remove(old); playlist.Durations.Remove(old); }
                     // Only a finished (VOD) list is reused; a live list is read anew.
                     playlist.Body = ended ? body : null;
                     playlist.FetchedUtc = DateTime.UtcNow;
@@ -500,8 +700,10 @@ namespace Emby.YouTubePlugin
             // delay). A transfer that breaks continues from the received byte
             // by range request; a failure before the first byte starts over.
             private static async Task StreamSegmentAsync(MediaPlaylist playlist, long number, HttpListenerContext context,
-                bool head, Action commit, CancellationToken cancellation)
+                bool head, Action commit, CancellationToken cancellation, Action<long, TimeSpan, TimeSpan>? measured = null)
             {
+                var clock = System.Diagnostics.Stopwatch.StartNew();
+                TimeSpan? firstByte = null;
                 Uri? upstream;
                 lock (playlist.Sync) playlist.Segments.TryGetValue(number, out upstream);
                 if (upstream == null) throw new KeyNotFoundException();
@@ -532,8 +734,9 @@ namespace Emby.YouTubePlugin
                     try
                     {
                         await YouTubeDirectHttp.StreamSegmentAsync(upstream, playlist.Headers, sent, Begin,
-                            count => sent += count, cancellation).ConfigureAwait(false);
+                            count => { firstByte ??= clock.Elapsed; sent += count; }, cancellation).ConfigureAwait(false);
                         if (attempt > 0) YouTubeChannel.LogPublic("[YT] HLS segment loaded on attempt " + (attempt + 1).ToString(CultureInfo.InvariantCulture) + ".");
+                        if (!head) measured?.Invoke(sent, clock.Elapsed - (firstByte ?? TimeSpan.Zero), clock.Elapsed);
                         response.Close();
                         return;
                     }
@@ -628,8 +831,13 @@ namespace Emby.YouTubePlugin
                         {
                             try
                             {
-                                await StreamSegmentAsync(media, long.Parse(segmentMatch.Groups[2].Value, CultureInfo.InvariantCulture),
-                                    context, request.HttpMethod == "HEAD", () => committed = true, deadline.Token).ConfigureAwait(false);
+                                long number = long.Parse(segmentMatch.Groups[2].Value, CultureInfo.InvariantCulture);
+                                var target = media;
+                                int index = -1;
+                                if (media.Group != null) (target, index) = await PickAsync(media, number, deadline.Token).ConfigureAwait(false);
+                                var primary = media;
+                                await StreamSegmentAsync(target, number, context, request.HttpMethod == "HEAD", () => committed = true, deadline.Token,
+                                    index < 0 ? null : (bytes, transfer, total) => Observe(primary, index, number, bytes, transfer, total)).ConfigureAwait(false);
                             }
                             catch (KeyNotFoundException) { Reject(context, 404); }
                             return;

@@ -91,7 +91,7 @@
     },
     {
       "path": "DECISIONS.md",
-      "sha256": "996822e77251f7554434fc4af68d147844f09ef20e49e58e9e717baa1b4f80de"
+      "sha256": "bb5b45d3dccd873cf7b49ba352aa7bda8c9cc089c357be124863bc10f5b156fa"
     },
     {
       "path": "DashboardYouTubePlayerInterceptor.cs",
@@ -222,6 +222,10 @@
       "sha256": "ee67d77130094a3df8fb506ae45ff193342df0fb9160a9f65393a038b8620dcd"
     },
     {
+      "path": "YouTubeAdaptiveOutput.cs",
+      "sha256": "c0a8d87284516cfa6c72f55e938ea6f9daf2ab26281673223701fbb7a716c80d"
+    },
+    {
       "path": "YouTubeAdaptiveSourceBudget.cs",
       "sha256": "fefd71f1d7f4de6a905fc7d95c8e282b6a196d908f871ab3a1b9fc239a941838"
     },
@@ -259,7 +263,7 @@
     },
     {
       "path": "YouTubeChannel.DirectPlayback.cs",
-      "sha256": "c6aea587395dbdb71236a915f50f770922628ddd91fe0b29de65219369790b00"
+      "sha256": "481ad5b605103ba84106b498a7c27fb25989b9568e430da885a1c41049dd17db"
     },
     {
       "path": "YouTubeChannel.Enrichment.cs",
@@ -323,7 +327,7 @@
     },
     {
       "path": "YouTubeDirectManifest.cs",
-      "sha256": "466f28979a848b48512ed7f459556773e7231fc11be88f473d78e2e003891caa"
+      "sha256": "884c182fc05e895b620f3c237632205bb7446a543009e6e031fe14f9a5396993"
     },
     {
       "path": "YouTubeDirectMetadata.cs",
@@ -339,7 +343,7 @@
     },
     {
       "path": "YouTubeDirectRangeProxy.cs",
-      "sha256": "64bb867f9471392c02559613bc5f984d7723128151303044c564fe054e5c7313"
+      "sha256": "338e4664655f87e230c474ecd2bdde41c1ba4e8ae60ac6e0b1cdbe1922cdc65e"
     },
     {
       "path": "YouTubeDirectSubtitles.cs",
@@ -471,7 +475,7 @@
     },
     {
       "path": "docs/CODE_GUIDE.md",
-      "sha256": "fb2e499ff73e6e031a6b01be6940c6a559230022ee90cf54d153a321b1dd7553"
+      "sha256": "6fbbf424356b597adf2d47a40dfed074298bffecd9317ab9018198c0eaace772"
     },
     {
       "path": "docs/CODE_MAP_MAINTENANCE.md",
@@ -487,7 +491,7 @@
     },
     {
       "path": "docs/code-map.flows.json",
-      "sha256": "2f3ba9164d41df49ef57f0be6713892ffc90ae4d028825435a6ecbeb8c7a3d63"
+      "sha256": "6c90c1e5b8814e461b72a0290e373830faa9cd2abc7eb621a115a66c49145b12"
     },
     {
       "path": "docs/screenshots/.gitkeep",
@@ -557,11 +561,11 @@
   "outputs": [
     {
       "path": "docs/CODE_MAP.md",
-      "sha256": "5a49b4a5d3194982fa96f3a373117af4aff2b5901cdb0c7cfd039189f4b3d4cb"
+      "sha256": "d700db2273595ecd44860001545fcabf8b2e9ab996f55ab5b9e13ac478937e7e"
     },
     {
       "path": "docs/code-map.json",
-      "sha256": "0bfda14ba746660f7aced0e3c186b134536e8a540091861735fa592a1ede0e20"
+      "sha256": "382a59071082bb2623bba385bd8266148f215953b998dfcfb266b780e7a74cab"
     }
   ],
   "parsers": {
@@ -572,7 +576,7 @@
     },
     "javascript": {
       "engine": "Acorn",
-      "version": "8.8.1"
+      "version": "8.17.0"
     },
     "html": "Quoted-tag/comment/rawtext scanner; not a DOM validator"
   }

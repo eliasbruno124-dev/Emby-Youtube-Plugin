@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "flows": {
     "startup": {
-      "inputSetHash": "a3cfb9410a992870e9d5c448a2975289deb9e70e52f77c3a8938950905fd20ee",
-      "definitionHash": "124d2c7515927d8b101962743ee44a0f7b36e44877f93355ec260c49ef9606fe",
+      "inputSetHash": "c9b84e7b672a48fae255f58831511c6daf5433ec993e571f35d57cdfd23e393d",
+      "definitionHash": "40f7bf34fbe2d8834876434df317ddcac0d7e1a9c8a72162e565cf22623b2bcf",
       "sourceHashes": {
         "EmbeddedDependencyLoader.cs": "bfbdc261428cd86b4f209e228691d89806f501fe579d24964bd0cd019f8dad36",
-        "Emby.YouTubePlugin.csproj": "06f121c09c3f54cb27d87a48036802f83e231b2cdcb5b138422ec0e68d9d0632",
+        "Emby.YouTubePlugin.csproj": "f98e7bdeba0f9eec3cd983e6231b6b08ac99d12a87db6bc33c7b2754a9abbe0d",
         "EmbyPatchSafety.cs": "d490c3193f5179de39a3d97dba332b5787186e34db6e2d42cbf079f2c23b3f40",
         "HarmonyNativeHelper.cs": "24ee8da5b06836ffc6fb20ac2692f013bba4193f89e7e27563c6212459e29eb4",
         "ManagedResolver/License.txt": "0be76f79072fad21b789198003de6d29f04af9f7c96ef9185d407508ad5d167f",
@@ -23,8 +23,8 @@
       }
     },
     "configuration": {
-      "inputSetHash": "a3cfb9410a992870e9d5c448a2975289deb9e70e52f77c3a8938950905fd20ee",
-      "definitionHash": "ba1deb7cce62ac58aa153bc0b6af9e77b09ec8e2a05b465eeca3f471492c9cca",
+      "inputSetHash": "c9b84e7b672a48fae255f58831511c6daf5433ec993e571f35d57cdfd23e393d",
+      "definitionHash": "360dfb46f7b908016cf4f2fa4c6497cbc1490d239856bfcf2f7eed94d5fe2931",
       "sourceHashes": {
         "Configuration/YouTubeConfiguration.html": "0890bd0372afeb667e56d2b1555ad912f6b187a793c5f8acb7c2095b84900fb9",
         "Configuration/YouTubeConfiguration.js": "fe2c0ba2bfd99f638bd2aa781edf815103559fd743f8e7b33a77c0a9909135c6",
@@ -39,8 +39,8 @@
       }
     },
     "browsing": {
-      "inputSetHash": "a3cfb9410a992870e9d5c448a2975289deb9e70e52f77c3a8938950905fd20ee",
-      "definitionHash": "864ae8564daf6f74fec37bad861275a80f02e43172bdc1568a369aa91379260f",
+      "inputSetHash": "c9b84e7b672a48fae255f58831511c6daf5433ec993e571f35d57cdfd23e393d",
+      "definitionHash": "8bc0f422696955820e0df071a14dc22ebf9e3eb2d81530e13cd1f21c1c0fde7e",
       "sourceHashes": {
         "ChannelContentFlags.cs": "ebf0e9116d30c60fbefbe455a35b3764881a291965ef8a04d58e36fb1925aef0",
         "FolderIcons.cs": "3736d3e69877b77d225b25e3a63e0c6406ef883d8f0d280a68ee343b10a1416b",
@@ -62,8 +62,8 @@
       }
     },
     "direct-playback": {
-      "inputSetHash": "a3cfb9410a992870e9d5c448a2975289deb9e70e52f77c3a8938950905fd20ee",
-      "definitionHash": "9df6ece902c7964684c0b5be75f8d95223cc083c71099dd00c07e7b94e307dab",
+      "inputSetHash": "c9b84e7b672a48fae255f58831511c6daf5433ec993e571f35d57cdfd23e393d",
+      "definitionHash": "704ab79575649b744b1df5b2a26e9f069af9b654a4553110f050fb82a035ea28",
       "sourceHashes": {
         "DashboardYouTubePlayerInterceptor.cs": "ca763c0d00ce3876e90448687152f732ab90896e1dc5998f6ddc97b705ea3996",
         "ManagedResolver/Compatibility.cs": "b51561b057c5890f6568b633a53f91bd2d9c67ce3b77192c0c8fdd4e070d9891",
@@ -72,11 +72,12 @@
         "PlaybackIntentInterceptor.cs": "103c37c798f0198ca71cdd88c891449b33c075541c0857b8eeec186642da5661",
         "PluginConfiguration.cs": "5786315719626498ed383a980a449cf702308d2916e65f70fbb7033fcd916a67",
         "PluginEntryPoint.cs": "cc53945b41bfaab8bb94085cfc273fcc11f7f3893d1f4a648e8ee2c7c03bd246",
-        "YouTubeAdaptiveSourceBudget.cs": "f82599d5482d2059018cfaf195df0ddbf2feda6de06e795672a65cbcda988278",
+        "YouTubeAdaptiveOutput.cs": "c0a8d87284516cfa6c72f55e938ea6f9daf2ab26281673223701fbb7a716c80d",
+        "YouTubeAdaptiveSourceBudget.cs": "fefd71f1d7f4de6a905fc7d95c8e282b6a196d908f871ab3a1b9fc239a941838",
         "YouTubeAudioTracks.cs": "a6583ab82bf3939a8e8d56c412574efad6c9ab1302b1307acf22121f40f996a8",
         "YouTubeCaptionNormalizer.cs": "34011e8e2abdf0652fb97652be7bf9d9cbd238b189505385dc3e4777fe4189b3",
         "YouTubeCaptionOffGuard.cs": "0bce63452eb78f021fac66f81c110edfdf16fa5762e582e05a9ac215c3d37eda",
-        "YouTubeChannel.DirectPlayback.cs": "c6aea587395dbdb71236a915f50f770922628ddd91fe0b29de65219369790b00",
+        "YouTubeChannel.DirectPlayback.cs": "481ad5b605103ba84106b498a7c27fb25989b9568e430da885a1c41049dd17db",
         "YouTubeChannel.Enrichment.cs": "113f65f14a5c206434967d940b051edd0fa576ebf8c198e1237b549b20440163",
         "YouTubeChannel.Mapping.cs": "3396176c72fddf11c10900a81ea9f5fc38f42a1c7d9d81d6414a1683359bec74",
         "YouTubeChannel.State.cs": "f1c67c06df73d6081b42367acf49479fb4d042efa752cb09767dbfb2a6bbaeba",
@@ -85,33 +86,33 @@
         "YouTubeChapterSync.cs": "21a8f3f498a5113e635c5f8403f682758bb3d03c7a22b4ebf0dcfd9a125e4337",
         "YouTubeDescriptionChapters.cs": "7ffa7e530280020c41f47ba7fee228f66f7c668f2f9c59003ab083966f795002",
         "YouTubeDirectHttp.cs": "a2e61abcf700e5e5459fc9c78527c3ba69a40427ce486844692bbca7b56ea973",
-        "YouTubeDirectManifest.cs": "466f28979a848b48512ed7f459556773e7231fc11be88f473d78e2e003891caa",
+        "YouTubeDirectManifest.cs": "884c182fc05e895b620f3c237632205bb7446a543009e6e031fe14f9a5396993",
         "YouTubeDirectMetadata.cs": "8fdab96f2874790d284218da7d1acded51342b0a57807056906e0e6464a4f68f",
         "YouTubeDirectModels.cs": "c879cc89d83b1871247ac0a9b7614ce74f4dc393483c81b0a590dd8581d4b8ff",
         "YouTubeDirectQualityPolicy.cs": "e4be98444ab1b80cc502c59400146c7cca42cd85fda867cfb55323875f81ef7b",
-        "YouTubeDirectRangeProxy.cs": "64bb867f9471392c02559613bc5f984d7723128151303044c564fe054e5c7313",
+        "YouTubeDirectRangeProxy.cs": "338e4664655f87e230c474ecd2bdde41c1ba4e8ae60ac6e0b1cdbe1922cdc65e",
         "YouTubeDirectSubtitles.cs": "b1d6f347edda2d51b0fc1af0f8f1d33fdc48d9c1d54df67a929a2952fc9dfd79",
         "YouTubeManagedHttp.cs": "081f0c8890637f5171bce6a6ce980b5ba01c3cdc55acb98b87772bffdec13c10",
         "YouTubeManagedResolver.cs": "4d6c39d650430dbba3c42a64e6b495b877cb2c97d190518f3698a49b3a53c851",
         "YouTubeRequestBackoff.cs": "ecc48b206fe412984522684785d62e265422eedd32c0e09bef5fecc0fac294ea",
-        "YouTubeSourceBudget.cs": "7d6ee271170e046045227f4dd40c5d68ad9db2e2ca391de43e9baca3fad8fb1e",
+        "YouTubeSourceBudget.cs": "afdbec8a07cafd6c17cf888e8231fc47b7d71e09e5943fdf9f78b1357959daa7",
         "YouTubeStreamResolver.cs": "a5fd5ba4fc857e8c2c7ae74b1a1609e50065ddf7f01b971e556184ab616a3c35",
         "YouTubeSubtitleDelivery.cs": "b60ea76d1c4dacb591754ea25093371770c67fb4c8ac1b2478a6c69e9d1813c2",
         "YouTubeTrailers.cs": "d3d318cfdd0113fdc9de865af1de9dbb332e4449556cf7b4fe54ad91788d2edf"
       }
     },
     "direct-av-output": {
-      "inputSetHash": "a3cfb9410a992870e9d5c448a2975289deb9e70e52f77c3a8938950905fd20ee",
-      "definitionHash": "ff68c9dee4b43e54e47d371f2f2b256334e9815a341fa7f295002910b5dfe99b",
+      "inputSetHash": "c9b84e7b672a48fae255f58831511c6daf5433ec993e571f35d57cdfd23e393d",
+      "definitionHash": "773f61145de66be137d52928c7a336aa9495edbfafe83a97d11536f23bb637e7",
       "sourceHashes": {
         "PlaybackIntentInterceptor.cs": "103c37c798f0198ca71cdd88c891449b33c075541c0857b8eeec186642da5661",
-        "YouTubeChannel.DirectPlayback.cs": "c6aea587395dbdb71236a915f50f770922628ddd91fe0b29de65219369790b00",
+        "YouTubeChannel.DirectPlayback.cs": "481ad5b605103ba84106b498a7c27fb25989b9568e430da885a1c41049dd17db",
         "YouTubeDirectQualityPolicy.cs": "e4be98444ab1b80cc502c59400146c7cca42cd85fda867cfb55323875f81ef7b"
       }
     },
     "managed-source": {
-      "inputSetHash": "a3cfb9410a992870e9d5c448a2975289deb9e70e52f77c3a8938950905fd20ee",
-      "definitionHash": "827b4bb8960fc8bc951dc117528f014a1e023bad1cff7dc33d0f51f2becf03bc",
+      "inputSetHash": "c9b84e7b672a48fae255f58831511c6daf5433ec993e571f35d57cdfd23e393d",
+      "definitionHash": "c15e4aaa7daf019d47167d32f5a9f3856802dc78532888ede8e0b2e68cc319e5",
       "sourceHashes": {
         "ManagedResolver/Compatibility.cs": "b51561b057c5890f6568b633a53f91bd2d9c67ce3b77192c0c8fdd4e070d9891",
         "ManagedResolver/License.txt": "0be76f79072fad21b789198003de6d29f04af9f7c96ef9185d407508ad5d167f",
@@ -132,8 +133,8 @@
       }
     },
     "personal-settings": {
-      "inputSetHash": "a3cfb9410a992870e9d5c448a2975289deb9e70e52f77c3a8938950905fd20ee",
-      "definitionHash": "6004c83cc2697838a5227734701cb4002c310da7768ae6c74713d866a417e2b8",
+      "inputSetHash": "c9b84e7b672a48fae255f58831511c6daf5433ec993e571f35d57cdfd23e393d",
+      "definitionHash": "51d04cfff81db31d2425c6342378232956dba1104485be95b7b150e20b4c7d28",
       "sourceHashes": {
         "Configuration/YouTubeConfiguration.html": "0890bd0372afeb667e56d2b1555ad912f6b187a793c5f8acb7c2095b84900fb9",
         "Configuration/YouTubeConfiguration.js": "fe2c0ba2bfd99f638bd2aa781edf815103559fd743f8e7b33a77c0a9909135c6",
@@ -162,8 +163,8 @@
       }
     },
     "api-cache": {
-      "inputSetHash": "a3cfb9410a992870e9d5c448a2975289deb9e70e52f77c3a8938950905fd20ee",
-      "definitionHash": "0698b7cda178e37085ddb135e7e0cce6699f4a2b2f57cf1a004c710c92eaf3e8",
+      "inputSetHash": "c9b84e7b672a48fae255f58831511c6daf5433ec993e571f35d57cdfd23e393d",
+      "definitionHash": "0e4e666d56d18ea7e3f75da55a318f516948148ed4daac920f230ea8d837049d",
       "sourceHashes": {
         "Plugin.cs": "da421949051929bb82e2172bbee7af45dd8639a8427c663d0dd5f735ae40792d",
         "QuotaTracker.cs": "ee9311c138b3a3bf72fc1134b4032fa06660e90dbc12b636bab9f87bb16276b1",
@@ -173,8 +174,8 @@
       }
     },
     "polling": {
-      "inputSetHash": "a3cfb9410a992870e9d5c448a2975289deb9e70e52f77c3a8938950905fd20ee",
-      "definitionHash": "3eee7a6502d023bcf841b803d2a5f388b1cf7d3f2d8c71414e1fd5465fc1da09",
+      "inputSetHash": "c9b84e7b672a48fae255f58831511c6daf5433ec993e571f35d57cdfd23e393d",
+      "definitionHash": "d210847ab6c874621f09687cb1558b75582cbc934c82b8d40110c3f5fc130a20",
       "sourceHashes": {
         "PluginConfiguration.cs": "5786315719626498ed383a980a449cf702308d2916e65f70fbb7033fcd916a67",
         "PluginEntryPoint.cs": "cc53945b41bfaab8bb94085cfc273fcc11f7f3893d1f4a648e8ee2c7c03bd246",
@@ -184,8 +185,8 @@
       }
     },
     "playback": {
-      "inputSetHash": "a3cfb9410a992870e9d5c448a2975289deb9e70e52f77c3a8938950905fd20ee",
-      "definitionHash": "380e8620fa1ecd1417720e713c31aab467cbdc43c412ab077e95dfaa76dbc0a1",
+      "inputSetHash": "c9b84e7b672a48fae255f58831511c6daf5433ec993e571f35d57cdfd23e393d",
+      "definitionHash": "21e74218b27d1fee4c86ea67f46a7afa37b83781049a8026593d867ea75a0dfc",
       "sourceHashes": {
         "PlaybackIntentInterceptor.cs": "103c37c798f0198ca71cdd88c891449b33c075541c0857b8eeec186642da5661",
         "PluginEntryPoint.cs": "cc53945b41bfaab8bb94085cfc273fcc11f7f3893d1f4a648e8ee2c7c03bd246",
@@ -195,11 +196,11 @@
       }
     },
     "web-and-captions": {
-      "inputSetHash": "a3cfb9410a992870e9d5c448a2975289deb9e70e52f77c3a8938950905fd20ee",
-      "definitionHash": "244f5da8a1d3ccd5fefad0219feee080fb3c31ff4276e7d7687e73cd20b9b5db",
+      "inputSetHash": "c9b84e7b672a48fae255f58831511c6daf5433ec993e571f35d57cdfd23e393d",
+      "definitionHash": "fb3f4cd4594f53fee6cafe34ebb51dc1b4a617884451e14abf008daa69a7a8f6",
       "sourceHashes": {
         "DashboardYouTubePlayerInterceptor.cs": "ca763c0d00ce3876e90448687152f732ab90896e1dc5998f6ddc97b705ea3996",
-        "Emby.YouTubePlugin.csproj": "06f121c09c3f54cb27d87a48036802f83e231b2cdcb5b138422ec0e68d9d0632",
+        "Emby.YouTubePlugin.csproj": "f98e7bdeba0f9eec3cd983e6231b6b08ac99d12a87db6bc33c7b2754a9abbe0d",
         "PlaybackIntentInterceptor.cs": "103c37c798f0198ca71cdd88c891449b33c075541c0857b8eeec186642da5661",
         "YouTubeCaptionMetadata.cs": "26e5ded81d6d7253991ae31786926dbc7a0104514312f7b3a5fced20f556405b",
         "YouTubeCaptionOffGuard.cs": "0bce63452eb78f021fac66f81c110edfdf16fa5762e582e05a9ac215c3d37eda",
@@ -208,8 +209,8 @@
       }
     },
     "home-sections": {
-      "inputSetHash": "a3cfb9410a992870e9d5c448a2975289deb9e70e52f77c3a8938950905fd20ee",
-      "definitionHash": "439eac83da9ced9a88bf83873ad8edc98be4c83b4fe97c13b52a5d7a68552aa9",
+      "inputSetHash": "c9b84e7b672a48fae255f58831511c6daf5433ec993e571f35d57cdfd23e393d",
+      "definitionHash": "ff673327730537373ecc5e3059a6bece93ab8629f7755ab3d6efd4cf19253e89",
       "sourceHashes": {
         "PluginConfiguration.cs": "5786315719626498ed383a980a449cf702308d2916e65f70fbb7033fcd916a67",
         "PluginEntryPoint.cs": "cc53945b41bfaab8bb94085cfc273fcc11f7f3893d1f4a648e8ee2c7c03bd246",
@@ -219,8 +220,8 @@
       }
     },
     "repairs-and-logs": {
-      "inputSetHash": "a3cfb9410a992870e9d5c448a2975289deb9e70e52f77c3a8938950905fd20ee",
-      "definitionHash": "8c2715b239399b764656afb6b4cfd46026dec6934386ed09d8edabf17633a939",
+      "inputSetHash": "c9b84e7b672a48fae255f58831511c6daf5433ec993e571f35d57cdfd23e393d",
+      "definitionHash": "d9cf49b4efcaca057b9195434806b2b63a02a5f56d76570396c4fd42cf4b0557",
       "sourceHashes": {
         "PluginEntryPoint.cs": "cc53945b41bfaab8bb94085cfc273fcc11f7f3893d1f4a648e8ee2c7c03bd246",
         "PluginFileLog.cs": "91f65b39f7278475aebe2f5e6e5be1e452ae90ed17fcf266949ac4e4b417b9e3",

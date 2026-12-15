@@ -2,6 +2,43 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
+## 2026-12-15: Adaptive Qualität während der Wiedergabe (löst „Während der Wiedergabe nachmessen“ vom 09.12. ab)
+
+Problem: Am 15.12. lief ein Video auf Elias' Fire TV die ganze Zeit in 360p. Die Startmessung war in einem schwachen Moment auf 2,7 Mbit/s gekommen, und das Plugin hielt diese Stufe bis zum Ende. Außerdem meldete das Plugin Emby die Startstufe als Quellgröße. Emby Web begrenzt das Qualitätsmenü nach dieser Breite (`qualityoptions.js`, `videoWidth`), also bot der Client nichts Besseres an. Emby fragt das Plugin auch bei Neustart oder Qualitätswechsel nicht neu, es merkt sich die Quelle. Elias will echte adaptive Qualität.
+
+Befund (15.12., `/root/youtube-abr-20261215`):
+- Die AVC-Varianten eines YouTube-Masters (144p bis 1080p) haben gleich viele Segmente, die Grenzen weichen höchstens um ein Bild ab (17 ms), die Zeitstempel sind gleich, und jedes Segment beginnt mit einem I-Bild. Der Ton ist eine eigene Spur.
+- Eine aus Varianten gemischte Playlist (360p → 1080p60 → 480p) läuft mit Embys eigenem ffmpeg auf 4.10.3.0 (ffmpeg 5.1) und 4.11.0.24 (ffmpeg 8.0) ohne Lücken. Bild und Ton bleiben so synchron wie beim Lauf mit nur einer Stufe.
+- Ohne feste Zielgröße bleibt ffmpeg bei der Größe des ersten Segments. Mit VAAPI bricht es beim ersten Wechsel ab („Impossible to convert … auto_scale“), auch wenn nur `scale_vaapi` eine Größe bekommt.
+- Sauber laufen in Software wie mit VAAPI auf beiden Versionen zwei Varianten:
+  - Software-`scale` auf die Zielgröße am Anfang der Kette und `-reinit_filter 0` am Eingang;
+  - in Software ohne Filterkette `-s:v:0`.
+- `scale_vaapi` mit Größe und `-reinit_filter 0` läuft zwar, die 1080p-Stücke werden dabei aber unscharf: Sie gehen durch eine Oberfläche in der Startgröße.
+
+Entscheidung:
+- **Melden:** Im nativen HLS-Weg meldet die Quelle die beste kompatible AVC-Variante bis `DirectPlaybackMaxHeight` (Breite, Höhe, Bitrate, Bildrate), Name „YouTube Auto (adaptiv bis …p)“. Die Startstufe bleibt das Ergebnis der Startmessung (mit Nachmessen).
+- **Proxy:** Alle Varianten hängen als Gruppe an einer Loopback-Playlist (`YouTubeDirectRangeProxy`). Emby liest die Playlist der Startvariante. Jede Segmentanfrage wird aus der Variante bedient, die der gemessene Durchsatz gerade trägt:
+  - Gemessen wird ab dem ersten Byte, geglättet mit 0,6 alt / 0,4 neu, wie beim Start mit 60 % Reserve.
+  - Runter sofort, wenn ein Segment mehr als 80 % seiner Spieldauer zum Laden brauchte, ab dem zweiten Segment auch, wenn das Budget die Stufe nicht mehr trägt.
+  - Hoch eine Stufe nach zwei guten Segmenten.
+  - Vor dem ersten Wechsel prüft das Plugin, dass alle Varianten dieselben Segmentnummern und Dauern haben (höchstens 100 ms Abweichung); sonst bleibt die Gruppe auf der Startstufe.
+  - Jeder Wechsel schreibt eine Logzeile „[YT] Adaptive: …p -> …p at segment N (estimate …)“.
+- **Feste Größe:** Embys Optionsmodell kennt weder `-reinit_filter` noch `-noautoscale`. Ein Postfix auf `FfmpegCommand.BuildCommandLine` ändert deshalb nur Befehle, deren erster Eingang ein eigenes adaptives Manifest ist:
+  - Gibt es eine Filterkette auf `[0:0]` (Encoder libx264/libx265 oder h264/hevc_vaapi), setzt er `scale=B:H,` an ihren Anfang und `-reinit_filter 0` vor diesen Eingang.
+  - Ohne Filterkette und mit Software-Encoder setzt er `-s:v:0 BxH`.
+  - Bei Hardware-Dekodierung (`-hwaccel`), anderen Encodern oder einer anderen Kettenform bleibt die Gruppe auf der Startstufe. Wechsel sind erst erlaubt, wenn der Befehl angepasst ist.
+  - Fehlt der Hook, gilt dasselbe.
+- **Ton:** unverändert, eine eigene Spur.
+
+Verworfen:
+- Fest 1080p melden, ohne zu wechseln: Das Menü wäre voll, aber das Bild bliebe auf der Startstufe.
+- Emby die Quelle neu öffnen lassen (Neustart mit neuer Messung): Emby fragt das Plugin bei Neustart und Qualitätswechsel nicht neu (belegt), und jeder Neustart wäre eine sichtbare Unterbrechung.
+- ffmpeg den ganzen Multi-Variant-Master geben: ffmpeg wählt eine Variante fest und wechselt nicht nach Bandbreite.
+- Nur `scale_vaapi` mit Größe: Die höheren Stufen werden unscharf (belegt).
+- `-noautoscale`: nicht in Embys Optionsmodell, über den Befehlstext zusätzlich zu `-reinit_filter 0` unnötig.
+- Erstes Segment immer in der besten Stufe holen (Encoder-Größe festlegen): Auf schwacher Leitung startet das Video dann sehr spät, und bei VAAPI scheitert der spätere Wechsel trotzdem.
+
+
 ## 2026-12-09: Neue Uploads per RSS-Feed erkennen und nur den betroffenen Ordner füllen (2.1.0.9)
 
 Problem: Neue Videos gefolgter Kanäle erschienen oft erst Stunden später. Emby fragt das Plugin nur beim Kanalscan (`RefreshChannelContent`, Embys Aufgabe „Internet-Kanäle aktualisieren“ oder Plugin-Trigger bei Konfigurationsänderung) und beim Öffnen eines Ordners nie. Dazu hält der Uploads-Cache 55 Minuten.
@@ -66,7 +103,7 @@ Entscheidung (Elias, 09.12.): HLS-Probe bis 2 MiB, Durchsatz ab dem ersten Daten
 
 Verworfen:
 - Reserve von 40 % senken: macht echte Engpässe häufiger zu Rucklern, die Messmethode war das größere Problem.
-- Während der Wiedergabe nachmessen und hochschalten: Der native HLS-Master hat nur eine Stufe, Emby müsste die Quelle neu starten. Großer Umbau mit Unterbrechung.
+- Während der Wiedergabe nachmessen und hochschalten: Der native HLS-Master hat nur eine Stufe, Emby müsste die Quelle neu starten. Großer Umbau mit Unterbrechung. (Abgelöst am 15.12. durch „Adaptive Qualität während der Wiedergabe“: Der Proxy wechselt die Variante pro Segment, ohne Neustart.)
 - Immer 1080p ohne Messung: bei wirklich schwacher Leitung ruckelt es dann, statt sauber in 480p zu laufen.
 - Frist verlängern: verzögert jeden Start, auch wenn die Leitung frei ist.
 

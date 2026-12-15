@@ -118,6 +118,29 @@ namespace Emby.YouTubePlugin
             return BuildSelection(selected, audio, masterUri, validateUri);
         }
 
+        // Every height the master offers for the same codec requirements, one
+        // validated selection per height, cheapest first. Used as the ladder
+        // the loopback proxy switches along during playback.
+        internal static IReadOnlyList<YouTubeHlsSelection> Ladder(string text, Uri masterUri, int maximumHeight,
+            Func<string, Uri> validateUri, string requiredVideoCodec, string requiredAudioCodec)
+        {
+            var heights = text.Replace("\r", "", StringComparison.Ordinal).Split('\n')
+                .Where(line => line.StartsWith("#EXT-X-STREAM-INF:", StringComparison.Ordinal))
+                .Select(line => Value(ParseAttributes(line.Substring(18)), "RESOLUTION").Split('x'))
+                .Select(parts => parts.Length == 2 && int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out var h) ? h : 0)
+                .Where(h => h > 0 && h <= maximumHeight).Distinct().ToArray();
+            var ladder = new List<YouTubeHlsSelection>();
+            foreach (var height in heights)
+            {
+                YouTubeHlsSelection selection;
+                try { selection = Select(text, masterUri, height, validateUri, requiredVideoCodec, requiredAudioCodec: requiredAudioCodec); }
+                catch (YouTubeNoHlsVariantException) { continue; }
+                if (selection.Height == height && ladder.All(known => known.VideoUri != selection.VideoUri))
+                    ladder.Add(selection);
+            }
+            return ladder.OrderBy(selection => selection.Bitrate).ThenBy(selection => selection.Height).ToArray();
+        }
+
         private static YouTubeHlsSelection BuildSelection(
             (Dictionary<string, string> Attributes, Uri Uri, int Width, int Height, int Bitrate) selected,
             List<Dictionary<string, string>> audio, Uri masterUri, Func<string, Uri> validateUri)
