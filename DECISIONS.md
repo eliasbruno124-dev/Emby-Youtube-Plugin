@@ -43,6 +43,19 @@ Verworfen:
 
 Beleg (Wegwerf .24, .22, 4.10.3.0, Cache-Kopie, Höhe auf 720p begrenzt, weil die Container ohne GPU in Software umrechnen; .24 mit `CurrentPlaySessionId` im Testskript): Kanalvideos 0/300 s und Trailer Stalker/dQw4w9WgXcQ 0/60/100 s mit Bild/Ton-Abstand höchstens 0,02 s auf allen drei; persönlicher Ordner nur für den Besitzer sichtbar; `app.js` mit Direktmodus aus 5 Tokens, `plugin.js` gepatcht; Kapitel, eingebrannte Untertitel an/aus, Musik, Guide 13/13, Update-Check, kein Hänger.
 
+## 2026-12-15: Schwache Startmessung einmal wiederholen
+
+Problem: Elias sah am 15.12. ein Video am Fire TV in 360p, obwohl es 1080p anbot. Log: „measured 2.7 Mbit/s over 305 KB (first byte 309 ms, total 1201 ms), budget 1.6 Mbit/s“, „selected 360p30, best compatible 1080p“.
+
+Ursache: Die einzige Startmessung lief an ihre Frist, YouTube lieferte in diesem Moment langsam. Die Leitung war nicht ausgelastet (92 Mbit/s eingehend). Von 9 Starts seit 09.12. war es der einzige unter 3 Mbit/s Budget. Ein einzelner Ausreißer legte das ganze Video fest, weil nur beim Start gemessen wird.
+
+Entscheidung (Elias, 15.12.): Landet die Wahl unter 720p, obwohl die Quelle 720p oder mehr anbietet, misst das Plugin sofort ein zweites Mal und nimmt den besseren Wert. Das gilt für gemessene Werte und für Fallbacks wegen Frist, zu wenig Daten oder fehlgeschlagener Probe, nicht für Kapazitätsgrenzen. Die zweite Messung ersetzt den Cache-Eintrag der Route und wird von allen Wartenden geteilt; ein bereits wiederholter Wert wird bis zum Ablauf nicht erneut gemessen. Kosten: bis 1,8 s längerer Start, nur in diesem Fall.
+
+Verworfen:
+- Allen YouTube-Videos fest 1080p melden ohne Änderung der Quelle (Elias' Frage): Emby bekäme weiter 360p, hielte es für 1080p und würde hochrechnen, ohne dass das Bild besser wird.
+- Reserve senken oder Mindeststufe 720p: führt bei wirklich schwacher Leitung zu Rucklern.
+- Umschalten während der Wiedergabe: gewünscht (Elias, 15.12.), aber ein eigener, größerer Schritt; dieser Eintrag ersetzt ihn nicht.
+
 ## 2026-12-09: Startmessung der Auto-Qualität ohne Verbindungsaufbau, größere Probe, Logzeile pro Start
 
 Problem: Elias sah gelegentlich Starts in 480p, obwohl „Automatisch“ und 1080p eingestellt waren. Im Log stand dazu nichts.

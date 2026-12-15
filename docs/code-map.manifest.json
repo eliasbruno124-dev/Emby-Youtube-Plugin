@@ -91,7 +91,7 @@
     },
     {
       "path": "DECISIONS.md",
-      "sha256": "fe78e223150cfd9dbe18ea651749f5b37faf126cf8a30491a34b44f25da07212"
+      "sha256": "996822e77251f7554434fc4af68d147844f09ef20e49e58e9e717baa1b4f80de"
     },
     {
       "path": "DashboardYouTubePlayerInterceptor.cs",
@@ -107,7 +107,7 @@
     },
     {
       "path": "Emby.YouTubePlugin.csproj",
-      "sha256": "06f121c09c3f54cb27d87a48036802f83e231b2cdcb5b138422ec0e68d9d0632"
+      "sha256": "f98e7bdeba0f9eec3cd983e6231b6b08ac99d12a87db6bc33c7b2754a9abbe0d"
     },
     {
       "path": "EmbyPatchSafety.cs",
@@ -223,7 +223,7 @@
     },
     {
       "path": "YouTubeAdaptiveSourceBudget.cs",
-      "sha256": "f82599d5482d2059018cfaf195df0ddbf2feda6de06e795672a65cbcda988278"
+      "sha256": "fefd71f1d7f4de6a905fc7d95c8e282b6a196d908f871ab3a1b9fc239a941838"
     },
     {
       "path": "YouTubeAdminProvenance.cs",
@@ -447,7 +447,7 @@
     },
     {
       "path": "YouTubeSourceBudget.cs",
-      "sha256": "7d6ee271170e046045227f4dd40c5d68ad9db2e2ca391de43e9baca3fad8fb1e"
+      "sha256": "afdbec8a07cafd6c17cf888e8231fc47b7d71e09e5943fdf9f78b1357959daa7"
     },
     {
       "path": "YouTubeStreamResolver.cs",
@@ -471,7 +471,7 @@
     },
     {
       "path": "docs/CODE_GUIDE.md",
-      "sha256": "f4c3e6f0188b794fb981dc870dfc43bb8ddfef666a15b563336b20661654cbe2"
+      "sha256": "fb2e499ff73e6e031a6b01be6940c6a559230022ee90cf54d153a321b1dd7553"
     },
     {
       "path": "docs/CODE_MAP_MAINTENANCE.md",
@@ -550,6 +550,10 @@
       "sha256": "8cc071fc4f525548b03d296373f90dc1607a5ac27c8f767f471c9865beba377f"
     },
     {
+      "path": "tools/package-lock.json",
+      "sha256": "3c7b27cdb0e787d0672bdd45828e685d289e0c10d7ba292f543efb4f5dc5ff57"
+    },
+    {
       "path": "tools/package.json",
       "sha256": "faab57549c272be7e6e9d98335c6b546c8a1fb04f496a39d55fbad437dca8673"
     }
@@ -557,11 +561,11 @@
   "outputs": [
     {
       "path": "docs/CODE_MAP.md",
-      "sha256": "2f1ab53274570ad04c62e693cbf66b0aaee92b38ddd90f505887c5b816bf6bbd"
+      "sha256": "cd9aba3230b95932cca31c237f3ac45f7865edf574b5e4f8dd2176709cbe53a3"
     },
     {
       "path": "docs/code-map.json",
-      "sha256": "59f44cbb7ebf9105970e6dced37b38bde4a4415df306129aea6199837432482d"
+      "sha256": "aa73cf41cf718df09eae35eb2c6237e5d8c44461e43152bfb338aa9ea0eb0d75"
     }
   ],
   "parsers": {

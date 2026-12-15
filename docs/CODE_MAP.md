@@ -4,7 +4,7 @@ Generated syntax inventory. Start with [the reviewed change guide](CODE_GUIDE.md
 
 Run `node tools/code-map.mjs check` before trusting this snapshot. A generated map is not a compiler-bound call graph or a runtime capability test.
 
-Scope: 138 files; 11576 syntax declarations/HTML anchors.
+Scope: 139 files; 11635 syntax declarations/HTML anchors.
 
 C# includes namespace/type/member/local/parameter declarations and anonymous functions. JavaScript includes functions, classes/methods, bindings and parameters. HTML records IDs, script/style blocks and resource references. Compiler-synthesized members and external Emby bundle code are not repository declarations.
 
@@ -67,7 +67,7 @@ C# constant JavaScript payload coordinates point to the owning constant; decoded
 | [PluginFileLog.cs](#file-adad5fbc257fb6bf) | Plugin Compile source (SDK default) | 19 |
 | [QuotaTracker.cs](#file-942e26b5e5820665) | Plugin Compile source (SDK default) | 113 |
 | [README.md](#file-b335630551682c19) | Documentation/resource | 0 |
-| [YouTubeAdaptiveSourceBudget.cs](#file-03de83be30141261) | Plugin Compile source (SDK default) | 232 |
+| [YouTubeAdaptiveSourceBudget.cs](#file-03de83be30141261) | Plugin Compile source (SDK default) | 252 |
 | [YouTubeAdminProvenance.cs](#file-6cc42489af7678da) | Plugin Compile source (SDK default) | 118 |
 | [YouTubeApi.cs](#file-7011a74936995935) | Plugin Compile source (SDK default) | 417 |
 | [YouTubeAudioTracks.cs](#file-cf7aa53825fc61a7) | Plugin Compile source (SDK default) | 33 |
@@ -123,7 +123,7 @@ C# constant JavaScript payload coordinates point to the owning constant; decoded
 | [YouTubeRootMigration.cs](#file-9330046d20e24a92) | Plugin Compile source (SDK default) | 88 |
 | [YouTubeSessionCommandRouter.cs](#file-8ca449cb8064e640) | Plugin Compile source (SDK default) | 36 |
 | [YouTubeSortNameRepairer.cs](#file-ff64b0c5af701f8e) | Plugin Compile source (SDK default) | 57 |
-| [YouTubeSourceBudget.cs](#file-28aab84e271eec1a) | Plugin Compile source (SDK default) | 113 |
+| [YouTubeSourceBudget.cs](#file-28aab84e271eec1a) | Plugin Compile source (SDK default) | 152 |
 | [YouTubeStreamResolver.cs](#file-a5337fff5b60437f) | Plugin Compile source (SDK default) | 146 |
 | [YouTubeSubtitleDelivery.cs](#file-8b85a2815c8e321e) | Plugin Compile source (SDK default) | 229 |
 | [YouTubeTrailers.cs](#file-2c3004d965267f89) | Plugin Compile source (SDK default) | 169 |
@@ -149,6 +149,7 @@ C# constant JavaScript payload coordinates point to the owning constant; decoded
 | [tools/CodeMap/Program.cs](#file-bf979a122640e0a8) | C# source excluded from plugin Compile | 98 |
 | [tools/code-map.config.json](#file-ed1a99afe3defdab) | Development tooling | 0 |
 | [tools/code-map.mjs](#file-f02e27bb31214f09) | Development tooling | 322 |
+| [tools/package-lock.json](#file-0cc43347597de459) | Development tooling | 0 |
 | [tools/package.json](#file-fd2585028b28d5cf) | Development tooling | 0 |
 
 <a id="file-f27ac6f39d89fe02"></a>
@@ -921,7 +922,7 @@ EmbeddedResource; 87137 bytes.
 <a id="file-be5c3eb56c8a1eeb"></a>
 ## [DECISIONS.md](../DECISIONS.md)
 
-Documentation/resource; 35129 bytes; 218 lines.
+Documentation/resource; 36680 bytes; 231 lines.
 
 <a id="file-d1ed9d5e47f4e374"></a>
 ## [DashboardYouTubePlayerInterceptor.cs](../DashboardYouTubePlayerInterceptor.cs)
@@ -3697,10 +3698,10 @@ Documentation/resource; 10489 bytes; 183 lines.
 <a id="file-03de83be30141261"></a>
 ## [YouTubeAdaptiveSourceBudget.cs](../YouTubeAdaptiveSourceBudget.cs)
 
-Plugin Compile source (SDK default); 19441 bytes; 285 lines.
+Plugin Compile source (SDK default); 21771 bytes; 330 lines.
 
 <details>
-<summary>All 232 declarations / anchors</summary>
+<summary>All 252 declarations / anchors</summary>
 
 | Kind | Owner / name | Source |
 |---|---|---|
@@ -3750,192 +3751,212 @@ Plugin Compile source (SDK default); 19441 bytes; 285 lines.
 | parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Observation.Bitrate | [48:43](../YouTubeAdaptiveSourceBudget.cs#L48) |
 | parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Observation.Denied | [48:60](../YouTubeAdaptiveSourceBudget.cs#L48) |
 | parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Observation.ExpiresAt | [48:73](../YouTubeAdaptiveSourceBudget.cs#L48) |
-| method | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync | [50:9](../YouTubeAdaptiveSourceBudget.cs#L50) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.resolved | [50:74](../YouTubeAdaptiveSourceBudget.cs#L50) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.headers | [51:13](../YouTubeAdaptiveSourceBudget.cs#L51) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.maximumHeight | [51:58](../YouTubeAdaptiveSourceBudget.cs#L51) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.cancellationToken | [51:77](../YouTubeAdaptiveSourceBudget.cs#L51) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.anonymous@3016 | [56:41](../YouTubeAdaptiveSourceBudget.cs#L56) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.anonymous@3016.c | [56:41](../YouTubeAdaptiveSourceBudget.cs#L56) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.formats | [58:73](../YouTubeAdaptiveSourceBudget.cs#L58) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.commonHeaders | [62:17](../YouTubeAdaptiveSourceBudget.cs#L62) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.duration | [63:17](../YouTubeAdaptiveSourceBudget.cs#L63) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.unique | [65:17](../YouTubeAdaptiveSourceBudget.cs#L65) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.unique.anonymous@3706 | [65:59](../YouTubeAdaptiveSourceBudget.cs#L65) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.unique.anonymous@3706.f | [65:59](../YouTubeAdaptiveSourceBudget.cs#L65) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.unique.anonymous@3780 | [66:24](../YouTubeAdaptiveSourceBudget.cs#L66) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.unique.anonymous@3780.group | [66:24](../YouTubeAdaptiveSourceBudget.cs#L66) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.unique.anonymous@3816 | [66:60](../YouTubeAdaptiveSourceBudget.cs#L66) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.unique.anonymous@3816.group | [66:60](../YouTubeAdaptiveSourceBudget.cs#L66) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.inputs | [67:17](../YouTubeAdaptiveSourceBudget.cs#L67) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.inputs.anonymous@3880 | [67:40](../YouTubeAdaptiveSourceBudget.cs#L67) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.inputs.anonymous@3880.format | [67:40](../YouTubeAdaptiveSourceBudget.cs#L67) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.inputs.anonymous@3978 | [68:24](../YouTubeAdaptiveSourceBudget.cs#L68) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.inputs.anonymous@3978.input | [68:24](../YouTubeAdaptiveSourceBudget.cs#L68) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks | [69:17](../YouTubeAdaptiveSourceBudget.cs#L69) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4070 | [69:44](../YouTubeAdaptiveSourceBudget.cs#L69) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4070.input | [69:44](../YouTubeAdaptiveSourceBudget.cs#L69) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4163 | [70:26](../YouTubeAdaptiveSourceBudget.cs#L70) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4163.input | [70:26](../YouTubeAdaptiveSourceBudget.cs#L70) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4258 | [71:25](../YouTubeAdaptiveSourceBudget.cs#L71) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4258.group | [71:25](../YouTubeAdaptiveSourceBudget.cs#L71) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4258.anonymous@4281 | [71:48](../YouTubeAdaptiveSourceBudget.cs#L71) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4258.anonymous@4281.input | [71:48](../YouTubeAdaptiveSourceBudget.cs#L71) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4258.anonymous@4391 | [72:39](../YouTubeAdaptiveSourceBudget.cs#L72) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4258.anonymous@4391.input | [72:39](../YouTubeAdaptiveSourceBudget.cs#L72) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4258.anonymous@4448 | [73:29](../YouTubeAdaptiveSourceBudget.cs#L73) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4258.anonymous@4448.input | [73:29](../YouTubeAdaptiveSourceBudget.cs#L73) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4558 | [74:36](../YouTubeAdaptiveSourceBudget.cs#L74) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4558.input | [74:36](../YouTubeAdaptiveSourceBudget.cs#L74) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4646 | [75:35](../YouTubeAdaptiveSourceBudget.cs#L75) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4646.input | [75:35](../YouTubeAdaptiveSourceBudget.cs#L75) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4723 | [76:25](../YouTubeAdaptiveSourceBudget.cs#L76) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4723.input | [76:25](../YouTubeAdaptiveSourceBudget.cs#L76) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.collidingIndices | [78:17](../YouTubeAdaptiveSourceBudget.cs#L78) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.collidingIndices.anonymous@4916 | [78:56](../YouTubeAdaptiveSourceBudget.cs#L78) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.collidingIndices.anonymous@4916.input | [78:56](../YouTubeAdaptiveSourceBudget.cs#L78) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.collidingIndices.anonymous@5012 | [79:24](../YouTubeAdaptiveSourceBudget.cs#L79) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.collidingIndices.anonymous@5012.group | [79:24](../YouTubeAdaptiveSourceBudget.cs#L79) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.collidingIndices.anonymous@5047 | [79:59](../YouTubeAdaptiveSourceBudget.cs#L79) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.collidingIndices.anonymous@5047.group | [79:59](../YouTubeAdaptiveSourceBudget.cs#L79) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.anonymous@5124 | [80:45](../YouTubeAdaptiveSourceBudget.cs#L80) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.anonymous@5124.input | [80:45](../YouTubeAdaptiveSourceBudget.cs#L80) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audio | [81:17](../YouTubeAdaptiveSourceBudget.cs#L81) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioCost | [85:21](../YouTubeAdaptiveSourceBudget.cs#L85) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioCost.anonymous@5571 | [85:76](../YouTubeAdaptiveSourceBudget.cs#L85) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioCost.anonymous@5571.input | [85:76](../YouTubeAdaptiveSourceBudget.cs#L85) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioCost.anonymous@5646 | [86:42](../YouTubeAdaptiveSourceBudget.cs#L86) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioCost.anonymous@5646.input | [86:42](../YouTubeAdaptiveSourceBudget.cs#L86) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.choices | [87:17](../YouTubeAdaptiveSourceBudget.cs#L87) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.choices.anonymous@5717 | [87:40](../YouTubeAdaptiveSourceBudget.cs#L87) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.choices.anonymous@5717.input | [87:40](../YouTubeAdaptiveSourceBudget.cs#L87) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.choices.anonymous@5932 | [89:25](../YouTubeAdaptiveSourceBudget.cs#L89) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.choices.anonymous@5932.input | [89:25](../YouTubeAdaptiveSourceBudget.cs#L89) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.codec | [94:17](../YouTubeAdaptiveSourceBudget.cs#L94) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.codec.anonymous@6308 | [94:37](../YouTubeAdaptiveSourceBudget.cs#L94) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.codec.anonymous@6308.choice | [94:37](../YouTubeAdaptiveSourceBudget.cs#L94) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.eligible | [95:17](../YouTubeAdaptiveSourceBudget.cs#L95) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.eligible.anonymous@6402 | [95:42](../YouTubeAdaptiveSourceBudget.cs#L95) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.eligible.anonymous@6402.choice | [95:42](../YouTubeAdaptiveSourceBudget.cs#L95) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.eligible.anonymous@6498 | [96:36](../YouTubeAdaptiveSourceBudget.cs#L96) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.eligible.anonymous@6498.choice | [96:36](../YouTubeAdaptiveSourceBudget.cs#L96) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.eligible.anonymous@6563 | [97:35](../YouTubeAdaptiveSourceBudget.cs#L97) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.eligible.anonymous@6563.choice | [97:35](../YouTubeAdaptiveSourceBudget.cs#L97) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.eligible.anonymous@6701 | [98:35](../YouTubeAdaptiveSourceBudget.cs#L98) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.eligible.anonymous@6701.choice | [98:35](../YouTubeAdaptiveSourceBudget.cs#L98) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.eligible.anonymous@6776 | [99:25](../YouTubeAdaptiveSourceBudget.cs#L99) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.eligible.anonymous@6776.choice | [99:25](../YouTubeAdaptiveSourceBudget.cs#L99) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.eligible.anonymous@6870 | [100:25](../YouTubeAdaptiveSourceBudget.cs#L100) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.eligible.anonymous@6870.choice | [100:25](../YouTubeAdaptiveSourceBudget.cs#L100) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.eligible.anonymous@6939 | [101:25](../YouTubeAdaptiveSourceBudget.cs#L101) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.eligible.anonymous@6939.choice | [101:25](../YouTubeAdaptiveSourceBudget.cs#L101) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.lowest | [102:17](../YouTubeAdaptiveSourceBudget.cs#L102) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.lowest.anonymous@7066 | [102:43](../YouTubeAdaptiveSourceBudget.cs#L102) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.lowest.anonymous@7066.choice | [102:43](../YouTubeAdaptiveSourceBudget.cs#L102) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.lowest.anonymous@7121 | [103:25](../YouTubeAdaptiveSourceBudget.cs#L103) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.lowest.anonymous@7121.choice | [103:25](../YouTubeAdaptiveSourceBudget.cs#L103) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.fallback | [104:17](../YouTubeAdaptiveSourceBudget.cs#L104) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.fallback.anonymous@7226 | [104:52](../YouTubeAdaptiveSourceBudget.cs#L104) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.fallback.anonymous@7226.choice | [104:52](../YouTubeAdaptiveSourceBudget.cs#L104) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.preferred | [107:17](../YouTubeAdaptiveSourceBudget.cs#L107) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.observation | [108:17](../YouTubeAdaptiveSourceBudget.cs#L108) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.selected | [111:17](../YouTubeAdaptiveSourceBudget.cs#L111) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.selected.budget | [111:55](../YouTubeAdaptiveSourceBudget.cs#L111) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.selected.anonymous@7858 | [112:43](../YouTubeAdaptiveSourceBudget.cs#L112) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.selected.anonymous@7858.choice | [112:43](../YouTubeAdaptiveSourceBudget.cs#L112) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.selected.anonymous@7981 | [114:39](../YouTubeAdaptiveSourceBudget.cs#L114) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.selected.anonymous@7981.choice | [114:39](../YouTubeAdaptiveSourceBudget.cs#L114) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.selected.anonymous@8022 | [114:80](../YouTubeAdaptiveSourceBudget.cs#L114) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.selected.anonymous@8022.choice | [114:80](../YouTubeAdaptiveSourceBudget.cs#L114) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.selected.anonymous@8080 | [115:33](../YouTubeAdaptiveSourceBudget.cs#L115) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.selected.anonymous@8080.choice | [115:33](../YouTubeAdaptiveSourceBudget.cs#L115) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.anonymous@8782 | [123:62](../YouTubeAdaptiveSourceBudget.cs#L123) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.anonymous@8782.track | [123:62](../YouTubeAdaptiveSourceBudget.cs#L123) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.anonymous@9116 | [127:104](../YouTubeAdaptiveSourceBudget.cs#L127) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.anonymous@9116.track | [127:104](../YouTubeAdaptiveSourceBudget.cs#L127) |
-| method | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput | [131:9](../YouTubeAdaptiveSourceBudget.cs#L131) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.format | [131:41](../YouTubeAdaptiveSourceBudget.cs#L131) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.headers | [131:61](../YouTubeAdaptiveSourceBudget.cs#L131) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.duration | [132:13](../YouTubeAdaptiveSourceBudget.cs#L132) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.expiresUtc | [132:31](../YouTubeAdaptiveSourceBudget.cs#L132) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.id | [135:20](../YouTubeAdaptiveSourceBudget.cs#L135) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.extension | [135:52](../YouTubeAdaptiveSourceBudget.cs#L135) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.anonymous@9584 | [136:50](../YouTubeAdaptiveSourceBudget.cs#L136) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.anonymous@9584.c | [136:50](../YouTubeAdaptiveSourceBudget.cs#L136) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.size | [138:63](../YouTubeAdaptiveSourceBudget.cs#L138) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.length | [139:47](../YouTubeAdaptiveSourceBudget.cs#L139) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.video | [140:20](../YouTubeAdaptiveSourceBudget.cs#L140) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.audio | [140:52](../YouTubeAdaptiveSourceBudget.cs#L140) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.videoCodec | [141:20](../YouTubeAdaptiveSourceBudget.cs#L141) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.audioCodec | [142:20](../YouTubeAdaptiveSourceBudget.cs#L142) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.height | [144:18](../YouTubeAdaptiveSourceBudget.cs#L144) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.width | [144:54](../YouTubeAdaptiveSourceBudget.cs#L144) |
-| iteration-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.field | [146:13](../YouTubeAdaptiveSourceBudget.cs#L146) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.field.value | [147:58](../YouTubeAdaptiveSourceBudget.cs#L147) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.uri | [151:17](../YouTubeAdaptiveSourceBudget.cs#L151) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.declared | [152:19](../YouTubeAdaptiveSourceBudget.cs#L152) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.expiry | [152:36](../YouTubeAdaptiveSourceBudget.cs#L152) |
-| iteration-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.part | [153:13](../YouTubeAdaptiveSourceBudget.cs#L153) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.part.pieces | [155:21](../YouTubeAdaptiveSourceBudget.cs#L155) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.part.name | [156:24](../YouTubeAdaptiveSourceBudget.cs#L156) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.part.anonymous@11675 | [159:38](../YouTubeAdaptiveSourceBudget.cs#L159) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.part.anonymous@11675.c | [159:38](../YouTubeAdaptiveSourceBudget.cs#L159) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.part.parsed | [160:108](../YouTubeAdaptiveSourceBudget.cs#L160) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.safeHeaders | [176:17](../YouTubeAdaptiveSourceBudget.cs#L176) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.local | [177:63](../YouTubeAdaptiveSourceBudget.cs#L177) |
-| iteration-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.header | [178:17](../YouTubeAdaptiveSourceBudget.cs#L178) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.bitrate | [182:21](../YouTubeAdaptiveSourceBudget.cs#L182) |
-| method | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation | [188:9](../YouTubeAdaptiveSourceBudget.cs#L188) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.input | [188:57](../YouTubeAdaptiveSourceBudget.cs#L188) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.route | [190:20](../YouTubeAdaptiveSourceBudget.cs#L190) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.identity | [192:20](../YouTubeAdaptiveSourceBudget.cs#L192) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.identity.anonymous@13690 | [192:86](../YouTubeAdaptiveSourceBudget.cs#L192) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.identity.anonymous@13690.pair | [192:86](../YouTubeAdaptiveSourceBudget.cs#L192) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.identity.anonymous@13766 | [193:25](../YouTubeAdaptiveSourceBudget.cs#L193) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.identity.anonymous@13766.pair | [193:25](../YouTubeAdaptiveSourceBudget.cs#L193) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.key | [194:17](../YouTubeAdaptiveSourceBudget.cs#L194) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.now | [197:22](../YouTubeAdaptiveSourceBudget.cs#L197) |
-| iteration-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.entry | [198:17](../YouTubeAdaptiveSourceBudget.cs#L198) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.entry.anonymous@14055 | [198:51](../YouTubeAdaptiveSourceBudget.cs#L198) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.entry.anonymous@14055.entry | [198:51](../YouTubeAdaptiveSourceBudget.cs#L198) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.existing | [200:52](../YouTubeAdaptiveSourceBudget.cs#L200) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.oldest | [203:25](../YouTubeAdaptiveSourceBudget.cs#L203) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.oldest.anonymous@14394 | [203:46](../YouTubeAdaptiveSourceBudget.cs#L203) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.oldest.anonymous@14394.entry | [203:46](../YouTubeAdaptiveSourceBudget.cs#L203) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.oldest.anonymous@14473 | [204:34](../YouTubeAdaptiveSourceBudget.cs#L204) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.oldest.anonymous@14473.entry | [204:34](../YouTubeAdaptiveSourceBudget.cs#L204) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.pending | [208:35](../YouTubeAdaptiveSourceBudget.cs#L208) |
-| method | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.MeasureAsync | [222:9](../YouTubeAdaptiveSourceBudget.cs#L222) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.MeasureAsync.input | [222:61](../YouTubeAdaptiveSourceBudget.cs#L222) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.MeasureAsync.acquired | [224:18](../YouTubeAdaptiveSourceBudget.cs#L224) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.MeasureAsync.deadline | [225:23](../YouTubeAdaptiveSourceBudget.cs#L225) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.MeasureAsync.offset | [231:22](../YouTubeAdaptiveSourceBudget.cs#L231) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.MeasureAsync.warmup | [235:25](../YouTubeAdaptiveSourceBudget.cs#L235) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.MeasureAsync.count | [240:21](../YouTubeAdaptiveSourceBudget.cs#L240) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.MeasureAsync.watch | [242:21](../YouTubeAdaptiveSourceBudget.cs#L242) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.MeasureAsync.bytes | [243:21](../YouTubeAdaptiveSourceBudget.cs#L243) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.MeasureAsync.throughput | [247:24](../YouTubeAdaptiveSourceBudget.cs#L247) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.MeasureAsync.rate | [248:24](../YouTubeAdaptiveSourceBudget.cs#L248) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.MeasureAsync.c | [251:25](../YouTubeAdaptiveSourceBudget.cs#L251) |
-| catch-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.MeasureAsync.error | [261:19](../YouTubeAdaptiveSourceBudget.cs#L261) |
-| method | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Fallback | [269:9](../YouTubeAdaptiveSourceBudget.cs#L269) |
-| method | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.CodecPreference | [275:9](../YouTubeAdaptiveSourceBudget.cs#L275) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.CodecPreference.codec | [275:44](../YouTubeAdaptiveSourceBudget.cs#L275) |
-| method | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Text | [276:9](../YouTubeAdaptiveSourceBudget.cs#L276) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Text.value | [276:36](../YouTubeAdaptiveSourceBudget.cs#L276) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Text.field | [276:55](../YouTubeAdaptiveSourceBudget.cs#L276) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Text.item | [277:52](../YouTubeAdaptiveSourceBudget.cs#L277) |
-| method | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Number | [278:9](../YouTubeAdaptiveSourceBudget.cs#L278) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Number.value | [278:39](../YouTubeAdaptiveSourceBudget.cs#L278) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Number.field | [278:58](../YouTubeAdaptiveSourceBudget.cs#L278) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Number.item | [279:52](../YouTubeAdaptiveSourceBudget.cs#L279) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Number.number | [280:42](../YouTubeAdaptiveSourceBudget.cs#L280) |
-| method | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Integer | [281:9](../YouTubeAdaptiveSourceBudget.cs#L281) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Integer.value | [281:37](../YouTubeAdaptiveSourceBudget.cs#L281) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Integer.field | [281:56](../YouTubeAdaptiveSourceBudget.cs#L281) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Integer.item | [282:52](../YouTubeAdaptiveSourceBudget.cs#L282) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Integer.number | [282:128](../YouTubeAdaptiveSourceBudget.cs#L282) |
-| method | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Failure | [283:9](../YouTubeAdaptiveSourceBudget.cs#L283) |
+| property | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Observation.Retried | [50:13](../YouTubeAdaptiveSourceBudget.cs#L50) |
+| accessor | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Observation.Retried.get | [50:37](../YouTubeAdaptiveSourceBudget.cs#L50) |
+| accessor | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Observation.Retried.init | [50:42](../YouTubeAdaptiveSourceBudget.cs#L50) |
+| method | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync | [53:9](../YouTubeAdaptiveSourceBudget.cs#L53) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.resolved | [53:74](../YouTubeAdaptiveSourceBudget.cs#L53) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.headers | [54:13](../YouTubeAdaptiveSourceBudget.cs#L54) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.maximumHeight | [54:58](../YouTubeAdaptiveSourceBudget.cs#L54) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.cancellationToken | [54:77](../YouTubeAdaptiveSourceBudget.cs#L54) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.anonymous@3084 | [59:41](../YouTubeAdaptiveSourceBudget.cs#L59) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.anonymous@3084.c | [59:41](../YouTubeAdaptiveSourceBudget.cs#L59) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.formats | [61:73](../YouTubeAdaptiveSourceBudget.cs#L61) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.commonHeaders | [65:17](../YouTubeAdaptiveSourceBudget.cs#L65) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.duration | [66:17](../YouTubeAdaptiveSourceBudget.cs#L66) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.unique | [68:17](../YouTubeAdaptiveSourceBudget.cs#L68) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.unique.anonymous@3774 | [68:59](../YouTubeAdaptiveSourceBudget.cs#L68) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.unique.anonymous@3774.f | [68:59](../YouTubeAdaptiveSourceBudget.cs#L68) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.unique.anonymous@3848 | [69:24](../YouTubeAdaptiveSourceBudget.cs#L69) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.unique.anonymous@3848.group | [69:24](../YouTubeAdaptiveSourceBudget.cs#L69) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.unique.anonymous@3884 | [69:60](../YouTubeAdaptiveSourceBudget.cs#L69) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.unique.anonymous@3884.group | [69:60](../YouTubeAdaptiveSourceBudget.cs#L69) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.inputs | [70:17](../YouTubeAdaptiveSourceBudget.cs#L70) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.inputs.anonymous@3948 | [70:40](../YouTubeAdaptiveSourceBudget.cs#L70) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.inputs.anonymous@3948.format | [70:40](../YouTubeAdaptiveSourceBudget.cs#L70) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.inputs.anonymous@4046 | [71:24](../YouTubeAdaptiveSourceBudget.cs#L71) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.inputs.anonymous@4046.input | [71:24](../YouTubeAdaptiveSourceBudget.cs#L71) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks | [72:17](../YouTubeAdaptiveSourceBudget.cs#L72) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4138 | [72:44](../YouTubeAdaptiveSourceBudget.cs#L72) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4138.input | [72:44](../YouTubeAdaptiveSourceBudget.cs#L72) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4231 | [73:26](../YouTubeAdaptiveSourceBudget.cs#L73) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4231.input | [73:26](../YouTubeAdaptiveSourceBudget.cs#L73) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4326 | [74:25](../YouTubeAdaptiveSourceBudget.cs#L74) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4326.group | [74:25](../YouTubeAdaptiveSourceBudget.cs#L74) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4326.anonymous@4349 | [74:48](../YouTubeAdaptiveSourceBudget.cs#L74) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4326.anonymous@4349.input | [74:48](../YouTubeAdaptiveSourceBudget.cs#L74) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4326.anonymous@4459 | [75:39](../YouTubeAdaptiveSourceBudget.cs#L75) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4326.anonymous@4459.input | [75:39](../YouTubeAdaptiveSourceBudget.cs#L75) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4326.anonymous@4516 | [76:29](../YouTubeAdaptiveSourceBudget.cs#L76) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4326.anonymous@4516.input | [76:29](../YouTubeAdaptiveSourceBudget.cs#L76) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4626 | [77:36](../YouTubeAdaptiveSourceBudget.cs#L77) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4626.input | [77:36](../YouTubeAdaptiveSourceBudget.cs#L77) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4714 | [78:35](../YouTubeAdaptiveSourceBudget.cs#L78) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4714.input | [78:35](../YouTubeAdaptiveSourceBudget.cs#L78) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4791 | [79:25](../YouTubeAdaptiveSourceBudget.cs#L79) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioTracks.anonymous@4791.input | [79:25](../YouTubeAdaptiveSourceBudget.cs#L79) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.collidingIndices | [81:17](../YouTubeAdaptiveSourceBudget.cs#L81) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.collidingIndices.anonymous@4984 | [81:56](../YouTubeAdaptiveSourceBudget.cs#L81) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.collidingIndices.anonymous@4984.input | [81:56](../YouTubeAdaptiveSourceBudget.cs#L81) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.collidingIndices.anonymous@5080 | [82:24](../YouTubeAdaptiveSourceBudget.cs#L82) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.collidingIndices.anonymous@5080.group | [82:24](../YouTubeAdaptiveSourceBudget.cs#L82) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.collidingIndices.anonymous@5115 | [82:59](../YouTubeAdaptiveSourceBudget.cs#L82) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.collidingIndices.anonymous@5115.group | [82:59](../YouTubeAdaptiveSourceBudget.cs#L82) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.anonymous@5192 | [83:45](../YouTubeAdaptiveSourceBudget.cs#L83) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.anonymous@5192.input | [83:45](../YouTubeAdaptiveSourceBudget.cs#L83) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audio | [84:17](../YouTubeAdaptiveSourceBudget.cs#L84) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioCost | [88:21](../YouTubeAdaptiveSourceBudget.cs#L88) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioCost.anonymous@5639 | [88:76](../YouTubeAdaptiveSourceBudget.cs#L88) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioCost.anonymous@5639.input | [88:76](../YouTubeAdaptiveSourceBudget.cs#L88) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioCost.anonymous@5714 | [89:42](../YouTubeAdaptiveSourceBudget.cs#L89) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.audioCost.anonymous@5714.input | [89:42](../YouTubeAdaptiveSourceBudget.cs#L89) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.choices | [90:17](../YouTubeAdaptiveSourceBudget.cs#L90) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.choices.anonymous@5785 | [90:40](../YouTubeAdaptiveSourceBudget.cs#L90) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.choices.anonymous@5785.input | [90:40](../YouTubeAdaptiveSourceBudget.cs#L90) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.choices.anonymous@6000 | [92:25](../YouTubeAdaptiveSourceBudget.cs#L92) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.choices.anonymous@6000.input | [92:25](../YouTubeAdaptiveSourceBudget.cs#L92) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.codec | [97:17](../YouTubeAdaptiveSourceBudget.cs#L97) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.codec.anonymous@6376 | [97:37](../YouTubeAdaptiveSourceBudget.cs#L97) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.codec.anonymous@6376.choice | [97:37](../YouTubeAdaptiveSourceBudget.cs#L97) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.eligible | [98:17](../YouTubeAdaptiveSourceBudget.cs#L98) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.eligible.anonymous@6470 | [98:42](../YouTubeAdaptiveSourceBudget.cs#L98) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.eligible.anonymous@6470.choice | [98:42](../YouTubeAdaptiveSourceBudget.cs#L98) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.eligible.anonymous@6566 | [99:36](../YouTubeAdaptiveSourceBudget.cs#L99) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.eligible.anonymous@6566.choice | [99:36](../YouTubeAdaptiveSourceBudget.cs#L99) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.eligible.anonymous@6631 | [100:35](../YouTubeAdaptiveSourceBudget.cs#L100) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.eligible.anonymous@6631.choice | [100:35](../YouTubeAdaptiveSourceBudget.cs#L100) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.eligible.anonymous@6769 | [101:35](../YouTubeAdaptiveSourceBudget.cs#L101) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.eligible.anonymous@6769.choice | [101:35](../YouTubeAdaptiveSourceBudget.cs#L101) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.eligible.anonymous@6844 | [102:25](../YouTubeAdaptiveSourceBudget.cs#L102) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.eligible.anonymous@6844.choice | [102:25](../YouTubeAdaptiveSourceBudget.cs#L102) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.eligible.anonymous@6938 | [103:25](../YouTubeAdaptiveSourceBudget.cs#L103) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.eligible.anonymous@6938.choice | [103:25](../YouTubeAdaptiveSourceBudget.cs#L103) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.eligible.anonymous@7007 | [104:25](../YouTubeAdaptiveSourceBudget.cs#L104) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.eligible.anonymous@7007.choice | [104:25](../YouTubeAdaptiveSourceBudget.cs#L104) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.lowest | [105:17](../YouTubeAdaptiveSourceBudget.cs#L105) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.lowest.anonymous@7134 | [105:43](../YouTubeAdaptiveSourceBudget.cs#L105) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.lowest.anonymous@7134.choice | [105:43](../YouTubeAdaptiveSourceBudget.cs#L105) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.lowest.anonymous@7189 | [106:25](../YouTubeAdaptiveSourceBudget.cs#L106) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.lowest.anonymous@7189.choice | [106:25](../YouTubeAdaptiveSourceBudget.cs#L106) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.fallback | [107:17](../YouTubeAdaptiveSourceBudget.cs#L107) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.fallback.anonymous@7294 | [107:52](../YouTubeAdaptiveSourceBudget.cs#L107) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.fallback.anonymous@7294.choice | [107:52](../YouTubeAdaptiveSourceBudget.cs#L107) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.preferred | [110:17](../YouTubeAdaptiveSourceBudget.cs#L110) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.observation | [111:17](../YouTubeAdaptiveSourceBudget.cs#L111) |
+| local-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.Choose | [114:13](../YouTubeAdaptiveSourceBudget.cs#L114) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.Choose.value | [114:27](../YouTubeAdaptiveSourceBudget.cs#L114) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.Choose.budget | [114:70](../YouTubeAdaptiveSourceBudget.cs#L114) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.Choose.anonymous@7941 | [115:43](../YouTubeAdaptiveSourceBudget.cs#L115) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.Choose.anonymous@7941.choice | [115:43](../YouTubeAdaptiveSourceBudget.cs#L115) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.Choose.anonymous@8064 | [117:39](../YouTubeAdaptiveSourceBudget.cs#L117) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.Choose.anonymous@8064.choice | [117:39](../YouTubeAdaptiveSourceBudget.cs#L117) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.Choose.anonymous@8105 | [117:80](../YouTubeAdaptiveSourceBudget.cs#L117) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.Choose.anonymous@8105.choice | [117:80](../YouTubeAdaptiveSourceBudget.cs#L117) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.Choose.anonymous@8163 | [118:33](../YouTubeAdaptiveSourceBudget.cs#L118) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.Choose.anonymous@8163.choice | [118:33](../YouTubeAdaptiveSourceBudget.cs#L118) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.selected | [120:17](../YouTubeAdaptiveSourceBudget.cs#L120) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.first | [125:21](../YouTubeAdaptiveSourceBudget.cs#L125) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.second | [126:21](../YouTubeAdaptiveSourceBudget.cs#L126) |
+| local-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.Text | [133:21](../YouTubeAdaptiveSourceBudget.cs#L133) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.Text.value | [133:33](../YouTubeAdaptiveSourceBudget.cs#L133) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.Text.b | [133:76](../YouTubeAdaptiveSourceBudget.cs#L133) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.anonymous@10051 | [144:62](../YouTubeAdaptiveSourceBudget.cs#L144) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.anonymous@10051.track | [144:62](../YouTubeAdaptiveSourceBudget.cs#L144) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.anonymous@10385 | [148:104](../YouTubeAdaptiveSourceBudget.cs#L148) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.SelectAsync.anonymous@10385.track | [148:104](../YouTubeAdaptiveSourceBudget.cs#L148) |
+| method | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput | [152:9](../YouTubeAdaptiveSourceBudget.cs#L152) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.format | [152:41](../YouTubeAdaptiveSourceBudget.cs#L152) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.headers | [152:61](../YouTubeAdaptiveSourceBudget.cs#L152) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.duration | [153:13](../YouTubeAdaptiveSourceBudget.cs#L153) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.expiresUtc | [153:31](../YouTubeAdaptiveSourceBudget.cs#L153) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.id | [156:20](../YouTubeAdaptiveSourceBudget.cs#L156) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.extension | [156:52](../YouTubeAdaptiveSourceBudget.cs#L156) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.anonymous@10853 | [157:50](../YouTubeAdaptiveSourceBudget.cs#L157) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.anonymous@10853.c | [157:50](../YouTubeAdaptiveSourceBudget.cs#L157) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.size | [159:63](../YouTubeAdaptiveSourceBudget.cs#L159) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.length | [160:47](../YouTubeAdaptiveSourceBudget.cs#L160) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.video | [161:20](../YouTubeAdaptiveSourceBudget.cs#L161) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.audio | [161:52](../YouTubeAdaptiveSourceBudget.cs#L161) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.videoCodec | [162:20](../YouTubeAdaptiveSourceBudget.cs#L162) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.audioCodec | [163:20](../YouTubeAdaptiveSourceBudget.cs#L163) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.height | [165:18](../YouTubeAdaptiveSourceBudget.cs#L165) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.width | [165:54](../YouTubeAdaptiveSourceBudget.cs#L165) |
+| iteration-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.field | [167:13](../YouTubeAdaptiveSourceBudget.cs#L167) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.field.value | [168:58](../YouTubeAdaptiveSourceBudget.cs#L168) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.uri | [172:17](../YouTubeAdaptiveSourceBudget.cs#L172) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.declared | [173:19](../YouTubeAdaptiveSourceBudget.cs#L173) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.expiry | [173:36](../YouTubeAdaptiveSourceBudget.cs#L173) |
+| iteration-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.part | [174:13](../YouTubeAdaptiveSourceBudget.cs#L174) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.part.pieces | [176:21](../YouTubeAdaptiveSourceBudget.cs#L176) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.part.name | [177:24](../YouTubeAdaptiveSourceBudget.cs#L177) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.part.anonymous@12944 | [180:38](../YouTubeAdaptiveSourceBudget.cs#L180) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.part.anonymous@12944.c | [180:38](../YouTubeAdaptiveSourceBudget.cs#L180) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.part.parsed | [181:108](../YouTubeAdaptiveSourceBudget.cs#L181) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.safeHeaders | [197:17](../YouTubeAdaptiveSourceBudget.cs#L197) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.local | [198:63](../YouTubeAdaptiveSourceBudget.cs#L198) |
+| iteration-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.header | [199:17](../YouTubeAdaptiveSourceBudget.cs#L199) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.ReadInput.bitrate | [203:21](../YouTubeAdaptiveSourceBudget.cs#L203) |
+| method | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Key | [209:9](../YouTubeAdaptiveSourceBudget.cs#L209) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Key.input | [209:35](../YouTubeAdaptiveSourceBudget.cs#L209) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Key.route | [211:20](../YouTubeAdaptiveSourceBudget.cs#L211) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Key.identity | [213:20](../YouTubeAdaptiveSourceBudget.cs#L213) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Key.identity.anonymous@14937 | [213:86](../YouTubeAdaptiveSourceBudget.cs#L213) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Key.identity.anonymous@14937.pair | [213:86](../YouTubeAdaptiveSourceBudget.cs#L213) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Key.identity.anonymous@15013 | [214:25](../YouTubeAdaptiveSourceBudget.cs#L214) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Key.identity.anonymous@15013.pair | [214:25](../YouTubeAdaptiveSourceBudget.cs#L214) |
+| method | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Remeasure | [219:9](../YouTubeAdaptiveSourceBudget.cs#L219) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Remeasure.input | [219:52](../YouTubeAdaptiveSourceBudget.cs#L219) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Remeasure.first | [219:65](../YouTubeAdaptiveSourceBudget.cs#L219) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Remeasure.key | [221:17](../YouTubeAdaptiveSourceBudget.cs#L221) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Remeasure.cached | [224:52](../YouTubeAdaptiveSourceBudget.cs#L224) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Remeasure.task | [228:21](../YouTubeAdaptiveSourceBudget.cs#L228) |
+| method | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.MeasureRetriedAsync | [234:9](../YouTubeAdaptiveSourceBudget.cs#L234) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.MeasureRetriedAsync.input | [234:68](../YouTubeAdaptiveSourceBudget.cs#L234) |
+| method | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation | [237:9](../YouTubeAdaptiveSourceBudget.cs#L237) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.input | [237:57](../YouTubeAdaptiveSourceBudget.cs#L237) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.key | [239:17](../YouTubeAdaptiveSourceBudget.cs#L239) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.now | [242:22](../YouTubeAdaptiveSourceBudget.cs#L242) |
+| iteration-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.entry | [243:17](../YouTubeAdaptiveSourceBudget.cs#L243) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.entry.anonymous@16385 | [243:51](../YouTubeAdaptiveSourceBudget.cs#L243) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.entry.anonymous@16385.entry | [243:51](../YouTubeAdaptiveSourceBudget.cs#L243) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.existing | [245:52](../YouTubeAdaptiveSourceBudget.cs#L245) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.oldest | [248:25](../YouTubeAdaptiveSourceBudget.cs#L248) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.oldest.anonymous@16724 | [248:46](../YouTubeAdaptiveSourceBudget.cs#L248) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.oldest.anonymous@16724.entry | [248:46](../YouTubeAdaptiveSourceBudget.cs#L248) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.oldest.anonymous@16803 | [249:34](../YouTubeAdaptiveSourceBudget.cs#L249) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.oldest.anonymous@16803.entry | [249:34](../YouTubeAdaptiveSourceBudget.cs#L249) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.GetObservation.pending | [253:35](../YouTubeAdaptiveSourceBudget.cs#L253) |
+| method | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.MeasureAsync | [267:9](../YouTubeAdaptiveSourceBudget.cs#L267) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.MeasureAsync.input | [267:61](../YouTubeAdaptiveSourceBudget.cs#L267) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.MeasureAsync.acquired | [269:18](../YouTubeAdaptiveSourceBudget.cs#L269) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.MeasureAsync.deadline | [270:23](../YouTubeAdaptiveSourceBudget.cs#L270) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.MeasureAsync.offset | [276:22](../YouTubeAdaptiveSourceBudget.cs#L276) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.MeasureAsync.warmup | [280:25](../YouTubeAdaptiveSourceBudget.cs#L280) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.MeasureAsync.count | [285:21](../YouTubeAdaptiveSourceBudget.cs#L285) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.MeasureAsync.watch | [287:21](../YouTubeAdaptiveSourceBudget.cs#L287) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.MeasureAsync.bytes | [288:21](../YouTubeAdaptiveSourceBudget.cs#L288) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.MeasureAsync.throughput | [292:24](../YouTubeAdaptiveSourceBudget.cs#L292) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.MeasureAsync.rate | [293:24](../YouTubeAdaptiveSourceBudget.cs#L293) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.MeasureAsync.c | [296:25](../YouTubeAdaptiveSourceBudget.cs#L296) |
+| catch-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.MeasureAsync.error | [306:19](../YouTubeAdaptiveSourceBudget.cs#L306) |
+| method | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Fallback | [314:9](../YouTubeAdaptiveSourceBudget.cs#L314) |
+| method | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.CodecPreference | [320:9](../YouTubeAdaptiveSourceBudget.cs#L320) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.CodecPreference.codec | [320:44](../YouTubeAdaptiveSourceBudget.cs#L320) |
+| method | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Text | [321:9](../YouTubeAdaptiveSourceBudget.cs#L321) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Text.value | [321:36](../YouTubeAdaptiveSourceBudget.cs#L321) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Text.field | [321:55](../YouTubeAdaptiveSourceBudget.cs#L321) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Text.item | [322:52](../YouTubeAdaptiveSourceBudget.cs#L322) |
+| method | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Number | [323:9](../YouTubeAdaptiveSourceBudget.cs#L323) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Number.value | [323:39](../YouTubeAdaptiveSourceBudget.cs#L323) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Number.field | [323:58](../YouTubeAdaptiveSourceBudget.cs#L323) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Number.item | [324:52](../YouTubeAdaptiveSourceBudget.cs#L324) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Number.number | [325:42](../YouTubeAdaptiveSourceBudget.cs#L325) |
+| method | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Integer | [326:9](../YouTubeAdaptiveSourceBudget.cs#L326) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Integer.value | [326:37](../YouTubeAdaptiveSourceBudget.cs#L326) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Integer.field | [326:56](../YouTubeAdaptiveSourceBudget.cs#L326) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Integer.item | [327:52](../YouTubeAdaptiveSourceBudget.cs#L327) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Integer.number | [327:128](../YouTubeAdaptiveSourceBudget.cs#L327) |
+| method | Emby.YouTubePlugin.YouTubeAdaptiveSourceBudget.Failure | [328:9](../YouTubeAdaptiveSourceBudget.cs#L328) |
 
 </details>
 
@@ -11697,10 +11718,10 @@ Plugin Compile source (SDK default); 8281 bytes; 230 lines.
 <a id="file-28aab84e271eec1a"></a>
 ## [YouTubeSourceBudget.cs](../YouTubeSourceBudget.cs)
 
-Plugin Compile source (SDK default); 15924 bytes; 269 lines.
+Plugin Compile source (SDK default); 19348 bytes; 333 lines.
 
 <details>
-<summary>All 113 declarations / anchors</summary>
+<summary>All 152 declarations / anchors</summary>
 
 | Kind | Owner / name | Source |
 |---|---|---|
@@ -11716,107 +11737,146 @@ Plugin Compile source (SDK default); 15924 bytes; 269 lines.
 | field | Emby.YouTubePlugin.YouTubeSourceBudget.ThroughputHeadroom | [24:31](../YouTubeSourceBudget.cs#L24) |
 | field | Emby.YouTubePlugin.YouTubeSourceBudget.SuccessLifetime | [25:43](../YouTubeSourceBudget.cs#L25) |
 | field | Emby.YouTubePlugin.YouTubeSourceBudget.FailureLifetime | [26:43](../YouTubeSourceBudget.cs#L26) |
-| type | Emby.YouTubePlugin.YouTubeSourceBudget.Observation | [28:9](../YouTubeSourceBudget.cs#L28) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.Observation.Bitrate | [28:43](../YouTubeSourceBudget.cs#L28) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.Observation.Reason | [28:57](../YouTubeSourceBudget.cs#L28) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.Observation.ExpiresAtMilliseconds | [28:72](../YouTubeSourceBudget.cs#L28) |
-| field | Emby.YouTubePlugin.YouTubeSourceBudget.CacheLock | [29:40](../YouTubeSourceBudget.cs#L29) |
-| field | Emby.YouTubePlugin.YouTubeSourceBudget.Cache | [30:71](../YouTubeSourceBudget.cs#L30) |
-| field | Emby.YouTubePlugin.YouTubeSourceBudget.ProbeSlots | [31:47](../YouTubeSourceBudget.cs#L31) |
-| field | Emby.YouTubePlugin.YouTubeSourceBudget._pendingProbes | [32:28](../YouTubeSourceBudget.cs#L32) |
-| field | Emby.YouTubePlugin.YouTubeSourceBudget._clockMilliseconds | [34:35](../YouTubeSourceBudget.cs#L34) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeSourceBudget._clockMilliseconds.anonymous@1736 | [34:56](../YouTubeSourceBudget.cs#L34) |
-| field | Emby.YouTubePlugin.YouTubeSourceBudget._fetchPlaylist | [35:109](../YouTubeSourceBudget.cs#L35) |
-| field | Emby.YouTubePlugin.YouTubeSourceBudget._probeMedia | [37:115](../YouTubeSourceBudget.cs#L37) |
-| method | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync | [40:9](../YouTubeSourceBudget.cs#L40) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync.masterText | [40:69](../YouTubeSourceBudget.cs#L40) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync.masterUri | [40:88](../YouTubeSourceBudget.cs#L40) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync.headers | [41:13](../YouTubeSourceBudget.cs#L41) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync.maximumHeight | [41:58](../YouTubeSourceBudget.cs#L41) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync.cancellationToken | [41:77](../YouTubeSourceBudget.cs#L41) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync.safeHeaders | [46:17](../YouTubeSourceBudget.cs#L46) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync.preferred | [53:17](../YouTubeSourceBudget.cs#L53) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync.lowest | [55:17](../YouTubeSourceBudget.cs#L55) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync.fallbackHeight | [57:17](../YouTubeSourceBudget.cs#L57) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync.fallback | [58:33](../YouTubeSourceBudget.cs#L58) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync.observation | [67:17](../YouTubeSourceBudget.cs#L67) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync.selected | [70:17](../YouTubeSourceBudget.cs#L70) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync.selected.bitrate | [70:55](../YouTubeSourceBudget.cs#L70) |
-| method | Emby.YouTubePlugin.YouTubeSourceBudget.LogSelection | [82:9](../YouTubeSourceBudget.cs#L82) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.LogSelection.route | [82:43](../YouTubeSourceBudget.cs#L82) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.LogSelection.height | [82:57](../YouTubeSourceBudget.cs#L82) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.LogSelection.frameRate | [82:69](../YouTubeSourceBudget.cs#L82) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.LogSelection.bitrate | [82:88](../YouTubeSourceBudget.cs#L82) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.LogSelection.bestHeight | [83:13](../YouTubeSourceBudget.cs#L83) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.LogSelection.budget | [83:29](../YouTubeSourceBudget.cs#L83) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.LogSelection.reason | [83:45](../YouTubeSourceBudget.cs#L83) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.LogSelection.c | [87:21](../YouTubeSourceBudget.cs#L87) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.LogSelection.fps | [88:24](../YouTubeSourceBudget.cs#L88) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.LogSelection.rate | [89:24](../YouTubeSourceBudget.cs#L89) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.LogSelection.basis | [90:24](../YouTubeSourceBudget.cs#L90) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeSourceBudget.LogSelection.basis.b | [90:46](../YouTubeSourceBudget.cs#L90) |
-| method | Emby.YouTubePlugin.YouTubeSourceBudget.Mbit | [97:9](../YouTubeSourceBudget.cs#L97) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.Mbit.bitsPerSecond | [97:37](../YouTubeSourceBudget.cs#L97) |
-| method | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation | [100:9](../YouTubeSourceBudget.cs#L100) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.videoUri | [100:57](../YouTubeSourceBudget.cs#L100) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.headers | [100:71](../YouTubeSourceBudget.cs#L100) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.key | [102:17](../YouTubeSourceBudget.cs#L102) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.now | [105:21](../YouTubeSourceBudget.cs#L105) |
-| iteration-variable | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.expired | [106:17](../YouTubeSourceBudget.cs#L106) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.expired.anonymous@6174 | [106:53](../YouTubeSourceBudget.cs#L106) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.expired.anonymous@6174.pair | [106:53](../YouTubeSourceBudget.cs#L106) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.expired.anonymous@6295 | [107:79](../YouTubeSourceBudget.cs#L107) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.expired.anonymous@6295.pair | [107:79](../YouTubeSourceBudget.cs#L107) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.cached | [108:52](../YouTubeSourceBudget.cs#L108) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.oldest | [111:25](../YouTubeSourceBudget.cs#L111) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.oldest.anonymous@6541 | [111:46](../YouTubeSourceBudget.cs#L111) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.oldest.anonymous@6541.pair | [111:46](../YouTubeSourceBudget.cs#L111) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.oldest.anonymous@6618 | [112:34](../YouTubeSourceBudget.cs#L112) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.oldest.anonymous@6618.pair | [112:34](../YouTubeSourceBudget.cs#L112) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.task | [116:35](../YouTubeSourceBudget.cs#L116) |
-| method | Emby.YouTubePlugin.YouTubeSourceBudget.MeasureAsync | [128:9](../YouTubeSourceBudget.cs#L128) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.MeasureAsync.videoUri | [128:61](../YouTubeSourceBudget.cs#L128) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.MeasureAsync.headers | [128:75](../YouTubeSourceBudget.cs#L128) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.MeasureAsync.acquired | [130:18](../YouTubeSourceBudget.cs#L130) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.MeasureAsync.deadline | [131:23](../YouTubeSourceBudget.cs#L131) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.MeasureAsync.bytes | [140:21](../YouTubeSourceBudget.cs#L140) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.MeasureAsync.segment | [143:21](../YouTubeSourceBudget.cs#L143) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.MeasureAsync.sample | [145:21](../YouTubeSourceBudget.cs#L145) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.MeasureAsync.throughput | [150:24](../YouTubeSourceBudget.cs#L150) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.MeasureAsync.rate | [153:24](../YouTubeSourceBudget.cs#L153) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.MeasureAsync.budget | [154:21](../YouTubeSourceBudget.cs#L154) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.MeasureAsync.c | [157:25](../YouTubeSourceBudget.cs#L157) |
-| method | Emby.YouTubePlugin.YouTubeSourceBudget.Throughput | [181:9](../YouTubeSourceBudget.cs#L181) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.Throughput.sample | [181:43](../YouTubeSourceBudget.cs#L181) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.Throughput.whole | [183:20](../YouTubeSourceBudget.cs#L183) |
-| method | Emby.YouTubePlugin.YouTubeSourceBudget.Fallback | [189:9](../YouTubeSourceBudget.cs#L189) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.Fallback.reason | [189:45](../YouTubeSourceBudget.cs#L189) |
-| method | Emby.YouTubePlugin.YouTubeSourceBudget.CacheKey | [199:9](../YouTubeSourceBudget.cs#L199) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.CacheKey.uri | [199:40](../YouTubeSourceBudget.cs#L199) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.CacheKey.headers | [199:49](../YouTubeSourceBudget.cs#L199) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.CacheKey.route | [203:17](../YouTubeSourceBudget.cs#L203) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.CacheKey.identity | [204:17](../YouTubeSourceBudget.cs#L204) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeSourceBudget.CacheKey.identity.anonymous@12170 | [205:53](../YouTubeSourceBudget.cs#L205) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.CacheKey.identity.anonymous@12170.pair | [205:53](../YouTubeSourceBudget.cs#L205) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeSourceBudget.CacheKey.identity.anonymous@12250 | [206:29](../YouTubeSourceBudget.cs#L206) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.CacheKey.identity.anonymous@12250.pair | [206:29](../YouTubeSourceBudget.cs#L206) |
-| method | Emby.YouTubePlugin.YouTubeSourceBudget.ParseProbeSegment | [210:9](../YouTubeSourceBudget.cs#L210) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.ParseProbeSegment.text | [210:47](../YouTubeSourceBudget.cs#L210) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.ParseProbeSegment.playlistUri | [210:60](../YouTubeSourceBudget.cs#L210) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.ParseProbeSegment.lines | [213:17](../YouTubeSourceBudget.cs#L213) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeSourceBudget.ParseProbeSegment.lines.anonymous@12724 | [214:37](../YouTubeSourceBudget.cs#L214) |
-| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.ParseProbeSegment.lines.anonymous@12724.line | [214:37](../YouTubeSourceBudget.cs#L214) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.ParseProbeSegment.first | [216:18](../YouTubeSourceBudget.cs#L216) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.ParseProbeSegment.durationPending | [217:18](../YouTubeSourceBudget.cs#L217) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.ParseProbeSegment.targetDuration | [217:43](../YouTubeSourceBudget.cs#L217) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.ParseProbeSegment.ended | [217:67](../YouTubeSourceBudget.cs#L217) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.ParseProbeSegment.segments | [218:17](../YouTubeSourceBudget.cs#L218) |
-| iteration-variable | Emby.YouTubePlugin.YouTubeSourceBudget.ParseProbeSegment.line | [219:13](../YouTubeSourceBudget.cs#L219) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeSourceBudget.ParseProbeSegment.line.duration | [225:83](../YouTubeSourceBudget.cs#L225) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeSourceBudget.ParseProbeSegment.line.target | [234:63](../YouTubeSourceBudget.cs#L234) |
-| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.ParseProbeSegment.line.segment | [254:21](../YouTubeSourceBudget.cs#L254) |
-| type | Emby.YouTubePlugin.YouTubeSourceBudget.UnsupportedProbePlaylistException | [264:9](../YouTubeSourceBudget.cs#L264) |
-| constructor | Emby.YouTubePlugin.YouTubeSourceBudget.UnsupportedProbePlaylistException.UnsupportedProbePlaylistException | [266:13](../YouTubeSourceBudget.cs#L266) |
+| field | Emby.YouTubePlugin.YouTubeSourceBudget.RetryBelowHeight | [31:28](../YouTubeSourceBudget.cs#L31) |
+| type | Emby.YouTubePlugin.YouTubeSourceBudget.Observation | [32:9](../YouTubeSourceBudget.cs#L32) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.Observation.Bitrate | [32:43](../YouTubeSourceBudget.cs#L32) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.Observation.Reason | [32:57](../YouTubeSourceBudget.cs#L32) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.Observation.ExpiresAtMilliseconds | [32:72](../YouTubeSourceBudget.cs#L32) |
+| property | Emby.YouTubePlugin.YouTubeSourceBudget.Observation.Retried | [34:13](../YouTubeSourceBudget.cs#L34) |
+| accessor | Emby.YouTubePlugin.YouTubeSourceBudget.Observation.Retried.get | [34:37](../YouTubeSourceBudget.cs#L34) |
+| accessor | Emby.YouTubePlugin.YouTubeSourceBudget.Observation.Retried.init | [34:42](../YouTubeSourceBudget.cs#L34) |
+| field | Emby.YouTubePlugin.YouTubeSourceBudget.CacheLock | [36:40](../YouTubeSourceBudget.cs#L36) |
+| field | Emby.YouTubePlugin.YouTubeSourceBudget.Cache | [37:71](../YouTubeSourceBudget.cs#L37) |
+| field | Emby.YouTubePlugin.YouTubeSourceBudget.ProbeSlots | [38:47](../YouTubeSourceBudget.cs#L38) |
+| field | Emby.YouTubePlugin.YouTubeSourceBudget._pendingProbes | [39:28](../YouTubeSourceBudget.cs#L39) |
+| field | Emby.YouTubePlugin.YouTubeSourceBudget._clockMilliseconds | [41:35](../YouTubeSourceBudget.cs#L41) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeSourceBudget._clockMilliseconds.anonymous@2062 | [41:56](../YouTubeSourceBudget.cs#L41) |
+| field | Emby.YouTubePlugin.YouTubeSourceBudget._fetchPlaylist | [42:109](../YouTubeSourceBudget.cs#L42) |
+| field | Emby.YouTubePlugin.YouTubeSourceBudget._probeMedia | [44:115](../YouTubeSourceBudget.cs#L44) |
+| method | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync | [47:9](../YouTubeSourceBudget.cs#L47) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync.masterText | [47:69](../YouTubeSourceBudget.cs#L47) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync.masterUri | [47:88](../YouTubeSourceBudget.cs#L47) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync.headers | [48:13](../YouTubeSourceBudget.cs#L48) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync.maximumHeight | [48:58](../YouTubeSourceBudget.cs#L48) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync.cancellationToken | [48:77](../YouTubeSourceBudget.cs#L48) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync.safeHeaders | [53:17](../YouTubeSourceBudget.cs#L53) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync.preferred | [60:17](../YouTubeSourceBudget.cs#L60) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync.lowest | [62:17](../YouTubeSourceBudget.cs#L62) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync.fallbackHeight | [64:17](../YouTubeSourceBudget.cs#L64) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync.fallback | [65:33](../YouTubeSourceBudget.cs#L65) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync.observation | [74:17](../YouTubeSourceBudget.cs#L74) |
+| local-function | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync.Choose | [77:13](../YouTubeSourceBudget.cs#L77) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync.Choose.value | [77:40](../YouTubeSourceBudget.cs#L77) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync.Choose.bitrate | [77:83](../YouTubeSourceBudget.cs#L77) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync.selected | [82:17](../YouTubeSourceBudget.cs#L82) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync.first | [85:21](../YouTubeSourceBudget.cs#L85) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.SelectAsync.second | [86:21](../YouTubeSourceBudget.cs#L86) |
+| method | Emby.YouTubePlugin.YouTubeSourceBudget.LogSelection | [100:9](../YouTubeSourceBudget.cs#L100) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.LogSelection.route | [100:43](../YouTubeSourceBudget.cs#L100) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.LogSelection.height | [100:57](../YouTubeSourceBudget.cs#L100) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.LogSelection.frameRate | [100:69](../YouTubeSourceBudget.cs#L100) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.LogSelection.bitrate | [100:88](../YouTubeSourceBudget.cs#L100) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.LogSelection.bestHeight | [101:13](../YouTubeSourceBudget.cs#L101) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.LogSelection.budget | [101:29](../YouTubeSourceBudget.cs#L101) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.LogSelection.reason | [101:45](../YouTubeSourceBudget.cs#L101) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.LogSelection.c | [105:21](../YouTubeSourceBudget.cs#L105) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.LogSelection.fps | [106:24](../YouTubeSourceBudget.cs#L106) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.LogSelection.rate | [107:24](../YouTubeSourceBudget.cs#L107) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.LogSelection.basis | [108:24](../YouTubeSourceBudget.cs#L108) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeSourceBudget.LogSelection.basis.b | [108:46](../YouTubeSourceBudget.cs#L108) |
+| method | Emby.YouTubePlugin.YouTubeSourceBudget.Mbit | [115:9](../YouTubeSourceBudget.cs#L115) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.Mbit.bitsPerSecond | [115:37](../YouTubeSourceBudget.cs#L115) |
+| method | Emby.YouTubePlugin.YouTubeSourceBudget.ShouldRetry | [118:9](../YouTubeSourceBudget.cs#L118) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.ShouldRetry.selectedHeight | [118:42](../YouTubeSourceBudget.cs#L118) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.ShouldRetry.bestHeight | [118:62](../YouTubeSourceBudget.cs#L118) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.ShouldRetry.retried | [118:78](../YouTubeSourceBudget.cs#L118) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.ShouldRetry.reason | [118:92](../YouTubeSourceBudget.cs#L118) |
+| method | Emby.YouTubePlugin.YouTubeSourceBudget.ShouldRetry | [122:9](../YouTubeSourceBudget.cs#L122) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.ShouldRetry.observation | [122:41](../YouTubeSourceBudget.cs#L122) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.ShouldRetry.selectedHeight | [122:66](../YouTubeSourceBudget.cs#L122) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.ShouldRetry.bestHeight | [122:86](../YouTubeSourceBudget.cs#L122) |
+| method | Emby.YouTubePlugin.YouTubeSourceBudget.Better | [125:9](../YouTubeSourceBudget.cs#L125) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.Better.first | [125:43](../YouTubeSourceBudget.cs#L125) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.Better.second | [125:62](../YouTubeSourceBudget.cs#L125) |
+| method | Emby.YouTubePlugin.YouTubeSourceBudget.LogRetry | [128:9](../YouTubeSourceBudget.cs#L128) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.LogRetry.route | [128:38](../YouTubeSourceBudget.cs#L128) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.LogRetry.first | [128:52](../YouTubeSourceBudget.cs#L128) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.LogRetry.second | [128:71](../YouTubeSourceBudget.cs#L128) |
+| local-function | Emby.YouTubePlugin.YouTubeSourceBudget.LogRetry.Text | [132:17](../YouTubeSourceBudget.cs#L132) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.LogRetry.Text.value | [132:29](../YouTubeSourceBudget.cs#L132) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeSourceBudget.LogRetry.Text.b | [132:72](../YouTubeSourceBudget.cs#L132) |
+| method | Emby.YouTubePlugin.YouTubeSourceBudget.Remeasure | [142:9](../YouTubeSourceBudget.cs#L142) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.Remeasure.videoUri | [142:52](../YouTubeSourceBudget.cs#L142) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.Remeasure.headers | [142:66](../YouTubeSourceBudget.cs#L142) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.Remeasure.first | [142:111](../YouTubeSourceBudget.cs#L142) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.Remeasure.key | [144:17](../YouTubeSourceBudget.cs#L144) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeSourceBudget.Remeasure.cached | [147:52](../YouTubeSourceBudget.cs#L147) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.Remeasure.task | [151:21](../YouTubeSourceBudget.cs#L151) |
+| method | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation | [157:9](../YouTubeSourceBudget.cs#L157) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.videoUri | [157:57](../YouTubeSourceBudget.cs#L157) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.headers | [157:71](../YouTubeSourceBudget.cs#L157) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.key | [159:17](../YouTubeSourceBudget.cs#L159) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.now | [162:21](../YouTubeSourceBudget.cs#L162) |
+| iteration-variable | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.expired | [163:17](../YouTubeSourceBudget.cs#L163) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.expired.anonymous@9260 | [163:53](../YouTubeSourceBudget.cs#L163) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.expired.anonymous@9260.pair | [163:53](../YouTubeSourceBudget.cs#L163) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.expired.anonymous@9381 | [164:79](../YouTubeSourceBudget.cs#L164) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.expired.anonymous@9381.pair | [164:79](../YouTubeSourceBudget.cs#L164) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.cached | [165:52](../YouTubeSourceBudget.cs#L165) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.oldest | [168:25](../YouTubeSourceBudget.cs#L168) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.oldest.anonymous@9627 | [168:46](../YouTubeSourceBudget.cs#L168) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.oldest.anonymous@9627.pair | [168:46](../YouTubeSourceBudget.cs#L168) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.oldest.anonymous@9704 | [169:34](../YouTubeSourceBudget.cs#L169) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.oldest.anonymous@9704.pair | [169:34](../YouTubeSourceBudget.cs#L169) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.GetObservation.task | [173:35](../YouTubeSourceBudget.cs#L173) |
+| method | Emby.YouTubePlugin.YouTubeSourceBudget.MeasureAsync | [185:9](../YouTubeSourceBudget.cs#L185) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.MeasureAsync.videoUri | [185:61](../YouTubeSourceBudget.cs#L185) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.MeasureAsync.headers | [185:75](../YouTubeSourceBudget.cs#L185) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.MeasureAsync.retried | [186:13](../YouTubeSourceBudget.cs#L186) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.MeasureAsync.result | [188:17](../YouTubeSourceBudget.cs#L188) |
+| method | Emby.YouTubePlugin.YouTubeSourceBudget.MeasureOnceAsync | [192:9](../YouTubeSourceBudget.cs#L192) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.MeasureOnceAsync.videoUri | [192:65](../YouTubeSourceBudget.cs#L192) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.MeasureOnceAsync.headers | [192:79](../YouTubeSourceBudget.cs#L192) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.MeasureOnceAsync.acquired | [194:18](../YouTubeSourceBudget.cs#L194) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.MeasureOnceAsync.deadline | [195:23](../YouTubeSourceBudget.cs#L195) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.MeasureOnceAsync.bytes | [204:21](../YouTubeSourceBudget.cs#L204) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.MeasureOnceAsync.segment | [207:21](../YouTubeSourceBudget.cs#L207) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.MeasureOnceAsync.sample | [209:21](../YouTubeSourceBudget.cs#L209) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.MeasureOnceAsync.throughput | [214:24](../YouTubeSourceBudget.cs#L214) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.MeasureOnceAsync.rate | [217:24](../YouTubeSourceBudget.cs#L217) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.MeasureOnceAsync.budget | [218:21](../YouTubeSourceBudget.cs#L218) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.MeasureOnceAsync.c | [221:25](../YouTubeSourceBudget.cs#L221) |
+| method | Emby.YouTubePlugin.YouTubeSourceBudget.Throughput | [245:9](../YouTubeSourceBudget.cs#L245) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.Throughput.sample | [245:43](../YouTubeSourceBudget.cs#L245) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.Throughput.whole | [247:20](../YouTubeSourceBudget.cs#L247) |
+| method | Emby.YouTubePlugin.YouTubeSourceBudget.Fallback | [253:9](../YouTubeSourceBudget.cs#L253) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.Fallback.reason | [253:45](../YouTubeSourceBudget.cs#L253) |
+| method | Emby.YouTubePlugin.YouTubeSourceBudget.CacheKey | [263:9](../YouTubeSourceBudget.cs#L263) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.CacheKey.uri | [263:40](../YouTubeSourceBudget.cs#L263) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.CacheKey.headers | [263:49](../YouTubeSourceBudget.cs#L263) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.CacheKey.route | [267:17](../YouTubeSourceBudget.cs#L267) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.CacheKey.identity | [268:17](../YouTubeSourceBudget.cs#L268) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeSourceBudget.CacheKey.identity.anonymous@15594 | [269:53](../YouTubeSourceBudget.cs#L269) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.CacheKey.identity.anonymous@15594.pair | [269:53](../YouTubeSourceBudget.cs#L269) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeSourceBudget.CacheKey.identity.anonymous@15674 | [270:29](../YouTubeSourceBudget.cs#L270) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.CacheKey.identity.anonymous@15674.pair | [270:29](../YouTubeSourceBudget.cs#L270) |
+| method | Emby.YouTubePlugin.YouTubeSourceBudget.ParseProbeSegment | [274:9](../YouTubeSourceBudget.cs#L274) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.ParseProbeSegment.text | [274:47](../YouTubeSourceBudget.cs#L274) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.ParseProbeSegment.playlistUri | [274:60](../YouTubeSourceBudget.cs#L274) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.ParseProbeSegment.lines | [277:17](../YouTubeSourceBudget.cs#L277) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeSourceBudget.ParseProbeSegment.lines.anonymous@16148 | [278:37](../YouTubeSourceBudget.cs#L278) |
+| parameter | Emby.YouTubePlugin.YouTubeSourceBudget.ParseProbeSegment.lines.anonymous@16148.line | [278:37](../YouTubeSourceBudget.cs#L278) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.ParseProbeSegment.first | [280:18](../YouTubeSourceBudget.cs#L280) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.ParseProbeSegment.durationPending | [281:18](../YouTubeSourceBudget.cs#L281) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.ParseProbeSegment.targetDuration | [281:43](../YouTubeSourceBudget.cs#L281) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.ParseProbeSegment.ended | [281:67](../YouTubeSourceBudget.cs#L281) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.ParseProbeSegment.segments | [282:17](../YouTubeSourceBudget.cs#L282) |
+| iteration-variable | Emby.YouTubePlugin.YouTubeSourceBudget.ParseProbeSegment.line | [283:13](../YouTubeSourceBudget.cs#L283) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeSourceBudget.ParseProbeSegment.line.duration | [289:83](../YouTubeSourceBudget.cs#L289) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeSourceBudget.ParseProbeSegment.line.target | [298:63](../YouTubeSourceBudget.cs#L298) |
+| local-variable | Emby.YouTubePlugin.YouTubeSourceBudget.ParseProbeSegment.line.segment | [318:21](../YouTubeSourceBudget.cs#L318) |
+| type | Emby.YouTubePlugin.YouTubeSourceBudget.UnsupportedProbePlaylistException | [328:9](../YouTubeSourceBudget.cs#L328) |
+| constructor | Emby.YouTubePlugin.YouTubeSourceBudget.UnsupportedProbePlaylistException.UnsupportedProbePlaylistException | [330:13](../YouTubeSourceBudget.cs#L330) |
 
 </details>
 
@@ -12668,7 +12728,7 @@ Plugin Compile source (SDK default); 4535 bytes; 92 lines.
 <a id="file-8a63fe1dcd96b301"></a>
 ## [docs/CODE_GUIDE.md](../docs/CODE_GUIDE.md)
 
-Documentation/resource; 76838 bytes; 400 lines.
+Documentation/resource; 77019 bytes; 400 lines.
 
 <a id="file-24c05485c45ad84d"></a>
 ## [docs/CODE_MAP_MAINTENANCE.md](../docs/CODE_MAP_MAINTENANCE.md)
@@ -13200,6 +13260,11 @@ Development tooling; 29814 bytes; 455 lines.
 | catch-variable | error | [454:12](../tools/code-map.mjs#L454) |
 
 </details>
+
+<a id="file-0cc43347597de459"></a>
+## [tools/package-lock.json](../tools/package-lock.json)
+
+Development tooling; 681 bytes; 29 lines.
 
 <a id="file-fd2585028b28d5cf"></a>
 ## [tools/package.json](../tools/package.json)
