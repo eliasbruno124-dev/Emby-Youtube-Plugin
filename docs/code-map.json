@@ -152373,16 +152373,6 @@
       "resources": []
     },
     {
-      "path": "tools/package-lock.json",
-      "sha256": "3c7b27cdb0e787d0672bdd45828e685d289e0c10d7ba292f543efb4f5dc5ff57",
-      "bytes": 681,
-      "anchor": "file-0cc43347597de459",
-      "lines": 29,
-      "buildRole": "Development tooling",
-      "symbols": [],
-      "resources": []
-    },
-    {
       "path": "tools/package.json",
       "sha256": "faab57549c272be7e6e9d98335c6b546c8a1fb04f496a39d55fbad437dca8673",
       "bytes": 225,

@@ -550,10 +550,6 @@
       "sha256": "8cc071fc4f525548b03d296373f90dc1607a5ac27c8f767f471c9865beba377f"
     },
     {
-      "path": "tools/package-lock.json",
-      "sha256": "3c7b27cdb0e787d0672bdd45828e685d289e0c10d7ba292f543efb4f5dc5ff57"
-    },
-    {
       "path": "tools/package.json",
       "sha256": "faab57549c272be7e6e9d98335c6b546c8a1fb04f496a39d55fbad437dca8673"
     }
@@ -561,11 +557,11 @@
   "outputs": [
     {
       "path": "docs/CODE_MAP.md",
-      "sha256": "cd9aba3230b95932cca31c237f3ac45f7865edf574b5e4f8dd2176709cbe53a3"
+      "sha256": "5a49b4a5d3194982fa96f3a373117af4aff2b5901cdb0c7cfd039189f4b3d4cb"
     },
     {
       "path": "docs/code-map.json",
-      "sha256": "aa73cf41cf718df09eae35eb2c6237e5d8c44461e43152bfb338aa9ea0eb0d75"
+      "sha256": "0bfda14ba746660f7aced0e3c186b134536e8a540091861735fa592a1ede0e20"
     }
   ],
   "parsers": {

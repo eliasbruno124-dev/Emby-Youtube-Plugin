@@ -4,7 +4,7 @@ Generated syntax inventory. Start with [the reviewed change guide](CODE_GUIDE.md
 
 Run `node tools/code-map.mjs check` before trusting this snapshot. A generated map is not a compiler-bound call graph or a runtime capability test.
 
-Scope: 139 files; 11635 syntax declarations/HTML anchors.
+Scope: 138 files; 11635 syntax declarations/HTML anchors.
 
 C# includes namespace/type/member/local/parameter declarations and anonymous functions. JavaScript includes functions, classes/methods, bindings and parameters. HTML records IDs, script/style blocks and resource references. Compiler-synthesized members and external Emby bundle code are not repository declarations.
 
@@ -149,7 +149,6 @@ C# constant JavaScript payload coordinates point to the owning constant; decoded
 | [tools/CodeMap/Program.cs](#file-bf979a122640e0a8) | C# source excluded from plugin Compile | 98 |
 | [tools/code-map.config.json](#file-ed1a99afe3defdab) | Development tooling | 0 |
 | [tools/code-map.mjs](#file-f02e27bb31214f09) | Development tooling | 322 |
-| [tools/package-lock.json](#file-0cc43347597de459) | Development tooling | 0 |
 | [tools/package.json](#file-fd2585028b28d5cf) | Development tooling | 0 |
 
 <a id="file-f27ac6f39d89fe02"></a>
@@ -13260,11 +13259,6 @@ Development tooling; 29814 bytes; 455 lines.
 | catch-variable | error | [454:12](../tools/code-map.mjs#L454) |
 
 </details>
-
-<a id="file-0cc43347597de459"></a>
-## [tools/package-lock.json](../tools/package-lock.json)
-
-Development tooling; 681 bytes; 29 lines.
 
 <a id="file-fd2585028b28d5cf"></a>
 ## [tools/package.json](../tools/package.json)
