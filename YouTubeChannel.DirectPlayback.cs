@@ -144,7 +144,7 @@ namespace Emby.YouTubePlugin
                     // has a rung above the best AVC one and adaptive output is
                     // available, otherwise AVC as before.
                     string family = "h264";
-                    if (!hookFree && YouTubeAdaptiveOutput.Available && maximumHeight > advertised.Height)
+                    if (!hookFree && YouTubeAdaptiveOutput.Available && maximumHeight > advertised.Height && VariantSwitchingVp9Safe)
                     {
                         try
                         {
@@ -155,8 +155,12 @@ namespace Emby.YouTubePlugin
                         catch (Exception) { family = "h264"; }
                     }
                     stage = "HLS source budget";
+                    // A VP9 start stays at 1080p at most: the encoder is not known
+                    // yet, and a software path cannot follow above it. The ladder
+                    // climbs from there once adaptive output is confirmed.
                     var selected = await YouTubeSourceBudget.SelectAsync(master, masterUri, headers,
-                        maximumHeight, cancellationToken, family).ConfigureAwait(false);
+                        family == "vp9" ? Math.Min(maximumHeight, YouTubeDirectQualityPolicy.MaximumAvcHeight) : maximumHeight,
+                        cancellationToken, family).ConfigureAwait(false);
                     if (hookFree)
                     {
                         // One combined master (video variant + its audio
@@ -408,6 +412,18 @@ namespace Emby.YouTubePlugin
                 if (lines[i].Length > 0 && !lines[i].StartsWith('#'))
                     lines[i] = YouTubeDirectRangeProxy.RegisterMediaPlaylist(YouTubeDirectHttp.ValidateMediaUri(lines[i]), headers);
             return string.Join('\n', lines);
+        }
+
+        // Emby 4.10's ffmpeg 5.1 crashed (exit 139) when the VP9 variant
+        // changed during real transcodes; 4.11 (ffmpeg 8.0) ran clean. Older
+        // servers keep the AVC ladder up to 1080p.
+        private static bool VariantSwitchingVp9Safe
+        {
+            get
+            {
+                var version = typeof(MediaBrowser.Controller.Library.ILibraryManager).Assembly.GetName().Version;
+                return version != null && version.Major == 4 && version.Minor >= 11;
+            }
         }
 
         // The whole AVC ladder of the master behind one loopback playlist that

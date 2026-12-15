@@ -24,7 +24,17 @@ Entscheidung:
   - Software-Encoder bleiben bei höchstens 1080p, die Leiter endet dort (`SoftwareMaximumHeight`); grund: die gemessenen 0,65x Echtzeit.
   - GPU-Wege gehen bis 2160p.
   - VAAPI-Entpacken (`-hwaccel vaapi` mit Ausgabeformat vaapi, Kette beginnt mit `scale_vaapi`): Größe in diesen Filter und `-noautoscale` vor den Encoder.
-- **Nicht adaptiv:** Intel QSV, NVIDIA und andere GPU-Entpack-Wege bleiben bei der Startstufe. Sie sind nicht getestet, keine Hardware da. Das Log nennt dann den Grund.
+- **VP9 erst ab Emby 4.11:** Embys ffmpeg 5.1 (Emby 4.10.x) stürzt schon beim reinen Lesen von YouTubes VP9-fMP4 ab (Exit 139). Das ist eingegrenzt, ohne Plugin, ohne Umrechnung (`-c copy`), mit einer lokalen Datei aus Init und zwei Fragmenten: in etwa 50 % der Läufe, für 360p, 1080p und 2160p, mit `-threads 1`, mit allen mov-Optionen (editlist, mfra). ffmpeg 8.0 (Emby 4.11) mit denselben Dateien: 0 von 18. Das Plugin kann das nicht umgehen. Darum gilt die VP9-Leiter (und damit 4K) erst ab Emby 4.11; 4.10 behält die AVC-Leiter bis 1080p, adaptiv. Elias' Server läuft auf 4.11.0.20.
+- **Neuer Leser:** Holt ffmpeg die Playlist neu (Start, Spulen, Emby-Neustart der Umrechnung), kommt das erste Segment aus der Startvariante, passend zum EXT-X-MAP der Playlist; erst danach wird gewechselt.
+- **Intel QSV und NVIDIA (ohne echte Hardware):**
+  - Mit Software-Entpacken bekommen auch `h264/hevc_qsv` und `h264/hevc_nvenc` den Software-`scale` vor ihrem Upload, wie bei VAAPI.
+  - Mit GPU-Entpacken (`-hwaccel qsv|cuda` und gleichem Ausgabeformat) bekommt der erste `scale_qsv`/`vpp_qsv`/`scale_cuda` die Größe, dazu `-noautoscale`. Die Option `w/h` gibt es in Embys ffmpeg 5.1 und 8.0 für alle drei Filter (`ffmpeg -h filter=…`).
+  - Das Log kennzeichnet diese Wege als „untested“. Andere Formen bleiben bei der Startstufe.
+- **Nach dem zweiten Opus-Review:**
+  - Hat Embys erster GPU-Skalierer schon eine Zielgröße (Client- oder Bitratenlimit), bleibt sie, und die Leiter endet dort.
+  - Ein VP9-Start ist höchstens 1080p, weil der Encoder beim Start noch unbekannt ist.
+  - Die alte 1080 wird vor dem Anwenden einer gespeicherten Einstellung migriert, damit eine bewusst gesendete 1080 bleibt.
+  - Die Software-Grenze gilt für die kurze Seite (Hochkant-Videos).
 - **Bildrate:** bleibt bei 30 fps (`MaximumFrameRate`). 60 fps würden Encoder-Last und Bitrate verdoppeln; die Entscheidung von 2.0.x gilt weiter.
 
 Verworfen:

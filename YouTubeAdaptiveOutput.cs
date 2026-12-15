@@ -76,9 +76,12 @@ namespace Emby.YouTubePlugin
             string Size(string separator) => width.ToString(CultureInfo.InvariantCulture) + separator + height.ToString(CultureInfo.InvariantCulture);
             void Software()
             {
-                if (height <= SoftwareMaximumHeight) return;
-                width = Math.Max(2, (int)Math.Round(width * (double)SoftwareMaximumHeight / height) & ~1);
-                height = SoftwareMaximumHeight;
+                // The short side counts (portrait videos are 1080 wide).
+                int shorter = Math.Min(width, height);
+                if (shorter <= SoftwareMaximumHeight) return;
+                double factor = (double)SoftwareMaximumHeight / shorter;
+                width = Math.Max(2, (int)Math.Round(width * factor) & ~1);
+                height = Math.Max(2, (int)Math.Round(height * factor) & ~1);
             }
             string size;
             string quotedInput = "-i \"" + path + "\"";
@@ -100,7 +103,10 @@ namespace Emby.YouTubePlugin
             int filters = command.IndexOf("-filter_complex \"", StringComparison.Ordinal);
             if (filters >= 0)
             {
-                if (encoder is not ("libx264" or "libx265" or "h264_vaapi" or "hevc_vaapi")) { mode = "encoder " + encoder; return null; }
+                // VAAPI tested on AMD; QSV and NVENC take the same software-scaled
+                // frames before their upload, but are untested on real hardware.
+                if (encoder is not ("libx264" or "libx265" or "h264_vaapi" or "hevc_vaapi"
+                    or "h264_qsv" or "hevc_qsv" or "h264_nvenc" or "hevc_nvenc")) { mode = "encoder " + encoder; return null; }
                 if (string.CompareOrdinal(command, filters, chain, 0, chain.Length) != 0
                     || filters + chain.Length >= command.Length || !char.IsLetter(command[filters + chain.Length]))
                 { mode = "filter chain"; return null; }
@@ -112,7 +118,9 @@ namespace Emby.YouTubePlugin
                     || first.Contains("_qsv", StringComparison.Ordinal) || first.Contains("_cuda", StringComparison.Ordinal)
                     || first.Contains("_opencl", StringComparison.Ordinal) || first.Contains("_vulkan", StringComparison.Ordinal))
                 { mode = "filter " + first; return null; }
-                mode = encoder.EndsWith("_vaapi", StringComparison.Ordinal) ? "vaapi" : "software";
+                mode = encoder.EndsWith("_vaapi", StringComparison.Ordinal) ? "vaapi"
+                    : encoder.EndsWith("_qsv", StringComparison.Ordinal) ? "qsv (untested)"
+                    : encoder.EndsWith("_nvenc", StringComparison.Ordinal) ? "nvenc (untested)" : "software";
                 if (mode == "software") Software();
                 target = height;
                 size = Size(":");
@@ -136,27 +144,53 @@ namespace Emby.YouTubePlugin
         {
             target = height;
             mode = "hardware decoding";
-            bool vaapi = (head.Contains("-hwaccel:v:0 vaapi", StringComparison.Ordinal) || head.Contains("-hwaccel vaapi", StringComparison.Ordinal))
-                && (head.Contains("-hwaccel_output_format:v:0 vaapi", StringComparison.Ordinal) || head.Contains("-hwaccel_output_format vaapi", StringComparison.Ordinal));
+            // VAAPI tested on AMD (scale_vaapi). QSV (scale_qsv/vpp_qsv) and
+            // CUDA (scale_cuda) take the same w/h options in Emby's ffmpeg
+            // (checked with "ffmpeg -h filter=…"), untested on real hardware.
+            string? api = null;
+            foreach (var candidate in new[] { "vaapi", "qsv", "cuda" })
+                if ((head.Contains("-hwaccel:v:0 " + candidate, StringComparison.Ordinal) || head.Contains("-hwaccel " + candidate, StringComparison.Ordinal))
+                    && (head.Contains("-hwaccel_output_format:v:0 " + candidate, StringComparison.Ordinal) || head.Contains("-hwaccel_output_format " + candidate, StringComparison.Ordinal)))
+                    api = candidate;
             string encoder = Argument(command, "-c:v:0 ", input);
-            if (!vaapi || encoder is not ("h264_vaapi" or "hevc_vaapi")) return null;
-            const string chain = "-filter_complex \"[0:0]scale_vaapi";
+            string[] scalers = api switch { "vaapi" => new[] { "scale_vaapi" }, "qsv" => new[] { "scale_qsv", "vpp_qsv" }, "cuda" => new[] { "scale_cuda" }, _ => Array.Empty<string>() };
+            bool encoderMatches = api switch
+            {
+                "vaapi" => encoder is "h264_vaapi" or "hevc_vaapi",
+                "qsv" => encoder is "h264_qsv" or "hevc_qsv",
+                "cuda" => encoder is "h264_nvenc" or "hevc_nvenc",
+                _ => false
+            };
+            if (api == null || !encoderMatches) return null;
             int filters = command.IndexOf("-filter_complex \"", StringComparison.Ordinal);
-            if (filters < 0 || string.CompareOrdinal(command, filters, chain, 0, chain.Length) != 0) { mode = "vaapi decoding, filter chain"; return null; }
-            int name = filters + chain.Length;
+            string? scaler = filters < 0 ? null : scalers.FirstOrDefault(sc => string.CompareOrdinal(command, filters, Prefix + sc, 0, Prefix.Length + sc.Length) == 0
+                && filters + Prefix.Length + sc.Length < command.Length && command[filters + Prefix.Length + sc.Length] is '@' or '=' or ',' or '[' or '"');
+            if (scaler == null) { mode = api + " decoding, filter chain"; return null; }
+            int name = filters + Prefix.Length + scaler.Length;
             // Optional instance label (scale_vaapi@f3), then optional parameters.
             int at = name;
             if (at < command.Length && command[at] == '@') while (at < command.Length && (char.IsLetterOrDigit(command[at]) || command[at] == '@')) at++;
             int end = command.IndexOfAny(new[] { ',', '[', ';', '"' }, at);
             if (end < 0) { mode = "vaapi decoding, filter chain"; return null; }
             string parameters = at < end && command[at] == '=' ? command.Substring(at + 1, end - at - 1) : "";
-            var kept = parameters.Split(':', StringSplitOptions.RemoveEmptyEntries)
-                .Where(p => !p.StartsWith("w=", StringComparison.Ordinal) && !p.StartsWith("h=", StringComparison.Ordinal)
-                    && !p.StartsWith("width=", StringComparison.Ordinal) && !p.StartsWith("height=", StringComparison.Ordinal));
-            string sized = "=w=" + width.ToString(CultureInfo.InvariantCulture) + ":h=" + height.ToString(CultureInfo.InvariantCulture)
-                + string.Concat(kept.Select(p => ":" + p));
-            mode = "vaapi decoding";
-            var adjusted = command.Substring(0, at) + sized + command.Substring(end);
+            var items = parameters.Split(':', StringSplitOptions.RemoveEmptyEntries);
+            mode = api == "vaapi" ? "vaapi decoding" : api + " decoding (untested)";
+            string adjusted;
+            string? nativeHeight = items.FirstOrDefault(p => p.StartsWith("h=", StringComparison.Ordinal) || p.StartsWith("height=", StringComparison.Ordinal));
+            if (items.Any(p => p.StartsWith("w=", StringComparison.Ordinal) || p.StartsWith("width=", StringComparison.Ordinal)) && nativeHeight != null)
+            {
+                // Emby already scales to its own output size (client or bitrate
+                // limit): keep it; the switch only needs -noautoscale then.
+                adjusted = command;
+                if (int.TryParse(nativeHeight.Substring(nativeHeight.IndexOf('=') + 1), NumberStyles.None, CultureInfo.InvariantCulture, out var own))
+                    target = Math.Min(height, own);
+            }
+            else
+            {
+                string sized = "=w=" + width.ToString(CultureInfo.InvariantCulture) + ":h=" + height.ToString(CultureInfo.InvariantCulture)
+                    + string.Concat(items.Select(p => ":" + p));
+                adjusted = command.Substring(0, at) + sized + command.Substring(end);
+            }
             string codec = "-c:v:0 " + encoder;
             int encoderAt = adjusted.IndexOf(codec, input, StringComparison.Ordinal);
             if (encoderAt < 0) return null;
@@ -164,6 +198,8 @@ namespace Emby.YouTubePlugin
                 adjusted = adjusted.Insert(encoderAt, "-noautoscale ");
             return adjusted;
         }
+
+        private const string Prefix = "-filter_complex \"[0:0]";
 
         private static string Argument(string command, string name, int from)
         {

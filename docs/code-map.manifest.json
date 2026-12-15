@@ -23,7 +23,7 @@
     },
     {
       "path": "Configuration/YouTubeConfiguration.html",
-      "sha256": "0890bd0372afeb667e56d2b1555ad912f6b187a793c5f8acb7c2095b84900fb9"
+      "sha256": "413401b81491b838de40d2393a6fd3a27d05912d9252f2195032f75408fd75c3"
     },
     {
       "path": "Configuration/YouTubeConfiguration.js",
@@ -91,7 +91,7 @@
     },
     {
       "path": "DECISIONS.md",
-      "sha256": "ce01d9a1a048db708c5b7e742dfc36a8053e1ca99fbb6879d28474e301fa3c39"
+      "sha256": "dbd0d85f96cb5e8cad13dffdfe1cb11a598790a0a16ec3e2196858136a94b403"
     },
     {
       "path": "DashboardYouTubePlayerInterceptor.cs",
@@ -203,7 +203,7 @@
     },
     {
       "path": "PluginConfiguration.cs",
-      "sha256": "d09c30e54aa6a0dfe1b760e42167cdc3801525783be58478b2e1586971dfe7a2"
+      "sha256": "fd4ea4cf3631225cdefe0014555043c9e69d4b0fe4c3bfc447cd767b5503b00e"
     },
     {
       "path": "PluginEntryPoint.cs",
@@ -223,7 +223,7 @@
     },
     {
       "path": "YouTubeAdaptiveOutput.cs",
-      "sha256": "11bc804df90971ae7113f209feb781b663e292ff30f2c7eb593707abd827f625"
+      "sha256": "0c7cf11956130603c0ccce965832c3b924c302bead2347120f3693d8936ffd3b"
     },
     {
       "path": "YouTubeAdaptiveSourceBudget.cs",
@@ -263,7 +263,7 @@
     },
     {
       "path": "YouTubeChannel.DirectPlayback.cs",
-      "sha256": "44a3596c2f2543a87379b17bea5ed857f730c305c36d40b0d3a9aedb940c6b19"
+      "sha256": "94b6b8e45a890d3aff837db1693859b1112b9462cbf81983819dc5272a346573"
     },
     {
       "path": "YouTubeChannel.Enrichment.cs",
@@ -315,7 +315,7 @@
     },
     {
       "path": "YouTubeConfigSaveService.cs",
-      "sha256": "357311e09d8f92fe581f36475971bd7109efef08d77f2e2c10f0dac38666365b"
+      "sha256": "147f97f6ef318c2192168401a9a66773365b0e781d8e4ee40aa58fa1fa922b55"
     },
     {
       "path": "YouTubeDescriptionChapters.cs",
@@ -343,7 +343,7 @@
     },
     {
       "path": "YouTubeDirectRangeProxy.cs",
-      "sha256": "b44ca6691ba766986b9088cae02587d72d1d35d5404de2a1207504fd12f09516"
+      "sha256": "1fad70f538b248fa5b7a5c1823ec402131a6b2adfe1032ee62fd0f918ea09570"
     },
     {
       "path": "YouTubeDirectSubtitles.cs",
@@ -475,7 +475,7 @@
     },
     {
       "path": "docs/CODE_GUIDE.md",
-      "sha256": "0b902c7402c6458e90239a37643a7bbce259b5b40834a91474fd181668a32e92"
+      "sha256": "c427d2f01f4a1359aa7f53ff079eb2f9d4afbb29bfac0558cbbac565f08319ca"
     },
     {
       "path": "docs/CODE_MAP_MAINTENANCE.md",
@@ -561,11 +561,11 @@
   "outputs": [
     {
       "path": "docs/CODE_MAP.md",
-      "sha256": "6f8f0c6b3e2ab73aaec415126e30306ece329134f338a18786452dd391feb952"
+      "sha256": "3cc287a91af61af5cd149ffd829dc8cfbfdd6789f66225f5b1e62d86d4fcfa8e"
     },
     {
       "path": "docs/code-map.json",
-      "sha256": "2d865b219e2911bfbe678d8ffaaf8e73e0c49f1e41004ed94854804ec6c339cb"
+      "sha256": "0bf34119d28f16482cd8fce04137ef422e443b2dc7c3464081fef38837805285"
     }
   ],
   "parsers": {

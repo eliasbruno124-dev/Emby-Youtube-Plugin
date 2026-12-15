@@ -86,8 +86,8 @@ namespace Emby.YouTubePlugin
 
         private int _directPlaybackMaxHeight = YouTubeDirectQualityPolicy.MaximumHeight;
 
-        // Clamp on assignment as well as save: deserializing an old 2160p
-        // setting must never expose it to playback before the next user save.
+        // Clamp on assignment as well as save: a stored value outside
+        // 144..2160 must never reach playback before the next user save.
         public int DirectPlaybackMaxHeight
         {
             get => _directPlaybackMaxHeight;

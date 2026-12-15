@@ -328,6 +328,7 @@ namespace Emby.YouTubePlugin
             internal bool Enabled;
             internal bool Pinned;
             internal bool Validated;
+            internal bool FreshReader;
             internal double? Estimate;
             internal int Samples;
             internal int Good;
@@ -507,6 +508,14 @@ namespace Emby.YouTubePlugin
                 lock (group.Sync)
                 {
                     if (!group.Enabled || group.Pinned) return (group.Variants[group.Start], group.Start);
+                    // Emby 4.10's ffmpeg 5.1 crashed (exit 139) when the first
+                    // fMP4 fragment after opening the playlist came from another
+                    // variant than its EXT-X-MAP; later switches decode fine.
+                    if (group.FreshReader)
+                    {
+                        group.FreshReader = false;
+                        return (group.Variants[group.Start], group.Start);
+                    }
                     validate = !group.Validated;
                 }
                 if (validate)
@@ -865,6 +874,10 @@ namespace Emby.YouTubePlugin
                             return;
                         }
                         var payload = await MediaPlaylistBodyAsync(media, deadline.Token).ConfigureAwait(false);
+                        // A new reader (start, seek, Emby's restart) gets its first
+                        // segment from the start variant, which matches the init
+                        // section in this playlist (see PickAsync).
+                        if (media.Group != null) lock (media.Group.Sync) media.Group.FreshReader = true;
                         var mediaResponse = context.Response;
                         mediaResponse.StatusCode = 200;
                         mediaResponse.KeepAlive = false;
