@@ -514,24 +514,29 @@ namespace Emby.YouTubePlugin
                     bool same = true;
                     try
                     {
-                        foreach (var variant in group.Variants) await MediaPlaylistBodyAsync(variant, cancellation).ConfigureAwait(false);
+                        await Task.WhenAll(group.Variants.Select(variant => MediaPlaylistBodyAsync(variant, cancellation))).ConfigureAwait(false);
                         var reference = group.Variants[group.Start];
                         long[] keys;
-                        lock (reference.Sync) keys = reference.Segments.Keys.OrderBy(k => k).ToArray();
+                        Dictionary<long, double> referenceDurations;
+                        lock (reference.Sync) { keys = reference.Segments.Keys.OrderBy(k => k).ToArray(); referenceDurations = new(reference.Durations); }
                         foreach (var variant in group.Variants)
+                        {
                             lock (variant.Sync)
                             {
                                 if (variant.Segments.Count != keys.Length || keys.Any(k => !variant.Segments.ContainsKey(k))) { same = false; break; }
                                 double drift = 0;
                                 foreach (var k in keys)
                                 {
-                                    drift += (variant.Durations.TryGetValue(k, out var a) ? a : 0) - (reference.Durations.TryGetValue(k, out var b) ? b : 0);
+                                    drift += (variant.Durations.TryGetValue(k, out var a) ? a : 0) - (referenceDurations.TryGetValue(k, out var b) ? b : 0);
                                     if (Math.Abs(drift) > 0.1) { same = false; break; }
                                 }
-                                if (!same) break;
                             }
+                            if (!same) break;
+                        }
                     }
-                    catch (Exception) when (!cancellation.IsCancellationRequested) { same = false; }
+                    // A cancelled or failed check is no verdict: serve the start
+                    // variant now and check again with the next segment.
+                    catch (Exception) { return (group.Variants[group.Start], group.Start); }
                     lock (group.Sync)
                     {
                         if (!group.Validated && !same)
@@ -550,7 +555,13 @@ namespace Emby.YouTubePlugin
                 var target = group.Variants[index];
                 bool known;
                 lock (target.Sync) known = target.Segments.ContainsKey(number);
-                if (!known) await MediaPlaylistBodyAsync(target, cancellation).ConfigureAwait(false);
+                if (!known && index != group.Start)
+                {
+                    try { await MediaPlaylistBodyAsync(target, cancellation).ConfigureAwait(false); }
+                    catch (Exception) when (!cancellation.IsCancellationRequested) { return (group.Variants[group.Start], group.Start); }
+                    lock (target.Sync) known = target.Segments.ContainsKey(number);
+                    if (!known) return (group.Variants[group.Start], group.Start);
+                }
                 return (target, index);
             }
 
@@ -567,7 +578,7 @@ namespace Emby.YouTubePlugin
                 double duration;
                 lock (group.Variants[index].Sync)
                     duration = group.Variants[index].Durations.TryGetValue(number, out var d) ? d : 5;
-                double rate = bytes * 8.0 / Math.Max(0.05, transfer.TotalSeconds);
+                double rate = bytes * 8.0 / Math.Max(0.02, transfer.TotalSeconds);
                 lock (group.Sync)
                 {
                     if (!group.Enabled || group.Pinned || index != group.Current) return;
@@ -702,8 +713,7 @@ namespace Emby.YouTubePlugin
             private static async Task StreamSegmentAsync(MediaPlaylist playlist, long number, HttpListenerContext context,
                 bool head, Action commit, CancellationToken cancellation, Action<long, TimeSpan, TimeSpan>? measured = null)
             {
-                var clock = System.Diagnostics.Stopwatch.StartNew();
-                TimeSpan? firstByte = null;
+
                 Uri? upstream;
                 lock (playlist.Sync) playlist.Segments.TryGetValue(number, out upstream);
                 if (upstream == null) throw new KeyNotFoundException();
@@ -734,9 +744,9 @@ namespace Emby.YouTubePlugin
                     try
                     {
                         await YouTubeDirectHttp.StreamSegmentAsync(upstream, playlist.Headers, sent, Begin,
-                            count => { firstByte ??= clock.Elapsed; sent += count; }, cancellation).ConfigureAwait(false);
+                            count => sent += count, cancellation,
+                            head || attempt > 0 ? null : measured).ConfigureAwait(false);
                         if (attempt > 0) YouTubeChannel.LogPublic("[YT] HLS segment loaded on attempt " + (attempt + 1).ToString(CultureInfo.InvariantCulture) + ".");
-                        if (!head) measured?.Invoke(sent, clock.Elapsed - (firstByte ?? TimeSpan.Zero), clock.Elapsed);
                         response.Close();
                         return;
                     }

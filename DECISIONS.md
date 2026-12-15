@@ -29,6 +29,13 @@ Entscheidung:
   - Bei Hardware-Dekodierung (`-hwaccel`), anderen Encodern oder einer anderen Kettenform bleibt die Gruppe auf der Startstufe. Wechsel sind erst erlaubt, wenn der Befehl angepasst ist.
   - Fehlt der Hook, gilt dasselbe.
 - **Ton:** unverändert, eine eigene Spur.
+- **Nach Opus-Review (15.12.):**
+  - Gemessen wird nur Netzzeit: Schreibzeit an ffmpeg zählt nicht, weil ein langsamer Encoder sonst wie eine langsame Leitung aussieht und die Stufe bis ganz nach unten fiele.
+  - Die beste Stufe wird nur gemeldet, wenn der Befehls-Hook installiert ist; sonst bleibt alles wie vorher.
+  - Der Befehl wird nur angepasst, wenn der Eingang mit Embys Software-Decoder (`-c:v:0 h264` usw.) gelesen wird und die Kette nicht mit einem GPU-Filter beginnt.
+  - Eine fehlgeschlagene oder abgebrochene Prüfung der Varianten zählt nicht als Ergebnis: Es kommt die Startvariante, geprüft wird beim nächsten Segment erneut.
+  - Belegt auf Elias' Server: Live-YouTube-Transcodes nutzen genau `-c:v:0 h264` + `format,hwupload,scale_vaapi`. Die umgebaute Form ergibt exakt die auf der GPU getestete Kette.
+  - Bewusster Kompromiss: Remux (`copy`) gibt es für Direktquellen mit getrennter Tonspur nicht (seit 2.1.0.3 immer Umrechnung); sollte Emby trotzdem kopieren, bleibt die Startstufe bei gemeldeter Bestgröße.
 
 Verworfen:
 - Fest 1080p melden, ohne zu wechseln: Das Menü wäre voll, aber das Bild bliebe auf der Startstufe.

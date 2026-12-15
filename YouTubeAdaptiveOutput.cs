@@ -20,7 +20,7 @@ namespace Emby.YouTubePlugin
     // its start variant.
     internal static class YouTubeAdaptiveOutput
     {
-        private sealed record Registration(string Token, int Width, int Height);
+        private sealed record Registration(string Token, int Width, int Height, long Added);
         private static readonly ConcurrentDictionary<string, Registration> Manifests = new(StringComparer.Ordinal);
         private static readonly ConcurrentDictionary<string, bool> Logged = new(StringComparer.Ordinal);
         private const int MaximumManifests = 512;
@@ -29,8 +29,15 @@ namespace Emby.YouTubePlugin
         internal static void Register(string manifestPath, string token, int width, int height)
         {
             if (string.IsNullOrEmpty(manifestPath) || string.IsNullOrEmpty(token)) return;
-            if (Manifests.Count >= MaximumManifests) Manifests.Clear();
-            Manifests[manifestPath] = new Registration(token, Math.Max(2, width & ~1), Math.Max(2, height & ~1));
+            // Evict the oldest registration only; a running group keeps its own.
+            while (Manifests.Count >= MaximumManifests)
+            {
+                string? oldest = null; long at = long.MaxValue;
+                foreach (var item in Manifests) if (item.Value.Added < at) { at = item.Value.Added; oldest = item.Key; }
+                if (oldest == null || !Manifests.TryRemove(oldest, out _)) break;
+            }
+            if (Logged.Count > 4 * MaximumManifests) Logged.Clear();
+            Manifests[manifestPath] = new Registration(token, Math.Max(2, width & ~1), Math.Max(2, height & ~1), Environment.TickCount64);
         }
 
         private static void CommandLinePostfix(object __instance, ref string __result)
@@ -43,13 +50,14 @@ namespace Emby.YouTubePlugin
                 if (url == null || !Manifests.TryGetValue(url, out var registration)) return;
                 YouTubeDirectPlayback.RequireOwnedManifestPath(url);
                 var adjusted = Adjust(__result, url, registration.Width, registration.Height, out var mode);
+                // Command first, then switching: never switch on an unadjusted command.
+                if (adjusted != null) __result = adjusted;
                 YouTubeDirectRangeProxy.ConfigureAdaptive(registration.Token, adjusted != null, registration.Height);
                 if (Logged.TryAdd(registration.Token + mode, true))
                     YouTubeChannel.LogPublic(adjusted != null
                         ? "[YT] Adaptive output fixed at " + registration.Width.ToString(CultureInfo.InvariantCulture) + "x"
                             + registration.Height.ToString(CultureInfo.InvariantCulture) + " (" + mode + ")."
                         : "[YT] Adaptive output not fixable (" + mode + "); staying at the start quality.");
-                if (adjusted != null) __result = adjusted;
             }
             catch (Exception)
             {
@@ -64,6 +72,11 @@ namespace Emby.YouTubePlugin
             int input = command.IndexOf(quotedInput, StringComparison.Ordinal);
             if (input < 0) { mode = "input"; return null; }
             if (command.LastIndexOf("-hwaccel", input, StringComparison.Ordinal) >= 0) { mode = "hardware decoding"; return null; }
+            // Only Emby's software decoder for this input (tested); a hardware
+            // decoder would hand GPU frames to the software scale.
+            int previousInput = command.LastIndexOf(" -i ", input - 1 < 0 ? 0 : input - 1, StringComparison.Ordinal);
+            string decoder = Argument(command.Substring(0, input), "-c:v:0 ", Math.Max(0, previousInput));
+            if (decoder is not ("" or "h264" or "hevc" or "vp9" or "av1")) { mode = "decoder " + decoder; return null; }
             string encoder = Argument(command, "-c:v:0 ", input);
             const string chain = "-filter_complex \"[0:0]";
             int filters = command.IndexOf("-filter_complex \"", StringComparison.Ordinal);
@@ -73,6 +86,14 @@ namespace Emby.YouTubePlugin
                 if (string.CompareOrdinal(command, filters, chain, 0, chain.Length) != 0
                     || filters + chain.Length >= command.Length || !char.IsLetter(command[filters + chain.Length]))
                 { mode = "filter chain"; return null; }
+                // The first filter must take software frames (tested: format,
+                // then hwupload for VAAPI); GPU filters before an upload fail.
+                int end = command.IndexOfAny(new[] { ',', '[', ';', '"' }, filters + chain.Length);
+                string first = end < 0 ? "" : command.Substring(filters + chain.Length, end - filters - chain.Length);
+                if (first.StartsWith("hw", StringComparison.Ordinal) || first.Contains("_vaapi", StringComparison.Ordinal)
+                    || first.Contains("_qsv", StringComparison.Ordinal) || first.Contains("_cuda", StringComparison.Ordinal)
+                    || first.Contains("_opencl", StringComparison.Ordinal) || first.Contains("_vulkan", StringComparison.Ordinal))
+                { mode = "filter " + first; return null; }
                 mode = encoder.EndsWith("_vaapi", StringComparison.Ordinal) ? "vaapi" : "software";
                 if (command.Contains(chain + "scale=" + size + ",", StringComparison.Ordinal)) return command;
                 var scaled = command.Insert(filters + chain.Length, "scale=" + size + ",");

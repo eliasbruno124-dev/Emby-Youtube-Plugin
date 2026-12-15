@@ -403,7 +403,9 @@ namespace Emby.YouTubePlugin
         private static (YouTubeHlsSelection Best, string Content, string Token)? AdaptiveVideo(string master, Uri masterUri,
             int maximumHeight, YouTubeHlsSelection selected, IReadOnlyDictionary<string, string> headers)
         {
-            if (selected.VideoContent == null) return null;
+            // Without the command hook the ladder could never switch; then the
+            // source keeps reporting what it actually delivers.
+            if (selected.VideoContent == null || !YouTubeAdaptiveOutput.Available) return null;
             IReadOnlyList<YouTubeHlsSelection> ladder;
             try { ladder = YouTubeDirectManifest.Ladder(master, masterUri, maximumHeight, YouTubeDirectHttp.ValidateMediaUri, "h264", "aac"); }
             catch (Exception) { return null; }
