@@ -97,6 +97,7 @@ namespace Emby.YouTubePlugin
             // chosen variant still undergoes full codec/audio validation below;
             // a malformed preferred candidate must not fall through to another.
             var eligible = variants.Where(v => v.Height <= maximumHeight)
+                .Where(v => EightBitSdr(v.Attributes))
                 .Where(v => requiredVideoCodec == null || Value(v.Attributes, "CODECS").Split(',')
                     .Any(codec => VideoCodec(codec.Trim()) == requiredVideoCodec))
                 .Where(v => requiredAudioCodec == null || Value(v.Attributes, "CODECS").Split(',')
@@ -286,6 +287,20 @@ namespace Emby.YouTubePlugin
         private static string Quote(string value) => '"' + SafeToken(value) + '"';
         private static string SafeToken(string value) => value.Any(c => char.IsControl(c) || c == '"')
             ? throw new InvalidOperationException("Unsafe HLS attribute value.") : value;
+        // Every HLS variant the plugin reports is 8-bit 4:2:0 SDR, so Emby can
+        // be told the pixel format (without it Emby never decodes on the GPU).
+        // VP9 profile 2 (10-bit) and PQ/HLG variants are left out; AVC on
+        // YouTube is High profile 4:2:0 8-bit.
+        internal const string PixelFormat = "yuv420p";
+
+        private static bool EightBitSdr(Dictionary<string, string> attributes)
+        {
+            var range = Value(attributes, "VIDEO-RANGE");
+            if (range.Length > 0 && range != "SDR") return false;
+            return Value(attributes, "CODECS").Split(',').Select(codec => codec.Trim().ToLowerInvariant())
+                .All(codec => !codec.StartsWith("vp09", StringComparison.Ordinal) || codec.StartsWith("vp09.00.", StringComparison.Ordinal));
+        }
+
         internal static string? VideoCodec(string value) => value.ToLowerInvariant() switch
         {
             var s when s.StartsWith("avc1") || s.StartsWith("avc3") || s == "h264" => "h264",

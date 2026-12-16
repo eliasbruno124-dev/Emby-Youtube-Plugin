@@ -178,7 +178,7 @@ namespace Emby.YouTubePlugin
                             {
                                 new() { Type = MediaStreamType.Video, Index = grouped ? 1 : 0, Codec = selected.VideoCodec,
                                     Width = selected.Width, Height = selected.Height, AverageFrameRate = selected.FrameRate,
-                                    BitRate = selected.Bitrate },
+                                    BitRate = selected.Bitrate, PixelFormat = YouTubeDirectManifest.PixelFormat, BitDepth = 8 },
                                 // Metadata of the rendition actually inside Content.
                                 new() { Type = MediaStreamType.Audio, Index = grouped ? 0 : 1, Codec = selected.AudioCodec,
                                     Channels = selected.AudioChannels, Language = selected.AudioLanguage, IsDefault = true }
@@ -209,7 +209,11 @@ namespace Emby.YouTubePlugin
                                 // conservative video upper bound. Without a
                                 // stream bitrate Emby can use the client's
                                 // unrelated Auto ceiling as its encoder target.
-                                BitRate = reported.Bitrate }
+                                BitRate = reported.Bitrate,
+                                // Without a pixel format Emby decodes in software
+                                // ("color format (Unknown) is not supported"),
+                                // also on servers with a hardware decoder (16.12.).
+                                PixelFormat = YouTubeDirectManifest.PixelFormat, BitDepth = 8 }
                         }
                     };
                     foreach (var track in selected.AudioTracks)

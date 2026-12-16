@@ -23,11 +23,11 @@
     },
     {
       "path": "Configuration/YouTubeConfiguration.html",
-      "sha256": "413401b81491b838de40d2393a6fd3a27d05912d9252f2195032f75408fd75c3"
+      "sha256": "1ee89a1b8ecf7fc908c148451bea2807bbd0b664a076bf09a40ac1e62d5b3d61"
     },
     {
       "path": "Configuration/YouTubeConfiguration.js",
-      "sha256": "fe2c0ba2bfd99f638bd2aa781edf815103559fd743f8e7b33a77c0a9909135c6"
+      "sha256": "32d857508168950676724e60a0820518e060cf670d7fd7df4dffdaf8e6313378"
     },
     {
       "path": "Configuration/YouTubePersonal.html",
@@ -91,7 +91,7 @@
     },
     {
       "path": "DECISIONS.md",
-      "sha256": "dbd0d85f96cb5e8cad13dffdfe1cb11a598790a0a16ec3e2196858136a94b403"
+      "sha256": "87e15c2190bed1df2d6749ca1161774b400248c716114db75c4ff97799533fd8"
     },
     {
       "path": "DashboardYouTubePlayerInterceptor.cs",
@@ -107,7 +107,7 @@
     },
     {
       "path": "Emby.YouTubePlugin.csproj",
-      "sha256": "f98e7bdeba0f9eec3cd983e6231b6b08ac99d12a87db6bc33c7b2754a9abbe0d"
+      "sha256": "ec9cab3b1a425e72eec5194db8f66ae8c747019e05997631ac2dd1278b544abe"
     },
     {
       "path": "EmbyPatchSafety.cs",
@@ -223,7 +223,7 @@
     },
     {
       "path": "YouTubeAdaptiveOutput.cs",
-      "sha256": "0c7cf11956130603c0ccce965832c3b924c302bead2347120f3693d8936ffd3b"
+      "sha256": "91bf849b4327e1a1bdbb13596b7f7bdf1cdd07645a6c6bb2b81bc6ba43dffb38"
     },
     {
       "path": "YouTubeAdaptiveSourceBudget.cs",
@@ -263,7 +263,7 @@
     },
     {
       "path": "YouTubeChannel.DirectPlayback.cs",
-      "sha256": "94b6b8e45a890d3aff837db1693859b1112b9462cbf81983819dc5272a346573"
+      "sha256": "8c3f9fa0f1e491d56272d6c0e5dc055adaffd257a891a83d153504c6a3f997ec"
     },
     {
       "path": "YouTubeChannel.Enrichment.cs",
@@ -327,7 +327,7 @@
     },
     {
       "path": "YouTubeDirectManifest.cs",
-      "sha256": "884c182fc05e895b620f3c237632205bb7446a543009e6e031fe14f9a5396993"
+      "sha256": "0363de0ee93167ce80424e6a396bb56ccd8258e4e2400ef9bf83b9d6a40ff7e7"
     },
     {
       "path": "YouTubeDirectMetadata.cs",
@@ -475,7 +475,7 @@
     },
     {
       "path": "docs/CODE_GUIDE.md",
-      "sha256": "c427d2f01f4a1359aa7f53ff079eb2f9d4afbb29bfac0558cbbac565f08319ca"
+      "sha256": "383c28ab5b1bb4e3b3cc56dc870904940ea161afde57cf3c2440954242a9b737"
     },
     {
       "path": "docs/CODE_MAP_MAINTENANCE.md",
@@ -561,11 +561,11 @@
   "outputs": [
     {
       "path": "docs/CODE_MAP.md",
-      "sha256": "3cc287a91af61af5cd149ffd829dc8cfbfdd6789f66225f5b1e62d86d4fcfa8e"
+      "sha256": "66d29eb9b2133df5c3b935de7e689df6ce3aaaf12cd43a5e6efd13140b987e72"
     },
     {
       "path": "docs/code-map.json",
-      "sha256": "0bf34119d28f16482cd8fce04137ef422e443b2dc7c3464081fef38837805285"
+      "sha256": "7fa1000f7f6c3ef414ce39ee6e1a4e26f8755779620ba521afdc484fd088bb12"
     }
   ],
   "parsers": {

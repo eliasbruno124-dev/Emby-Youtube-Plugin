@@ -2,6 +2,31 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
+## 2026-12-16: Über 1080p nur mit GPU-Entpacken und passender Bitrate, Pixelformat melden, Feld „Maximum quality“ (2.1.1.1)
+
+Ergänzt den Eintrag vom 15.12. darunter.
+
+Problem: Live auf Elias' Server (Emby 4.11.0.20, AMD-GPU, Fire TV) hing mit 2.1.1.0 ein 4K-Video dauernd.
+
+Ursache, belegt im ffmpeg-Log der Wiedergabe:
+- Emby entpackte VP9 in Software. Laut Verarbeitungsplan lag das an „The color format (Unknown) is not supported … Decoding this in software instead“: Die Quelle des Plugins hatte kein `PixelFormat`. Das galt für jede YouTube-Wiedergabe, auch für AVC.
+- Das Plugin setzte trotzdem 3840x2160 als feste Ausgabe. Die Software-Skalierung rechnete das 1080p60-Bild auf 4K hoch, dann ging es zur GPU, bei nur 4 Mbit/s Zielbitrate.
+- Elias' Server-Leiter (`adaptive-live-supervisor`, Schalter `adaptive-hls-youtube-an`) macht aus diesem Bild fünf Ausgaben: 4K und 720p mit h264_vaapi, 540p, 432p und 360p mit libx264.
+- Zusammen lief das mit 0,73 bis 0,78x Echtzeit. Ein Video eine Minute vorher lief mit 1080p-Ziel und derselben Leiter mit 1,8x.
+
+Fix:
+- Software-Entpacken: Ziel höchstens 1080p (kurze Seite), egal welcher Encoder. Bisher galt die Grenze nur für Software-Encoder.
+- Über 1080p nur, wenn Embys Videobitrate es trägt: 2160p ab 10 Mbit/s, 1440p ab 6 Mbit/s. Unbekannte Bitrate begrenzt nicht.
+- Die Quelle meldet `PixelFormat = yuv420p` und `BitDepth = 8`. Damit darf Emby auf der GPU entpacken. Damit das stimmt, kommen nur 8-Bit-SDR-Varianten in Frage: VP9 nur Profil 0 (`vp09.00.`), keine PQ/HLG-Varianten. YouTube-AVC ist High Profile 4:2:0 8 Bit.
+- Neues Auswahlfeld „Maximum quality“ (Highest/1440p/1080p/720p/480p) auf der Einstellungsseite. Es speichert `DirectPlaybackMaxHeight` und `DirectPlaybackH264MaxHeight`. Es gab bisher keine Stelle in der Oberfläche dafür.
+
+Verworfen:
+- Die Leiter auf dem Server für YouTube abschalten: Sie ist Elias' Einrichtung, und ohne das 4K-Ziel läuft sie flüssig.
+- 4K ganz entfernen: Mit GPU-Entpacken und passender Bitrate läuft 4K (15.12.: 1,2x mit Embys ffmpeg).
+- Die Zielgröße erst nach dem Start an der gemessenen Geschwindigkeit ausrichten: Das bräuchte einen ffmpeg-Neustart mitten in der Wiedergabe, genau das vermeidet der Stufenwechsel.
+
+Lehre: Die 4K-Tests vom 15.12. liefen mit GPU-Entpacken direkt in ffmpeg und ohne Elias' Leiter. Den Weg, den Emby wirklich wählte (Software-Entpacken wegen fehlendem Pixelformat), hatte kein Test. Neue Ausgabewege immer mit dem Befehl prüfen, den Emby live baut, und mit dem Wrapper des Servers.
+
 ## 2026-12-15: Bis 2160p über eine VP9-Leiter, adaptiv auch mit GPU-Entpacken (löst die 1080p-Grenze ab)
 
 Problem: Elias will „hoch bis maximale Qualität“ und 4K. Bisher war im Plugin 1080p fest die Obergrenze (`YouTubeDirectQualityPolicy.MaximumHeight`, nur AVC-Varianten). Außerdem blieb die adaptive Qualität auf Servern bei der Startstufe, die das Video auf der GPU entpacken.

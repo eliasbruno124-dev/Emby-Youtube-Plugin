@@ -65,21 +65,29 @@ namespace Emby.YouTubePlugin
             }
         }
 
-        // Software encoding above 1080p is not real time on ordinary servers
-        // (4K VP9 decode + x264 encode measured below 1x), so the software
-        // path keeps its ladder and output at 1080p; hardware paths go to 2160p.
+        // Software decoding above 1080p is not real time on ordinary servers:
+        // 4K VP9 decode + x264 encode measured 0.65x, and live on 16.12. a
+        // software-decoded VP9 source scaled up to 2160p for h264_vaapi ran at
+        // 0.75x and stalled. So any software-decoded path keeps its ladder and
+        // output at 1080p; only GPU decoding goes above that.
         internal const int SoftwareMaximumHeight = 1080;
+
+        // Above 1080p only when Emby's video bitrate carries it; 2160p at the
+        // 4 Mbit/s Emby chose for a remote client (16.12.) costs GPU time and
+        // looks worse than 1080p at the same rate. Unknown bitrate: no limit.
+        internal static int BitrateMaximumHeight(long bitrate) =>
+            bitrate <= 0 ? int.MaxValue : bitrate >= 10_000_000 ? 2160 : bitrate >= 6_000_000 ? 1440 : SoftwareMaximumHeight;
 
         internal static string? Adjust(string command, string path, int width, int height, out string mode, out int target)
         {
             target = height;
             string Size(string separator) => width.ToString(CultureInfo.InvariantCulture) + separator + height.ToString(CultureInfo.InvariantCulture);
-            void Software()
+            void Limit(int maximum)
             {
                 // The short side counts (portrait videos are 1080 wide).
                 int shorter = Math.Min(width, height);
-                if (shorter <= SoftwareMaximumHeight) return;
-                double factor = (double)SoftwareMaximumHeight / shorter;
+                if (shorter <= maximum) return;
+                double factor = (double)maximum / shorter;
                 width = Math.Max(2, (int)Math.Round(width * factor) & ~1);
                 height = Math.Max(2, (int)Math.Round(height * factor) & ~1);
             }
@@ -92,8 +100,11 @@ namespace Emby.YouTubePlugin
             // -noautoscale stops ffmpeg's software auto scaler at a size change.
             int previous = command.LastIndexOf(" -i ", Math.Max(0, input - 1), StringComparison.Ordinal);
             string head = command.Substring(Math.Max(0, previous), input - Math.Max(0, previous));
+            long.TryParse(Argument(command, "-b:v:0 ", input), NumberStyles.None, CultureInfo.InvariantCulture, out var bitrate);
+            Limit(BitrateMaximumHeight(bitrate));
             if (head.Contains("-hwaccel", StringComparison.Ordinal))
                 return HardwareDecoded(command, head, input, width, height, out mode, out target);
+            Limit(SoftwareMaximumHeight);
             // Only Emby's software decoder for this input (tested); a hardware
             // decoder would hand GPU frames to the software scale.
             string decoder = Argument(command.Substring(0, input), "-c:v:0 ", Math.Max(0, previous));
@@ -121,7 +132,6 @@ namespace Emby.YouTubePlugin
                 mode = encoder.EndsWith("_vaapi", StringComparison.Ordinal) ? "vaapi"
                     : encoder.EndsWith("_qsv", StringComparison.Ordinal) ? "qsv (untested)"
                     : encoder.EndsWith("_nvenc", StringComparison.Ordinal) ? "nvenc (untested)" : "software";
-                if (mode == "software") Software();
                 target = height;
                 size = Size(":");
                 if (command.Contains(chain + "scale=" + size + ",", StringComparison.Ordinal)) return command;
@@ -130,7 +140,6 @@ namespace Emby.YouTubePlugin
             }
             if (encoder is not ("libx264" or "libx265")) { mode = "encoder " + encoder; return null; }
             mode = "software";
-            Software();
             target = height;
             string codec = "-c:v:0 " + encoder;
             int at = command.IndexOf(codec, input, StringComparison.Ordinal);
