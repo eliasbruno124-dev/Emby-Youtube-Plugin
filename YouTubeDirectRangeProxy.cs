@@ -332,6 +332,8 @@ namespace Emby.YouTubePlugin
             internal double? Estimate;
             internal int Samples;
             internal int Good;
+            internal bool LastSlow;
+            internal int HoldUp;
         }
 
         private sealed record Identity(string VideoId, string FormatId, long Length, string VideoCodec,
@@ -576,10 +578,11 @@ namespace Emby.YouTubePlugin
 
             // Throughput is measured from the first received byte, so request
             // latency does not count as slow transfer (as in the start probe).
-            // Down at once when a segment took more than 80 % of its playback
-            // time, or (from the second segment) when the 60 % budget of the
+            // Down at once when a segment took longer than its playback time,
+            // two in a row took more than 60/80 %, or the 60 % budget of the
             // smoothed estimate no longer carries the variant; up one step
-            // after two segments with room for the next variant.
+            // after two segments with room for the next variant, not within
+            // four segments of a step down.
             private static void Observe(MediaPlaylist primary, int index, long number, long bytes, TimeSpan transfer, TimeSpan total)
             {
                 var group = primary.Group;
@@ -599,13 +602,27 @@ namespace Emby.YouTubePlugin
                     double budget = group.Estimate.Value * YouTubeSourceBudget.ThroughputHeadroom;
                     double realtime = total.TotalSeconds / Math.Max(0.5, duration);
                     int old = group.Current, next = old;
-                    if ((realtime > 0.8 || group.Samples >= 2 && group.Bandwidths[old] > budget) && old > 0)
+                    // One slow segment alone (a CDN hiccup, often in the first
+                    // byte) dropped a step although the estimate carried the
+                    // variant several times over (live 16.12.: 1080p -> 720p at
+                    // 30 Mbit/s, back up 5 segments later). Down at once only
+                    // when it was slower than realtime, two in a row were slow,
+                    // or the estimate no longer carries the variant.
+                    bool slow = realtime > 0.8;
+                    bool down = realtime > 1.0 || slow && group.LastSlow
+                        || (slow || group.Samples >= 2) && group.Bandwidths[old] > budget;
+                    group.LastSlow = realtime > 0.6;
+                    if (group.HoldUp > 0) group.HoldUp--;
+                    if (down && old > 0)
                     {
                         next = 0;
                         for (int i = old - 1; i >= 0; i--) if (group.Bandwidths[i] <= budget) { next = i; break; }
                         group.Good = 0;
+                        // No step back up for a while after a step down: each
+                        // switch is a new decoder setup in ffmpeg.
+                        group.HoldUp = 4;
                     }
-                    else if (old < group.Ceiling && group.Bandwidths[old + 1] <= budget && realtime < 0.5)
+                    else if (old < group.Ceiling && group.HoldUp == 0 && group.Bandwidths[old + 1] <= budget && realtime < 0.5)
                     {
                         if (++group.Good >= 2) { next = old + 1; group.Good = 0; }
                     }

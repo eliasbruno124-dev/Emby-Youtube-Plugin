@@ -2,6 +2,18 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
+## 2026-12-16: Ruhigeres Umschalten im Plugin (2.1.1.4)
+
+Problem: In Elias' Fire-TV-Wiedergabe vom 16.12. (17:07 UTC) schaltete das Plugin oft hin und her, zum Beispiel 1080p → 720p → 1080p → 1440p innerhalb weniger Sekunden. Die geglättete Schätzung lag dabei bei 30 bis 260 Mbit/s. Auslöser war die Regel „sofort runter, wenn ein Segment mehr als 80 % seiner Spieldauer braucht“: Ein einzelner CDN-Hänger, oft beim ersten Byte, kostete schon eine Stufe.
+
+Belege: Im Nachbau bremst ein Quellenwechsel ffmpeg nicht, gemischte Quellen liefen nie unter 1,7x. Ein Wechsel ist aber ein neuer Decoder-Aufbau und für den Zuschauer ein Schärfesprung.
+
+Entscheidung:
+- Sofort runter nur noch in drei Fällen: wenn ein Segment länger als seine Spieldauer brauchte, wenn zwei Segmente hintereinander langsam waren (über 60 % und dann über 80 %), oder wenn die Schätzung die Stufe nicht mehr trägt.
+- Nach einem Schritt nach unten 4 Segmente lang kein Schritt nach oben.
+
+Verworfen: Die Schwelle nur von 80 % auf 100 % anheben. Dann würden zwei knapp langsame Segmente hintereinander nicht mehr erkannt, und der Puffer liefe leer.
+
 ## 2026-12-16: Ab Werk höchstens 1080p, 4K nur auf Wunsch (2.1.1.3)
 
 Löst die automatische Anhebung einer gespeicherten 1080 auf 2160 ab, siehe Eintrag vom 15.12.
