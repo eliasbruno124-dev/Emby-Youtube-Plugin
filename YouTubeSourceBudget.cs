@@ -25,7 +25,14 @@ namespace Emby.YouTubePlugin
         internal static readonly TimeSpan SuccessLifetime = TimeSpan.FromSeconds(90);
         internal static readonly TimeSpan FailureLifetime = TimeSpan.FromSeconds(15);
 
-        private sealed record Observation(int? Bitrate, string Reason, long ExpiresAtMilliseconds);
+        // A start that would land below this height while the source offers
+        // it gets one immediate second probe. One slow sample (a short CDN
+        // stall) must not fix a whole video at 360p.
+        internal const int RetryBelowHeight = 720;
+        private sealed record Observation(int? Bitrate, string Reason, long ExpiresAtMilliseconds)
+        {
+            internal bool Retried { get; init; }
+        }
         private static readonly object CacheLock = new();
         private static readonly Dictionary<string, Task<Observation>> Cache = new(StringComparer.Ordinal);
         private static readonly SemaphoreSlim ProbeSlots = new(MaximumParallelProbes, MaximumParallelProbes);
@@ -38,7 +45,8 @@ namespace Emby.YouTubePlugin
             YouTubeDirectHttp.ProbeMediaAsync;
 
         internal static async Task<YouTubeHlsSelection> SelectAsync(string masterText, Uri masterUri,
-            IReadOnlyDictionary<string, string> headers, int maximumHeight, CancellationToken cancellationToken)
+            IReadOnlyDictionary<string, string> headers, int maximumHeight, CancellationToken cancellationToken,
+            string videoCodec = "h264")
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (masterUri == null) throw new InvalidOperationException("Invalid YouTube source URI.");
@@ -49,17 +57,17 @@ namespace Emby.YouTubePlugin
             // First validate the preferred AVC candidate without hiding bad
             // audio metadata behind a cheaper/AAC-only choice. The complete
             // master parser also validates every variant URI before ranking.
-            YouTubeDirectManifest.Select(masterText, masterUri, maximumHeight, YouTubeDirectHttp.ValidateMediaUri, "h264");
+            YouTubeDirectManifest.Select(masterText, masterUri, maximumHeight, YouTubeDirectHttp.ValidateMediaUri, videoCodec);
             var preferred = YouTubeDirectManifest.Select(masterText, masterUri, maximumHeight,
-                YouTubeDirectHttp.ValidateMediaUri, "h264", requiredAudioCodec: "aac");
+                YouTubeDirectHttp.ValidateMediaUri, videoCodec, requiredAudioCodec: "aac");
             var lowest = YouTubeDirectManifest.Select(masterText, masterUri, maximumHeight,
-                YouTubeDirectHttp.ValidateMediaUri, "h264", maximumBitrate: 0, requiredAudioCodec: "aac");
+                YouTubeDirectHttp.ValidateMediaUri, videoCodec, maximumBitrate: 0, requiredAudioCodec: "aac");
             var fallbackHeight = Math.Min(maximumHeight, FallbackMaximumHeight);
             YouTubeHlsSelection fallback;
             try
             {
                 fallback = YouTubeDirectManifest.Select(masterText, masterUri, fallbackHeight,
-                    YouTubeDirectHttp.ValidateMediaUri, "h264", requiredAudioCodec: "aac");
+                    YouTubeDirectHttp.ValidateMediaUri, videoCodec, requiredAudioCodec: "aac");
             }
             catch (YouTubeNoHlsVariantException) { fallback = lowest; }
 
@@ -67,11 +75,22 @@ namespace Emby.YouTubePlugin
             var observation = await GetObservation(preferred.VideoUri, safeHeaders)
                 .WaitAsync(cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
-            var selected = observation.Bitrate is { } bitrate
+            YouTubeHlsSelection Choose(Observation value) => value.Bitrate is { } bitrate
                 ? YouTubeDirectManifest.Select(masterText, masterUri, maximumHeight,
-                    YouTubeDirectHttp.ValidateMediaUri, "h264",
+                    YouTubeDirectHttp.ValidateMediaUri, videoCodec,
                     bitrate, "aac")
                 : fallback;
+            var selected = Choose(observation);
+            if (ShouldRetry(observation, selected.Height, preferred.Height))
+            {
+                var first = observation;
+                var second = await Remeasure(preferred.VideoUri, safeHeaders, first)
+                    .WaitAsync(cancellationToken).ConfigureAwait(false);
+                cancellationToken.ThrowIfCancellationRequested();
+                observation = Better(first, second);
+                selected = Choose(observation);
+                LogRetry("HLS", first, second);
+            }
             LogSelection("HLS", selected.Height, selected.FrameRate, selected.Bitrate,
                 preferred.Height, observation.Bitrate, observation.Reason);
             return selected;
@@ -96,6 +115,45 @@ namespace Emby.YouTubePlugin
 
         internal static string Mbit(double bitsPerSecond) =>
             (bitsPerSecond / 1_000_000).ToString("0.0", CultureInfo.InvariantCulture);
+
+        internal static bool ShouldRetry(int selectedHeight, int bestHeight, bool retried, string reason) =>
+            !retried && selectedHeight < RetryBelowHeight && bestHeight >= RetryBelowHeight
+            && reason is "measured" or "timeout" or "insufficient-media" or "probe-unavailable";
+
+        private static bool ShouldRetry(Observation observation, int selectedHeight, int bestHeight) =>
+            ShouldRetry(selectedHeight, bestHeight, observation.Retried, observation.Reason);
+
+        private static Observation Better(Observation first, Observation second) =>
+            (second.Bitrate ?? 0) > (first.Bitrate ?? 0) ? second : first with { Retried = true };
+
+        private static void LogRetry(string route, Observation first, Observation second)
+        {
+            try
+            {
+                string Text(Observation value) => value.Bitrate is { } b ? "budget " + Mbit(b) + " Mbit/s" : "fallback (" + value.Reason + ")";
+                YouTubeChannel.LogPublic("[YT] Source budget " + route + ": low start, second probe " + Text(second)
+                    + " after " + Text(first) + ".");
+            }
+            catch (Exception) { }
+        }
+
+        // Replaces the cached first observation with one second probe that all
+        // waiters of this route share. A route whose cached value already was
+        // retried is not probed again until it expires.
+        private static Task<Observation> Remeasure(Uri videoUri, IReadOnlyDictionary<string, string> headers, Observation first)
+        {
+            var key = CacheKey(videoUri, headers);
+            lock (CacheLock)
+            {
+                if (Cache.TryGetValue(key, out var cached) && !(cached.IsCompletedSuccessfully && ReferenceEquals(cached.Result, first)))
+                    return cached;
+                if (Volatile.Read(ref _pendingProbes) >= MaximumPendingProbes) return Task.FromResult(first with { Retried = true });
+                Interlocked.Increment(ref _pendingProbes);
+                var task = MeasureAsync(videoUri, headers, retried: true);
+                Cache[key] = task;
+                return task;
+            }
+        }
 
         private static Task<Observation> GetObservation(Uri videoUri, IReadOnlyDictionary<string, string> headers)
         {
@@ -125,7 +183,14 @@ namespace Emby.YouTubePlugin
             }
         }
 
-        private static async Task<Observation> MeasureAsync(Uri videoUri, IReadOnlyDictionary<string, string> headers)
+        private static async Task<Observation> MeasureAsync(Uri videoUri, IReadOnlyDictionary<string, string> headers,
+            bool retried = false)
+        {
+            var result = await MeasureOnceAsync(videoUri, headers).ConfigureAwait(false);
+            return retried ? result with { Retried = true } : result;
+        }
+
+        private static async Task<Observation> MeasureOnceAsync(Uri videoUri, IReadOnlyDictionary<string, string> headers)
         {
             bool acquired = false;
             using var deadline = new CancellationTokenSource(ProbeDeadlineMilliseconds);
@@ -243,6 +308,7 @@ namespace Emby.YouTubePlugin
                     continue;
                 }
                 if (line == "#EXT-X-DISCONTINUITY" || line == "#EXT-X-INDEPENDENT-SEGMENTS"
+                    || line.StartsWith("#EXT-X-MAP:", StringComparison.Ordinal) && !line.Contains("BYTERANGE", StringComparison.Ordinal)
                     || line.StartsWith("#EXT-X-VERSION:", StringComparison.Ordinal)
                     || line.StartsWith("#EXT-X-MEDIA-SEQUENCE:", StringComparison.Ordinal)
                     || line.StartsWith("#EXT-X-DISCONTINUITY-SEQUENCE:", StringComparison.Ordinal)

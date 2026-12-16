@@ -2,6 +2,164 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
+## 2026-12-16: Ruhigeres Umschalten im Plugin (2.1.1.4)
+
+Problem: In Elias' Fire-TV-Wiedergabe vom 16.12. (17:07 UTC) schaltete das Plugin oft hin und her, zum Beispiel 1080p → 720p → 1080p → 1440p innerhalb weniger Sekunden. Die geglättete Schätzung lag dabei bei 30 bis 260 Mbit/s. Auslöser war die Regel „sofort runter, wenn ein Segment mehr als 80 % seiner Spieldauer braucht“: Ein einzelner CDN-Hänger, oft beim ersten Byte, kostete schon eine Stufe.
+
+Belege: Im Nachbau bremst ein Quellenwechsel ffmpeg nicht, gemischte Quellen liefen nie unter 1,7x. Ein Wechsel ist aber ein neuer Decoder-Aufbau und für den Zuschauer ein Schärfesprung.
+
+Entscheidung:
+- Sofort runter nur noch in drei Fällen: wenn ein Segment länger als seine Spieldauer brauchte, wenn zwei Segmente hintereinander langsam waren (über 60 % und dann über 80 %), oder wenn die Schätzung die Stufe nicht mehr trägt.
+- Nach einem Schritt nach unten 4 Segmente lang kein Schritt nach oben.
+
+Verworfen: Die Schwelle nur von 80 % auf 100 % anheben. Dann würden zwei knapp langsame Segmente hintereinander nicht mehr erkannt, und der Puffer liefe leer.
+
+## 2026-12-16: Ab Werk höchstens 1080p, 4K nur auf Wunsch (2.1.1.3)
+
+Löst die automatische Anhebung einer gespeicherten 1080 auf 2160 ab, siehe Eintrag vom 15.12.
+
+Problem: Elias' 4K-Test am Fire TV (16.12. 17:07 UTC, 2.1.1.2) blieb sichtbar bei niedrigster Qualität und ruckelte.
+- Emby gab 31,5 Mbit/s vor. Das Plugin setzte deshalb 2160p als Ziel. Die GPU entpackte, und die eigene Kette griff.
+- Mit dem 4K-Ziel und der fünfstufigen Server-Leiter lief ffmpeg aber nur mit 0,91x Echtzeit. Alle Stufen der Leiter kommen aus diesem einen Lauf, also ruckelte auch die 360p-Stufe.
+- Elias (17:08): Ab Werk soll bei 1080p Schluss sein, damit nicht jeder Server mit dem Update sofort 4K rechnet.
+
+Entscheidung:
+- `DefaultHeight = 1080` für `ClampHeight(null)` und die Standardwerte beider Grenzen. Die Einstellungsseite zeigt „1080p (default)“.
+- Der Merker `DirectPlaybackHeightPolicy` hebt nichts mehr an, er wird nur noch auf 2 gesetzt. Eine gespeicherte 1080 bleibt 1080.
+- Eine im Feld bewusst gewählte 2160 bleibt erhalten.
+
+Verworfen:
+- Alle Stände mit altem Merker pauschal auf 1080 kappen: Das würde auch eine bewusste 4K-Wahl aus dem neuen Feld zurücksetzen. Nötig ist es nicht, weil 2.1.1.0 bis 2.1.1.2 nie veröffentlicht wurden. Live wurde die Anhebung bei Elias nur im Speicher gemacht, seine Datei steht noch auf 1080.
+- 4K nur über eine Erkennung der Server-Leiter abschalten: Die Leiter ist eine Einrichtung des Heimservers, das Plugin kennt sie nicht.
+
+## 2026-12-16: GPU-Entpacken ohne Filterkette bekommt eine eigene scale_vaapi-Kette (2.1.1.2)
+
+Ergänzt den Eintrag zu 2.1.1.1 darunter.
+
+Problem: Mit dem gemeldeten Pixelformat entpackt Emby live auf der GPU. Der erste echte Start (16.12. 11:25, Galaxy S25, Emby 4.11.0.20) lief trotzdem die ganze Zeit in der Startstufe 480p. Im Log stand „Adaptive output not fixable (vaapi decoding, filter chain)“.
+
+Ursache: Wenn nichts umzuwandeln ist, baut Emby den Befehl ohne `-filter_complex`. Es mappt `0:0` direkt in `h264_vaapi`. Der GPU-Zweig suchte nur eine vorhandene Kette, die mit `scale_vaapi` beginnt.
+
+Fix: Fehlt die Kette, setzt das Plugin `-filter_complex "[0:0]scale_vaapi@yt=w=W:h=H:format=nv12[yt_out0]"` ein, ersetzt `-map 0:0` durch `-map [yt_out0]` und gibt dem Encoder `-noautoscale`. Für QSV und CUDA geschieht dasselbe mit `scale_qsv` und `scale_cuda`, ohne Test auf echter Hardware. Weiter abgelehnt bleibt ein Befehl mit `-vf`/`-filter:v` oder mit mehreren `-map 0:0`.
+
+Belege: Die Umformung wurde am echten Live-Befehl geprüft, per Reflection gegen die gebaute DLL. Den angepassten Befehl habe ich durch Elias' Wrapper und seine Leiter geschickt (AMD-GPU):
+- VP9 1080p60: 4.11.0.20 1,59x
+- VP9 gemischt (360p/1080p60/2160p): 4.11.0.20 und 4.11.0.24 je 1,9x
+- AVC gemischt: 4.11.0.20 2,3x, 4.11.0.24 2,4x
+- Ausgabe fest 1920x1080, keine Fehler
+
+Verworfen: Die Kette nur bei Bedarf über Embys Optionsmodell erzwingen. Das Modell kennt die nötigen Optionen nicht, siehe Eintrag vom 15.12.
+
+## 2026-12-16: Über 1080p nur mit GPU-Entpacken und passender Bitrate, Pixelformat melden, Feld „Maximum quality“ (2.1.1.1)
+
+Ergänzt den Eintrag vom 15.12. darunter.
+
+Problem: Live auf Elias' Server (Emby 4.11.0.20, AMD-GPU, Fire TV) hing mit 2.1.1.0 ein 4K-Video dauernd.
+
+Ursache, belegt im ffmpeg-Log der Wiedergabe:
+- Emby entpackte VP9 in Software. Laut Verarbeitungsplan lag das an „The color format (Unknown) is not supported … Decoding this in software instead“: Die Quelle des Plugins hatte kein `PixelFormat`. Das galt für jede YouTube-Wiedergabe, auch für AVC.
+- Das Plugin setzte trotzdem 3840x2160 als feste Ausgabe. Die Software-Skalierung rechnete das 1080p60-Bild auf 4K hoch, dann ging es zur GPU, bei nur 4 Mbit/s Zielbitrate.
+- Elias' Server-Leiter (`adaptive-live-supervisor`, Schalter `adaptive-hls-youtube-an`) macht aus diesem Bild fünf Ausgaben: 4K und 720p mit h264_vaapi, 540p, 432p und 360p mit libx264.
+- Zusammen lief das mit 0,73 bis 0,78x Echtzeit. Ein Video eine Minute vorher lief mit 1080p-Ziel und derselben Leiter mit 1,8x.
+
+Fix:
+- Software-Entpacken: Ziel höchstens 1080p (kurze Seite), egal welcher Encoder. Bisher galt die Grenze nur für Software-Encoder.
+- Über 1080p nur, wenn Embys Videobitrate es trägt: 2160p ab 10 Mbit/s, 1440p ab 6 Mbit/s. Unbekannte Bitrate begrenzt nicht.
+- Die Quelle meldet `PixelFormat = yuv420p` und `BitDepth = 8`. Damit darf Emby auf der GPU entpacken. Damit das stimmt, kommen nur 8-Bit-SDR-Varianten in Frage: VP9 nur Profil 0 (`vp09.00.`), keine PQ/HLG-Varianten. YouTube-AVC ist High Profile 4:2:0 8 Bit.
+- Neues Auswahlfeld „Maximum quality“ (Highest/1440p/1080p/720p/480p) auf der Einstellungsseite. Es speichert `DirectPlaybackMaxHeight` und `DirectPlaybackH264MaxHeight`. Es gab bisher keine Stelle in der Oberfläche dafür.
+
+Verworfen:
+- Die Leiter auf dem Server für YouTube abschalten: Sie ist Elias' Einrichtung, und ohne das 4K-Ziel läuft sie flüssig.
+- 4K ganz entfernen: Mit GPU-Entpacken und passender Bitrate läuft 4K (15.12.: 1,2x mit Embys ffmpeg).
+- Die Zielgröße erst nach dem Start an der gemessenen Geschwindigkeit ausrichten: Das bräuchte einen ffmpeg-Neustart mitten in der Wiedergabe, genau das vermeidet der Stufenwechsel.
+
+Lehre: Die 4K-Tests vom 15.12. liefen mit GPU-Entpacken direkt in ffmpeg und ohne Elias' Leiter. Den Weg, den Emby wirklich wählte (Software-Entpacken wegen fehlendem Pixelformat), hatte kein Test. Neue Ausgabewege immer mit dem Befehl prüfen, den Emby live baut, und mit dem Wrapper des Servers.
+
+## 2026-12-15: Bis 2160p über eine VP9-Leiter, adaptiv auch mit GPU-Entpacken (löst die 1080p-Grenze ab)
+
+Problem: Elias will „hoch bis maximale Qualität“ und 4K. Bisher war im Plugin 1080p fest die Obergrenze (`YouTubeDirectQualityPolicy.MaximumHeight`, nur AVC-Varianten). Außerdem blieb die adaptive Qualität auf Servern bei der Startstufe, die das Video auf der GPU entpacken.
+
+Befund (15.12., Embys ffmpeg 4.10.3.0 und 4.11.0.24, AMD-GPU mit Elias' OK):
+- YouTubes HLS-Master enthält neben AVC (bis 1080p) VP9-Varianten von 144p bis 2160p. Sie sind fMP4 mit EXT-X-MAP, haben AAC-Ton aus derselben Audiogruppe und dieselben Segmentdauern wie AVC. Alle Init-Teile haben dieselbe Zeitbasis (1/1000).
+- Eine gemischte VP9-Playlist (360p → 2160p → 1080p) läuft mit nur dem Init-Teil der Startstufe genauso sauber wie mit einem Init-Teil je Stufe:
+  - Software: 1280x720, 2,0x Echtzeit.
+  - GPU-Encode in 4K: 3840x2160, 1,3–1,5x Echtzeit.
+  - GPU-Entpacken in 4K: 1,2x Echtzeit.
+  - In allen drei Fällen keine Lücken, Bild und Ton höchstens 44 ms auseinander, keine GPU-Fehler.
+- Mit GPU-Entpacken hilft `-reinit_filter 0` nicht: ffmpeg baut die Kette bei einem Größenwechsel trotzdem neu und scheitert am automatischen Software-Skalierer. Sauber und scharf läuft es mit fester Größe im ersten `scale_vaapi` und `-noautoscale`, für AVC und VP9 auf beiden Versionen.
+- 4K komplett in Software (VP9 entpacken, x264 rechnen) schafft mit 4 Kernen nur 0,65x Echtzeit.
+
+Entscheidung:
+- **Obergrenze 2160p** (`MaximumHeight`). ~~Ein Merker `DirectPlaybackHeightPolicy` hebt eine gespeicherte 1080 einmal auf 2160 an.~~ Abgelöst durch den Eintrag zu 2.1.1.3: Standard 1080p, 4K nur auf Wunsch.
+- **Codec-Familie pro Wiedergabe:** Hat das Video eine VP9-Stufe über der besten AVC-Stufe, und ist der Befehls-Hook da, gilt eine VP9-Leiter, sonst AVC wie bisher. Innerhalb einer Wiedergabe wird nicht zwischen den Codecs gewechselt. Die Startmessung akzeptiert dafür fMP4-Segmente und EXT-X-MAP.
+- **Proxy:** Der Proxy reicht den Init-Teil der Startvariante als absolute Upstream-URL weiter und bildet die fMP4-Segmente wie TS-Segmente ab. Der Init-Teil wird bei einem Stufenwechsel nicht getauscht, das ist belegt (siehe oben).
+- **Feste Ausgabegröße:**
+  - Software-Encoder bleiben bei höchstens 1080p, die Leiter endet dort (`SoftwareMaximumHeight`); grund: die gemessenen 0,65x Echtzeit.
+  - GPU-Wege gehen bis 2160p.
+  - VAAPI-Entpacken (`-hwaccel vaapi` mit Ausgabeformat vaapi, Kette beginnt mit `scale_vaapi`): Größe in diesen Filter und `-noautoscale` vor den Encoder.
+- **VP9 erst ab Emby 4.11:** Embys ffmpeg 5.1 (Emby 4.10.x) stürzt schon beim reinen Lesen von YouTubes VP9-fMP4 ab (Exit 139). Das ist eingegrenzt, ohne Plugin, ohne Umrechnung (`-c copy`), mit einer lokalen Datei aus Init und zwei Fragmenten: in etwa 50 % der Läufe, für 360p, 1080p und 2160p, mit `-threads 1`, mit allen mov-Optionen (editlist, mfra). ffmpeg 8.0 (Emby 4.11) mit denselben Dateien: 0 von 18. Das Plugin kann das nicht umgehen. Darum gilt die VP9-Leiter (und damit 4K) erst ab Emby 4.11; 4.10 behält die AVC-Leiter bis 1080p, adaptiv. Elias' Server läuft auf 4.11.0.20.
+- **Neuer Leser:** Holt ffmpeg die Playlist neu (Start, Spulen, Emby-Neustart der Umrechnung), kommt das erste Segment aus der Startvariante, passend zum EXT-X-MAP der Playlist; erst danach wird gewechselt.
+- **Intel QSV und NVIDIA (ohne echte Hardware):**
+  - Mit Software-Entpacken bekommen auch `h264/hevc_qsv` und `h264/hevc_nvenc` den Software-`scale` vor ihrem Upload, wie bei VAAPI.
+  - Mit GPU-Entpacken (`-hwaccel qsv|cuda` und gleichem Ausgabeformat) bekommt der erste `scale_qsv`/`vpp_qsv`/`scale_cuda` die Größe, dazu `-noautoscale`. Die Option `w/h` gibt es in Embys ffmpeg 5.1 und 8.0 für alle drei Filter (`ffmpeg -h filter=…`).
+  - Das Log kennzeichnet diese Wege als „untested“. Andere Formen bleiben bei der Startstufe.
+- **Nach dem zweiten Opus-Review:**
+  - Hat Embys erster GPU-Skalierer schon eine Zielgröße (Client- oder Bitratenlimit), bleibt sie, und die Leiter endet dort.
+  - Ein VP9-Start ist höchstens 1080p, weil der Encoder beim Start noch unbekannt ist.
+  - Die alte 1080 wird vor dem Anwenden einer gespeicherten Einstellung migriert, damit eine bewusst gesendete 1080 bleibt.
+  - Die Software-Grenze gilt für die kurze Seite (Hochkant-Videos).
+- **Bildrate:** bleibt bei 30 fps (`MaximumFrameRate`). 60 fps würden Encoder-Last und Bitrate verdoppeln; die Entscheidung von 2.0.x gilt weiter.
+
+Verworfen:
+- AV1 als Leiter: Entpacken ist auf älteren Servern und in Embys Software-Decoder deutlich teurer und nicht getestet. VP9 deckt YouTube bis 2160p ab.
+- Mitten im Video zwischen AVC und VP9 wechseln: nicht nötig, weil VP9 die ganze Leiter abdeckt, und ein Codec-Wechsel im selben Strom ist ein unnötiges Risiko.
+- Init-Teil je Stufe im Proxy umschalten: Die statische Playlist von ffmpeg kennt nur den Init-Teil vom Start; der Test zeigt, dass er für alle VP9-Stufen reicht.
+- 4K in Software zulassen: ruckelt auf normalen Servern (0,65x Echtzeit).
+
+## 2026-12-15: Adaptive Qualität während der Wiedergabe (löst „Während der Wiedergabe nachmessen“ vom 09.12. ab)
+
+Problem: Am 15.12. lief ein Video auf Elias' Fire TV die ganze Zeit in 360p. Die Startmessung war in einem schwachen Moment auf 2,7 Mbit/s gekommen, und das Plugin hielt diese Stufe bis zum Ende. Außerdem meldete das Plugin Emby die Startstufe als Quellgröße. Emby Web begrenzt das Qualitätsmenü nach dieser Breite (`qualityoptions.js`, `videoWidth`), also bot der Client nichts Besseres an. Emby fragt das Plugin auch bei Neustart oder Qualitätswechsel nicht neu, es merkt sich die Quelle. Elias will echte adaptive Qualität.
+
+Befund (15.12., `/root/youtube-abr-20261215`):
+- Die AVC-Varianten eines YouTube-Masters (144p bis 1080p) haben gleich viele Segmente, die Grenzen weichen höchstens um ein Bild ab (17 ms), die Zeitstempel sind gleich, und jedes Segment beginnt mit einem I-Bild. Der Ton ist eine eigene Spur.
+- Eine aus Varianten gemischte Playlist (360p → 1080p60 → 480p) läuft mit Embys eigenem ffmpeg auf 4.10.3.0 (ffmpeg 5.1) und 4.11.0.24 (ffmpeg 8.0) ohne Lücken. Bild und Ton bleiben so synchron wie beim Lauf mit nur einer Stufe.
+- Ohne feste Zielgröße bleibt ffmpeg bei der Größe des ersten Segments. Mit VAAPI bricht es beim ersten Wechsel ab („Impossible to convert … auto_scale“), auch wenn nur `scale_vaapi` eine Größe bekommt.
+- Sauber laufen in Software wie mit VAAPI auf beiden Versionen zwei Varianten:
+  - Software-`scale` auf die Zielgröße am Anfang der Kette und `-reinit_filter 0` am Eingang;
+  - in Software ohne Filterkette `-s:v:0`.
+- `scale_vaapi` mit Größe und `-reinit_filter 0` läuft zwar, die 1080p-Stücke werden dabei aber unscharf: Sie gehen durch eine Oberfläche in der Startgröße.
+
+Entscheidung:
+- **Melden:** Im nativen HLS-Weg meldet die Quelle die beste kompatible AVC-Variante bis `DirectPlaybackMaxHeight` (Breite, Höhe, Bitrate, Bildrate), Name „YouTube Auto (adaptiv bis …p)“. Die Startstufe bleibt das Ergebnis der Startmessung (mit Nachmessen).
+- **Proxy:** Alle Varianten hängen als Gruppe an einer Loopback-Playlist (`YouTubeDirectRangeProxy`). Emby liest die Playlist der Startvariante. Jede Segmentanfrage wird aus der Variante bedient, die der gemessene Durchsatz gerade trägt:
+  - Gemessen wird ab dem ersten Byte, geglättet mit 0,6 alt / 0,4 neu, wie beim Start mit 60 % Reserve.
+  - Runter sofort, wenn ein Segment mehr als 80 % seiner Spieldauer zum Laden brauchte, ab dem zweiten Segment auch, wenn das Budget die Stufe nicht mehr trägt.
+  - Hoch eine Stufe nach zwei guten Segmenten.
+  - Vor dem ersten Wechsel prüft das Plugin, dass alle Varianten dieselben Segmentnummern und Dauern haben (höchstens 100 ms Abweichung); sonst bleibt die Gruppe auf der Startstufe.
+  - Jeder Wechsel schreibt eine Logzeile „[YT] Adaptive: …p -> …p at segment N (estimate …)“.
+- **Feste Größe:** Embys Optionsmodell kennt weder `-reinit_filter` noch `-noautoscale`. Ein Postfix auf `FfmpegCommand.BuildCommandLine` ändert deshalb nur Befehle, deren erster Eingang ein eigenes adaptives Manifest ist:
+  - Gibt es eine Filterkette auf `[0:0]` (Encoder libx264/libx265 oder h264/hevc_vaapi), setzt er `scale=B:H,` an ihren Anfang und `-reinit_filter 0` vor diesen Eingang.
+  - Ohne Filterkette und mit Software-Encoder setzt er `-s:v:0 BxH`.
+  - Bei Hardware-Dekodierung (`-hwaccel`), anderen Encodern oder einer anderen Kettenform bleibt die Gruppe auf der Startstufe. Wechsel sind erst erlaubt, wenn der Befehl angepasst ist.
+  - Fehlt der Hook, gilt dasselbe.
+- **Ton:** unverändert, eine eigene Spur.
+- **Nach Opus-Review (15.12.):**
+  - Gemessen wird nur Netzzeit: Schreibzeit an ffmpeg zählt nicht, weil ein langsamer Encoder sonst wie eine langsame Leitung aussieht und die Stufe bis ganz nach unten fiele.
+  - Die beste Stufe wird nur gemeldet, wenn der Befehls-Hook installiert ist; sonst bleibt alles wie vorher.
+  - Der Befehl wird nur angepasst, wenn der Eingang mit Embys Software-Decoder (`-c:v:0 h264` usw.) gelesen wird und die Kette nicht mit einem GPU-Filter beginnt.
+  - Eine fehlgeschlagene oder abgebrochene Prüfung der Varianten zählt nicht als Ergebnis: Es kommt die Startvariante, geprüft wird beim nächsten Segment erneut.
+  - Belegt auf Elias' Server: Live-YouTube-Transcodes nutzen genau `-c:v:0 h264` + `format,hwupload,scale_vaapi`. Die umgebaute Form ergibt exakt die auf der GPU getestete Kette.
+  - Bewusster Kompromiss: Remux (`copy`) gibt es für Direktquellen mit getrennter Tonspur nicht (seit 2.1.0.3 immer Umrechnung); sollte Emby trotzdem kopieren, bleibt die Startstufe bei gemeldeter Bestgröße.
+
+Verworfen:
+- Fest 1080p melden, ohne zu wechseln: Das Menü wäre voll, aber das Bild bliebe auf der Startstufe.
+- Emby die Quelle neu öffnen lassen (Neustart mit neuer Messung): Emby fragt das Plugin bei Neustart und Qualitätswechsel nicht neu (belegt), und jeder Neustart wäre eine sichtbare Unterbrechung.
+- ffmpeg den ganzen Multi-Variant-Master geben: ffmpeg wählt eine Variante fest und wechselt nicht nach Bandbreite.
+- Nur `scale_vaapi` mit Größe: Die höheren Stufen werden unscharf (belegt).
+- `-noautoscale`: nicht in Embys Optionsmodell, über den Befehlstext zusätzlich zu `-reinit_filter 0` unnötig.
+- Erstes Segment immer in der besten Stufe holen (Encoder-Größe festlegen): Auf schwacher Leitung startet das Video dann sehr spät, und bei VAAPI scheitert der spätere Wechsel trotzdem.
+
+
 ## 2026-12-09: Neue Uploads per RSS-Feed erkennen und nur den betroffenen Ordner füllen (2.1.0.9)
 
 Problem: Neue Videos gefolgter Kanäle erschienen oft erst Stunden später. Emby fragt das Plugin nur beim Kanalscan (`RefreshChannelContent`, Embys Aufgabe „Internet-Kanäle aktualisieren“ oder Plugin-Trigger bei Konfigurationsänderung) und beim Öffnen eines Ordners nie. Dazu hält der Uploads-Cache 55 Minuten.
@@ -43,6 +201,19 @@ Verworfen:
 
 Beleg (Wegwerf .24, .22, 4.10.3.0, Cache-Kopie, Höhe auf 720p begrenzt, weil die Container ohne GPU in Software umrechnen; .24 mit `CurrentPlaySessionId` im Testskript): Kanalvideos 0/300 s und Trailer Stalker/dQw4w9WgXcQ 0/60/100 s mit Bild/Ton-Abstand höchstens 0,02 s auf allen drei; persönlicher Ordner nur für den Besitzer sichtbar; `app.js` mit Direktmodus aus 5 Tokens, `plugin.js` gepatcht; Kapitel, eingebrannte Untertitel an/aus, Musik, Guide 13/13, Update-Check, kein Hänger.
 
+## 2026-12-15: Schwache Startmessung einmal wiederholen
+
+Problem: Elias sah am 15.12. ein Video am Fire TV in 360p, obwohl es 1080p anbot. Log: „measured 2.7 Mbit/s over 305 KB (first byte 309 ms, total 1201 ms), budget 1.6 Mbit/s“, „selected 360p30, best compatible 1080p“.
+
+Ursache: Die einzige Startmessung lief an ihre Frist, YouTube lieferte in diesem Moment langsam. Die Leitung war nicht ausgelastet (92 Mbit/s eingehend). Von 9 Starts seit 09.12. war es der einzige unter 3 Mbit/s Budget. Ein einzelner Ausreißer legte das ganze Video fest, weil nur beim Start gemessen wird.
+
+Entscheidung (Elias, 15.12.): Landet die Wahl unter 720p, obwohl die Quelle 720p oder mehr anbietet, misst das Plugin sofort ein zweites Mal und nimmt den besseren Wert. Das gilt für gemessene Werte und für Fallbacks wegen Frist, zu wenig Daten oder fehlgeschlagener Probe, nicht für Kapazitätsgrenzen. Die zweite Messung ersetzt den Cache-Eintrag der Route und wird von allen Wartenden geteilt; ein bereits wiederholter Wert wird bis zum Ablauf nicht erneut gemessen. Kosten: bis 1,8 s längerer Start, nur in diesem Fall.
+
+Verworfen:
+- Allen YouTube-Videos fest 1080p melden ohne Änderung der Quelle (Elias' Frage): Emby bekäme weiter 360p, hielte es für 1080p und würde hochrechnen, ohne dass das Bild besser wird.
+- Reserve senken oder Mindeststufe 720p: führt bei wirklich schwacher Leitung zu Rucklern.
+- Umschalten während der Wiedergabe: gewünscht (Elias, 15.12.), aber ein eigener, größerer Schritt; dieser Eintrag ersetzt ihn nicht.
+
 ## 2026-12-09: Startmessung der Auto-Qualität ohne Verbindungsaufbau, größere Probe, Logzeile pro Start
 
 Problem: Elias sah gelegentlich Starts in 480p, obwohl „Automatisch“ und 1080p eingestellt waren. Im Log stand dazu nichts.
@@ -53,7 +224,7 @@ Entscheidung (Elias, 09.12.): HLS-Probe bis 2 MiB, Durchsatz ab dem ersten Daten
 
 Verworfen:
 - Reserve von 40 % senken: macht echte Engpässe häufiger zu Rucklern, die Messmethode war das größere Problem.
-- Während der Wiedergabe nachmessen und hochschalten: Der native HLS-Master hat nur eine Stufe, Emby müsste die Quelle neu starten. Großer Umbau mit Unterbrechung.
+- Während der Wiedergabe nachmessen und hochschalten: Der native HLS-Master hat nur eine Stufe, Emby müsste die Quelle neu starten. Großer Umbau mit Unterbrechung. (Abgelöst am 15.12. durch „Adaptive Qualität während der Wiedergabe“: Der Proxy wechselt die Variante pro Segment, ohne Neustart.)
 - Immer 1080p ohne Messung: bei wirklich schwacher Leitung ruckelt es dann, statt sauber in 480p zu laufen.
 - Frist verlängern: verzögert jeden Start, auch wenn die Leitung frei ist.
 

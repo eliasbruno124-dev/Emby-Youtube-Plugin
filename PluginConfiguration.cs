@@ -84,23 +84,27 @@ namespace Emby.YouTubePlugin
 
         public string YtDlpJsRuntimePath { get; set; } = "";
 
-        private int _directPlaybackMaxHeight = YouTubeDirectQualityPolicy.MaximumHeight;
+        private int _directPlaybackMaxHeight = YouTubeDirectQualityPolicy.DefaultHeight;
 
-        // Clamp on assignment as well as save: deserializing an old 2160p
-        // setting must never expose it to playback before the next user save.
+        // Clamp on assignment as well as save: a stored value outside
+        // 144..2160 must never reach playback before the next user save.
         public int DirectPlaybackMaxHeight
         {
             get => _directPlaybackMaxHeight;
             set => _directPlaybackMaxHeight = YouTubeDirectQualityPolicy.ClampHeight(value);
         }
 
-        private int _directPlaybackH264MaxHeight = YouTubeDirectQualityPolicy.MaximumHeight;
+        private int _directPlaybackH264MaxHeight = YouTubeDirectQualityPolicy.DefaultHeight;
 
         public int DirectPlaybackH264MaxHeight
         {
             get => _directPlaybackH264MaxHeight;
             set => _directPlaybackH264MaxHeight = YouTubeDirectQualityPolicy.ClampHeight(value);
         }
+
+        // 0/1: stored before 2.1.1.1. Since 2.1.1.3 the limits are literal in
+        // every case (default 1080p); the marker is only kept for older files.
+        public int DirectPlaybackHeightPolicy { get; set; }
 
         public string Donate { get; set; } = "https://paypal.me/eliasbruno123";
 

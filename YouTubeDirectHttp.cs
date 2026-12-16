@@ -7,6 +7,7 @@ using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Net.Sockets;
+using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -93,9 +94,16 @@ namespace Emby.YouTubePlugin
         // upstream answer is accepted and returns the client stream. The
         // caller retries; this method makes exactly one bounded attempt.
         internal static async Task StreamSegmentAsync(Uri uri, IReadOnlyDictionary<string, string> headers, long offset,
-            Func<long?, Stream> begin, Action<int> written, CancellationToken cancellationToken)
+            Func<long?, Stream> begin, Action<int> written, CancellationToken cancellationToken,
+            Action<long, TimeSpan, TimeSpan>? network = null)
         {
             if (uri == null || offset < 0) throw Failure("Invalid YouTube segment URL.");
+            // Network time only: writes to ffmpeg wait for the encoder, so they
+            // must not count as slow transfer (bytes after the first block,
+            // their read time, and request start to last byte without writes).
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            TimeSpan writing = TimeSpan.Zero, firstBlock = TimeSpan.Zero;
+            long firstBytes = 0;
             var current = ValidateMediaUri(uri.OriginalString);
             ValidateHeaders(headers);
             bool acquired = false;
@@ -135,14 +143,18 @@ namespace Emby.YouTubePlugin
                     var buffer = new byte[64 * 1024];
                     int read = await body.ReadAsync(buffer, deadline.Token).ConfigureAwait(false);
                     if (read == 0) throw Failure("YouTube returned an empty segment.");
+                    firstBlock = clock.Elapsed;
+                    firstBytes = read;
                     var output = begin(expected);
                     long received = 0;
                     while (read > 0)
                     {
                         received += read;
                         if (offset + received > MaximumSegmentBytes) throw Failure("YouTube segment exceeded its size limit.");
+                        var writeStart = clock.Elapsed;
                         try { await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false); }
                         catch (Exception error) { throw new SegmentClientException(error); }
+                        writing += clock.Elapsed - writeStart;
                         written(read);
                         deadline.CancelAfter(TimeSpan.FromSeconds(10));
                         read = await body.ReadAsync(buffer, deadline.Token).ConfigureAwait(false);
@@ -150,6 +162,11 @@ namespace Emby.YouTubePlugin
                     // A short body is a broken transfer, not a smaller segment.
                     if (expected.HasValue && received != expected.Value)
                         throw Failure("YouTube returned an incomplete segment.");
+                    var networkTotal = clock.Elapsed - writing;
+                    // A tiny segment (one block) has no transfer to time on its
+                    // own; then the whole request, latency included, is used.
+                    if (received - firstBytes >= 32 * 1024) network?.Invoke(received - firstBytes, networkTotal - firstBlock, networkTotal);
+                    else network?.Invoke(received, networkTotal, networkTotal);
                     return;
                 }
                 throw Failure("YouTube redirect limit exceeded.");
@@ -227,8 +244,15 @@ namespace Emby.YouTubePlugin
             }
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             deadline.CancelAfter(TimeSpan.FromMilliseconds(1200));
-            bool HasMediaSample() => received >= MinimumProbeBytes
-                && prefix[0] == 0x47 && prefix[188] == 0x47 && prefix[376] == 0x47;
+            // MPEG-TS (AVC rungs) or fragmented MP4 (VP9 rungs, a box such as
+            // styp/moof/sidx at the start of the fragment).
+            bool IsTs() => prefix[0] == 0x47 && prefix[188] == 0x47 && prefix[376] == 0x47;
+            bool IsFragment()
+            {
+                var type = Encoding.ASCII.GetString(prefix, 4, 4);
+                return type is "styp" or "moof" or "sidx" or "ftyp" or "emsg" or "prft";
+            }
+            bool HasMediaSample() => received >= MinimumProbeBytes && (IsTs() || IsFragment());
             try
             {
                 await RequestSlots.WaitAsync(deadline.Token).ConfigureAwait(false);
@@ -256,6 +280,7 @@ namespace Emby.YouTubePlugin
                         throw Failure("YouTube probe representation is encoded.");
                     var type = response.Content.Headers.ContentType?.MediaType;
                     if (!string.Equals(type, "video/mp2t", StringComparison.OrdinalIgnoreCase)
+                        && !string.Equals(type, "video/mp4", StringComparison.OrdinalIgnoreCase)
                         && !string.Equals(type, "application/octet-stream", StringComparison.OrdinalIgnoreCase))
                         throw Failure("YouTube probe did not return supported media.");
                     if (response.StatusCode == HttpStatusCode.PartialContent)
@@ -288,9 +313,8 @@ namespace Emby.YouTubePlugin
                             firstChunk = read;
                         }
                         received += read;
-                        if (received >= prefix.Length
-                            && (prefix[0] != 0x47 || prefix[188] != 0x47 || prefix[376] != 0x47))
-                            throw Failure("YouTube probe did not return MPEG-TS media.");
+                        if (received >= prefix.Length && !IsTs() && !IsFragment())
+                            throw Failure("YouTube probe did not return MPEG-TS or fragmented MP4 media.");
                     }
                     if (!HasMediaSample()) throw Failure("YouTube media probe sample is too small.");
                     return Sample();

@@ -549,8 +549,23 @@
                             <span>Use the Emby player</span>
                         </label>
                         <div class="fieldDescription">
-                            Native playback up to 1080p. Quality follows your Emby settings.
+                            Native playback up to 1080p, or up to 4K below. The quality adapts to the connection during playback and follows your Emby settings.
                             Reopen the app after changing this option.
+                        </div>
+                        <div class="selectContainer" style="margin-top: 1.25em;">
+                            <label class="selectLabel" for="selectDirectPlaybackMaxHeight">Maximum quality</label>
+                            <select is="emby-select" id="selectDirectPlaybackMaxHeight">
+                                <option value="2160">Highest available (up to 4K)</option>
+                                <option value="1440">1440p</option>
+                                <option value="1080">1080p (default)</option>
+                                <option value="720">720p</option>
+                                <option value="480">480p</option>
+                            </select>
+                            <div class="fieldDescription">
+                                Upper limit for the Emby player. Above 1080p needs Emby 4.11 or newer, a server that decodes on the GPU
+                                and enough encoder headroom; otherwise playback stalls.
+                                Applies to videos opened after saving.
+                            </div>
                         </div>
                         <label class="checkboxContainer" style="margin-top: 1em;">
                             <input is="emby-checkbox" id="chkNativeTrailers" type="checkbox" />
