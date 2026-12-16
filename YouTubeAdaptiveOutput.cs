@@ -172,6 +172,8 @@ namespace Emby.YouTubePlugin
             };
             if (api == null || !encoderMatches) return null;
             int filters = command.IndexOf("-filter_complex \"", StringComparison.Ordinal);
+            if (filters < 0)
+                return HardwareChain(command, api, scalers[0], encoder, input, width, height, out mode, out target);
             string? scaler = filters < 0 ? null : scalers.FirstOrDefault(sc => string.CompareOrdinal(command, filters, Prefix + sc, 0, Prefix.Length + sc.Length) == 0
                 && filters + Prefix.Length + sc.Length < command.Length && command[filters + Prefix.Length + sc.Length] is '@' or '=' or ',' or '[' or '"');
             if (scaler == null) { mode = api + " decoding, filter chain"; return null; }
@@ -206,6 +208,31 @@ namespace Emby.YouTubePlugin
             if (adjusted.LastIndexOf("-noautoscale", encoderAt, StringComparison.Ordinal) < input)
                 adjusted = adjusted.Insert(encoderAt, "-noautoscale ");
             return adjusted;
+        }
+
+        // GPU decoding without any filter (live 16.12.: Emby 4.11.0.20 maps
+        // 0:0 straight into h264_vaapi when nothing needs converting): add the
+        // GPU scaler with the fixed size as a labelled chain, the same shape
+        // Emby builds when it scales (tested through Elias' ladder wrapper:
+        // VP9 1080p60 1.61x, AVC 2.19x).
+        private static string? HardwareChain(string command, string api, string scaler, string encoder, int input,
+            int width, int height, out string mode, out int target)
+        {
+            target = height;
+            mode = api == "vaapi" ? "vaapi decoding, own chain" : api + " decoding, own chain (untested)";
+            const string map = " -map 0:0 ";
+            int at = command.IndexOf(map, input, StringComparison.Ordinal);
+            string codec = "-c:v:0 " + encoder;
+            if (at < 0 || command.IndexOf(map, at + 1, StringComparison.Ordinal) >= 0
+                || command.IndexOf(codec, at, StringComparison.Ordinal) < 0
+                || command.Contains("-vf ", StringComparison.Ordinal) || command.Contains("-filter:v", StringComparison.Ordinal))
+            { mode = api + " decoding, no chain"; return null; }
+            string size = "w=" + width.ToString(CultureInfo.InvariantCulture) + ":h=" + height.ToString(CultureInfo.InvariantCulture);
+            string chain = scaler + "@yt=" + size + (api == "vaapi" ? ":format=nv12" : "");
+            var adjusted = command.Substring(0, at) + " -filter_complex \"[0:0]" + chain + "[yt_out0]\" -map [yt_out0] "
+                + command.Substring(at + map.Length);
+            int encoderAt = adjusted.IndexOf(codec, input, StringComparison.Ordinal);
+            return adjusted.Insert(encoderAt, "-noautoscale ");
         }
 
         private const string Prefix = "-filter_complex \"[0:0]";

@@ -4,7 +4,7 @@ Generated syntax inventory. Start with [the reviewed change guide](CODE_GUIDE.md
 
 Run `node tools/code-map.mjs check` before trusting this snapshot. A generated map is not a compiler-bound call graph or a runtime capability test.
 
-Scope: 139 files; 11960 syntax declarations/HTML anchors.
+Scope: 139 files; 11977 syntax declarations/HTML anchors.
 
 C# includes namespace/type/member/local/parameter declarations and anonymous functions. JavaScript includes functions, classes/methods, bindings and parameters. HTML records IDs, script/style blocks and resource references. Compiler-synthesized members and external Emby bundle code are not repository declarations.
 
@@ -67,7 +67,7 @@ C# constant JavaScript payload coordinates point to the owning constant; decoded
 | [PluginFileLog.cs](#file-adad5fbc257fb6bf) | Plugin Compile source (SDK default) | 19 |
 | [QuotaTracker.cs](#file-942e26b5e5820665) | Plugin Compile source (SDK default) | 113 |
 | [README.md](#file-b335630551682c19) | Documentation/resource | 0 |
-| [YouTubeAdaptiveOutput.cs](#file-49d7dbe3564103e6) | Plugin Compile source (SDK default) | 102 |
+| [YouTubeAdaptiveOutput.cs](#file-49d7dbe3564103e6) | Plugin Compile source (SDK default) | 119 |
 | [YouTubeAdaptiveSourceBudget.cs](#file-03de83be30141261) | Plugin Compile source (SDK default) | 252 |
 | [YouTubeAdminProvenance.cs](#file-6cc42489af7678da) | Plugin Compile source (SDK default) | 118 |
 | [YouTubeApi.cs](#file-7011a74936995935) | Plugin Compile source (SDK default) | 417 |
@@ -929,7 +929,7 @@ EmbeddedResource; 87137 bytes.
 <a id="file-be5c3eb56c8a1eeb"></a>
 ## [DECISIONS.md](../DECISIONS.md)
 
-Documentation/resource; 49949 bytes; 341 lines.
+Documentation/resource; 51462 bytes; 359 lines.
 
 <a id="file-d1ed9d5e47f4e374"></a>
 ## [DashboardYouTubePlayerInterceptor.cs](../DashboardYouTubePlayerInterceptor.cs)
@@ -3712,10 +3712,10 @@ Documentation/resource; 10489 bytes; 183 lines.
 <a id="file-49d7dbe3564103e6"></a>
 ## [YouTubeAdaptiveOutput.cs](../YouTubeAdaptiveOutput.cs)
 
-Plugin Compile source (SDK default); 14611 bytes; 221 lines.
+Plugin Compile source (SDK default); 16529 bytes; 248 lines.
 
 <details>
-<summary>All 102 declarations / anchors</summary>
+<summary>All 119 declarations / anchors</summary>
 
 | Kind | Owner / name | Source |
 |---|---|---|
@@ -3793,34 +3793,51 @@ Plugin Compile source (SDK default); 14611 bytes; 221 lines.
 | local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.scalers | [165:22](../YouTubeAdaptiveOutput.cs#L165) |
 | local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.encoderMatches | [166:18](../YouTubeAdaptiveOutput.cs#L166) |
 | local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.filters | [174:17](../YouTubeAdaptiveOutput.cs#L174) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.scaler | [175:21](../YouTubeAdaptiveOutput.cs#L175) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.scaler.anonymous@11553 | [175:74](../YouTubeAdaptiveOutput.cs#L175) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.scaler.anonymous@11553.sc | [175:74](../YouTubeAdaptiveOutput.cs#L175) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.name | [178:17](../YouTubeAdaptiveOutput.cs#L178) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.at | [180:17](../YouTubeAdaptiveOutput.cs#L180) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.end | [182:17](../YouTubeAdaptiveOutput.cs#L182) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.parameters | [184:20](../YouTubeAdaptiveOutput.cs#L184) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.items | [185:17](../YouTubeAdaptiveOutput.cs#L185) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.adjusted | [187:20](../YouTubeAdaptiveOutput.cs#L187) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.nativeHeight | [188:21](../YouTubeAdaptiveOutput.cs#L188) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.nativeHeight.anonymous@12745 | [188:57](../YouTubeAdaptiveOutput.cs#L188) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.nativeHeight.anonymous@12745.p | [188:57](../YouTubeAdaptiveOutput.cs#L188) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.anonymous@12876 | [189:27](../YouTubeAdaptiveOutput.cs#L189) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.anonymous@12876.p | [189:27](../YouTubeAdaptiveOutput.cs#L189) |
-| pattern-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.own | [194:146](../YouTubeAdaptiveOutput.cs#L194) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.sized | [199:24](../YouTubeAdaptiveOutput.cs#L199) |
-| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.sized.anonymous@13649 | [200:50](../YouTubeAdaptiveOutput.cs#L200) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.sized.anonymous@13649.p | [200:50](../YouTubeAdaptiveOutput.cs#L200) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.codec | [203:20](../YouTubeAdaptiveOutput.cs#L203) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.encoderAt | [204:17](../YouTubeAdaptiveOutput.cs#L204) |
-| field | Emby.YouTubePlugin.YouTubeAdaptiveOutput.Prefix | [211:30](../YouTubeAdaptiveOutput.cs#L211) |
-| method | Emby.YouTubePlugin.YouTubeAdaptiveOutput.Argument | [213:9](../YouTubeAdaptiveOutput.cs#L213) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveOutput.Argument.command | [213:40](../YouTubeAdaptiveOutput.cs#L213) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveOutput.Argument.name | [213:56](../YouTubeAdaptiveOutput.cs#L213) |
-| parameter | Emby.YouTubePlugin.YouTubeAdaptiveOutput.Argument.from | [213:69](../YouTubeAdaptiveOutput.cs#L213) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.Argument.at | [215:17](../YouTubeAdaptiveOutput.cs#L215) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.Argument.start | [217:17](../YouTubeAdaptiveOutput.cs#L217) |
-| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.Argument.end | [217:43](../YouTubeAdaptiveOutput.cs#L217) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.scaler | [177:21](../YouTubeAdaptiveOutput.cs#L177) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.scaler.anonymous@11699 | [177:74](../YouTubeAdaptiveOutput.cs#L177) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.scaler.anonymous@11699.sc | [177:74](../YouTubeAdaptiveOutput.cs#L177) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.name | [180:17](../YouTubeAdaptiveOutput.cs#L180) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.at | [182:17](../YouTubeAdaptiveOutput.cs#L182) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.end | [184:17](../YouTubeAdaptiveOutput.cs#L184) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.parameters | [186:20](../YouTubeAdaptiveOutput.cs#L186) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.items | [187:17](../YouTubeAdaptiveOutput.cs#L187) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.adjusted | [189:20](../YouTubeAdaptiveOutput.cs#L189) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.nativeHeight | [190:21](../YouTubeAdaptiveOutput.cs#L190) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.nativeHeight.anonymous@12891 | [190:57](../YouTubeAdaptiveOutput.cs#L190) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.nativeHeight.anonymous@12891.p | [190:57](../YouTubeAdaptiveOutput.cs#L190) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.anonymous@13022 | [191:27](../YouTubeAdaptiveOutput.cs#L191) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.anonymous@13022.p | [191:27](../YouTubeAdaptiveOutput.cs#L191) |
+| pattern-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.own | [196:146](../YouTubeAdaptiveOutput.cs#L196) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.sized | [201:24](../YouTubeAdaptiveOutput.cs#L201) |
+| anonymous-function | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.sized.anonymous@13795 | [202:50](../YouTubeAdaptiveOutput.cs#L202) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.sized.anonymous@13795.p | [202:50](../YouTubeAdaptiveOutput.cs#L202) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.codec | [205:20](../YouTubeAdaptiveOutput.cs#L205) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareDecoded.encoderAt | [206:17](../YouTubeAdaptiveOutput.cs#L206) |
+| method | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareChain | [218:9](../YouTubeAdaptiveOutput.cs#L218) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareChain.command | [218:46](../YouTubeAdaptiveOutput.cs#L218) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareChain.api | [218:62](../YouTubeAdaptiveOutput.cs#L218) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareChain.scaler | [218:74](../YouTubeAdaptiveOutput.cs#L218) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareChain.encoder | [218:89](../YouTubeAdaptiveOutput.cs#L218) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareChain.input | [218:105](../YouTubeAdaptiveOutput.cs#L218) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareChain.width | [219:13](../YouTubeAdaptiveOutput.cs#L219) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareChain.height | [219:24](../YouTubeAdaptiveOutput.cs#L219) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareChain.mode | [219:36](../YouTubeAdaptiveOutput.cs#L219) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareChain.target | [219:53](../YouTubeAdaptiveOutput.cs#L219) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareChain.map | [223:26](../YouTubeAdaptiveOutput.cs#L223) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareChain.at | [224:17](../YouTubeAdaptiveOutput.cs#L224) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareChain.codec | [225:20](../YouTubeAdaptiveOutput.cs#L225) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareChain.size | [230:20](../YouTubeAdaptiveOutput.cs#L230) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareChain.chain | [231:20](../YouTubeAdaptiveOutput.cs#L231) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareChain.adjusted | [232:17](../YouTubeAdaptiveOutput.cs#L232) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.HardwareChain.encoderAt | [234:17](../YouTubeAdaptiveOutput.cs#L234) |
+| field | Emby.YouTubePlugin.YouTubeAdaptiveOutput.Prefix | [238:30](../YouTubeAdaptiveOutput.cs#L238) |
+| method | Emby.YouTubePlugin.YouTubeAdaptiveOutput.Argument | [240:9](../YouTubeAdaptiveOutput.cs#L240) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveOutput.Argument.command | [240:40](../YouTubeAdaptiveOutput.cs#L240) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveOutput.Argument.name | [240:56](../YouTubeAdaptiveOutput.cs#L240) |
+| parameter | Emby.YouTubePlugin.YouTubeAdaptiveOutput.Argument.from | [240:69](../YouTubeAdaptiveOutput.cs#L240) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.Argument.at | [242:17](../YouTubeAdaptiveOutput.cs#L242) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.Argument.start | [244:17](../YouTubeAdaptiveOutput.cs#L244) |
+| local-variable | Emby.YouTubePlugin.YouTubeAdaptiveOutput.Argument.end | [244:43](../YouTubeAdaptiveOutput.cs#L244) |
 
 </details>
 
@@ -13066,7 +13083,7 @@ Plugin Compile source (SDK default); 4535 bytes; 92 lines.
 <a id="file-8a63fe1dcd96b301"></a>
 ## [docs/CODE_GUIDE.md](../docs/CODE_GUIDE.md)
 
-Documentation/resource; 78899 bytes; 402 lines.
+Documentation/resource; 79008 bytes; 402 lines.
 
 <a id="file-24c05485c45ad84d"></a>
 ## [docs/CODE_MAP_MAINTENANCE.md](../docs/CODE_MAP_MAINTENANCE.md)

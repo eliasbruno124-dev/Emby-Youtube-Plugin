@@ -2,6 +2,24 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
+## 2026-12-16: GPU-Entpacken ohne Filterkette bekommt eine eigene scale_vaapi-Kette (2.1.1.2)
+
+Ergänzt den Eintrag zu 2.1.1.1 darunter.
+
+Problem: Mit dem gemeldeten Pixelformat entpackt Emby live auf der GPU. Der erste echte Start (16.12. 11:25, Galaxy S25, Emby 4.11.0.20) lief trotzdem die ganze Zeit in der Startstufe 480p. Im Log stand „Adaptive output not fixable (vaapi decoding, filter chain)“.
+
+Ursache: Wenn nichts umzuwandeln ist, baut Emby den Befehl ohne `-filter_complex`. Es mappt `0:0` direkt in `h264_vaapi`. Der GPU-Zweig suchte nur eine vorhandene Kette, die mit `scale_vaapi` beginnt.
+
+Fix: Fehlt die Kette, setzt das Plugin `-filter_complex "[0:0]scale_vaapi@yt=w=W:h=H:format=nv12[yt_out0]"` ein, ersetzt `-map 0:0` durch `-map [yt_out0]` und gibt dem Encoder `-noautoscale`. Für QSV und CUDA geschieht dasselbe mit `scale_qsv` und `scale_cuda`, ohne Test auf echter Hardware. Weiter abgelehnt bleibt ein Befehl mit `-vf`/`-filter:v` oder mit mehreren `-map 0:0`.
+
+Belege: Die Umformung wurde am echten Live-Befehl geprüft, per Reflection gegen die gebaute DLL. Den angepassten Befehl habe ich durch Elias' Wrapper und seine Leiter geschickt (AMD-GPU):
+- VP9 1080p60: 4.11.0.20 1,59x
+- VP9 gemischt (360p/1080p60/2160p): 4.11.0.20 und 4.11.0.24 je 1,9x
+- AVC gemischt: 4.11.0.20 2,3x, 4.11.0.24 2,4x
+- Ausgabe fest 1920x1080, keine Fehler
+
+Verworfen: Die Kette nur bei Bedarf über Embys Optionsmodell erzwingen. Das Modell kennt die nötigen Optionen nicht, siehe Eintrag vom 15.12.
+
 ## 2026-12-16: Über 1080p nur mit GPU-Entpacken und passender Bitrate, Pixelformat melden, Feld „Maximum quality“ (2.1.1.1)
 
 Ergänzt den Eintrag vom 15.12. darunter.
