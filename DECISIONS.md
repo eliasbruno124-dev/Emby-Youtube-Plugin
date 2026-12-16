@@ -2,6 +2,24 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
+## 2026-12-16: Ab Werk höchstens 1080p, 4K nur auf Wunsch (2.1.1.3)
+
+Löst die automatische Anhebung einer gespeicherten 1080 auf 2160 ab, siehe Eintrag vom 15.12.
+
+Problem: Elias' 4K-Test am Fire TV (16.12. 17:07 UTC, 2.1.1.2) blieb sichtbar bei niedrigster Qualität und ruckelte.
+- Emby gab 31,5 Mbit/s vor. Das Plugin setzte deshalb 2160p als Ziel. Die GPU entpackte, und die eigene Kette griff.
+- Mit dem 4K-Ziel und der fünfstufigen Server-Leiter lief ffmpeg aber nur mit 0,91x Echtzeit. Alle Stufen der Leiter kommen aus diesem einen Lauf, also ruckelte auch die 360p-Stufe.
+- Elias (17:08): Ab Werk soll bei 1080p Schluss sein, damit nicht jeder Server mit dem Update sofort 4K rechnet.
+
+Entscheidung:
+- `DefaultHeight = 1080` für `ClampHeight(null)` und die Standardwerte beider Grenzen. Die Einstellungsseite zeigt „1080p (default)“.
+- Der Merker `DirectPlaybackHeightPolicy` hebt nichts mehr an, er wird nur noch auf 2 gesetzt. Eine gespeicherte 1080 bleibt 1080.
+- Eine im Feld bewusst gewählte 2160 bleibt erhalten.
+
+Verworfen:
+- Alle Stände mit altem Merker pauschal auf 1080 kappen: Das würde auch eine bewusste 4K-Wahl aus dem neuen Feld zurücksetzen. Nötig ist es nicht, weil 2.1.1.0 bis 2.1.1.2 nie veröffentlicht wurden. Live wurde die Anhebung bei Elias nur im Speicher gemacht, seine Datei steht noch auf 1080.
+- 4K nur über eine Erkennung der Server-Leiter abschalten: Die Leiter ist eine Einrichtung des Heimservers, das Plugin kennt sie nicht.
+
 ## 2026-12-16: GPU-Entpacken ohne Filterkette bekommt eine eigene scale_vaapi-Kette (2.1.1.2)
 
 Ergänzt den Eintrag zu 2.1.1.1 darunter.
@@ -60,7 +78,7 @@ Befund (15.12., Embys ffmpeg 4.10.3.0 und 4.11.0.24, AMD-GPU mit Elias' OK):
 - 4K komplett in Software (VP9 entpacken, x264 rechnen) schafft mit 4 Kernen nur 0,65x Echtzeit.
 
 Entscheidung:
-- **Obergrenze 2160p** (`MaximumHeight`). Gespeichert war bisher 1080, das damals „höchste“ bedeutete. Ein Merker `DirectPlaybackHeightPolicy` hebt diesen Wert einmal auf 2160 an, für beide Grenzen.
+- **Obergrenze 2160p** (`MaximumHeight`). ~~Ein Merker `DirectPlaybackHeightPolicy` hebt eine gespeicherte 1080 einmal auf 2160 an.~~ Abgelöst durch den Eintrag zu 2.1.1.3: Standard 1080p, 4K nur auf Wunsch.
 - **Codec-Familie pro Wiedergabe:** Hat das Video eine VP9-Stufe über der besten AVC-Stufe, und ist der Befehls-Hook da, gilt eine VP9-Leiter, sonst AVC wie bisher. Innerhalb einer Wiedergabe wird nicht zwischen den Codecs gewechselt. Die Startmessung akzeptiert dafür fMP4-Segmente und EXT-X-MAP.
 - **Proxy:** Der Proxy reicht den Init-Teil der Startvariante als absolute Upstream-URL weiter und bildet die fMP4-Segmente wie TS-Segmente ab. Der Init-Teil wird bei einem Stufenwechsel nicht getauscht, das ist belegt (siehe oben).
 - **Feste Ausgabegröße:**

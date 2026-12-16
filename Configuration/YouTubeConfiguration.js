@@ -26,7 +26,7 @@ define([
     // Stored limits that are not in the list (older XML edits) show the next lower entry.
     function maxHeightOption(height) {
         const steps = [2160, 1440, 1080, 720, 480];
-        const stored = parseInt(height, 10) || 2160;
+        const stored = parseInt(height, 10) || 1080;
         return String(steps.find(step => step <= stored) || 480);
     }
 
@@ -845,7 +845,7 @@ define([
             config.WatchLaterPollMinutes = numberValue(view, 'numWatchLaterPollMinutes', 3, 1, 60);
             config.DirectPlaybackEnabled = checked(view, 'chkDirectPlayback');
             // One limit for the source and the H.264 output (the server keeps both).
-            config.DirectPlaybackMaxHeight = parseInt(value(view, 'selectDirectPlaybackMaxHeight'), 10) || 2160;
+            config.DirectPlaybackMaxHeight = parseInt(value(view, 'selectDirectPlaybackMaxHeight'), 10) || 1080;
             config.DirectPlaybackH264MaxHeight = config.DirectPlaybackMaxHeight;
             config.NativeTrailersEnabled = checked(view, 'chkNativeTrailers');
             config.PresentVideosAsVideos = checked(view, 'chkPresentVideosAsVideos');

@@ -175,7 +175,7 @@ namespace Emby.YouTubePlugin
                 if (dto.DirectPlaybackEnabled.HasValue) config.DirectPlaybackEnabled = dto.DirectPlaybackEnabled.Value;
                 if (dto.NativeTrailersEnabled.HasValue) config.NativeTrailersEnabled = dto.NativeTrailersEnabled.Value;
                 if (dto.PresentVideosAsVideos.HasValue) config.PresentVideosAsVideos = dto.PresentVideosAsVideos.Value;
-                // Migrate an old stored 1080 first, so a deliberate 1080 sent now stays 1080.
+                // Set the height marker first (it no longer changes values since 2.1.1.3).
                 if (config.DirectPlaybackHeightPolicy < 2) _ = Plugin.Instance?.Options;
                 if (dto.DirectPlaybackMaxHeight.HasValue) config.DirectPlaybackMaxHeight = dto.DirectPlaybackMaxHeight.Value;
                 if (dto.DirectPlaybackH264MaxHeight.HasValue) config.DirectPlaybackH264MaxHeight = dto.DirectPlaybackH264MaxHeight.Value;

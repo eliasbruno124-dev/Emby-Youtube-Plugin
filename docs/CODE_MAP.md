@@ -4,7 +4,7 @@ Generated syntax inventory. Start with [the reviewed change guide](CODE_GUIDE.md
 
 Run `node tools/code-map.mjs check` before trusting this snapshot. A generated map is not a compiler-bound call graph or a runtime capability test.
 
-Scope: 139 files; 11977 syntax declarations/HTML anchors.
+Scope: 139 files; 11978 syntax declarations/HTML anchors.
 
 C# includes namespace/type/member/local/parameter declarations and anonymous functions. JavaScript includes functions, classes/methods, bindings and parameters. HTML records IDs, script/style blocks and resource references. Compiler-synthesized members and external Emby bundle code are not repository declarations.
 
@@ -96,7 +96,7 @@ C# constant JavaScript payload coordinates point to the owning constant; decoded
 | [YouTubeDirectManifest.cs](#file-5a4b4574992dd577) | Plugin Compile source (SDK default) | 243 |
 | [YouTubeDirectMetadata.cs](#file-5ec1b64fd6d6c34f) | Plugin Compile source (SDK default) | 136 |
 | [YouTubeDirectModels.cs](#file-db78dbee2ac97cd9) | Plugin Compile source (SDK default) | 5 |
-| [YouTubeDirectQualityPolicy.cs](#file-2b6757d8b9192715) | Plugin Compile source (SDK default) | 8 |
+| [YouTubeDirectQualityPolicy.cs](#file-2b6757d8b9192715) | Plugin Compile source (SDK default) | 9 |
 | [YouTubeDirectRangeProxy.cs](#file-538c7a88a964bb3f) | Plugin Compile source (SDK default) | 454 |
 | [YouTubeDirectSubtitles.cs](#file-8dd75b168cf4c866) | Plugin Compile source (SDK default) | 198 |
 | [YouTubeEmbed.html](#file-39b78aa97731c824) | EmbeddedResource | 71 |
@@ -217,7 +217,7 @@ Plugin Compile source (SDK default); 1538 bytes; 52 lines.
 <a id="file-3265de6859f23663"></a>
 ## [Configuration/YouTubeConfiguration.html](../Configuration/YouTubeConfiguration.html)
 
-EmbeddedResource; 52783 bytes; 965 lines.
+EmbeddedResource; 52899 bytes; 966 lines.
 
 Resource/controller references:
 
@@ -225,31 +225,31 @@ Resource/controller references:
 - Line [356](../Configuration/YouTubeConfiguration.html#L356): href = `#`
 - Line [358](../Configuration/YouTubeConfiguration.html#L358): href = `#`
 - Line [371](../Configuration/YouTubeConfiguration.html#L371): href = `https://github.com/eliasbruno124-dev/Emby-Youtube-Plugin/releases/latest`
-- Line [742](../Configuration/YouTubeConfiguration.html#L742): href = `https://paypal.me/eliasbruno123`
-- Line [744](../Configuration/YouTubeConfiguration.html#L744): src = `https://img.shields.io/badge/Donate%20with-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white`
-- Line [758](../Configuration/YouTubeConfiguration.html#L758): href = `https://github.com/eliasbruno124-dev/Emby-Youtube-Plugin`
-- Line [771](../Configuration/YouTubeConfiguration.html#L771): href = `#`
-- Line [785](../Configuration/YouTubeConfiguration.html#L785): href = `https://console.cloud.google.com/apis/library/youtube.googleapis.com`
-- Line [788](../Configuration/YouTubeConfiguration.html#L788): href = `https://console.cloud.google.com/apis/credentials`
-- Line [800](../Configuration/YouTubeConfiguration.html#L800): data-guide-image = `step1.png`
-- Line [809](../Configuration/YouTubeConfiguration.html#L809): data-guide-image = `step2.png`
-- Line [819](../Configuration/YouTubeConfiguration.html#L819): data-guide-image = `step34.png`
-- Line [828](../Configuration/YouTubeConfiguration.html#L828): data-guide-image = `step5.png`
-- Line [848](../Configuration/YouTubeConfiguration.html#L848): data-guide-image = `step7.png`
-- Line [858](../Configuration/YouTubeConfiguration.html#L858): data-guide-image = `step8.png`
-- Line [871](../Configuration/YouTubeConfiguration.html#L871): href = `https://console.cloud.google.com/auth/overview`
-- Line [874](../Configuration/YouTubeConfiguration.html#L874): href = `https://console.cloud.google.com/auth/clients`
-- Line [883](../Configuration/YouTubeConfiguration.html#L883): href = `https://console.cloud.google.com/auth/branding`
-- Line [893](../Configuration/YouTubeConfiguration.html#L893): data-guide-image = `oauth1.png`
-- Line [895](../Configuration/YouTubeConfiguration.html#L895): data-guide-image = `oauth1b.png`
-- Line [902](../Configuration/YouTubeConfiguration.html#L902): href = `https://console.cloud.google.com/auth/scopes`
-- Line [907](../Configuration/YouTubeConfiguration.html#L907): data-guide-image = `oauth2.png`
-- Line [914](../Configuration/YouTubeConfiguration.html#L914): href = `https://console.cloud.google.com/auth/audience`
-- Line [922](../Configuration/YouTubeConfiguration.html#L922): data-guide-image = `oauth3.png`
-- Line [929](../Configuration/YouTubeConfiguration.html#L929): href = `https://console.cloud.google.com/auth/clients/create`
-- Line [934](../Configuration/YouTubeConfiguration.html#L934): data-guide-image = `oauth4.png`
-- Line [945](../Configuration/YouTubeConfiguration.html#L945): href = `https://console.cloud.google.com/auth/clients`
-- Line [948](../Configuration/YouTubeConfiguration.html#L948): data-guide-image = `oauth5.png`
+- Line [743](../Configuration/YouTubeConfiguration.html#L743): href = `https://paypal.me/eliasbruno123`
+- Line [745](../Configuration/YouTubeConfiguration.html#L745): src = `https://img.shields.io/badge/Donate%20with-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white`
+- Line [759](../Configuration/YouTubeConfiguration.html#L759): href = `https://github.com/eliasbruno124-dev/Emby-Youtube-Plugin`
+- Line [772](../Configuration/YouTubeConfiguration.html#L772): href = `#`
+- Line [786](../Configuration/YouTubeConfiguration.html#L786): href = `https://console.cloud.google.com/apis/library/youtube.googleapis.com`
+- Line [789](../Configuration/YouTubeConfiguration.html#L789): href = `https://console.cloud.google.com/apis/credentials`
+- Line [801](../Configuration/YouTubeConfiguration.html#L801): data-guide-image = `step1.png`
+- Line [810](../Configuration/YouTubeConfiguration.html#L810): data-guide-image = `step2.png`
+- Line [820](../Configuration/YouTubeConfiguration.html#L820): data-guide-image = `step34.png`
+- Line [829](../Configuration/YouTubeConfiguration.html#L829): data-guide-image = `step5.png`
+- Line [849](../Configuration/YouTubeConfiguration.html#L849): data-guide-image = `step7.png`
+- Line [859](../Configuration/YouTubeConfiguration.html#L859): data-guide-image = `step8.png`
+- Line [872](../Configuration/YouTubeConfiguration.html#L872): href = `https://console.cloud.google.com/auth/overview`
+- Line [875](../Configuration/YouTubeConfiguration.html#L875): href = `https://console.cloud.google.com/auth/clients`
+- Line [884](../Configuration/YouTubeConfiguration.html#L884): href = `https://console.cloud.google.com/auth/branding`
+- Line [894](../Configuration/YouTubeConfiguration.html#L894): data-guide-image = `oauth1.png`
+- Line [896](../Configuration/YouTubeConfiguration.html#L896): data-guide-image = `oauth1b.png`
+- Line [903](../Configuration/YouTubeConfiguration.html#L903): href = `https://console.cloud.google.com/auth/scopes`
+- Line [908](../Configuration/YouTubeConfiguration.html#L908): data-guide-image = `oauth2.png`
+- Line [915](../Configuration/YouTubeConfiguration.html#L915): href = `https://console.cloud.google.com/auth/audience`
+- Line [923](../Configuration/YouTubeConfiguration.html#L923): data-guide-image = `oauth3.png`
+- Line [930](../Configuration/YouTubeConfiguration.html#L930): href = `https://console.cloud.google.com/auth/clients/create`
+- Line [935](../Configuration/YouTubeConfiguration.html#L935): data-guide-image = `oauth4.png`
+- Line [946](../Configuration/YouTubeConfiguration.html#L946): href = `https://console.cloud.google.com/auth/clients`
+- Line [949](../Configuration/YouTubeConfiguration.html#L949): data-guide-image = `oauth5.png`
 
 <details>
 <summary>All 66 declarations / anchors</summary>
@@ -297,31 +297,31 @@ Resource/controller references:
 | dom-id | input.numWatchLaterPollMinutes | [536:33](../Configuration/YouTubeConfiguration.html#L536) |
 | dom-id | input.chkDirectPlayback | [548:29](../Configuration/YouTubeConfiguration.html#L548) |
 | dom-id | select.selectDirectPlaybackMaxHeight | [557:29](../Configuration/YouTubeConfiguration.html#L557) |
-| dom-id | input.chkNativeTrailers | [570:29](../Configuration/YouTubeConfiguration.html#L570) |
-| dom-id | input.chkPresentVideosAsVideos | [578:29](../Configuration/YouTubeConfiguration.html#L578) |
-| dom-id | input.chkShowRootFoldersAtTopLevel | [595:37](../Configuration/YouTubeConfiguration.html#L595) |
-| dom-id | div.homeRowsDescription | [599:33](../Configuration/YouTubeConfiguration.html#L599) |
-| dom-id | input.chkShowTrending | [606:37](../Configuration/YouTubeConfiguration.html#L606) |
-| dom-id | div.trendingDescription | [610:33](../Configuration/YouTubeConfiguration.html#L610) |
-| dom-id | input.chkShowCategories | [616:37](../Configuration/YouTubeConfiguration.html#L616) |
-| dom-id | div.categoriesDescription | [620:33](../Configuration/YouTubeConfiguration.html#L620) |
-| dom-id | input.chkShowMusicGenres | [626:37](../Configuration/YouTubeConfiguration.html#L626) |
-| dom-id | div.musicGenresDescription | [630:33](../Configuration/YouTubeConfiguration.html#L630) |
-| dom-id | input.chkShowShorts | [636:37](../Configuration/YouTubeConfiguration.html#L636) |
-| dom-id | div.shortsDescription | [640:33](../Configuration/YouTubeConfiguration.html#L640) |
-| dom-id | select.selectTrendingRegion | [652:33](../Configuration/YouTubeConfiguration.html#L652) |
-| dom-id | select.selectTrendingCategory | [661:33](../Configuration/YouTubeConfiguration.html#L661) |
-| dom-id | select.selectChannelSortBy | [682:33](../Configuration/YouTubeConfiguration.html#L682) |
-| dom-id | input.chkShowLikeCount | [697:33](../Configuration/YouTubeConfiguration.html#L697) |
-| dom-id | input.chkShowCommentCount | [701:33](../Configuration/YouTubeConfiguration.html#L701) |
-| dom-id | input.numMaxChannelVideos | [716:33](../Configuration/YouTubeConfiguration.html#L716) |
-| dom-id | input.numMaxSearchVideos | [725:33](../Configuration/YouTubeConfiguration.html#L725) |
-| dom-id | a.btnDonate | [742:29](../Configuration/YouTubeConfiguration.html#L742) |
-| dom-id | p.youtubeConfigurationStatus | [754:21](../Configuration/YouTubeConfiguration.html#L754) |
-| dom-id | div.ytPluginCredits | [756:21](../Configuration/YouTubeConfiguration.html#L756) |
-| dom-id | span.ytPluginVersion | [770:47](../Configuration/YouTubeConfiguration.html#L770) |
-| dom-id | a.ytUpdateBadge | [771:25](../Configuration/YouTubeConfiguration.html#L771) |
-| dom-id | div.setupGuidePage | [778:13](../Configuration/YouTubeConfiguration.html#L778) |
+| dom-id | input.chkNativeTrailers | [571:29](../Configuration/YouTubeConfiguration.html#L571) |
+| dom-id | input.chkPresentVideosAsVideos | [579:29](../Configuration/YouTubeConfiguration.html#L579) |
+| dom-id | input.chkShowRootFoldersAtTopLevel | [596:37](../Configuration/YouTubeConfiguration.html#L596) |
+| dom-id | div.homeRowsDescription | [600:33](../Configuration/YouTubeConfiguration.html#L600) |
+| dom-id | input.chkShowTrending | [607:37](../Configuration/YouTubeConfiguration.html#L607) |
+| dom-id | div.trendingDescription | [611:33](../Configuration/YouTubeConfiguration.html#L611) |
+| dom-id | input.chkShowCategories | [617:37](../Configuration/YouTubeConfiguration.html#L617) |
+| dom-id | div.categoriesDescription | [621:33](../Configuration/YouTubeConfiguration.html#L621) |
+| dom-id | input.chkShowMusicGenres | [627:37](../Configuration/YouTubeConfiguration.html#L627) |
+| dom-id | div.musicGenresDescription | [631:33](../Configuration/YouTubeConfiguration.html#L631) |
+| dom-id | input.chkShowShorts | [637:37](../Configuration/YouTubeConfiguration.html#L637) |
+| dom-id | div.shortsDescription | [641:33](../Configuration/YouTubeConfiguration.html#L641) |
+| dom-id | select.selectTrendingRegion | [653:33](../Configuration/YouTubeConfiguration.html#L653) |
+| dom-id | select.selectTrendingCategory | [662:33](../Configuration/YouTubeConfiguration.html#L662) |
+| dom-id | select.selectChannelSortBy | [683:33](../Configuration/YouTubeConfiguration.html#L683) |
+| dom-id | input.chkShowLikeCount | [698:33](../Configuration/YouTubeConfiguration.html#L698) |
+| dom-id | input.chkShowCommentCount | [702:33](../Configuration/YouTubeConfiguration.html#L702) |
+| dom-id | input.numMaxChannelVideos | [717:33](../Configuration/YouTubeConfiguration.html#L717) |
+| dom-id | input.numMaxSearchVideos | [726:33](../Configuration/YouTubeConfiguration.html#L726) |
+| dom-id | a.btnDonate | [743:29](../Configuration/YouTubeConfiguration.html#L743) |
+| dom-id | p.youtubeConfigurationStatus | [755:21](../Configuration/YouTubeConfiguration.html#L755) |
+| dom-id | div.ytPluginCredits | [757:21](../Configuration/YouTubeConfiguration.html#L757) |
+| dom-id | span.ytPluginVersion | [771:47](../Configuration/YouTubeConfiguration.html#L771) |
+| dom-id | a.ytUpdateBadge | [772:25](../Configuration/YouTubeConfiguration.html#L772) |
+| dom-id | div.setupGuidePage | [779:13](../Configuration/YouTubeConfiguration.html#L779) |
 
 </details>
 
@@ -929,7 +929,7 @@ EmbeddedResource; 87137 bytes.
 <a id="file-be5c3eb56c8a1eeb"></a>
 ## [DECISIONS.md](../DECISIONS.md)
 
-Documentation/resource; 51462 bytes; 359 lines.
+Documentation/resource; 52949 bytes; 377 lines.
 
 <a id="file-d1ed9d5e47f4e374"></a>
 ## [DashboardYouTubePlayerInterceptor.cs](../DashboardYouTubePlayerInterceptor.cs)
@@ -2574,7 +2574,7 @@ Plugin Compile source (SDK default); 79016 bytes; 1732 lines.
 <a id="file-5a2f4e90167632d0"></a>
 ## [Plugin.cs](../Plugin.cs)
 
-Plugin Compile source (SDK default); 14837 bytes; 323 lines.
+Plugin Compile source (SDK default); 14603 bytes; 321 lines.
 
 <details>
 <summary>All 88 declarations / anchors</summary>
@@ -2634,48 +2634,48 @@ Plugin Compile source (SDK default); 14837 bytes; 323 lines.
 | local-variable | Emby.YouTubePlugin.Plugin.Options.get.config | [96:21](../Plugin.cs#L96) |
 | method | Emby.YouTubePlugin.Plugin.MigrateHeights | [103:9](../Plugin.cs#L103) |
 | parameter | Emby.YouTubePlugin.Plugin.MigrateHeights.config | [103:44](../Plugin.cs#L103) |
-| property | Emby.YouTubePlugin.Plugin.ThumbImageFormat | [114:9](../Plugin.cs#L114) |
-| method | Emby.YouTubePlugin.Plugin.GetPages | [116:9](../Plugin.cs#L116) |
-| method | Emby.YouTubePlugin.Plugin.SaveConfiguration | [151:9](../Plugin.cs#L151) |
-| local-variable | Emby.YouTubePlugin.Plugin.SaveConfiguration.contentChanged | [162:17](../Plugin.cs#L162) |
-| catch-variable | Emby.YouTubePlugin.Plugin.SaveConfiguration.ex | [173:19](../Plugin.cs#L173) |
-| catch-variable | Emby.YouTubePlugin.Plugin.SaveConfiguration.ex | [189:19](../Plugin.cs#L189) |
-| catch-variable | Emby.YouTubePlugin.Plugin.SaveConfiguration.ex | [192:19](../Plugin.cs#L192) |
-| anonymous-function | Emby.YouTubePlugin.Plugin.SaveConfiguration.anonymous@9123 | [198:49](../Plugin.cs#L198) |
-| catch-variable | Emby.YouTubePlugin.Plugin.SaveConfiguration.anonymous@9123.ex | [201:23](../Plugin.cs#L201) |
-| method | Emby.YouTubePlugin.Plugin.GetPluginInfo | [205:9](../Plugin.cs#L205) |
-| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.info | [207:17](../Plugin.cs#L207) |
-| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.assemblyDir | [208:17](../Plugin.cs#L208) |
-| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.thumbPath | [209:17](../Plugin.cs#L209) |
-| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.imageTag | [213:21](../Plugin.cs#L213) |
-| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.pngBytes | [219:21](../Plugin.cs#L219) |
-| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.imageDataUrl | [220:21](../Plugin.cs#L220) |
-| method | Emby.YouTubePlugin.Plugin.GetThumbImage | [227:9](../Plugin.cs#L227) |
-| local-variable | Emby.YouTubePlugin.Plugin.GetThumbImage.type | [229:17](../Plugin.cs#L229) |
-| local-variable | Emby.YouTubePlugin.Plugin.GetThumbImage.stream | [230:17](../Plugin.cs#L230) |
-| method | Emby.YouTubePlugin.Plugin.InitializePaths | [234:9](../Plugin.cs#L234) |
-| parameter | Emby.YouTubePlugin.Plugin.InitializePaths.applicationPaths | [234:45](../Plugin.cs#L234) |
-| local-variable | Emby.YouTubePlugin.Plugin.InitializePaths.candidate | [241:21](../Plugin.cs#L241) |
-| local-variable | Emby.YouTubePlugin.Plugin.InitializePaths.cacheDir | [245:21](../Plugin.cs#L245) |
-| catch-variable | Emby.YouTubePlugin.Plugin.InitializePaths.ex | [249:19](../Plugin.cs#L249) |
-| method | Emby.YouTubePlugin.Plugin.NormalizeConfiguration | [258:9](../Plugin.cs#L258) |
-| parameter | Emby.YouTubePlugin.Plugin.NormalizeConfiguration.config | [258:52](../Plugin.cs#L258) |
-| method | Emby.YouTubePlugin.Plugin.NormalizeSort | [292:9](../Plugin.cs#L292) |
-| parameter | Emby.YouTubePlugin.Plugin.NormalizeSort.sortBy | [292:45](../Plugin.cs#L292) |
-| method | Emby.YouTubePlugin.Plugin.IsRegionCodeShape | [306:9](../Plugin.cs#L306) |
-| parameter | Emby.YouTubePlugin.Plugin.IsRegionCodeShape.value | [306:47](../Plugin.cs#L306) |
-| method | Emby.YouTubePlugin.Plugin.SetStringPropertyIfExists | [311:9](../Plugin.cs#L311) |
-| parameter | Emby.YouTubePlugin.Plugin.SetStringPropertyIfExists.target | [311:55](../Plugin.cs#L311) |
-| parameter | Emby.YouTubePlugin.Plugin.SetStringPropertyIfExists.propertyName | [311:70](../Plugin.cs#L311) |
-| parameter | Emby.YouTubePlugin.Plugin.SetStringPropertyIfExists.value | [311:91](../Plugin.cs#L311) |
-| local-variable | Emby.YouTubePlugin.Plugin.SetStringPropertyIfExists.property | [313:17](../Plugin.cs#L313) |
+| property | Emby.YouTubePlugin.Plugin.ThumbImageFormat | [112:9](../Plugin.cs#L112) |
+| method | Emby.YouTubePlugin.Plugin.GetPages | [114:9](../Plugin.cs#L114) |
+| method | Emby.YouTubePlugin.Plugin.SaveConfiguration | [149:9](../Plugin.cs#L149) |
+| local-variable | Emby.YouTubePlugin.Plugin.SaveConfiguration.contentChanged | [160:17](../Plugin.cs#L160) |
+| catch-variable | Emby.YouTubePlugin.Plugin.SaveConfiguration.ex | [171:19](../Plugin.cs#L171) |
+| catch-variable | Emby.YouTubePlugin.Plugin.SaveConfiguration.ex | [187:19](../Plugin.cs#L187) |
+| catch-variable | Emby.YouTubePlugin.Plugin.SaveConfiguration.ex | [190:19](../Plugin.cs#L190) |
+| anonymous-function | Emby.YouTubePlugin.Plugin.SaveConfiguration.anonymous@8889 | [196:49](../Plugin.cs#L196) |
+| catch-variable | Emby.YouTubePlugin.Plugin.SaveConfiguration.anonymous@8889.ex | [199:23](../Plugin.cs#L199) |
+| method | Emby.YouTubePlugin.Plugin.GetPluginInfo | [203:9](../Plugin.cs#L203) |
+| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.info | [205:17](../Plugin.cs#L205) |
+| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.assemblyDir | [206:17](../Plugin.cs#L206) |
+| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.thumbPath | [207:17](../Plugin.cs#L207) |
+| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.imageTag | [211:21](../Plugin.cs#L211) |
+| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.pngBytes | [217:21](../Plugin.cs#L217) |
+| local-variable | Emby.YouTubePlugin.Plugin.GetPluginInfo.imageDataUrl | [218:21](../Plugin.cs#L218) |
+| method | Emby.YouTubePlugin.Plugin.GetThumbImage | [225:9](../Plugin.cs#L225) |
+| local-variable | Emby.YouTubePlugin.Plugin.GetThumbImage.type | [227:17](../Plugin.cs#L227) |
+| local-variable | Emby.YouTubePlugin.Plugin.GetThumbImage.stream | [228:17](../Plugin.cs#L228) |
+| method | Emby.YouTubePlugin.Plugin.InitializePaths | [232:9](../Plugin.cs#L232) |
+| parameter | Emby.YouTubePlugin.Plugin.InitializePaths.applicationPaths | [232:45](../Plugin.cs#L232) |
+| local-variable | Emby.YouTubePlugin.Plugin.InitializePaths.candidate | [239:21](../Plugin.cs#L239) |
+| local-variable | Emby.YouTubePlugin.Plugin.InitializePaths.cacheDir | [243:21](../Plugin.cs#L243) |
+| catch-variable | Emby.YouTubePlugin.Plugin.InitializePaths.ex | [247:19](../Plugin.cs#L247) |
+| method | Emby.YouTubePlugin.Plugin.NormalizeConfiguration | [256:9](../Plugin.cs#L256) |
+| parameter | Emby.YouTubePlugin.Plugin.NormalizeConfiguration.config | [256:52](../Plugin.cs#L256) |
+| method | Emby.YouTubePlugin.Plugin.NormalizeSort | [290:9](../Plugin.cs#L290) |
+| parameter | Emby.YouTubePlugin.Plugin.NormalizeSort.sortBy | [290:45](../Plugin.cs#L290) |
+| method | Emby.YouTubePlugin.Plugin.IsRegionCodeShape | [304:9](../Plugin.cs#L304) |
+| parameter | Emby.YouTubePlugin.Plugin.IsRegionCodeShape.value | [304:47](../Plugin.cs#L304) |
+| method | Emby.YouTubePlugin.Plugin.SetStringPropertyIfExists | [309:9](../Plugin.cs#L309) |
+| parameter | Emby.YouTubePlugin.Plugin.SetStringPropertyIfExists.target | [309:55](../Plugin.cs#L309) |
+| parameter | Emby.YouTubePlugin.Plugin.SetStringPropertyIfExists.propertyName | [309:70](../Plugin.cs#L309) |
+| parameter | Emby.YouTubePlugin.Plugin.SetStringPropertyIfExists.value | [309:91](../Plugin.cs#L309) |
+| local-variable | Emby.YouTubePlugin.Plugin.SetStringPropertyIfExists.property | [311:17](../Plugin.cs#L311) |
 
 </details>
 
 <a id="file-224cbfdbaba3a683"></a>
 ## [PluginConfiguration.cs](../PluginConfiguration.cs)
 
-Plugin Compile source (SDK default); 5845 bytes; 154 lines.
+Plugin Compile source (SDK default); 5844 bytes; 154 lines.
 
 <details>
 <summary>All 117 declarations / anchors</summary>
@@ -7137,7 +7137,7 @@ Plugin Compile source (SDK default); 16877 bytes; 301 lines.
 <a id="file-afb9dc3e97044d5d"></a>
 ## [YouTubeConfigSaveService.cs](../YouTubeConfigSaveService.cs)
 
-Plugin Compile source (SDK default); 13714 bytes; 259 lines.
+Plugin Compile source (SDK default); 13711 bytes; 259 lines.
 
 <details>
 <summary>All 144 declarations / anchors</summary>
@@ -7997,10 +7997,10 @@ Plugin Compile source (SDK default); 290 bytes; 11 lines.
 <a id="file-2b6757d8b9192715"></a>
 ## [YouTubeDirectQualityPolicy.cs](../YouTubeDirectQualityPolicy.cs)
 
-Plugin Compile source (SDK default); 676 bytes; 18 lines.
+Plugin Compile source (SDK default); 880 bytes; 21 lines.
 
 <details>
-<summary>All 8 declarations / anchors</summary>
+<summary>All 9 declarations / anchors</summary>
 
 | Kind | Owner / name | Source |
 |---|---|---|
@@ -8010,8 +8010,9 @@ Plugin Compile source (SDK default); 676 bytes; 18 lines.
 | field | Emby.YouTubePlugin.YouTubeDirectQualityPolicy.MaximumHeight | [10:28](../YouTubeDirectQualityPolicy.cs#L10) |
 | field | Emby.YouTubePlugin.YouTubeDirectQualityPolicy.MaximumAvcHeight | [12:28](../YouTubeDirectQualityPolicy.cs#L12) |
 | field | Emby.YouTubePlugin.YouTubeDirectQualityPolicy.MaximumFrameRate | [13:28](../YouTubeDirectQualityPolicy.cs#L13) |
-| method | Emby.YouTubePlugin.YouTubeDirectQualityPolicy.ClampHeight | [15:9](../YouTubeDirectQualityPolicy.cs#L15) |
-| parameter | Emby.YouTubePlugin.YouTubeDirectQualityPolicy.ClampHeight.height | [15:41](../YouTubeDirectQualityPolicy.cs#L15) |
+| field | Emby.YouTubePlugin.YouTubeDirectQualityPolicy.DefaultHeight | [16:28](../YouTubeDirectQualityPolicy.cs#L16) |
+| method | Emby.YouTubePlugin.YouTubeDirectQualityPolicy.ClampHeight | [18:9](../YouTubeDirectQualityPolicy.cs#L18) |
+| parameter | Emby.YouTubePlugin.YouTubeDirectQualityPolicy.ClampHeight.height | [18:41](../YouTubeDirectQualityPolicy.cs#L18) |
 
 </details>
 
@@ -13083,7 +13084,7 @@ Plugin Compile source (SDK default); 4535 bytes; 92 lines.
 <a id="file-8a63fe1dcd96b301"></a>
 ## [docs/CODE_GUIDE.md](../docs/CODE_GUIDE.md)
 
-Documentation/resource; 79008 bytes; 402 lines.
+Documentation/resource; 79036 bytes; 402 lines.
 
 <a id="file-24c05485c45ad84d"></a>
 ## [docs/CODE_MAP_MAINTENANCE.md](../docs/CODE_MAP_MAINTENANCE.md)

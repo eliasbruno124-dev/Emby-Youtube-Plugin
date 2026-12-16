@@ -102,12 +102,10 @@ namespace Emby.YouTubePlugin
 
         private static void MigrateHeights(PluginConfiguration config)
         {
-            // Until 2.1.1.0 1080 was the ceiling, so a stored 1080 meant
-            // "highest available". Keep that meaning now that 2160p exists.
-            if (config.DirectPlaybackMaxHeight == YouTubeDirectQualityPolicy.MaximumAvcHeight)
-                config.DirectPlaybackMaxHeight = YouTubeDirectQualityPolicy.MaximumHeight;
-            if (config.DirectPlaybackH264MaxHeight == YouTubeDirectQualityPolicy.MaximumAvcHeight)
-                config.DirectPlaybackH264MaxHeight = YouTubeDirectQualityPolicy.MaximumHeight;
+            // 2.1.1.0-2.1.1.2 read a stored 1080 (the old ceiling) as 2160.
+            // Since 2.1.1.3 1080 is the default again and 4K is opt-in
+            // (Elias 16.12.: updated servers must not start encoding 4K), so a
+            // stored value stays as it is; only the marker is set.
             config.DirectPlaybackHeightPolicy = 2;
         }
 
