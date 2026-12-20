@@ -2,6 +2,28 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
+## 2026-12-20: Verweigertes Segment kommt aus einer anderen Stufe (2.1.1.6)
+
+Problem: Elias' Fire-TV-Wiedergabe „SKROLL“ (20.12., 2.1.1.4, Emby 4.11.0.20) blieb bei 23:22 stehen. Das Plugin war wegen knapper Leitung auf 360p gegangen, danach lehnte YouTube 52 Video-Segmente dieser Stufe in Folge ab (je Versuch nach 0,3 bis 0,5 s, also schnelle Ablehnung, kein Timeout). Der Proxy versuchte jedes Segment dreimal mit derselben URL und antwortete dann mit 502. ffmpeg übersprang die Segmente, es entstand eine Lücke von etwa 4 Minuten mit stehendem Bild.
+
+Ursache: Ein gescheitertes Segment hatte keine Folgen für die Stufenwahl. `Observe` läuft nur nach erfolgreichen Segmenten, die Gruppe blieb auf der verweigernden Stufe, und jedes Folgesegment scheiterte genauso. Den Grund der Ablehnung zeigte das Log nicht, weil `YouTubeDirectHttp.StreamSegmentAsync` jede eigene Fehlermeldung (auch den HTTP-Status) durch einen festen Text ersetzte. Warum YouTube die 360p-Segmente ablehnte, ist deshalb nicht belegt.
+
+Entscheidung:
+- Scheitert ein Segment, bevor ein Byte an ffmpeg ging, sperrt der Proxy diese Stufe für 2 Minuten und liefert dasselbe Segment aus der nächsten nicht gesperrten Stufe (bei Gleichstand die niedrigere). Höchstens zwei andere Stufen, je ein Versuch ohne Wiederholung, damit ffmpeg im schlimmsten Fall nur kurz wartet. Die Varianten sind segmentgleich (geprüft über `Validated`), daher passt das Segment nahtlos.
+- Gesperrt wird nur die Stufe, die alle ihre Versuche verloren hat oder die YouTube eindeutig abgelehnt hat (403/404/410). Ein einzelner anders gescheiterter Ausweichversuch sperrt nicht, weil ein Verbindungsabbruch oder volle Abrufplätze eine gesunde Stufe sonst 2 Minuten kosten würden.
+- Antwortet YouTube eindeutig mit 403, 404 oder 410, wiederholt der Proxy dieselbe URL nicht, sondern weicht sofort aus. Grund: Diese Antworten kommen beim zweiten Versuch genauso, und ffmpeg soll nicht unnötig warten. Andere Fehler (TLS, Abbruch, Timeout) behalten ihre drei Versuche, für die gab es die Wiederholung ursprünglich.
+- Die Gruppe wechselt mit auf die neue Stufe. `Observe` überspringt gesperrte Stufen beim Schritt nach unten und geht nicht auf eine gesperrte Stufe hoch.
+- Kein Ausweichen beim ersten Segment nach einem Playlist-Abruf (`FreshReader`, ffmpeg 5.1 stürzte bei fremdem Erstsegment ab), vor der Ausrichtungsprüfung, bei abgeschaltetem oder festgehaltenem Wechsel. Dort gilt weiter nur die Startstufe.
+- Unbekannte Segmentnummer (404), ein abgebrochener ffmpeg-Leser und Abbruch sperren keine Stufe, weil sie nichts über die Stufe sagen.
+- Das Log nennt den Grund: HTTP-Status beziehungsweise Ausnahmetyp (bei Socket-Fehlern der Fehlercode), nie die URL.
+- Fällt kurz das ganze Netz aus, sind nach wenigen Segmenten alle Stufen gesperrt. Dann kommt 2 Minuten lang alles aus der Startstufe, ohne Wechsel nach oben. Das nehmen wir hin: Ohne Netz hilft keine Stufe, und danach läuft die Startstufe, die die Startmessung getragen hat.
+
+Verworfen:
+- Bei verweigerten Segmenten die Playlist der Stufe neu holen (frische signierte URLs): Ob die Ablehnung an alten URLs lag, ist nicht belegt (der Alterungstest wurde nicht zu Ende geführt), und ein Playlist-Abruf kostet mehr Zeit als das Segment aus der Nachbarstufe.
+- Mehr Wiederholungen derselben URL: Die 52 Segmente scheiterten alle dreimal, mehr Versuche verlängern nur das Warten.
+- Bei Fehlern auf die Startstufe zurückfallen statt auf die Nachbarstufe: Die Startstufe kann selbst die verweigernde sein, und der Sprung wäre oft größer als nötig.
+- Eine verweigernde Stufe für die ganze Wiedergabe sperren: Eine kurze Störung würde dann dauerhaft Qualität kosten. 2 Minuten reichen, um die Lücke zu überbrücken.
+
 ## 2026-12-20: Upload-Wächter verwirft bekannte Shorts statt sie nachzufüllen (2.1.1.5)
 
 Problem: Bei ausgeschalteten Shorts schrieb der Upload-Wächter auf Elias' Server alle paar Minuten „1 new video(s) on …, 1 folder(s) refilled, 0 now in the library“ (Befund 16.12.). Ein neuer Short steht im RSS-Feed, kommt aber durch den Shorts-Filter nie in einen Ordner. Der Wächter hielt ihn deshalb für „Feed schneller als Uploads-Playlist“ und füllte bis zu sechsmal nach, jedes Mal 1 bis 2 Quota-Einheiten und eine Logzeile.

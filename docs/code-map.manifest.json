@@ -91,7 +91,7 @@
     },
     {
       "path": "DECISIONS.md",
-      "sha256": "9384bc2c4c22307d55049af92e7ea58fbca3bc1e8ce921c59bfd01b1953c8cf6"
+      "sha256": "0518afddc805d0a12954fd828f959143e3591123ab7e3db56be9e1221f83cbc5"
     },
     {
       "path": "DashboardYouTubePlayerInterceptor.cs",
@@ -107,7 +107,7 @@
     },
     {
       "path": "Emby.YouTubePlugin.csproj",
-      "sha256": "77e783ce2901822028823713581047171d3d301e68e4faad7a2bba39c03428d5"
+      "sha256": "90bbe2ef77ce2515bebecf54bb618ac4f9b4864155d8d95ceed21dd85fcc204a"
     },
     {
       "path": "EmbyPatchSafety.cs",
@@ -323,7 +323,7 @@
     },
     {
       "path": "YouTubeDirectHttp.cs",
-      "sha256": "9adee36a8c0dd2e8c8e663922a8e23c3a9265d44d8acfb8a3ba0f62d22ed655c"
+      "sha256": "96c6d6e8c84ab651503ddabee102648395eefc616be98d688315e24094c99511"
     },
     {
       "path": "YouTubeDirectManifest.cs",
@@ -343,7 +343,7 @@
     },
     {
       "path": "YouTubeDirectRangeProxy.cs",
-      "sha256": "13bfdc38a52a851d0abc7ea42b367f7446aff536be74f7cedb2d44ae82e2abbf"
+      "sha256": "87e05655f96aceaf42bf1485d6769a23645cdb53df3bc51b1dd89790a7917a96"
     },
     {
       "path": "YouTubeDirectSubtitles.cs",
@@ -467,7 +467,7 @@
     },
     {
       "path": "YouTubeUploadWatcher.cs",
-      "sha256": "551d1707b06b29c3551673e62910029ba09ad874400e3b92fd84a03d3b34ed9d"
+      "sha256": "950ff5f0722251c3b1d0b02f4186907c982650364ffc8963e3a4e8e96a0da477"
     },
     {
       "path": "YouTubeVideoPresentation.cs",
@@ -475,7 +475,7 @@
     },
     {
       "path": "docs/CODE_GUIDE.md",
-      "sha256": "eb911fe2de785dc9ca22146a8fefe6688df65d332818b0d56d45d36f92d8e269"
+      "sha256": "ab9594790f3e7d11ce564904a367e9702d0ac2c0d09a1cf9d4b4caceea802c34"
     },
     {
       "path": "docs/CODE_MAP_MAINTENANCE.md",
@@ -561,11 +561,11 @@
   "outputs": [
     {
       "path": "docs/CODE_MAP.md",
-      "sha256": "45453cba8101ed72e9c0cc3fd5c6f19e718f155a10524fad1bdadd1760aec8e8"
+      "sha256": "82e90e1d74d92e1dd5ca2e8e211ef5a711ed3c599f7a52f0c8903c229d397662"
     },
     {
       "path": "docs/code-map.json",
-      "sha256": "b5c0f83e2ee7b980804949d6b1187c7471ac18edf5e5618778ff60214da288eb"
+      "sha256": "64f63c4fcd5780a46cbb9ab611124bd955b59c9b6f343f7c527bee31b32d4e5b"
     }
   ],
   "parsers": {
