@@ -2,6 +2,17 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
+## 2026-12-20: Upload-Wächter verwirft bekannte Shorts statt sie nachzufüllen (2.1.1.5)
+
+Problem: Bei ausgeschalteten Shorts schrieb der Upload-Wächter auf Elias' Server alle paar Minuten „1 new video(s) on …, 1 folder(s) refilled, 0 now in the library“ (Befund 16.12.). Ein neuer Short steht im RSS-Feed, kommt aber durch den Shorts-Filter nie in einen Ordner. Der Wächter hielt ihn deshalb für „Feed schneller als Uploads-Playlist“ und füllte bis zu sechsmal nach, jedes Mal 1 bis 2 Quota-Einheiten und eine Logzeile.
+
+Entscheidung: Vor dem Füllen prüft der Wächter bei ausgeschalteten Shorts jede neue ID über `IsShortByUrlProbeAsync` (dieselbe `/shorts/<id>`-Prüfung, mit der das Plugin Shorts beim Füllen erkennt; keine Quota, einen Tag gecacht). Shorts fliegen aus der Warteliste, sind es alle, entfällt die Füllung. Nach einer Füllung gilt dasselbe bei eingeschalteten Shorts, wenn der Kanal einen Videos-, aber keinen Shorts-Ordner hat: Der Videos-Ordner filtert Shorts heraus, erneutes Füllen bringt den Short also nie. In allen anderen Ordnern (Uploads-Playlist, Shorts-Ordner) kann ein Short wie jedes Video nur später in der Uploads-Liste stehen und behält seine Füllversuche. Eine unklare Antwort (Drosselung, Consent-Seite, Netzfehler) lässt die ID wie bisher ausstehend, damit nie ein normales Video verloren geht.
+
+Verworfen:
+- Beim Filtern in den Ordnern (`ApplyFolderFilters`, `Folders.cs`, `Aggregates.cs`) die entfernten Shorts in einer gemeinsamen Liste merken: vier Filterstellen mit eigener Logik, leicht zu übersehen, und der Wächter müsste trotzdem erst füllen, bevor er es weiß.
+- Shorts im Feed am Titel oder an `#shorts` erkennen: unzuverlässig, viele Shorts tragen keinen Hinweis.
+- Die Höchstzahl der Füllversuche senken: träfe auch echte Videos, die die Uploads-Playlist erst später zeigt.
+
 ## 2026-12-16: Ruhigeres Umschalten im Plugin (2.1.1.4)
 
 Problem: In Elias' Fire-TV-Wiedergabe vom 16.12. (17:07 UTC) schaltete das Plugin oft hin und her, zum Beispiel 1080p → 720p → 1080p → 1440p innerhalb weniger Sekunden. Die geglättete Schätzung lag dabei bei 30 bis 260 Mbit/s. Auslöser war die Regel „sofort runter, wenn ein Segment mehr als 80 % seiner Spieldauer braucht“: Ein einzelner CDN-Hänger, oft beim ersten Byte, kostete schon eine Stufe.
