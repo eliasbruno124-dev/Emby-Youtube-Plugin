@@ -317,7 +317,10 @@ namespace Emby.YouTubePlugin
         private sealed class AdaptiveGroup
         {
             internal AdaptiveGroup(MediaPlaylist[] variants, int[] heights, int[] bandwidths, int start)
-            { Variants = variants; Heights = heights; Bandwidths = bandwidths; Start = start; Current = start; Ceiling = variants.Length - 1; }
+            {
+                Variants = variants; Heights = heights; Bandwidths = bandwidths; Start = start; Current = start; Ceiling = variants.Length - 1;
+                FailedUntil = new DateTime[variants.Length];
+            }
             internal MediaPlaylist[] Variants { get; }
             internal int[] Heights { get; }
             internal int[] Bandwidths { get; }
@@ -334,6 +337,9 @@ namespace Emby.YouTubePlugin
             internal int Good;
             internal bool LastSlow;
             internal int HoldUp;
+            // A variant whose segments YouTube refused is skipped for a while
+            // (live 20.12.: 360p refused 52 segments in a row, no fallback).
+            internal readonly DateTime[] FailedUntil;
         }
 
         private sealed record Identity(string VideoId, string FormatId, long Length, string VideoCodec,
@@ -502,21 +508,22 @@ namespace Emby.YouTubePlugin
 
             // The variant for one segment request. All variants must expose the
             // same media sequence numbers with matching durations; otherwise the
-            // group stays on its start variant for good.
-            private async Task<(MediaPlaylist Target, int Index)> PickAsync(MediaPlaylist primary, long number, CancellationToken cancellation)
+            // group stays on its start variant for good. Switch is false where
+            // the segment must come from the start variant (no fallback either).
+            private async Task<(MediaPlaylist Target, int Index, bool Switch)> PickAsync(MediaPlaylist primary, long number, CancellationToken cancellation)
             {
                 var group = primary.Group!;
                 bool validate;
                 lock (group.Sync)
                 {
-                    if (!group.Enabled || group.Pinned) return (group.Variants[group.Start], group.Start);
+                    if (!group.Enabled || group.Pinned) return (group.Variants[group.Start], group.Start, false);
                     // Emby 4.10's ffmpeg 5.1 crashed (exit 139) when the first
                     // fMP4 fragment after opening the playlist came from another
                     // variant than its EXT-X-MAP; later switches decode fine.
                     if (group.FreshReader)
                     {
                         group.FreshReader = false;
-                        return (group.Variants[group.Start], group.Start);
+                        return (group.Variants[group.Start], group.Start, false);
                     }
                     validate = !group.Validated;
                 }
@@ -547,7 +554,7 @@ namespace Emby.YouTubePlugin
                     }
                     // A cancelled or failed check is no verdict: serve the start
                     // variant now and check again with the next segment.
-                    catch (Exception) { return (group.Variants[group.Start], group.Start); }
+                    catch (Exception) { return (group.Variants[group.Start], group.Start, false); }
                     lock (group.Sync)
                     {
                         if (!group.Validated && !same)
@@ -558,23 +565,100 @@ namespace Emby.YouTubePlugin
                                 + group.Heights[group.Start].ToString(CultureInfo.InvariantCulture) + "p.");
                         }
                         group.Validated = true;
-                        if (group.Pinned) return (group.Variants[group.Start], group.Start);
+                        if (group.Pinned) return (group.Variants[group.Start], group.Start, false);
                     }
                 }
                 int index;
-                lock (group.Sync) index = Math.Min(group.Current, group.Ceiling);
+                lock (group.Sync)
+                {
+                    index = Math.Min(group.Current, group.Ceiling);
+                    if (group.FailedUntil[index] > DateTime.UtcNow)
+                    {
+                        // Every variant failed (a network outage): the start
+                        // variant until the first block expires.
+                        int usable = Usable(group, index, DateTime.UtcNow);
+                        if (usable < 0) return (group.Variants[group.Start], group.Start, true);
+                        YouTubeChannel.LogPublic("[YT] Adaptive: " + group.Heights[index].ToString(CultureInfo.InvariantCulture)
+                            + "p is blocked, using " + group.Heights[usable].ToString(CultureInfo.InvariantCulture) + "p.");
+                        index = group.Current = usable;
+                        group.Good = 0;
+                        group.HoldUp = 4;
+                    }
+                }
                 var target = group.Variants[index];
                 bool known;
                 lock (target.Sync) known = target.Segments.ContainsKey(number);
                 if (!known && index != group.Start)
                 {
                     try { await MediaPlaylistBodyAsync(target, cancellation).ConfigureAwait(false); }
-                    catch (Exception) when (!cancellation.IsCancellationRequested) { return (group.Variants[group.Start], group.Start); }
+                    catch (Exception) when (!cancellation.IsCancellationRequested) { return (group.Variants[group.Start], group.Start, true); }
                     lock (target.Sync) known = target.Segments.ContainsKey(number);
-                    if (!known) return (group.Variants[group.Start], group.Start);
+                    if (!known) return (group.Variants[group.Start], group.Start, true);
                 }
-                return (target, index);
+                return (target, index, true);
             }
+
+            // Nearest variant not refused recently (lower first on a tie); -1 if
+            // every variant failed. Caller holds group.Sync.
+            private static int Usable(AdaptiveGroup group, int failed, DateTime now)
+            {
+                for (int distance = 1; distance < group.Variants.Length; distance++)
+                    foreach (int i in new[] { failed - distance, failed + distance })
+                        if (i >= 0 && i <= group.Ceiling && group.FailedUntil[i] <= now) return i;
+                return -1;
+            }
+
+            // A segment YouTube refused on one variant is served from the
+            // nearest other variant (all are segment-aligned), so ffmpeg gets
+            // no gap. Returns -1 when no other variant can serve it.
+            private async Task<int> FallbackAsync(MediaPlaylist primary, int failed, bool block, long number, CancellationToken cancellation)
+            {
+                var group = primary.Group!;
+                int next;
+                lock (group.Sync)
+                {
+                    if (!group.Enabled || group.Pinned) return -1;
+                    var now = DateTime.UtcNow;
+                    // Only a variant that failed all its attempts, or that YouTube
+                    // clearly refused, is blocked; a single failed fallback
+                    // attempt (reset, full slots) is not enough.
+                    if (block) group.FailedUntil[failed] = now.AddMinutes(2);
+                    next = Usable(group, failed, now);
+                    if (next < 0) return -1;
+                }
+                var target = group.Variants[next];
+                bool known;
+                lock (target.Sync) known = target.Segments.ContainsKey(number);
+                if (!known)
+                {
+                    try { await MediaPlaylistBodyAsync(target, cancellation).ConfigureAwait(false); }
+                    catch (Exception) when (!cancellation.IsCancellationRequested) { return -1; }
+                    lock (target.Sync) known = target.Segments.ContainsKey(number);
+                    if (!known) return -1;
+                }
+                lock (group.Sync)
+                {
+                    if (group.Current == failed)
+                    {
+                        group.Current = next;
+                        group.Good = 0;
+                        group.HoldUp = 4;
+                    }
+                    YouTubeChannel.LogPublic("[YT] Adaptive: " + group.Heights[failed].ToString(CultureInfo.InvariantCulture)
+                        + "p failed at segment " + number.ToString(CultureInfo.InvariantCulture) + ", serving it from "
+                        + group.Heights[next].ToString(CultureInfo.InvariantCulture) + "p.");
+                }
+                return next;
+            }
+
+            // Only an upstream failure marks a variant as refused: an unknown
+            // segment number (404) or ffmpeg going away says nothing about it.
+            private static bool Refused(Exception error) =>
+                error is not (KeyNotFoundException or YouTubeDirectHttp.SegmentClientException or OperationCanceledException);
+
+            // YouTube answered and refused (403/404/410): the same URL fails again.
+            private static bool Definite(Exception error) =>
+                error is YouTubeDirectHttp.SegmentRefusedException { Status: 403 or 404 or 410 };
 
             // Throughput is measured from the first received byte, so request
             // latency does not count as slow transfer (as in the start probe).
@@ -613,16 +697,25 @@ namespace Emby.YouTubePlugin
                         || (slow || group.Samples >= 2) && group.Bandwidths[old] > budget;
                     group.LastSlow = realtime > 0.6;
                     if (group.HoldUp > 0) group.HoldUp--;
+                    var now = DateTime.UtcNow;
                     if (down && old > 0)
                     {
-                        next = 0;
-                        for (int i = old - 1; i >= 0; i--) if (group.Bandwidths[i] <= budget) { next = i; break; }
+                        // The highest variant below that the budget carries and
+                        // YouTube did not refuse recently; else the lowest usable.
+                        next = old;
+                        for (int i = old - 1; i >= 0; i--)
+                        {
+                            if (group.FailedUntil[i] > now) continue;
+                            next = i;
+                            if (group.Bandwidths[i] <= budget) break;
+                        }
                         group.Good = 0;
                         // No step back up for a while after a step down: each
                         // switch is a new decoder setup in ffmpeg.
                         group.HoldUp = 4;
                     }
-                    else if (old < group.Ceiling && group.HoldUp == 0 && group.Bandwidths[old + 1] <= budget && realtime < 0.5)
+                    else if (old < group.Ceiling && group.HoldUp == 0 && group.Bandwidths[old + 1] <= budget && realtime < 0.5
+                        && group.FailedUntil[old + 1] <= now)
                     {
                         if (++group.Good >= 2) { next = old + 1; group.Good = 0; }
                     }
@@ -747,7 +840,7 @@ namespace Emby.YouTubePlugin
             // delay). A transfer that breaks continues from the received byte
             // by range request; a failure before the first byte starts over.
             private static async Task StreamSegmentAsync(MediaPlaylist playlist, long number, HttpListenerContext context,
-                bool head, Action commit, CancellationToken cancellation, Action<long, TimeSpan, TimeSpan>? measured = null)
+                bool head, Action commit, CancellationToken cancellation, Action<long, TimeSpan, TimeSpan>? measured = null, bool retry = true, bool fallback = false)
             {
 
                 Uri? upstream;
@@ -789,11 +882,15 @@ namespace Emby.YouTubePlugin
                         return;
                     }
                     catch (YouTubeDirectHttp.SegmentClientException) { throw; }
-                    catch (Exception) when (attempt < SegmentRetryDelays.Length && !cancellation.IsCancellationRequested)
+                    // A definite refusal (403/404/410) fails the same way again;
+                    // the adaptive fallback serves the segment sooner.
+                    catch (Exception error) when (retry && attempt < SegmentRetryDelays.Length && !cancellation.IsCancellationRequested
+                        && !(fallback && Definite(error)))
                     { await Task.Delay(SegmentRetryDelays[attempt], cancellation).ConfigureAwait(false); }
-                    catch (Exception) when (!cancellation.IsCancellationRequested)
+                    catch (Exception error) when (!cancellation.IsCancellationRequested)
                     {
-                        YouTubeChannel.LogPublic("[YT] HLS segment failed after " + (SegmentRetryDelays.Length + 1).ToString(CultureInfo.InvariantCulture) + " attempts.");
+                        YouTubeChannel.LogPublic("[YT] HLS segment failed after " + (attempt + 1).ToString(CultureInfo.InvariantCulture)
+                            + (attempt == 0 ? " attempt (" : " attempts (") + error.GetType().Name + ": " + error.Message + ").");
                         throw;
                     }
                 }
@@ -882,10 +979,43 @@ namespace Emby.YouTubePlugin
                                 long number = long.Parse(segmentMatch.Groups[2].Value, CultureInfo.InvariantCulture);
                                 var target = media;
                                 int index = -1;
-                                if (media.Group != null) (target, index) = await PickAsync(media, number, deadline.Token).ConfigureAwait(false);
+                                bool canSwitch = false;
+                                if (media.Group != null) (target, index, canSwitch) = await PickAsync(media, number, deadline.Token).ConfigureAwait(false);
                                 var primary = media;
-                                await StreamSegmentAsync(target, number, context, request.HttpMethod == "HEAD", () => committed = true, deadline.Token,
-                                    index < 0 ? null : (bytes, transfer, total) => Observe(primary, index, number, bytes, transfer, total)).ConfigureAwait(false);
+                                bool headOnly = request.HttpMethod == "HEAD";
+                                try
+                                {
+                                    await StreamSegmentAsync(target, number, context, headOnly, () => committed = true, deadline.Token,
+                                        index < 0 ? null : (bytes, transfer, total) => Observe(primary, index, number, bytes, transfer, total),
+                                        fallback: canSwitch).ConfigureAwait(false);
+                                }
+                                catch (Exception error) when (canSwitch && !committed && Refused(error) && !deadline.IsCancellationRequested)
+                                {
+                                    // Up to two other variants, one attempt each (bounded
+                                    // delay for ffmpeg); nothing was sent yet, so the
+                                    // response can still come from another one.
+                                    int failed = index;
+                                    bool block = true;
+                                    for (int round = 0; ; round++)
+                                    {
+                                        int other = await FallbackAsync(primary, failed, block, number, deadline.Token).ConfigureAwait(false);
+                                        if (other < 0) throw;
+                                        bool again = false;
+                                        try
+                                        {
+                                            await StreamSegmentAsync(primary.Group!.Variants[other], number, context, headOnly, () => committed = true,
+                                                deadline.Token, retry: false).ConfigureAwait(false);
+                                            break;
+                                        }
+                                        catch (Exception next) when (!committed && !deadline.IsCancellationRequested
+                                            && next is not YouTubeDirectHttp.SegmentClientException)
+                                        { again = round == 0 && Refused(next); block = Definite(next); }
+                                        // Otherwise ffmpeg gets the primary variant's failure
+                                        // (502), not a 404 from a refreshed fallback list.
+                                        if (!again) throw;
+                                        failed = other;
+                                    }
+                                }
                             }
                             catch (KeyNotFoundException) { Reject(context, 404); }
                             return;

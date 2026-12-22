@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -97,7 +98,7 @@ namespace Emby.YouTubePlugin
             Func<long?, Stream> begin, Action<int> written, CancellationToken cancellationToken,
             Action<long, TimeSpan, TimeSpan>? network = null)
         {
-            if (uri == null || offset < 0) throw Failure("Invalid YouTube segment URL.");
+            if (uri == null || offset < 0) throw Refused("Invalid YouTube segment URL.");
             // Network time only: writes to ffmpeg wait for the encoder, so they
             // must not count as slow transfer (bytes after the first block,
             // their read time, and request start to last byte without writes).
@@ -120,7 +121,7 @@ namespace Emby.YouTubePlugin
                     using var request = new HttpRequestMessage(HttpMethod.Get, current);
                     foreach (var header in headers)
                         if (!request.Headers.TryAddWithoutValidation(header.Key, header.Value))
-                            throw Failure("Invalid YouTube headers.");
+                            throw Refused("Invalid YouTube headers.");
                     request.Headers.AcceptEncoding.Add(new StringWithQualityHeaderValue("identity"));
                     if (offset > 0) request.Headers.Range = new RangeHeaderValue(offset, null);
                     using var response = await RangeClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead,
@@ -128,7 +129,7 @@ namespace Emby.YouTubePlugin
                     if (IsRedirect(response.StatusCode))
                     {
                         if (redirect == 3 || response.Headers.Location == null)
-                            throw Failure("YouTube redirect limit exceeded.");
+                            throw Refused("YouTube redirect limit exceeded.");
                         current = ValidateMediaUri(new Uri(current, response.Headers.Location).AbsoluteUri);
                         continue;
                     }
@@ -137,12 +138,13 @@ namespace Emby.YouTubePlugin
                         || offset > 0 && (range == null || range.Unit != "bytes" || range.From != offset)
                         || response.Content.Headers.ContentLength > MaximumSegmentBytes
                         || response.Content.Headers.ContentEncoding.Any(value => !value.Equals("identity", StringComparison.OrdinalIgnoreCase)))
-                        throw Failure("YouTube segment response was unsuccessful.");
+                        throw Refused("YouTube segment response was unsuccessful (HTTP "
+                            + ((int)response.StatusCode).ToString(CultureInfo.InvariantCulture) + ").", (int)response.StatusCode);
                     long? expected = response.Content.Headers.ContentLength;
                     using var body = await response.Content.ReadAsStreamAsync(deadline.Token).ConfigureAwait(false);
                     var buffer = new byte[64 * 1024];
                     int read = await body.ReadAsync(buffer, deadline.Token).ConfigureAwait(false);
-                    if (read == 0) throw Failure("YouTube returned an empty segment.");
+                    if (read == 0) throw Refused("YouTube returned an empty segment.");
                     firstBlock = clock.Elapsed;
                     firstBytes = read;
                     var output = begin(expected);
@@ -150,7 +152,7 @@ namespace Emby.YouTubePlugin
                     while (read > 0)
                     {
                         received += read;
-                        if (offset + received > MaximumSegmentBytes) throw Failure("YouTube segment exceeded its size limit.");
+                        if (offset + received > MaximumSegmentBytes) throw Refused("YouTube segment exceeded its size limit.");
                         var writeStart = clock.Elapsed;
                         try { await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false); }
                         catch (Exception error) { throw new SegmentClientException(error); }
@@ -161,7 +163,7 @@ namespace Emby.YouTubePlugin
                     }
                     // A short body is a broken transfer, not a smaller segment.
                     if (expected.HasValue && received != expected.Value)
-                        throw Failure("YouTube returned an incomplete segment.");
+                        throw Refused("YouTube returned an incomplete segment.");
                     var networkTotal = clock.Elapsed - writing;
                     // A tiny segment (one block) has no transfer to time on its
                     // own; then the whole request, latency included, is used.
@@ -169,18 +171,38 @@ namespace Emby.YouTubePlugin
                     else network?.Invoke(received, networkTotal, networkTotal);
                     return;
                 }
-                throw Failure("YouTube redirect limit exceeded.");
+                throw Refused("YouTube redirect limit exceeded.");
             }
             catch (SegmentClientException) { throw; }
+            catch (SegmentRefusedException) { throw; }
             catch (OperationCanceledException)
             {
                 if (cancellationToken.IsCancellationRequested)
                     throw new OperationCanceledException("YouTube segment request canceled.", cancellationToken);
-                throw Failure("YouTube segment request timed out.");
+                throw Refused("YouTube segment request timed out.");
             }
-            catch (Exception) { throw Failure("YouTube segment request failed."); }
+            // The log names the cause (live 20.12.: 52 refused segments, all
+            // logged without status or reason). Types only, never the URL.
+            catch (Exception error)
+            {
+                var inner = error.InnerException;
+                string cause = error.GetType().Name + (inner == null ? ""
+                    : "/" + (inner is SocketException socket ? socket.SocketErrorCode.ToString() : inner.GetType().Name));
+                throw Refused("YouTube segment request failed (" + cause + ").");
+            }
             finally { if (acquired) SegmentSlots.Release(); }
         }
+
+        // A segment attempt that failed upstream; the message is fixed text
+        // plus HTTP status or exception type, never a URL.
+        internal sealed class SegmentRefusedException : InvalidOperationException
+        {
+            internal SegmentRefusedException(string message, int? status) : base(message) { Status = status; }
+            // The HTTP status YouTube answered with, if it answered at all.
+            internal int? Status { get; }
+        }
+
+        private static SegmentRefusedException Refused(string message, int? status = null) => new(message, status);
 
         // The reader (ffmpeg) went away; retrying upstream would be pointless.
         internal sealed class SegmentClientException : InvalidOperationException

@@ -42,9 +42,12 @@ namespace Emby.YouTubePlugin
         private const int NoFeedFailures = 3;
         private static readonly TimeSpan ThrottlePause = TimeSpan.FromMinutes(30);
         private const int KnownLimit = 60;
-        // A video the feed lists before the uploads playlist does, or one the
-        // plugin hides (Shorts switched off), is refilled again after 2, 4,
-        // 8, 16 and 32 minutes, then given up (about an hour, 6 fills).
+        // A video the feed lists before the uploads playlist does is refilled
+        // again after 2, 4, 8, 16 and 32 minutes, then given up (about an
+        // hour, 6 fills). A Short never shows up when Shorts are switched off,
+        // or after a fill when the channel has a Videos folder but no Shorts
+        // folder, so there a pending id that YouTube's /shorts/<id> check
+        // calls a Short is dropped instead of refilled.
         private const int MaxAttempts = 6;
         private static readonly TimeSpan ScanRetry = TimeSpan.FromMinutes(2);
         private const int MaxFillsPerRound = 30;
@@ -64,6 +67,11 @@ namespace Emby.YouTubePlugin
         private static CancellationTokenSource? _cts;
         private static Task? _loop;
         private static DateTime _pausedUntil = DateTime.MinValue;
+        // Feed health of the last rounds, so a disturbance is logged when it
+        // starts, changes and ends instead of every minute.
+        private static int _lastHealth;
+        private static DateTime _lastAllFailedLog = DateTime.MinValue;
+        private static readonly TimeSpan AllFailedLogInterval = TimeSpan.FromMinutes(15);
         // Private playlists (own account lists) answer 404 every time.
         private static readonly Dictionary<string, (int Failures, DateTime SkipUntil)> NoFeed = new(StringComparer.Ordinal);
 
@@ -168,11 +176,12 @@ namespace Emby.YouTubePlugin
 
             int read = 0, failed = 0, baseline = 0, fills = 0;
             var refilled = false;
+            var reasons = new Dictionary<string, int>(StringComparer.Ordinal);
             foreach (var pair in watched.OrderBy(pair => pair.Key, StringComparer.Ordinal))
             {
                 token.ThrowIfCancellationRequested();
                 if (SkipFeed(pair.Key)) continue;
-                var (ids, throttled, notFound) = await ReadFeedAsync(pair.Key, token).ConfigureAwait(false);
+                var (ids, throttled, notFound, reason) = await ReadFeedAsync(pair.Key, token).ConfigureAwait(false);
                 if (throttled)
                 {
                     _pausedUntil = DateTime.UtcNow + ThrottlePause;
@@ -180,7 +189,11 @@ namespace Emby.YouTubePlugin
                     break;
                 }
                 NoteFeedResult(pair.Key, notFound);
-                if (ids == null) failed++;
+                if (ids == null)
+                {
+                    failed++;
+                    reasons[reason ?? "unknown"] = reasons.TryGetValue(reason ?? "unknown", out var count) ? count + 1 : 1;
+                }
                 else
                 {
                     read++;
@@ -194,12 +207,26 @@ namespace Emby.YouTubePlugin
                     Resolve(pair.Key, Visible(library, pair.Value, pending, token), null);
                     pending = PendingOf(pair.Key, dueOnly: true);
                 }
+                // With Shorts switched off a fill can never bring a Short:
+                // skip it (and its quota) when the new ids are all Shorts.
+                if (pending.Count > 0 && Plugin.Instance?.Options.ShortsEnabled == false)
+                    pending = await DropShortsAsync(pair.Key, pending, "Shorts are switched off", token).ConfigureAwait(false);
                 if (pending.Count > 0 && fills < MaxFillsPerRound)
                 {
                     fills++;
                     var filled = await RefillAsync(pair.Key, pair.Value, library, token).ConfigureAwait(false);
                     refilled |= filled > 0;
                     var visible = Visible(library, pair.Value, pending, token);
+                    if (filled >= 0 && visible.Count < pending.Count && LacksShortsFolder(pair.Value))
+                    {
+                        // The Videos folder drops Shorts and the channel has
+                        // no Shorts folder (yet): refilling cannot bring them.
+                        // Elsewhere a Short may only be late in the uploads
+                        // list, like any video, and keeps its retries.
+                        var kept = await DropShortsAsync(pair.Key, pending.Where(id => !visible.Contains(id)).ToList(),
+                            "no folder shows it", token).ConfigureAwait(false);
+                        pending = pending.Where(id => visible.Contains(id) || kept.Contains(id)).ToList();
+                    }
                     Resolve(pair.Key, visible, filled >= 0 ? pending : null);
                     if (filled < 0) Postpone(pair.Key, pending.Where(id => !visible.Contains(id)).ToList());
                     YouTubeChannel.LogPublic(filled >= 0
@@ -211,9 +238,27 @@ namespace Emby.YouTubePlugin
             }
 
             if (refilled) PluginEntryPoint.RequestHomeSectionSync("new uploads", TimeSpan.FromSeconds(5));
-            if (baseline > 0 || failed > 0 && read == 0)
-                YouTubeChannel.LogPublic($"[YT] Upload watch: {watched.Count} feeds, {read} read, {failed} failed, {baseline} new baselines, round {round.TotalSeconds:0} s.");
+            LogRound(watched.Count, read, failed, baseline, reasons, round);
             return round;
+        }
+
+        // Health 0: all feeds read, 1: some failed, 2: all failed. Logged on
+        // every change, while all fail at most every 15 minutes, and with the
+        // reasons, so an outage shows whether YouTube or the network failed.
+        private static void LogRound(int feeds, int read, int failed, int baseline,
+            Dictionary<string, int> reasons, TimeSpan round)
+        {
+            if (read + failed == 0) return;
+            var health = failed == 0 ? 0 : read == 0 ? 2 : 1;
+            var now = DateTime.UtcNow;
+            var changed = health != _lastHealth;
+            var repeat = health == 2 && now - _lastAllFailedLog >= AllFailedLogInterval;
+            _lastHealth = health;
+            if (health == 2 && (changed || repeat)) _lastAllFailedLog = now;
+            if (baseline == 0 && !changed && !repeat) return;
+            var why = reasons.Count == 0 ? string.Empty
+                : " (" + string.Join(", ", reasons.OrderByDescending(entry => entry.Value).Select(entry => $"{entry.Value}x {entry.Key}")) + ")";
+            YouTubeChannel.LogPublic($"[YT] Upload watch: {feeds} feeds, {read} read, {failed} failed{why}, {baseline} new baselines, round {round.TotalSeconds:0} s.");
         }
 
         private static bool SkipFeed(string key)
@@ -282,22 +327,35 @@ namespace Emby.YouTubePlugin
             return result;
         }
 
-        private static async Task<(List<string>? Ids, bool Throttled, bool NotFound)> ReadFeedAsync(string key, CancellationToken token)
+        // Reason is set when Ids is null: "HTTP 404", "redirected to <host>"
+        // (a consent page), "no feed" (other HTML), "empty feed" or the
+        // exception type (timeout, DNS, connection reset).
+        private static async Task<(List<string>? Ids, bool Throttled, bool NotFound, string? Reason)> ReadFeedAsync(string key, CancellationToken token)
         {
             try
             {
                 var url = FeedUrl + (IsChannelKey(key) ? "channel_id=" : "playlist_id=") + Uri.EscapeDataString(key);
                 using var response = await Http.GetAsync(url, HttpCompletionOption.ResponseContentRead, token).ConfigureAwait(false);
-                if (response.StatusCode == (HttpStatusCode)429) return (null, true, false);
-                if (!response.IsSuccessStatusCode) return (null, false, response.StatusCode == HttpStatusCode.NotFound);
+                if (response.StatusCode == (HttpStatusCode)429) return (null, true, false, "HTTP 429");
+                if (!response.IsSuccessStatusCode)
+                    return (null, false, response.StatusCode == HttpStatusCode.NotFound, $"HTTP {(int)response.StatusCode}");
                 var body = await response.Content.ReadAsStringAsync(token).ConfigureAwait(false);
                 var ids = FeedVideoId.Matches(body).Select(match => match.Groups[1].Value).Distinct(StringComparer.Ordinal).ToList();
+                if (ids.Count > 0) return (ids, false, false, null);
                 // A feed without a single entry is treated like a failed one:
                 // the feeds have returned empty documents during outages.
-                return (ids.Count > 0 ? ids : null, false, false);
+                var host = response.RequestMessage?.RequestUri?.Host;
+                if (host != null && !host.Equals("www.youtube.com", StringComparison.OrdinalIgnoreCase))
+                    return (null, false, false, "redirected to " + host);
+                return (null, false, false, body.Contains("<feed", StringComparison.Ordinal) ? "empty feed" : "no feed");
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
-            catch (Exception) { return (null, false, false); }
+            catch (Exception error)
+            {
+                var cause = error.GetBaseException();
+                var name = error is TaskCanceledException ? "timeout" : cause.GetType().Name;
+                return (null, false, false, cause is System.Net.Sockets.SocketException socket ? $"{name} {socket.SocketErrorCode}" : name);
+            }
         }
 
         // True on the first read of a channel (baseline, nothing triggered).
@@ -355,6 +413,34 @@ namespace Emby.YouTubePlugin
                     _dirty = true;
                 }
             }
+        }
+
+        private static bool LacksShortsFolder(List<WatchedFolder> folders) =>
+            folders.Any(folder => folder.Kind == "channelvideos")
+            && !folders.Any(folder => folder.Kind == "channelshorts");
+
+        // Removes the ids YouTube calls Shorts from the pending list and
+        // returns the rest. The check costs no quota (one request to
+        // youtube.com/shorts/<id>, cached for a day); an unclear answer keeps
+        // the id pending, so a regular video is never dropped by mistake.
+        private static async Task<List<string>> DropShortsAsync(string channelId, List<string> ids, string reason, CancellationToken token)
+        {
+            var shorts = new List<string>();
+            var rest = new List<string>();
+            foreach (var id in ids)
+            {
+                var kind = await YouTubeChannel.IsShortByUrlProbeAsync(id, token).ConfigureAwait(false);
+                (kind == YouTubeChannel.ShortsClassification.Short ? shorts : rest).Add(id);
+            }
+            if (shorts.Count == 0) return rest;
+            lock (StateLock)
+            {
+                if (_state.TryGetValue(channelId, out var state))
+                    foreach (var id in shorts)
+                        if (state.Pending.Remove(id)) _dirty = true;
+            }
+            YouTubeChannel.LogPublic($"[YT] Upload watch: {shorts.Count} new Short(s) on {channelId} not filled ({reason}).");
+            return rest;
         }
 
         private static void Postpone(string channelId, List<string> ids)
