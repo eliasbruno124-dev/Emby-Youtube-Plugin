@@ -67,6 +67,11 @@ namespace Emby.YouTubePlugin
         private static CancellationTokenSource? _cts;
         private static Task? _loop;
         private static DateTime _pausedUntil = DateTime.MinValue;
+        // Feed health of the last rounds, so a disturbance is logged when it
+        // starts, changes and ends instead of every minute.
+        private static int _lastHealth;
+        private static DateTime _lastAllFailedLog = DateTime.MinValue;
+        private static readonly TimeSpan AllFailedLogInterval = TimeSpan.FromMinutes(15);
         // Private playlists (own account lists) answer 404 every time.
         private static readonly Dictionary<string, (int Failures, DateTime SkipUntil)> NoFeed = new(StringComparer.Ordinal);
 
@@ -171,11 +176,12 @@ namespace Emby.YouTubePlugin
 
             int read = 0, failed = 0, baseline = 0, fills = 0;
             var refilled = false;
+            var reasons = new Dictionary<string, int>(StringComparer.Ordinal);
             foreach (var pair in watched.OrderBy(pair => pair.Key, StringComparer.Ordinal))
             {
                 token.ThrowIfCancellationRequested();
                 if (SkipFeed(pair.Key)) continue;
-                var (ids, throttled, notFound) = await ReadFeedAsync(pair.Key, token).ConfigureAwait(false);
+                var (ids, throttled, notFound, reason) = await ReadFeedAsync(pair.Key, token).ConfigureAwait(false);
                 if (throttled)
                 {
                     _pausedUntil = DateTime.UtcNow + ThrottlePause;
@@ -183,7 +189,11 @@ namespace Emby.YouTubePlugin
                     break;
                 }
                 NoteFeedResult(pair.Key, notFound);
-                if (ids == null) failed++;
+                if (ids == null)
+                {
+                    failed++;
+                    reasons[reason ?? "unknown"] = reasons.TryGetValue(reason ?? "unknown", out var count) ? count + 1 : 1;
+                }
                 else
                 {
                     read++;
@@ -228,9 +238,27 @@ namespace Emby.YouTubePlugin
             }
 
             if (refilled) PluginEntryPoint.RequestHomeSectionSync("new uploads", TimeSpan.FromSeconds(5));
-            if (baseline > 0 || failed > 0 && read == 0)
-                YouTubeChannel.LogPublic($"[YT] Upload watch: {watched.Count} feeds, {read} read, {failed} failed, {baseline} new baselines, round {round.TotalSeconds:0} s.");
+            LogRound(watched.Count, read, failed, baseline, reasons, round);
             return round;
+        }
+
+        // Health 0: all feeds read, 1: some failed, 2: all failed. Logged on
+        // every change, while all fail at most every 15 minutes, and with the
+        // reasons, so an outage shows whether YouTube or the network failed.
+        private static void LogRound(int feeds, int read, int failed, int baseline,
+            Dictionary<string, int> reasons, TimeSpan round)
+        {
+            if (read + failed == 0) return;
+            var health = failed == 0 ? 0 : read == 0 ? 2 : 1;
+            var now = DateTime.UtcNow;
+            var changed = health != _lastHealth;
+            var repeat = health == 2 && now - _lastAllFailedLog >= AllFailedLogInterval;
+            _lastHealth = health;
+            if (health == 2 && (changed || repeat)) _lastAllFailedLog = now;
+            if (baseline == 0 && !changed && !repeat) return;
+            var why = reasons.Count == 0 ? string.Empty
+                : " (" + string.Join(", ", reasons.OrderByDescending(entry => entry.Value).Select(entry => $"{entry.Value}x {entry.Key}")) + ")";
+            YouTubeChannel.LogPublic($"[YT] Upload watch: {feeds} feeds, {read} read, {failed} failed{why}, {baseline} new baselines, round {round.TotalSeconds:0} s.");
         }
 
         private static bool SkipFeed(string key)
@@ -299,22 +327,35 @@ namespace Emby.YouTubePlugin
             return result;
         }
 
-        private static async Task<(List<string>? Ids, bool Throttled, bool NotFound)> ReadFeedAsync(string key, CancellationToken token)
+        // Reason is set when Ids is null: "HTTP 404", "redirected to <host>"
+        // (a consent page), "no feed" (other HTML), "empty feed" or the
+        // exception type (timeout, DNS, connection reset).
+        private static async Task<(List<string>? Ids, bool Throttled, bool NotFound, string? Reason)> ReadFeedAsync(string key, CancellationToken token)
         {
             try
             {
                 var url = FeedUrl + (IsChannelKey(key) ? "channel_id=" : "playlist_id=") + Uri.EscapeDataString(key);
                 using var response = await Http.GetAsync(url, HttpCompletionOption.ResponseContentRead, token).ConfigureAwait(false);
-                if (response.StatusCode == (HttpStatusCode)429) return (null, true, false);
-                if (!response.IsSuccessStatusCode) return (null, false, response.StatusCode == HttpStatusCode.NotFound);
+                if (response.StatusCode == (HttpStatusCode)429) return (null, true, false, "HTTP 429");
+                if (!response.IsSuccessStatusCode)
+                    return (null, false, response.StatusCode == HttpStatusCode.NotFound, $"HTTP {(int)response.StatusCode}");
                 var body = await response.Content.ReadAsStringAsync(token).ConfigureAwait(false);
                 var ids = FeedVideoId.Matches(body).Select(match => match.Groups[1].Value).Distinct(StringComparer.Ordinal).ToList();
+                if (ids.Count > 0) return (ids, false, false, null);
                 // A feed without a single entry is treated like a failed one:
                 // the feeds have returned empty documents during outages.
-                return (ids.Count > 0 ? ids : null, false, false);
+                var host = response.RequestMessage?.RequestUri?.Host;
+                if (host != null && !host.Equals("www.youtube.com", StringComparison.OrdinalIgnoreCase))
+                    return (null, false, false, "redirected to " + host);
+                return (null, false, false, body.Contains("<feed", StringComparison.Ordinal) ? "empty feed" : "no feed");
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
-            catch (Exception) { return (null, false, false); }
+            catch (Exception error)
+            {
+                var cause = error.GetBaseException();
+                var name = error is TaskCanceledException ? "timeout" : cause.GetType().Name;
+                return (null, false, false, cause is System.Net.Sockets.SocketException socket ? $"{name} {socket.SocketErrorCode}" : name);
+            }
         }
 
         // True on the first read of a channel (baseline, nothing triggered).

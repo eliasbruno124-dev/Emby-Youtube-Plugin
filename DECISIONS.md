@@ -2,6 +2,16 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
+## 2026-12-22: Upload-Wächter schreibt den Grund gescheiterter Feeds ins Log (2.1.1.7)
+
+Problem: Auf Elias' Server scheitern an 7 Tagen seit dem 12.12. morgens zwischen etwa 06 und 09 Uhr Berliner Zeit alle RSS-Feeds („15 feeds, 0 read, 15 failed“), in mehreren Blöcken. Ein Abruf aus dem Emby-Container zu anderer Zeit liefert 200 in 0,5 s, der Container hat nur IPv4, nächtliche Dienste am Host waren unauffällig, eine 429-Zeile fehlt. Den Grund konnte niemand belegen, weil der Wächter HTTP-Fehler, leere Feeds, Umleitungen und Netzfehler gleich als „failed“ zählt und nichts davon loggt. Außerdem schrieb er die Sammelzeile bei Totalausfall jede Minute und bei Teilausfall nie.
+
+Entscheidung: `ReadFeedAsync` liefert einen Grund mit („HTTP 404“, „redirected to <host>“ für eine Consent-Seite, „no feed“ für anderes HTML, „empty feed“, „timeout“, Socket-Fehlercode oder Ausnahmetyp). Die Sammelzeile nennt die Gründe gezählt und erscheint, wenn sich der Zustand ändert (alle gelesen, einige gescheitert, alle gescheitert), bei Totalausfall höchstens alle 15 Minuten. Am Verhalten ändert sich nichts.
+
+Verworfen:
+- Jeden gescheiterten Feed einzeln loggen: bei 15 Feeds und drei Stunden Ausfall rund 2.700 Zeilen.
+- Erst länger am Server mitschneiden (tcpdump, curl im Minutentakt): misst den Weg des Plugins nicht (eigener HttpClient, Umleitungen, Header) und braucht eine Sitzung im Zeitfenster.
+
 ## 2026-12-20: Verweigertes Segment kommt aus einer anderen Stufe (2.1.1.6)
 
 Problem: Elias' Fire-TV-Wiedergabe „SKROLL“ (20.12., 2.1.1.4, Emby 4.11.0.20) blieb bei 23:22 stehen. Das Plugin war wegen knapper Leitung auf 360p gegangen, danach lehnte YouTube 52 Video-Segmente dieser Stufe in Folge ab (je Versuch nach 0,3 bis 0,5 s, also schnelle Ablehnung, kein Timeout). Der Proxy versuchte jedes Segment dreimal mit derselben URL und antwortete dann mit 502. ffmpeg übersprang die Segmente, es entstand eine Lücke von etwa 4 Minuten mit stehendem Bild.
