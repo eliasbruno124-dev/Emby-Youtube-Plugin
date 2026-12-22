@@ -139,9 +139,28 @@ namespace Emby.YouTubePlugin
                     // never a reason to hide master corruption with a downgrade.
                     if (!managedMaster && advertised.Height < Integer(hls[0], "height"))
                         throw new InvalidOperationException("HLS master does not contain the selected source quality.");
+                    // Above 1080p YouTube serves only VP9 (and AV1). The codec
+                    // family is fixed per playback: a VP9 ladder when the video
+                    // has a rung above the best AVC one and adaptive output is
+                    // available, otherwise AVC as before.
+                    string family = "h264";
+                    if (!hookFree && YouTubeAdaptiveOutput.Available && maximumHeight > advertised.Height && VariantSwitchingVp9Safe)
+                    {
+                        try
+                        {
+                            var vp9 = YouTubeDirectManifest.Ladder(master, masterUri, maximumHeight,
+                                YouTubeDirectHttp.ValidateMediaUri, "vp9", "aac");
+                            if (vp9.Count >= 2 && vp9[^1].Height > advertised.Height) family = "vp9";
+                        }
+                        catch (Exception) { family = "h264"; }
+                    }
                     stage = "HLS source budget";
+                    // A VP9 start stays at 1080p at most: the encoder is not known
+                    // yet, and a software path cannot follow above it. The ladder
+                    // climbs from there once adaptive output is confirmed.
                     var selected = await YouTubeSourceBudget.SelectAsync(master, masterUri, headers,
-                        maximumHeight, cancellationToken).ConfigureAwait(false);
+                        family == "vp9" ? Math.Min(maximumHeight, YouTubeDirectQualityPolicy.MaximumAvcHeight) : maximumHeight,
+                        cancellationToken, family).ConfigureAwait(false);
                     if (hookFree)
                     {
                         // One combined master (video variant + its audio
@@ -159,7 +178,7 @@ namespace Emby.YouTubePlugin
                             {
                                 new() { Type = MediaStreamType.Video, Index = grouped ? 1 : 0, Codec = selected.VideoCodec,
                                     Width = selected.Width, Height = selected.Height, AverageFrameRate = selected.FrameRate,
-                                    BitRate = selected.Bitrate },
+                                    BitRate = selected.Bitrate, PixelFormat = YouTubeDirectManifest.PixelFormat, BitDepth = 8 },
                                 // Metadata of the rendition actually inside Content.
                                 new() { Type = MediaStreamType.Audio, Index = grouped ? 0 : 1, Codec = selected.AudioCodec,
                                     Channels = selected.AudioChannels, Language = selected.AudioLanguage, IsDefault = true }
@@ -168,21 +187,33 @@ namespace Emby.YouTubePlugin
                     }
                     else
                     {
-                    var manifestPath = await StoreManifestAsync(LoopbackMediaPlaylists(selected.VideoContent ?? selected.Content, headers), cancellationToken).ConfigureAwait(false);
+                    stage = "HLS adaptive ladder";
+                    var adaptive = AdaptiveVideo(master, masterUri, maximumHeight, selected, headers, family);
+                    var reported = adaptive?.Best ?? selected;
+                    var manifestPath = await StoreManifestAsync(adaptive?.Content
+                        ?? LoopbackMediaPlaylists(selected.VideoContent ?? selected.Content, headers), cancellationToken).ConfigureAwait(false);
+                    if (adaptive != null)
+                        YouTubeAdaptiveOutput.Register(manifestPath, adaptive.Value.Token, reported.Width, reported.Height);
                     stage = "HLS source metadata";
                     source = new MediaSourceInfo
                     {
                         Id = SourceId(videoId), Path = manifestPath, Protocol = MediaProtocol.File,
-                        Container = "hls", Name = "YouTube Auto (bis " + selected.Height.ToString(CultureInfo.InvariantCulture) + "p)",
-                        Bitrate = selected.Bitrate, MediaStreams = new List<MediaStream>
+                        Container = "hls", Name = adaptive != null
+                            ? "YouTube Auto (adaptiv bis " + reported.Height.ToString(CultureInfo.InvariantCulture) + "p)"
+                            : "YouTube Auto (bis " + selected.Height.ToString(CultureInfo.InvariantCulture) + "p)",
+                        Bitrate = reported.Bitrate, MediaStreams = new List<MediaStream>
                         {
                             new() { Type = MediaStreamType.Video, Index = 0, Codec = selected.VideoCodec,
-                                Width = selected.Width, Height = selected.Height, AverageFrameRate = selected.FrameRate,
+                                Width = reported.Width, Height = reported.Height, AverageFrameRate = reported.FrameRate,
                                 // HLS BANDWIDTH includes audio, so this is a
                                 // conservative video upper bound. Without a
                                 // stream bitrate Emby can use the client's
                                 // unrelated Auto ceiling as its encoder target.
-                                BitRate = selected.Bitrate }
+                                BitRate = reported.Bitrate,
+                                // Without a pixel format Emby decodes in software
+                                // ("color format (Unknown) is not supported"),
+                                // also on servers with a hardware decoder (16.12.).
+                                PixelFormat = YouTubeDirectManifest.PixelFormat, BitDepth = 8 }
                         }
                     };
                     foreach (var track in selected.AudioTracks)
@@ -385,6 +416,44 @@ namespace Emby.YouTubePlugin
                 if (lines[i].Length > 0 && !lines[i].StartsWith('#'))
                     lines[i] = YouTubeDirectRangeProxy.RegisterMediaPlaylist(YouTubeDirectHttp.ValidateMediaUri(lines[i]), headers);
             return string.Join('\n', lines);
+        }
+
+        // Emby 4.10's ffmpeg 5.1 crashed (exit 139) when the VP9 variant
+        // changed during real transcodes; 4.11 (ffmpeg 8.0) ran clean. Older
+        // servers keep the AVC ladder up to 1080p.
+        private static bool VariantSwitchingVp9Safe
+        {
+            get
+            {
+                var version = typeof(MediaBrowser.Controller.Library.ILibraryManager).Assembly.GetName().Version;
+                return version != null && version.Major == 4 && version.Minor >= 11;
+            }
+        }
+
+        // The whole AVC ladder of the master behind one loopback playlist that
+        // starts at the measured variant. Emby is told the best variant, so the
+        // client offers every quality; the proxy then follows the line. Null
+        // keeps the previous single-variant source (only one variant, muxed
+        // audio, or a start variant that is not part of the ladder).
+        private static (YouTubeHlsSelection Best, string Content, string Token)? AdaptiveVideo(string master, Uri masterUri,
+            int maximumHeight, YouTubeHlsSelection selected, IReadOnlyDictionary<string, string> headers, string family)
+        {
+            // Without the command hook the ladder could never switch; then the
+            // source keeps reporting what it actually delivers.
+            if (selected.VideoContent == null || !YouTubeAdaptiveOutput.Available) return null;
+            IReadOnlyList<YouTubeHlsSelection> ladder;
+            try { ladder = YouTubeDirectManifest.Ladder(master, masterUri, maximumHeight, YouTubeDirectHttp.ValidateMediaUri, family, "aac"); }
+            catch (Exception) { return null; }
+            int start = ladder.ToList().FindIndex(v => v.VideoUri == selected.VideoUri);
+            if (ladder.Count < 2 || start < 0 || ladder.Count > 16) return null;
+            var registered = YouTubeDirectRangeProxy.RegisterAdaptiveGroup(
+                ladder.Select(v => (v.VideoUri, v.Height, v.Bitrate)).ToArray(), start, headers);
+            var lines = selected.VideoContent.Split('\n');
+            int replaced = 0;
+            for (int i = 0; i < lines.Length; i++)
+                if (lines[i].Length > 0 && !lines[i].StartsWith('#')) { lines[i] = registered.Url; replaced++; }
+            if (replaced != 1) return null;
+            return (ladder[^1], string.Join('\n', lines), registered.Token);
         }
 
         private static async Task<string> StoreManifestAsync(string content, CancellationToken cancellationToken)
@@ -731,6 +800,25 @@ namespace Emby.YouTubePlugin
                     stage = "audio selector patch";
                     Add(audioSelector, nameof(PreferAacPrefix), true);
                     if (segmentPolicy != null) Add(segmentPolicy, nameof(SegmentLengthPostfix));
+                    // Optional: without the final command hook the adaptive
+                    // ladder simply stays on its start variant.
+                    try
+                    {
+                        var build = command.GetMethod("BuildCommandLine", BindingFlags.Public | BindingFlags.Instance, null, Type.EmptyTypes, null);
+                        if (build != null && build.ReturnType == typeof(string) && EmbyPatchSafety.IsPatchable(build))
+                        {
+                            var callback = typeof(YouTubeAdaptiveOutput).GetMethod("CommandLinePostfix",
+                                BindingFlags.NonPublic | BindingFlags.Static)!;
+                            var parameters = patch.GetParameters();
+                            var arguments = new object?[parameters.Length];
+                            arguments[0] = build;
+                            for (var i = 1; i < arguments.Length; i++)
+                                if (parameters[i].Name == "postfix") arguments[i] = Activator.CreateInstance(methodType, callback);
+                            patch.Invoke(_harmony, arguments);
+                            YouTubeAdaptiveOutput.Available = true;
+                        }
+                    }
+                    catch (Exception) { YouTubeAdaptiveOutput.Available = false; }
                     _lastFailure = null;
                     YouTubeChannel.LogPublic("[YT] Native direct-input seek compatibility installed.");
                 }
@@ -762,6 +850,7 @@ namespace Emby.YouTubePlugin
             lock (Sync)
             {
                 _binding = null;
+                YouTubeAdaptiveOutput.Available = false;
                 try
                 {
                     _harmonyType?.GetMethod("UnpatchAll", new[] { typeof(string) })

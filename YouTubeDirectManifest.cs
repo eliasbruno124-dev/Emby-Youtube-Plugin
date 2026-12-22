@@ -97,6 +97,7 @@ namespace Emby.YouTubePlugin
             // chosen variant still undergoes full codec/audio validation below;
             // a malformed preferred candidate must not fall through to another.
             var eligible = variants.Where(v => v.Height <= maximumHeight)
+                .Where(v => EightBitSdr(v.Attributes))
                 .Where(v => requiredVideoCodec == null || Value(v.Attributes, "CODECS").Split(',')
                     .Any(codec => VideoCodec(codec.Trim()) == requiredVideoCodec))
                 .Where(v => requiredAudioCodec == null || Value(v.Attributes, "CODECS").Split(',')
@@ -116,6 +117,29 @@ namespace Emby.YouTubePlugin
             var selected = affordable.Count > 0 ? affordable[0]
                 : eligible.OrderBy(v => v.Bitrate).ThenBy(v => v.Height).First();
             return BuildSelection(selected, audio, masterUri, validateUri);
+        }
+
+        // Every height the master offers for the same codec requirements, one
+        // validated selection per height, cheapest first. Used as the ladder
+        // the loopback proxy switches along during playback.
+        internal static IReadOnlyList<YouTubeHlsSelection> Ladder(string text, Uri masterUri, int maximumHeight,
+            Func<string, Uri> validateUri, string requiredVideoCodec, string requiredAudioCodec)
+        {
+            var heights = text.Replace("\r", "", StringComparison.Ordinal).Split('\n')
+                .Where(line => line.StartsWith("#EXT-X-STREAM-INF:", StringComparison.Ordinal))
+                .Select(line => Value(ParseAttributes(line.Substring(18)), "RESOLUTION").Split('x'))
+                .Select(parts => parts.Length == 2 && int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out var h) ? h : 0)
+                .Where(h => h > 0 && h <= maximumHeight).Distinct().ToArray();
+            var ladder = new List<YouTubeHlsSelection>();
+            foreach (var height in heights)
+            {
+                YouTubeHlsSelection selection;
+                try { selection = Select(text, masterUri, height, validateUri, requiredVideoCodec, requiredAudioCodec: requiredAudioCodec); }
+                catch (YouTubeNoHlsVariantException) { continue; }
+                if (selection.Height == height && ladder.All(known => known.VideoUri != selection.VideoUri))
+                    ladder.Add(selection);
+            }
+            return ladder.OrderBy(selection => selection.Bitrate).ThenBy(selection => selection.Height).ToArray();
         }
 
         private static YouTubeHlsSelection BuildSelection(
@@ -263,6 +287,20 @@ namespace Emby.YouTubePlugin
         private static string Quote(string value) => '"' + SafeToken(value) + '"';
         private static string SafeToken(string value) => value.Any(c => char.IsControl(c) || c == '"')
             ? throw new InvalidOperationException("Unsafe HLS attribute value.") : value;
+        // Every HLS variant the plugin reports is 8-bit 4:2:0 SDR, so Emby can
+        // be told the pixel format (without it Emby never decodes on the GPU).
+        // VP9 profile 2 (10-bit) and PQ/HLG variants are left out; AVC on
+        // YouTube is High profile 4:2:0 8-bit.
+        internal const string PixelFormat = "yuv420p";
+
+        private static bool EightBitSdr(Dictionary<string, string> attributes)
+        {
+            var range = Value(attributes, "VIDEO-RANGE");
+            if (range.Length > 0 && range != "SDR") return false;
+            return Value(attributes, "CODECS").Split(',').Select(codec => codec.Trim().ToLowerInvariant())
+                .All(codec => !codec.StartsWith("vp09", StringComparison.Ordinal) || codec.StartsWith("vp09.00.", StringComparison.Ordinal));
+        }
+
         internal static string? VideoCodec(string value) => value.ToLowerInvariant() switch
         {
             var s when s.StartsWith("avc1") || s.StartsWith("avc3") || s == "h264" => "h264",

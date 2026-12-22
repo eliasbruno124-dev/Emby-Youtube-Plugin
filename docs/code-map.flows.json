@@ -101,7 +101,8 @@
         "ManagedResolver/Upstream.json",
         "ManagedResolver/Compatibility.cs",
         "ManagedResolver/License.txt",
-        "YouTubeTrailers.cs"
+        "YouTubeTrailers.cs",
+        "YouTubeAdaptiveOutput.cs"
       ]
     },
     {

@@ -89,7 +89,25 @@ namespace Emby.YouTubePlugin
                 System.Diagnostics.Debug.WriteLine("[YT] ILoggerFactory not available; falling back to Debug.WriteLine");
         }
 
-        public PluginConfiguration Options => Configuration;
+        public PluginConfiguration Options
+        {
+            get
+            {
+                var config = Configuration;
+                // Loaded settings are migrated in memory too; saving persists it.
+                if (config.DirectPlaybackHeightPolicy < 2) MigrateHeights(config);
+                return config;
+            }
+        }
+
+        private static void MigrateHeights(PluginConfiguration config)
+        {
+            // 2.1.1.0-2.1.1.2 read a stored 1080 (the old ceiling) as 2160.
+            // Since 2.1.1.3 1080 is the default again and 4K is opt-in
+            // (Elias 16.12.: updated servers must not start encoding 4K), so a
+            // stored value stays as it is; only the marker is set.
+            config.DirectPlaybackHeightPolicy = 2;
+        }
 
         public ImageFormat ThumbImageFormat => ImageFormat.Png;
 
@@ -256,6 +274,7 @@ namespace Emby.YouTubePlugin
             config.YtDlpPath = string.Empty;
             config.YtDlpJsRuntimePath = string.Empty;
             config.YtDlpAutoUpdateEnabled = false;
+            if (config.DirectPlaybackHeightPolicy < 2) MigrateHeights(config);
             config.DirectPlaybackMaxHeight = YouTubeDirectQualityPolicy.ClampHeight(config.DirectPlaybackMaxHeight);
             config.DirectPlaybackH264MaxHeight = YouTubeDirectQualityPolicy.ClampHeight(config.DirectPlaybackH264MaxHeight);
             if (config.HideShorts)

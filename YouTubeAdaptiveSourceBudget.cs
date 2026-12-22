@@ -45,7 +45,10 @@ namespace Emby.YouTubePlugin
             string AudioCodec, double? Bitrate, Dictionary<string, string> Headers);
         private sealed record Choice(Input Video, Input? Audio, double? Bitrate);
         private sealed record ProbeInput(Uri Uri, long Length, IReadOnlyDictionary<string, string> Headers);
-        private sealed record Observation(double? Bitrate, bool Denied, long ExpiresAt);
+        private sealed record Observation(double? Bitrate, bool Denied, long ExpiresAt)
+        {
+            internal bool Retried { get; init; }
+        }
 
         internal static async Task<YouTubeAdaptiveSelection> SelectAsync(YouTubeResolvedVideo resolved,
             IReadOnlyDictionary<string, string> headers, int maximumHeight, CancellationToken cancellationToken)
@@ -108,12 +111,30 @@ namespace Emby.YouTubePlugin
             var observation = await GetObservation(preferred.Video).WaitAsync(cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
             if (observation.Denied) throw Failure();
-            var selected = observation.Bitrate is { } budget
+            Choice Choose(Observation value) => value.Bitrate is { } budget
                 ? eligible.FirstOrDefault(choice => choice.Bitrate is > 0
                         && choice.Bitrate <= budget)
                     ?? eligible.Where(choice => choice.Bitrate is > 0).OrderBy(choice => choice.Bitrate)
                         .ThenBy(choice => choice.Video.Height).FirstOrDefault() ?? fallback
                 : fallback;
+            var selected = Choose(observation);
+            // Same rule as the HLS route: one immediate second probe before a
+            // single slow sample fixes the whole video below 720p.
+            if (YouTubeSourceBudget.ShouldRetry(selected.Video.Height, preferred.Video.Height, observation.Retried, "measured"))
+            {
+                var first = observation;
+                var second = await Remeasure(preferred.Video, first).WaitAsync(cancellationToken).ConfigureAwait(false);
+                cancellationToken.ThrowIfCancellationRequested();
+                if (second.Denied) throw Failure();
+                observation = (second.Bitrate ?? 0) > (first.Bitrate ?? 0) ? second : first with { Retried = true };
+                selected = Choose(observation);
+                try
+                {
+                    string Text(Observation value) => value.Bitrate is { } b ? "budget " + YouTubeSourceBudget.Mbit(b) + " Mbit/s" : "fallback";
+                    YouTubeChannel.LogPublic("[YT] Source budget adaptive: low start, second probe " + Text(second) + " after " + Text(first) + ".");
+                }
+                catch (Exception) { }
+            }
             YouTubeSourceBudget.LogSelection("adaptive", selected.Video.Height, Number(selected.Video.Format, "fps"),
                 selected.Bitrate, preferred.Video.Height, observation.Bitrate, "probe-unavailable");
             // Do not register an object that expired while its shared sample was
@@ -185,13 +206,37 @@ namespace Emby.YouTubePlugin
             return new Input(format, uri, length, height ?? 0, videoCodec, audioCodec, bitrate, safeHeaders);
         }
 
-        private static Task<Observation> GetObservation(Input input)
+        private static string Key(Input input)
         {
             string route = input.Uri.Host.ToLowerInvariant() + "/"
                 + string.Join('/', input.Uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries).Take(3));
             string identity = route + "\n" + string.Join("\n", input.Headers.OrderBy(pair => pair.Key, StringComparer.OrdinalIgnoreCase)
                 .Select(pair => pair.Key.ToLowerInvariant() + ":" + pair.Value));
-            var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(identity)));
+            return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(identity)));
+        }
+
+        // One shared second probe per route; see YouTubeSourceBudget.Remeasure.
+        private static Task<Observation> Remeasure(Input input, Observation first)
+        {
+            var key = Key(input);
+            lock (Gate)
+            {
+                if (Cache.TryGetValue(key, out var cached) && !(cached.IsCompletedSuccessfully && ReferenceEquals(cached.Result, first)))
+                    return cached;
+                if (_pendingProbes >= MaximumPendingProbes) return Task.FromResult(first with { Retried = true });
+                Interlocked.Increment(ref _pendingProbes);
+                var task = MeasureRetriedAsync(new ProbeInput(input.Uri, input.Length, input.Headers));
+                Cache[key] = task;
+                return task;
+            }
+        }
+
+        private static async Task<Observation> MeasureRetriedAsync(ProbeInput input) =>
+            (await MeasureAsync(input).ConfigureAwait(false)) with { Retried = true };
+
+        private static Task<Observation> GetObservation(Input input)
+        {
+            var key = Key(input);
             lock (Gate)
             {
                 long now = _clockMilliseconds();
