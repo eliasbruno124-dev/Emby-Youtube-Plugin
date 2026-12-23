@@ -457,8 +457,8 @@ namespace Emby.YouTubePlugin
         // The whole AVC ladder of the master behind one loopback playlist that
         // starts at the measured variant. Emby is told the best variant, so the
         // client offers every quality; the proxy then follows the line. Null
-        // keeps the previous single-variant source (only one variant, muxed
-        // audio, or a start variant that is not part of the ladder).
+        // keeps the previous single-variant source (only one variant, or muxed
+        // audio).
         private static (YouTubeHlsSelection Best, string Content, string Token)? AdaptiveVideo(string master, Uri masterUri,
             int maximumHeight, YouTubeHlsSelection selected, IReadOnlyDictionary<string, string> headers, string family,
             YouTubeHlsRenewal renewal)
@@ -466,16 +466,17 @@ namespace Emby.YouTubePlugin
             // Without the command hook the ladder could never switch; then the
             // source keeps reporting what it actually delivers.
             if (selected.VideoContent == null || !YouTubeAdaptiveOutput.Available) return null;
-            IReadOnlyList<YouTubeHlsSelection> ladder;
-            try { ladder = YouTubeDirectManifest.Ladder(master, masterUri, maximumHeight, YouTubeDirectHttp.ValidateMediaUri, family, "aac"); }
+            List<YouTubeHlsSelection> ladder;
+            try { ladder = YouTubeDirectManifest.Ladder(master, masterUri, maximumHeight, YouTubeDirectHttp.ValidateMediaUri, family, "aac").ToList(); }
             catch (Exception) { return null; }
-            int start = ladder.ToList().FindIndex(v => v.VideoUri == selected.VideoUri);
-            if (ladder.Count < 2 || start < 0 || ladder.Count > 16) return null;
+            int start = ladder.FindIndex(v => v.VideoUri == selected.VideoUri);
+            // The ladder leaves out a rung when a better one costs no more.
+            if (start < 0) start = ladder.FindLastIndex(v => v.Bitrate <= selected.Bitrate);
+            if (ladder.Count < 2 || start < 0 || ladder.Count > 16 || ladder[start].VideoContent is not { } content) return null;
             var registered = YouTubeDirectRangeProxy.RegisterAdaptiveGroup(
                 ladder.Select(v => (v.VideoUri, v.Quality, v.Bitrate)).ToArray(), start, headers, renewal,
                 SameRung(ladder.Select(v => v.Quality).ToArray(), maximumHeight, family));
-            return (ladder[^1], selected.VideoContent.Replace(Address(selected.VideoContent), registered.Url, StringComparison.Ordinal),
-                registered.Token);
+            return (ladder[^1], content.Replace(Address(content), registered.Url, StringComparison.Ordinal), registered.Token);
         }
 
         private static async Task<string> StoreManifestAsync(string content, CancellationToken cancellationToken)

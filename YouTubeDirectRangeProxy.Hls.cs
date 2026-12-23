@@ -578,15 +578,29 @@ namespace Emby.YouTubePlugin
                 return playlist.Find(number) ?? throw new KeyNotFoundException();
             }
 
+            // After a long pause the addresses are old, and YouTube may not
+            // answer the first request for new ones. A segment that fails at
+            // once is skipped, and ffmpeg would run through hundreds of them.
+            private async Task<Located> FindPatientlyAsync(MediaPlaylist playlist, long number, CancellationToken cancellation)
+            {
+                var waiting = Stopwatch.StartNew();
+                for (int attempt = 0; ; attempt++)
+                {
+                    try { return await FindAsync(playlist, number, cancellation).ConfigureAwait(false); }
+                    catch (Exception error) when (error is not KeyNotFoundException && !Definite(error)
+                        && waiting.Elapsed < AnsweredPatience && !cancellation.IsCancellationRequested) { }
+                    await Task.Delay(SegmentRetryDelays[Math.Min(attempt, SegmentRetryDelays.Length - 1)], cancellation).ConfigureAwait(false);
+                }
+            }
+
             private async Task ServePlainAsync(HttpListenerContext context, MediaPlaylist media, long number, Action commit, CancellationToken cancellation) =>
-                await StreamAsync(context, number, async error => error == null ? await FindAsync(media, number, cancellation).ConfigureAwait(false) : null,
+                await StreamAsync(context, number, async error => error == null ? await FindPatientlyAsync(media, number, cancellation).ConfigureAwait(false) : null,
                     null, null, commit, cancellation).ConfigureAwait(false);
 
             private async Task ServeAdaptiveAsync(HttpListenerContext context, MediaPlaylist media, AdaptiveGroup group, int readerId, long number,
                 Action commit, CancellationToken cancellation)
             {
-                // Also loads the list again after a long pause.
-                await FindAsync(media, number, cancellation).ConfigureAwait(false);
+                await FindPatientlyAsync(media, number, cancellation).ConfigureAwait(false);
                 Reader reader;
                 lock (group.Sync) reader = group.Readers.TryGetValue(readerId, out var known) ? known : AddReader(group, readerId);
                 var (chosen, others) = Choose(group, reader, number);
@@ -891,6 +905,14 @@ namespace Emby.YouTubePlugin
                         catch (KeyNotFoundException) { }
                         // YouTube cannot be asked now: the same as no answer.
                         catch (Exception) when (!cancellation.IsCancellationRequested) { definite = false; }
+                    // The new master has no such quality any more, but the others
+                    // got their new addresses from it.
+                    if (expired && definite && !begun && await source(failure).ConfigureAwait(false) is { } spare)
+                    {
+                        at = spare;
+                        attempt = 2;
+                        continue;
+                    }
                     if (definite || failing.Elapsed > (failure is YouTubeDirectHttp.SegmentRefusedException { Status: not null } ? AnsweredPatience : SilentPatience))
                     {
                         YouTubeChannel.LogPublic("[YT] HLS segment failed after " + tries.ToString(CultureInfo.InvariantCulture)
