@@ -2,7 +2,7 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
-## 2026-12-23: Katalog: Eine fehlende Antwort ist keine leere Liste (2.1.1.8)
+## 2026-12-23: Katalog: Eine fehlende Antwort ist keine leere Liste (2.1.1.9)
 
 Problem: Fiel die YouTube-API während eines Kanal-Scans aus, war das Kontingent aufgebraucht oder der API-Schlüssel ungültig, verschwanden Videos, Ordner, Gesehen-Marken und Fortsetzen-Stellen aus Emby. Nach dem Ausfall kamen die Videos als neue Einträge ohne Marken zurück. Im Nachbau verlor 2.1.1.7 so alle 213 Videos.
 
@@ -25,7 +25,7 @@ Verworfen:
 
 Bewusst so: Eine Playlist, die in YouTube wirklich geleert wurde, leert sich auch in Emby. Findet eine Suche nichts mehr, bleiben ihre alten Treffer stehen, bis sie wieder etwas findet.
 
-## 2026-12-23: Ein Kanal behält seinen ersten Aufbau (2.1.1.8)
+## 2026-12-23: Ein Kanal behält seinen ersten Aufbau (2.1.1.9)
 
 Problem: Ein Kanal ohne Shorts und Live-Streams zeigt seine Videos direkt, sonst in den Unterordnern Videos, Shorts und Live. Der erste Short oder Livestream wechselte die Form, sein Ende wechselte sie zurück. Jeder Wechsel legte alle Videos des Kanals neu an, ohne Marken. Im Versuch kostete ein einziger neuer Livestream 54 Einträge ihre Marken.
 
@@ -40,7 +40,7 @@ Belege: 4.11.0.27, alte gegen neue Version, neu angelegte Einträge ohne Marke: 
 
 Verworfen: Immer Unterordner anlegen. Das hätte beim Update jeden flachen Kanal einmal neu angelegt, also genau den Schaden erzeugt.
 
-## 2026-12-23: Eine abgebrochene Kanalaufgabe löscht den YouTube-Kanal nicht mehr (2.1.1.8)
+## 2026-12-23: Eine abgebrochene Kanalaufgabe löscht den YouTube-Kanal nicht mehr (2.1.1.9)
 
 Problem: Wer die Emby-Aufgabe „Refresh Internet Channels“ abbrach, verlor den ganzen YouTube-Kanal mit allen Ordnern und Marken. Dasselbe passiert laut Emby-Quelle, wenn der Server währenddessen beendet wird oder die Datenbank in dem Moment gesperrt ist.
 
@@ -56,7 +56,7 @@ Verworfen:
 
 Derselbe Fehler in Emby trifft auch Kanäle anderer Plugins. Die schützt der Hook nicht.
 
-## 2026-12-23: Titel, Ordnernamen und Laufzeiten ziehen nach (2.1.1.8)
+## 2026-12-23: Titel, Ordnernamen und Laufzeiten ziehen nach (2.1.1.9)
 
 Problem: Ein umbenanntes Video oder ein umbenannter Kanal behielt in Emby für immer den alten Namen. Ein Video, das beim ersten Einlesen noch keine Laufzeit hatte, bekam nie eine.
 
@@ -70,7 +70,7 @@ Belege: 4.11.0.27, 4.11.0.20, 4.10.3.0: Namen und Laufzeiten folgen, in Emby ges
 
 Verworfen: `ForceUpdate` bei jedem Scan. Das überschreibt die Arbeit des Administrators und schreibt bei jedem Scan jedes Video.
 
-## 2026-12-23: API-Antworten überstehen ein Update, ein Ausfall kostet keine Wartezeit (2.1.1.8)
+## 2026-12-23: API-Antworten überstehen ein Update, ein Ausfall kostet keine Wartezeit (2.1.1.9)
 
 Problem: Nach jedem Plugin-Update löschte das Plugin alle gespeicherten API-Antworten und las sofort alles neu. Fiel die API gerade dann aus, fehlte jede Rückfallebene. Bei einem Ausfall wartete jede Anfrage dreimal bis zu 30 Sekunden, und eine Playlist konnte ab Seite zwei aus einer älteren Antwort weiterlaufen als Seite eins.
 
@@ -84,7 +84,7 @@ Belege: 4.11.0.20 und 4.10.3.0: Nach dem Update 27 von 27 Antworten vorhanden, S
 
 Verworfen: Alle Antworten beim Update verfallen lassen, damit neue Felder ankommen. Die Antworten enthalten das vollständige JSON von YouTube, eine neue Version liest daraus einfach mehr.
 
-## 2026-12-23: Playlist-Abgleich: eine Einheit je Lauf, nur die eine Playlist wird gefüllt (2.1.1.8)
+## 2026-12-23: Playlist-Abgleich: eine Einheit je Lauf, nur die eine Playlist wird gefüllt (2.1.1.9)
 
 Problem: Der Abgleich der automatisch aktualisierten Playlists las alle Seiten und löste bei jeder Änderung einen vollen Kanal-Scan aus. Bei einem Intervall von einer Minute sind das bei langen Playlists rechnerisch bis zu 7.200 Einheiten am Tag, das Tageskontingent hat 10.000. Scheiterte der Scan, galt die Änderung trotzdem als übernommen.
 
@@ -94,7 +94,7 @@ Folge: Tauscht jemand hinter Platz 50 einen Eintrag gegen einen anderen, bemerkt
 
 Belege: 4.11.0.27, Intervall eine Minute: neuer Eintrag am Ende, entfernter erster Eintrag und geleerte Playlist sind nach spätestens einem Lauf in Emby. Die wieder gefüllte Playlist kommt im selben Lauf mit ihren Videos zurück.
 
-## 2026-12-23: Live-Erkennung liest den Seitenbaum, Live-Ordner nur mit dem YouTube-Player (2.1.1.8)
+## 2026-12-23: Live-Erkennung liest den Seitenbaum, Live-Ordner nur mit dem YouTube-Player (2.1.1.9)
 
 Problem: Das Plugin fand keine laufenden Streams mehr. Auf Elias' Server steht im Log seit dem 28.11. bei jeder Prüfung „0 live/upcoming ids“, obwohl zum Beispiel @LofiGirl 22 laufende Streams zeigt.
 
@@ -111,10 +111,10 @@ Belege: Mit echtem YouTube am 23.12. in einem Wegwerf-Emby 4.11.0.27: @LofiGirl 
 
 Verworfen:
 - Das Textmuster nur auf die neuen Namen umstellen: Welche ID im Text neben einem Abzeichen steht, wechselt je Eintrag.
-- Die Suche der API (`eventType=live`): 100 Einheiten je Kanal und Abfrage.
+- Die Suche der API (`eventType=live`): je Kanal und Abfrage einer der 100 Suchaufrufe, die YouTube am Tag erlaubt.
 - Die direkte Wiedergabe auf laufende Streams ausweiten: eine neue Funktion, über die Elias entscheidet.
 
-## 2026-12-23: Upload-Wächter füllt neue Ordner und wartet auf Aufzeichnungen (2.1.1.8)
+## 2026-12-23: Upload-Wächter füllt neue Ordner und wartet auf Aufzeichnungen (2.1.1.9)
 
 Problem: Der erste Short eines Kanals und der erste Livestream brauchten einen Ordner, den es noch nicht gab. Der Wächter gab nach etwa einer Stunde auf, der Short kam erst mit dem täglichen Scan. Die Aufzeichnung eines Livestreams und eine Premiere fehlten ebenso bis zum nächsten Scan.
 
@@ -125,16 +125,15 @@ Entscheidung:
 - Antwortet YouTube beim Füllen nicht, versucht er es alle 32 Minuten weiter, bis zu 50-mal.
 - Die erste Runde beginnt drei Minuten nach dem Start.
 
-Zu den Feeds: Seit dem 12.12. antworten YouTubes RSS-Feeds an vielen Morgen mit HTTP 503. Geprüft am 23.12. vom Server aus: Dieselbe Adresse wechselt innerhalb von zwei Minuten zwischen 200 und 503, mit jeder Kennung des Clients und mit beiden Adressformen. Das liegt bei YouTube und trifft einzelne Anfragen zufällig. Die nächste Runde ist die Wiederholung.
+Zu den Feeds: Seit dem 12.12. antworten YouTubes RSS-Feeds an vielen Morgen mit HTTP 503. Geprüft am 23.12. vom Server aus: Dieselbe Adresse wechselt innerhalb von zwei Minuten zwischen 200 und 503, mit jeder Kennung des Clients und mit beiden Adressformen. Das liegt bei YouTube und trifft in solchen Zeiten einen Teil der Anfragen. Wie lange der Wächter dann pausiert, regelt der Eintrag zu 2.1.1.8. Eine Runde, die dafür abbricht, setzt die nächste hinter dem letzten Feed fort. Vorher fing jede wieder beim ersten an, und die hinteren Kanäle kamen während eines halben Ausfalls nie an die Reihe.
 
 Belege: 4.11.0.27, 4.11.0.20 und 4.10.3.0, je Szenario auf mindestens einer Version: neue Videos (8 Einheiten für zwei), erster Short in neuem Ordner (2 Einheiten), Aufzeichnung nach Stream und Premiere, Ausfall der API während des Füllens. Keine Marke verloren.
 
 Verworfen:
-- Seltener fragen, solange alle Feeds scheitern: gebaut und wieder entfernt. Bei zufälligen Fehlern findet jede Anfrage weniger auch weniger neue Videos.
 - In derselben Runde sofort wiederholen: verdoppelt die Anfragen genau dann, wenn YouTube überlastet ist.
 - Während des Ausfalls die API fragen: bei 15 Kanälen 60 Einheiten je Stunde und Prüfung alle 15 Minuten. Möglich, aber eine Entscheidung über das Kontingent.
 
-## 2026-12-23: Startseite: Eine vom Nutzer entfernte Kanalzeile bleibt weg (2.1.1.8)
+## 2026-12-23: Startseite: Eine vom Nutzer entfernte Kanalzeile bleibt weg (2.1.1.9)
 
 Problem: Entfernt ein Nutzer eine Kanalzeile von seiner Startseite, legt der nächste Abgleich sie wieder an.
 
@@ -155,7 +154,7 @@ Verworfen:
 - Die Liste vergessen, sobald die Startseite eines Nutzers leer ist: Wer alle Zeilen löscht, bekommt die Kanalzeilen sofort wieder.
 - Eine Oberfläche, mit der jeder Nutzer einzelne Zeilen zurückholt: Das wäre eine neue Einstellung für einen seltenen Fall.
 
-## 2026-12-23: Einstellungsseite speichert nur fertige und geänderte Felder (2.1.1.8)
+## 2026-12-23: Einstellungsseite speichert nur fertige und geänderte Felder (2.1.1.9)
 
 Problem:
 - Die Seite speicherte 600 ms nach jedem Tastendruck alle Felder. Beim Tippen von „120“ kamen 1, 12 und 120 an, ein leeres Zahlenfeld speicherte 50. Ein geleerter API-Schlüssel löschte im Versuch innerhalb einer Sekunde alle 77 Videos aus Emby. Ein halb getippter Schlüssel, den YouTube ablehnt, ersetzte die Videos eines Kanals durch einen Fehlerordner. Kommt der richtige Schlüssel zurück, legt Emby die Videos neu an, ohne Gesehen-Marken und Fortsetzen-Stellen.
@@ -182,7 +181,7 @@ Verworfen:
 - Einen angefangenen Schlüssel beim Tab-Wechsel speichern: Viele wechseln den Tab, um den Rest zu kopieren.
 - Ein festes Schlüsselformat verlangen oder den Schlüssel beim Speichern bei YouTube prüfen: Google kann das Format ändern, und ohne Netz ließe sich kein Schlüssel speichern.
 
-## 2026-12-23: Einstellungsseite: Der Browser füllt die Schlüsselfelder nicht mehr aus (2.1.1.8)
+## 2026-12-23: Einstellungsseite: Der Browser füllt die Schlüsselfelder nicht mehr aus (2.1.1.9)
 
 Problem: Hat Chrome die Anmeldung am Emby-Server gespeichert und sind die Felder leer, trägt er beim Öffnen der Seite das Kennwort als API-Schlüssel und den Benutzernamen als OAuth-Client-ID ein. Mit dieser Client-ID lehnte der Server danach jede Änderung der Seite ab.
 
@@ -194,9 +193,9 @@ Belege: Chrome 159 mit gespeicherter Anmeldung unter `http://127.0.0.1`: vorher 
 
 Verworfen: Textfelder, deren Inhalt CSS maskiert. Die Eigenschaft ist kein Standard, und der Browser behandelt den Schlüssel dann wie gewöhnlichen Text.
 
-## 2026-12-23: Links werden zu Handle oder ID, „WLAN“ und „OLED TV“ sind Suchbegriffe (2.1.1.8)
+## 2026-12-23: Links werden zu Handle oder ID, „WLAN“ und „OLED TV“ sind Suchbegriffe (2.1.1.9)
 
-Problem: Ein eingefügter Link (`https://www.youtube.com/@name`, `/channel/UC…`, `playlist?list=…`, `youtu.be`) landete als Suche nach seinem eigenen Text in der Liste. Eine Suche kostet 100 Einheiten je Seite und findet den Kanal nicht. Umgekehrt lehnte das Plugin „WLAN“, „OLED TV“ und „UCLA basketball“ als private oder kaputte ID ab, und „PLC“ galt als Playlist. Keiner dieser Einträge ergab einen Ordner.
+Problem: Ein eingefügter Link (`https://www.youtube.com/@name`, `/channel/UC…`, `playlist?list=…`, `youtu.be`) landete als Suche nach seinem eigenen Text in der Liste. Eine Suche verbraucht je Seite einen der 100 Suchaufrufe, die YouTube am Tag erlaubt, und findet den Kanal nicht. Umgekehrt lehnte das Plugin „WLAN“, „OLED TV“ und „UCLA basketball“ als private oder kaputte ID ab, und „PLC“ galt als Playlist. Keiner dieser Einträge ergab einen Ordner.
 
 Ursache: Seite und Server prüften nur die ersten zwei Buchstaben.
 
@@ -205,7 +204,7 @@ Entscheidung:
 - Die Seite holt Handle, Kanal-ID oder Playlist-ID aus Links von youtube.com (auch `m.` und `music.`) und youtu.be. Links ohne Kanal oder Playlist, Mixe, private Listen und die alten Formen `/c/` und `/user/` lehnt sie mit einem Hinweis am Feld ab. Der Text bleibt zum Verbessern stehen.
 - Handles stehen unabhängig von Groß- und Kleinschreibung nur einmal in der Liste.
 
-Folgen: Begriffe wie „OLED TV“, die schon gespeichert sind und bisher nichts bewirkten, werden mit dem Update zu Suchordnern und kosten 100 Einheiten je Seite. Schon gespeicherte Links bleiben Suchen, bis man sie entfernt und neu einfügt.
+Folgen: Begriffe wie „OLED TV“, die schon gespeichert sind und bisher nichts bewirkten, werden mit dem Update zu Suchordnern und verbrauchen je Seite einen Suchaufruf. Schon gespeicherte Links bleiben Suchen, bis man sie entfernt und neu einfügt.
 
 Belege: 40 Eingaben auf der Seite unter 4.11.0.27, darunter alle genannten Linkformen, zehn davon auch unter 4.11.0.20 und 4.10.3.0. Auf dem Server (4.11.0.27) ergeben „WLAN“, „OLED“, „OLED TV“, „PLC“ und „UCLA basketball“ je einen Suchordner. „WL“ und zu kurze `UC`-IDs überspringt er weiter.
 
@@ -213,7 +212,7 @@ Verworfen:
 - Alte Links mit `/c/` selbst auflösen: Dafür gibt es in der API nur die Suche, und deren Treffer kann ein anderer Kanal sein.
 - Wörter wie „WLAN“ in eine Ausnahmeliste schreiben: Das nächste Wort mit diesen Anfangsbuchstaben fehlt darin.
 
-## 2026-12-23: Hinweistexte der Einstellungsseite nennen das wirkliche Verhalten (2.1.1.8)
+## 2026-12-23: Hinweistexte der Einstellungsseite nennen das wirkliche Verhalten (2.1.1.9)
 
 Problem: Sechs Texte beschrieben etwas anderes als das, was Code und Testserver tun.
 
@@ -229,7 +228,7 @@ Belege: 4.11.0.27. Mit Höchstzahl 3 zeigt ein Kanal 3 Videos und 3 Shorts. Nach
 
 Verworfen: Das Verhalten an die alten Texte anpassen. Das wären neue Funktionen, falsch war nur die Beschreibung.
 
-## 2026-12-23: Iframe-Modus: `playbackmanager.js` bekommt keinen Cache-Token (2.1.1.8)
+## 2026-12-23: Iframe-Modus: `playbackmanager.js` bekommt keinen Cache-Token (2.1.1.9)
 
 Problem: Bei ausgeschaltetem Emby-Player (`DirectPlaybackEnabled=false`) führte der Web-Client zwei Playback-Manager. Das traf alle Medien. Beim Springen ging die Fortschrittsmeldung doppelt hinaus. Beim Schließen oder Neuladen des Tabs kam keine Stopp-Meldung. Nach dem Start eines anderen Titels lief das Video nach „Zurück“ weiter und meldete weiter Positionen.
 
@@ -241,7 +240,7 @@ Belege: Lokaler Film im echten Web-Client auf 4.11.0.20 und 4.11.0.27, vorher un
 
 Verworfen: Unter der Adresse mit Token eine kleine Datei ausliefern, die das Modul ohne Token weiterreicht. Das gepatchte `app.js` geht immer mit `no-store` hinaus, nach dem nächsten Laden fragt niemand mehr nach der alten Adresse.
 
-## 2026-12-23: Iframe-Modus: YouTube-Videos melden beim Stopp ihre Stelle, die Patches für WebView und OSD greifen wieder (2.1.1.8)
+## 2026-12-23: Iframe-Modus: YouTube-Videos melden beim Stopp ihre Stelle, die Patches für WebView und OSD greifen wieder (2.1.1.9)
 
 Problem:
 - Nach „Zurück“ aus einem YouTube-Video bekam Emby keine Stopp-Meldung, hielt es für laufend und überschrieb die Stelle alle zehn Sekunden mit Position 0. Im Versuch waren von 302 s nach 45 Sekunden noch 12 s übrig.
@@ -261,7 +260,7 @@ Offen: Echtes YouTube und echte iOS-, Android-, webOS- und Tizen-Geräte sind un
 
 Verworfen: Immer die Startstelle melden, bis der Player sie erreicht hat. Springt jemand vorher zurück, wird eine falsche Stelle gespeichert.
 
-## 2026-12-23: Diagnose-Endpunkt nur für Angemeldete, keine falschen „missing“-Zeilen (2.1.1.8)
+## 2026-12-23: Diagnose-Endpunkt nur für Angemeldete, keine falschen „missing“-Zeilen (2.1.1.9)
 
 Problem: `ytdiag.js` schrieb den Parameter `m` ungeprüft ins Log. Mit `%0A` darin konnte jeder, der den Server erreicht, ganze Logzeilen fälschen, über `X-Emby-Client` an `app.js` ebenso. Außerdem meldete das Log fehlende Patches, obwohl alles gepatcht war: auf 4.11.0.27 zwei Zeilen zu PlaybackInfo bei jedem Start und Zeilen zu `serviceworker-app.js`, sobald ein Browser die Datei lädt.
 
@@ -274,7 +273,7 @@ Belege: 4.11.0.27: Vorher ließen sich beide Fälschungen ohne Anmeldung ins Log
 
 Verworfen: Das Token in der Adresse mitschicken. Adressen landen in den Protokollen von Emby und vorgeschalteten Proxys.
 
-## 2026-12-23: Untertitel: Eine unpassende Stelle kostet nur noch sich selbst, Quelle bis 16 MiB (2.1.1.8)
+## 2026-12-23: Untertitel: Eine unpassende Stelle kostet nur noch sich selbst, Quelle bis 16 MiB (2.1.1.9)
 
 Problem: Ein Text wie „<3“, ein unbekanntes Tag, ein „-->“ im Text, ein Steuerzeichen oder ein leerer Cue ließ die ganze Untertitelspur wegfallen. Im Versuch mit 25 Spuren aus ungewöhnlichem, aber brauchbarem Material (Emojis, einzelne Surrogate, Nullbytes, BOM, Entities, RTL, sehr lange Zeilen, überlappende automatische Untertitel) kamen 7 an. Automatische Untertitel von Videos über etwa 5 h fehlten immer, im Versuch mit 4 h waren sie da, mit 6 h und 11 h fehlten sie.
 
@@ -293,7 +292,7 @@ Verworfen:
 - Die Datei ungeprüft durchreichen: Stilblöcke, Steuerzeichen und fremde Zeitbasen gelangen dann zu Emby und libass.
 - Doppelte Zeilen immer entfernen: Das ändert das Bild der automatischen Untertitel bei jedem Video, nötig ist es nur bei sehr langen.
 
-## 2026-12-23: Untertitel: Der Start wartet höchstens 2,5 s, späte Spuren kommen nach (2.1.1.8)
+## 2026-12-23: Untertitel: Der Start wartet höchstens 2,5 s, späte Spuren kommen nach (2.1.1.9)
 
 Problem: Der Start wartete auf alle Untertiteldateien. Mit 6 s je Datei dauerte PlaybackInfo im Versuch 10,7 s, die Grenze lag bei 20 s.
 
@@ -312,7 +311,7 @@ Verworfen:
 - Dieselbe Datei nachträglich überschreiben: ffmpeg und Embys Umwandlung können sie halb geschrieben lesen, und der Hash im Dateinamen stimmt nicht mehr.
 - Erst bei der Auswahl laden: Jede Auswahl wartet dann auf YouTube, und kaputte Spuren stehen im Menü.
 
-## 2026-12-23: Untertitel: Reihenfolge, Beschriftung, zweite Spur je Sprache und voller Zwischenspeicher (2.1.1.8)
+## 2026-12-23: Untertitel: Reihenfolge, Beschriftung, zweite Spur je Sprache und voller Zwischenspeicher (2.1.1.9)
 
 Problem:
 - Bei mehr als 32 Spuren wurde alphabetisch abgeschnitten. Von 79 Sprachen blieben „afr“ bis „heb“, Deutsch und Englisch fehlten teilweise.
@@ -335,7 +334,7 @@ Verworfen:
 - Beschriftung je Nutzer: Emby hält eine MediaSource je Video für alle Nutzer.
 - Zweite Spuren durchnummerieren: Der Index muss gleich bleiben, wenn YouTube Spuren ergänzt oder entfernt.
 
-## 2026-12-23: Untertitel: Eine doppelt gelieferte Zeile steht nur einmal im Bild (2.1.1.8)
+## 2026-12-23: Untertitel: Eine doppelt gelieferte Zeile steht nur einmal im Bild (2.1.1.9)
 
 Problem: YouTube liefert manche gestalteten manuellen Spuren doppelt. In einem Video waren 1234 von 2468 englischen und 904 von 1808 deutschen Einträgen Zeichen für Zeichen gleich, jeweils direkt hintereinander. Eingebrannt standen beide übereinander im Bild.
 
@@ -345,7 +344,7 @@ Belege: Der Anfang der echten Spur im Nachbau: auf allen drei Versionen steht je
 
 Verworfen: Nur den Text vergleichen. In der deutschen Spur fielen dann fünf Zeilen weg, die wirklich wiederholt werden.
 
-## 2026-12-23: Kapitel aus der Beschreibung lesen die üblichen Schreibweisen (2.1.1.8)
+## 2026-12-23: Kapitel aus der Beschreibung lesen die üblichen Schreibweisen (2.1.1.9)
 
 Problem: „00:00 - 00:54 Intro“ ergab den Titel „00:54 Intro“, „00:00 – Intro (00:54)“ behielt die Endzeit. Nummerierte Listen und Zeiten am Zeilenende wurden nicht erkannt. Von 50 üblichen Schreibweisen waren 6 richtig.
 
@@ -357,7 +356,7 @@ Verworfen:
 - Nur die Bereichsschreibweise ergänzen: Die Fälle mit Nummern und Zeit am Ende blieben falsch.
 - Listen ohne 0:00 oder mit kürzeren Abschnitten annehmen: YouTube zeigt dort selbst keine Kapitel, oft sind es Zeitangaben anderer Art.
 
-## 2026-12-23: Kapitel: Abfragen schreiben nicht mehr in die Datenbank, der Speicher verdrängt nach Alter (2.1.1.8)
+## 2026-12-23: Kapitel: Abfragen schreiben nicht mehr in die Datenbank, der Speicher verdrängt nach Alter (2.1.1.9)
 
 Problem: Der Hook auf Embys DTO-Dienst speicherte fehlende Kapitel mitten im GET. Eine Liste mit 41 Videos und ProviderIds löste 41 Schreibzugriffe aus. Ab 4096 Videos nahm der Kapitelspeicher (`youtube-chapter-state`) still keine neuen Videos mehr auf.
 
@@ -377,7 +376,7 @@ Verworfen:
 
 Offen: Der Hintergrundlauf wartet weiter auf lange Leser und hält in dieser Zeit neue Leser an. Das liegt an Embys Pool und trifft jeden Schreibzugriff von Emby genauso.
 
-## 2026-12-23: Watch-Seite für Kapitel ist optional und lädt neben dem Player (2.1.1.8)
+## 2026-12-23: Watch-Seite für Kapitel ist optional und lädt neben dem Player (2.1.1.9)
 
 Problem: Die Watch-Seite liefert nur Kapitel. Ein 403 oder 429 auf ihr ließ die Wiedergabe scheitern („NoCompatibleStream“) und startete die serverweite Pause, auch das nächste Video lief nicht. Geladen wurde sie nach dem Player-Abruf, der Start wartete bis zu 4 s darauf. Seiten mit mehr als 20.000 JSON-Werten verloren ohne Hinweis alle Kapitel.
 
@@ -396,7 +395,7 @@ Verworfen:
 
 Nicht belegt: Verhalten echter YouTube-Seiten. Liefert YouTube dem Server eine Einwilligungsseite, steht bei jedem Video „Watch page for chapters not loaded“ im Log und es bleiben die Kapitel aus der Beschreibung.
 
-## 2026-12-23: Vier Starts dürfen kurz hintereinander kommen (2.1.1.8)
+## 2026-12-23: Vier Starts dürfen kurz hintereinander kommen (2.1.1.9)
 
 Problem: Zwischen zwei Player-Abrufen lagen immer 5 s. Fünf schnelle Starts warteten im Versuch 0, 4,7, 9,4, 14,1 und 18,8 s. Mindestens vier Zuschauer sollen gleichzeitig schauen können.
 
@@ -411,7 +410,7 @@ Verworfen:
 
 Nicht belegt: Ob YouTube vier Player-Abrufe innerhalb weniger Sekunden von einer Adresse anders bewertet als mit 5 s Abstand.
 
-## 2026-12-23: Fehlt der Sichtbarkeits-Schutz teilweise, bleiben Ordner stehen (2.1.1.8)
+## 2026-12-23: Fehlt der Sichtbarkeits-Schutz teilweise, bleiben Ordner stehen (2.1.1.9)
 
 Problem: Ließ sich einer der vier Hooks für die Sichtbarkeit nicht setzen, verschwanden auch die öffentlichen Kanäle des Administrators, und die persönlichen Ordner wurden gelöscht. Genau das passierte auf 4.11.0.26 und 4.11.0.27, wo die Hilfsmethode für Abfragen anders aussieht.
 
@@ -423,7 +422,7 @@ Entscheidung:
 
 Belege: 4.11.0.27 mit zwei Testbuilds. Nur der Abfrage-Hook fehlt: 297 Videos, 35 Ordner und alle Marken unverändert, der Administrator sieht die persönlichen Ordner des anderen Nutzers nicht. Alle Hooks fehlen: Die 211 öffentlichen Videos bleiben mit Marken, die 86 persönlichen gehen.
 
-## 2026-12-23: Persönliche Einträge sind auch über ihre Item-ID geschützt (2.1.1.8)
+## 2026-12-23: Persönliche Einträge sind auch über ihre Item-ID geschützt (2.1.1.9)
 
 Problem: Ein zweiter angemeldeter Nutzer konnte Titel aus fremden persönlichen Ordnern lesen und die Videos abspielen, wenn er die Item-ID einsetzte. Item-IDs sind fortlaufende Zahlen, sie lassen sich durchprobieren.
 
@@ -443,7 +442,7 @@ Verworfen:
 - `LibraryManager.GetItemById` filtern: Die Methode kennt keinen Nutzer, und der Kanal-Scan braucht alle Einträge.
 - Nur PlaybackInfo prüfen: Streams und Downloads gehen auch ohne vorherige PlaybackInfo.
 
-## 2026-12-23: Sichtbarkeitsprüfung liest nur noch IDs und nur, was die Abfrage berührt (2.1.1.8)
+## 2026-12-23: Sichtbarkeitsprüfung liest nur noch IDs und nur, was die Abfrage berührt (2.1.1.9)
 
 Problem: Jede Bibliotheksabfrage eines Nutzers kostete mit 1.200 persönlichen Ordnern rund 100 ms und mit 4.800 bis 6.000 Ordnern 0,3 bis 1,2 s mehr, auch in anderen Bibliotheken.
 
@@ -467,7 +466,7 @@ Verworfen:
 - Eine eigene Bedingung über `AncestorIds2` in den SQL-Text schreiben: Der Text unterscheidet sich je Emby-Version.
 - Embys Freigaben je Nutzer (`UserItemShares`): Das wäre ein Umbau des ganzen Rechtemodells.
 
-## 2026-12-23: Der API-Zwischenspeicher hält für alle persönlichen Konten (2.1.1.8)
+## 2026-12-23: Der API-Zwischenspeicher hält für alle persönlichen Konten (2.1.1.9)
 
 Problem: Änderte ein Nutzer seine Kanalliste, las das Plugin die Kanäle aller Nutzer neu von der YouTube-API. Bei 100 öffentlichen und 300 persönlichen Kanälen kostete ein getauschter Kanal 1.504 Abrufe und 380 Sekunden, das Tageskontingent reicht für sechs solche Änderungen.
 
@@ -486,7 +485,7 @@ Verworfen:
 - Nur die Zahl der Einträge erhöhen: Eine Antwort hat zwischen 1 KB und 0,5 MB, der Speicherbedarf wäre nicht vorhersehbar.
 - Persönliche Antworten auf die Platte legen: widerspricht der Entscheidung, private Inhalte nur im Speicher zu halten.
 
-## 2026-12-23: Nur invalid_grant beendet eine Google-Anmeldung, 401 erneuert das Token (2.1.1.8)
+## 2026-12-23: Nur invalid_grant beendet eine Google-Anmeldung, 401 erneuert das Token (2.1.1.9)
 
 Problem: Ein Tippfehler im Client-Secret meldete alle Nutzer bis zum Neustart ab. Ihre Kontoordner leerten sich, die Gesehen-Marken waren weg. Außerdem blieb ein Zugriffstoken, das YouTube mit 401 ablehnte, bis zum Ende seiner Stunde in Gebrauch, in dieser Zeit waren die Kontoordner leer.
 
@@ -503,7 +502,7 @@ Verworfen:
 - Bei 401 mehrfach erneuern: Lehnt YouTube auch das frische Token ab, liegt es am Konto, und jede weitere Anfrage kostet Zeit.
 - Zugriffstoken auf der Platte speichern: Sie gelten eine Stunde und lassen sich jederzeit neu holen.
 
-## 2026-12-23: Persönlicher Profilspeicher: „nicht lesbar“ ist ein eigener Zustand (2.1.1.8)
+## 2026-12-23: Persönlicher Profilspeicher: „nicht lesbar“ ist ein eigener Zustand (2.1.1.9)
 
 Problem: Ein fehlgeschlagener Schreibvorgang (volle Platte, kurz nicht beschreibbarer Ordner) sperrte die persönlichen Einstellungen aller Nutzer bis zum Neustart. Hatten die Dateien nach einer Wiederherstellung aus einer Sicherung einen anderen Besitzer oder andere Rechte, lehnte das Plugin sie ab, der Katalog hielt das für „keine Profile“, und Emby löschte die persönlichen Ordner samt Gesehen-Marken.
 
@@ -520,7 +519,7 @@ Verworfen:
 - Rechte gar nicht mehr prüfen: Die Dateien enthalten API-Schlüssel und Google-Token.
 - Nach einem Schreibfehler den Stand im Speicher weiter ausliefern: Er kann älter sein als die Datei, der nächste Schreibvorgang würde die neuere überschreiben.
 
-## 2026-12-23: Startseite lädt trotz einer Zeile zu einem verborgenen Ordner (2.1.1.8)
+## 2026-12-23: Startseite lädt trotz einer Zeile zu einem verborgenen Ordner (2.1.1.9)
 
 Problem: Zeigt eine Zeile der Startseite auf einen Ordner, den der Nutzer nicht sehen darf, antwortet `GET /Users/{Id}/HomeSections` mit 404. Die Startseite bleibt leer, auch der Dialog zum Bearbeiten, die Zeile lässt sich also nicht entfernen. Das passiert zum Beispiel nach dem Wechsel von „Shared“ auf „OwnUser“.
 
@@ -534,7 +533,7 @@ Verworfen:
 - Den DTO-Hook null statt 404 liefern lassen: Andere Routen verlassen sich auf den Fehler, sonst käme dort eine leere Beschreibung an.
 - Zeilen beim Wechsel der Sichtbarkeit aus den Nutzereinstellungen löschen: Beim Zurückschalten wären sie verloren.
 
-## 2026-12-23: Profil und Google-Token gehen mit dem gelöschten Nutzer (2.1.1.8)
+## 2026-12-23: Profil und Google-Token gehen mit dem gelöschten Nutzer (2.1.1.9)
 
 Problem: Löschte ein Administrator einen Emby-Nutzer, blieben Kanalliste, API-Schlüssel und Google-Anmeldung verschlüsselt gespeichert.
 
@@ -549,7 +548,7 @@ Belege: Nutzer gelöscht auf 4.11.0.27, 4.11.0.20 und 4.10.3.0: Profil und Token
 Verworfen:
 - Verwaiste Profile nach einer Frist löschen: Die Frist sagt nichts darüber, ob die Nutzerliste stimmt.
 
-## 2026-12-23: Keine privaten Titel und Kanal-IDs im Log (2.1.1.8)
+## 2026-12-23: Keine privaten Titel und Kanal-IDs im Log (2.1.1.9)
 
 Problem: Die Sortiernamen-Reparatur schrieb je Video den neuen Sortiernamen ins Log, der mit dem Titel endet, auch in persönlichen Ordnern. Der Upload-Wächter nannte die Kanal-ID, auch wenn nur ein persönlicher Ordner den Kanal zeigt.
 
@@ -560,7 +559,7 @@ Belege: Neue Videos auf einem öffentlichen und auf privaten Kanälen. Vorher (4
 Verworfen:
 - Titel nur bei persönlichen Einträgen weglassen: Der Titel hilft bei der Fehlersuche nicht mehr als die ID, und eine Unterscheidung lässt sich bei der nächsten Änderung übersehen.
 
-## 2026-12-23: Bild und Ton bleiben bei 60 Bildern je Sekunde zusammen, 50 werden zu 25 (2.1.1.8)
+## 2026-12-23: Bild und Ton bleiben bei 60 Bildern je Sekunde zusammen, 50 werden zu 25 (2.1.1.9)
 
 Ergänzt „Bildrate: bleibt bei 30 fps“ vom 16.12. Die Grenze von 30 gilt weiter.
 
@@ -579,7 +578,7 @@ Verworfen:
 - Den Ton verschieben: Der Versatz hängt davon ab, mit welcher Bildrate die Wiedergabe beginnt und wohin die Qualität wechselt.
 - 60 Bilder ausgeben: doppelte Last für den Encoder.
 
-## 2026-12-23: Qualität nach Bildfläche statt nach Höhe, Leiter folgt Embys Ausgabegröße (2.1.1.8)
+## 2026-12-23: Qualität nach Bildfläche statt nach Höhe, Leiter folgt Embys Ausgabegröße (2.1.1.9)
 
 Problem: Ein Short lief höchstens in 480x854 und hieß „854p“. Grenze und Leiter verglichen die Höhe, und die nächste Stufe eines Hochkant-Videos hat 1280 Zeilen. Umgekehrt lud der Software-Weg immer die beste Stufe, auch wenn der Client 480p verlangte: Der Reviewer fand 1080p-Segmente für eine 852x480-Ausgabe.
 
@@ -598,7 +597,7 @@ Belege (Nachbau, Emby 4.11.0.27): Short 1080x1920 wird gemeldet und für einen W
 
 Verworfen: Immer die beste Stufe laden und verkleinern. Das Bild ist etwas schärfer, kostet aber ein Mehrfaches an Leitung und Entpackzeit, und der GPU-Weg macht es seit 2.1.1.0 schon anders.
 
-## 2026-12-23: Mehrsprachige Videos starten mit dem Originalton (2.1.1.8)
+## 2026-12-23: Mehrsprachige Videos starten mit dem Originalton (2.1.1.9)
 
 Problem: Ein englisches Video mit 22 Tonspuren startete auf Arabisch, ein anderes mit 8 Spuren auf Deutsch. Betroffen war jeder Nutzer, der in Emby die Standardspur abspielen lässt.
 
@@ -608,13 +607,13 @@ Entscheidung:
 - Original ist die Spur, deren Name mit dem Wort „original“ endet („English - original“, „English original“, „English (Original)“) oder deren Kennung `YT-EXT-AUDIO-CONTENT-ID` auf `.4` endet. Dieselbe Kennung steht in der Player-Antwort (`en.4`), synchronisierte Spuren enden dort auf `.3` und `.10`.
 - In Emby heißen die Spuren wie im HTTPS-Weg „English (Original)“ und „Deutsch (automatisch synchronisiert)“ statt „Deutsch - dubbed-auto“. Der Schlüssel einer Spur bleibt YouTubes Name, damit eine gemerkte Auswahl weiter passt.
 
-Belege: Master und Player-Antwort zweier echter Videos vom 23.12. Im Nachbau mit denselben Angaben startete 2.1.1.7 mit der deutschen Spur, jetzt spielt auf allen drei Versionen die englische (am Ton gemessen). Die deutsche Spur läuft, wenn man sie wählt, und wer in Emby Deutsch bevorzugt und die Standardspur abgeschaltet hat, bekommt sie von selbst. Emby merkt sich die Spur je Video. Eine unter 2.1.1.7 gemerkte falsche Spur gilt nicht mehr, weil sich die Schlüssel der Spuren in 2.1.1.8 geändert haben.
+Belege: Master und Player-Antwort zweier echter Videos vom 23.12. Im Nachbau mit denselben Angaben startete 2.1.1.7 mit der deutschen Spur, jetzt spielt auf allen drei Versionen die englische (am Ton gemessen). Die deutsche Spur läuft, wenn man sie wählt, und wer in Emby Deutsch bevorzugt und die Standardspur abgeschaltet hat, bekommt sie von selbst. Emby merkt sich die Spur je Video. Eine unter 2.1.1.7 gemerkte falsche Spur gilt nicht mehr, weil sich die Schlüssel der Spuren in 2.1.1.9 geändert haben.
 
 Verworfen:
 - Die Reihenfolge im Master nehmen: Das Original stand in beiden Videos zuletzt, zugesichert ist das nirgends.
 - Die Sprache aus der Data API nehmen (`defaultAudioLanguage`): Sie fehlt bei vielen Videos.
 
-## 2026-12-23: Transport laufender Wiedergaben: ffmpeg bremst YouTube nicht mehr, Adressen werden erneuert, jeder Zuschauer regelt für sich (2.1.1.8)
+## 2026-12-23: Transport laufender Wiedergaben: ffmpeg bremst YouTube nicht mehr, Adressen werden erneuert, jeder Zuschauer regelt für sich (2.1.1.9)
 
 Löst aus dem Eintrag vom 20.12. (2.1.1.6) zwei Punkte ab: die verworfene Idee, bei verweigerten Segmenten neue Adressen zu holen, und die hingenommene Sperre aller Stufen nach einem Netzausfall. Ergänzt die Einträge vom 16.12. (2.1.1.4, ruhigeres Umschalten) und vom 29.11. (2.1.0.4, Segmente über den Loopback-Server).
 
@@ -656,7 +655,7 @@ Verworfen:
 - Adressen nach der Uhr erneuern: Das kostet Player-Aufrufe für jede Wiedergabe, auch wenn nie etwas abläuft, und hilft bei einer neuen IP nicht.
 - Unbegrenzt wiederholen: Ein gelöschtes oder gesperrtes Video hielte ffmpeg und einen Platz fest.
 
-## 2026-12-23: Sichtbarkeits-Hook bindet auch die WHERE-Methode von Emby 4.11.0.26 und 4.11.0.27 (2.1.1.8)
+## 2026-12-23: Sichtbarkeits-Hook bindet auch die WHERE-Methode von Emby 4.11.0.26 und 4.11.0.27 (2.1.1.9)
 
 Problem: Auf der Beta 4.11.0.27 fehlen mit 2.1.1.7 alle Kanalordner, beim Admin und bei jedem Nutzer. Übrig bleiben nur Playlist-Ordner. Im Log steht „Personal catalog visibility unavailable; new personal folders are disabled“.
 
@@ -669,6 +668,19 @@ Belege: `FindTargets` liefert mit dem Fix auf 4.10.3.0, 4.11.0.20, .24, .26 und 
 Verworfen:
 - Eine Liste bekannter Parameterformen: Die nächste Beta mit einem weiteren Schalter bricht wieder.
 - Die Methode nur über ihren Namen suchen: Ab 4.11.0.18 sind private Namen verschleiert.
+
+## 2026-12-23: Upload-Wächter pausiert, solange der Feed-Server 503 antwortet (2.1.1.8)
+
+Problem: Seit 2.1.1.7 ist belegt, warum die RSS-Feeds morgens scheitern: Am 23.12. antwortete der „YouTube RSS Feeds server“ von 04:00 bis 07:24 UTC auf jeden gescheiterten Abruf mit HTTP 503, achtmal für alle 15 Feeds zugleich, dazwischen für einen Teil. Der Wächter fragte trotzdem jede Minute alle Feeds ab. Elias vermutet, dass YouTube genau deshalb weiter sperrt, und will seltener abfragen.
+
+Entscheidung: Drei 5xx-Antworten hintereinander beenden die Runde. Danach pausiert der Wächter 5 Minuten, bei jeder weiteren solchen Runde doppelt so lange, höchstens 30 Minuten. Die erste Runde, die wieder einen Feed liest, setzt die Pause zurück. Eine Logzeile nennt Pause und Gründe, eine zweite das Ende. Einzelne 503 zwischen erfolgreichen Abrufen lösen nichts aus.
+
+Folge: Ein Video aus dem Ausfallfenster erscheint höchstens bis zu 30 Minuten später als bisher; der Kanalscan bleibt der Rückfall.
+
+Verworfen:
+- Feste 30 Minuten wie bei 429: verschenkt bei kurzen Aussetzern unnötig Zeit; 503 kommt hier in Blöcken mit Lücken.
+- Nur den betroffenen Feed pausieren: die 503 treffen alle Feeds zugleich, der Server ist als Ganzes überlastet oder sperrt die IP.
+- Morgens fest pausieren: das Fenster stammt von einem Server und kann sich verschieben, andere Installationen haben andere Zeiten.
 
 ## 2026-12-22: Upload-Wächter schreibt den Grund gescheiterter Feeds ins Log (2.1.1.7)
 

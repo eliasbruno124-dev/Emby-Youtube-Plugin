@@ -30,7 +30,7 @@ internal static class YouTubeAdminProvenance
     private sealed class Document
     {
         public int Schema { get; set; }
-        // The saved list the file was written for. Versions before 2.1.1.8
+        // The saved list the file was written for. Versions before 2.1.1.9
         // read the file only when it matches.
         public string Revision { get; set; } = "";
         public Entry[] Mappings { get; set; } = Array.Empty<Entry>();

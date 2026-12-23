@@ -278,7 +278,7 @@ define([
     }
 
     // Turns a pasted link into the @handle or ID in it. As it is, a link would
-    // become a search for its own text, which costs 100 units a page.
+    // become a search for its own text and use up the few search calls a day.
     function readEntry(text) {
         const link = /^(https?:\/\/|([a-z0-9-]+\.)*(youtube\.com|youtu\.be)(\/|$))/i.test(text);
         if (!link) {

@@ -32,9 +32,7 @@ namespace Emby.YouTubePlugin
     // active channels). A failed feed changes nothing; the scheduled scan
     // still applies. Requests are spread over the round, at most one every two
     // seconds (the round grows beyond a minute above 30 feeds), and pause for
-    // half an hour when YouTube answers 429. The 503 answers of the mornings in
-    // December 2026 hit single requests at random, whatever the feed or the
-    // client, so the next round is the retry.
+    // half an hour when YouTube answers 429.
     internal static class YouTubeUploadWatcher
     {
         private static readonly TimeSpan MinRound = TimeSpan.FromMinutes(1);
@@ -43,6 +41,17 @@ namespace Emby.YouTubePlugin
         private static readonly TimeSpan NoFeedPause = TimeSpan.FromHours(24);
         private const int NoFeedFailures = 3;
         private static readonly TimeSpan ThrottlePause = TimeSpan.FromMinutes(30);
+        // The feed server answers 503 in bursts for hours (on Elias' server
+        // daily around 04-07 UTC). Three 5xx answers in a row end the round
+        // and pause the watcher 5 minutes, doubling up to 30 while it lasts;
+        // the first round that reads a feed again resets the pause.
+        private const int UnavailableInARow = 3;
+        private static readonly TimeSpan UnavailableFirstPause = TimeSpan.FromMinutes(5);
+        private static readonly TimeSpan UnavailableMaxPause = TimeSpan.FromMinutes(30);
+        private static TimeSpan _unavailablePause = TimeSpan.Zero;
+        // The feed at which a round broke off. The next round goes on behind it:
+        // with half of the answers failing, the last feeds never had their turn.
+        private static string? _brokeOffAt;
         private const int KnownLimit = 60;
         // A video the feed lists before the uploads playlist does is refilled
         // again after 2, 4, 8, 16 and 32 minutes, then given up (about an
@@ -150,6 +159,7 @@ namespace Emby.YouTubePlugin
                     Save();
                     var wait = started + round - DateTime.UtcNow;
                     if (wait < TimeSpan.FromSeconds(10)) wait = TimeSpan.FromSeconds(10);
+                    if (wait > round) wait = round;
                     await Task.Delay(wait, token).ConfigureAwait(false);
                 }
             }
@@ -160,7 +170,9 @@ namespace Emby.YouTubePlugin
         // feed when there are more than 30.
         private static async Task<TimeSpan> RunRoundAsync(DateTime started, CancellationToken token)
         {
-            if (DateTime.UtcNow < _pausedUntil) return MinRound;
+            // Longer than any pause: the server clock was set back meanwhile.
+            var pause = _pausedUntil - DateTime.UtcNow;
+            if (pause > TimeSpan.Zero && pause <= ThrottlePause) return MinRound;
             if (string.IsNullOrWhiteSpace(Plugin.Instance?.Options.ApiKey)) return MinRound;
             var library = Plugin.ResolveService<ILibraryManager>();
             if (library == null) return MinRound;
@@ -186,7 +198,12 @@ namespace Emby.YouTubePlugin
             int read = 0, failed = 0, baseline = 0, fills = 0;
             var refilled = false;
             var reasons = new Dictionary<string, int>(StringComparer.Ordinal);
-            foreach (var pair in watched.OrderBy(pair => pair.Key, StringComparer.Ordinal))
+            var unavailableInARow = 0;
+            var unavailable = false;
+            var order = watched.OrderBy(pair => pair.Key, StringComparer.Ordinal).ToList();
+            var first = Math.Max(0, order.FindIndex(pair => string.CompareOrdinal(pair.Key, _brokeOffAt) > 0));
+            _brokeOffAt = null;
+            foreach (var pair in order.Skip(first).Concat(order.Take(first)))
             {
                 token.ThrowIfCancellationRequested();
                 if (SkipFeed(pair.Key)) continue;
@@ -194,6 +211,7 @@ namespace Emby.YouTubePlugin
                 if (throttled)
                 {
                     _pausedUntil = DateTime.UtcNow + ThrottlePause;
+                    _brokeOffAt = pair.Key;
                     YouTubeChannel.LogPublic($"[YT] Upload watch: YouTube throttles the feeds (429), pausing {ThrottlePause.TotalMinutes:0} minutes.");
                     break;
                 }
@@ -202,9 +220,17 @@ namespace Emby.YouTubePlugin
                 {
                     failed++;
                     reasons[reason ?? "unknown"] = reasons.TryGetValue(reason ?? "unknown", out var count) ? count + 1 : 1;
+                    unavailableInARow = reason != null && reason.StartsWith("HTTP 5", StringComparison.Ordinal) ? unavailableInARow + 1 : 0;
+                    if (unavailableInARow >= UnavailableInARow)
+                    {
+                        unavailable = true;
+                        _brokeOffAt = pair.Key;
+                        break;
+                    }
                 }
                 else
                 {
+                    unavailableInARow = 0;
                     read++;
                     if (Remember(pair.Key, ids)) baseline++;
                 }
@@ -247,6 +273,24 @@ namespace Emby.YouTubePlugin
             }
 
             if (refilled) PluginEntryPoint.RequestHomeSectionSync("new uploads", TimeSpan.FromSeconds(5));
+            if (unavailable)
+            {
+                _unavailablePause = _unavailablePause == TimeSpan.Zero ? UnavailableFirstPause
+                    : TimeSpan.FromTicks(Math.Min(UnavailableMaxPause.Ticks, _unavailablePause.Ticks * 2));
+                _pausedUntil = DateTime.UtcNow + _unavailablePause;
+                var why = string.Join(", ", reasons.OrderByDescending(entry => entry.Value).Select(entry => $"{entry.Value}x {entry.Key}"));
+                YouTubeChannel.LogPublic($"[YT] Upload watch: the feed server is unavailable ({read} read, {why}), pausing {_unavailablePause.TotalMinutes:0} minutes.");
+                // The pause line replaces the round summary; the next
+                // summary then reports the change back to normal.
+                _lastHealth = 2;
+                _lastAllFailedLog = DateTime.UtcNow;
+                return round;
+            }
+            if (read > 0 && _unavailablePause != TimeSpan.Zero)
+            {
+                YouTubeChannel.LogPublic("[YT] Upload watch: the feed server answers again, polling every round.");
+                _unavailablePause = TimeSpan.Zero;
+            }
             LogRound(watched.Count, read, failed, baseline, reasons, round);
             return round;
         }
