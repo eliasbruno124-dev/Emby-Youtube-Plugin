@@ -440,22 +440,10 @@ namespace Emby.YouTubePlugin
                     StringComparison.Ordinal);
             }
 
-            // The playback manager normally stops before it calls a local
-            // player's subtitle setter when no Emby MediaStream exists. Route
-            // only this server-served YouTube player module through a new URL
-            // so a fresh web session cannot reuse the pre-fix module cache.
-            if (!patched.Contains($"playbackmanager.js{token}", StringComparison.Ordinal))
-            {
-                if (!ReplaceRequired(
-                        ref patched,
-                        "getDynamicImport(\"./modules/common/playback/playbackmanager.js\")()",
-                        $"getDynamicImport(\"./modules/common/playback/playbackmanager.js{token}\")()",
-                        "app.js playback-manager cache token"))
-                {
-                    return source;
-                }
-            }
-
+            // playbackmanager.js must keep its plain URL. The loader keys modules by
+            // URL, so a token here started a second PlaybackManager on the same players:
+            // it answered "stopped" in place of the real one, and closing the tab
+            // reported no position at all.
             return patched;
         }
 
@@ -1096,7 +1084,7 @@ function ytPluginDisposePlayback20260908(instance,triggerStopped){
         private static string PluginVersion =>
             typeof(DashboardYouTubePlayerInterceptor).Assembly.GetName().Version?.ToString() ?? "0.0.0.0";
 
-        private const string DashboardPatchRevision = "20261026-youtube-web-caption-route-v16";
+        private const string DashboardPatchRevision = "20261223-youtube-web-single-manager-v17";
 
         private static string PluginCacheQueryPart =>
             $"ytplugin={PluginVersion}&ytpatch={DashboardPatchRevision}";
