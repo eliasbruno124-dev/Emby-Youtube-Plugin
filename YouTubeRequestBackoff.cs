@@ -11,6 +11,9 @@ namespace Emby.YouTubePlugin
     {
         private static readonly object Gate = new();
         internal const int MinimumLaunchSpacingMilliseconds = 5000;
+        // Several viewers may start at once. Behind this reserve the spacing
+        // applies again, and it refills with one launch per spacing.
+        internal const int LaunchReserve = 4;
         internal const int MaximumStartsPerHour = 120;
         private const long HourMilliseconds = 3600000;
         private static readonly SemaphoreSlim LaunchGate = new(1, 1);
@@ -19,7 +22,7 @@ namespace Emby.YouTubePlugin
         private static Func<TimeSpan, CancellationToken, Task> _delay = Task.Delay;
         private static long _untilMilliseconds;
         private static long _lastDeniedMilliseconds;
-        private static long? _lastStartMilliseconds;
+        private static long _reserveFullMilliseconds;
         private static int _strikes;
 
         internal static bool IsBlocked()
@@ -61,8 +64,7 @@ namespace Emby.YouTubePlugin
                         while (Starts.Count > 0 && now - Starts.Peek() >= HourMilliseconds) Starts.Dequeue();
                         if (Starts.Count >= MaximumStartsPerHour)
                             throw new InvalidOperationException("YouTube local request budget is exhausted; try later.");
-                        wait = _lastStartMilliseconds.HasValue
-                            ? Math.Max(0, MinimumLaunchSpacingMilliseconds - (now - _lastStartMilliseconds.Value)) : 0;
+                        wait = Math.Max(0, _reserveFullMilliseconds - (LaunchReserve - 1) * MinimumLaunchSpacingMilliseconds - now);
                         if (wait == 0)
                         {
                             bool started = start();
@@ -70,7 +72,7 @@ namespace Emby.YouTubePlugin
                             {
                                 var launched = _clockMilliseconds();
                                 Starts.Enqueue(launched);
-                                _lastStartMilliseconds = launched;
+                                _reserveFullMilliseconds = Math.Max(_reserveFullMilliseconds, launched) + MinimumLaunchSpacingMilliseconds;
                             }
                             return started;
                         }
