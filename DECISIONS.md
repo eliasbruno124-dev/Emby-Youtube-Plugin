@@ -2,6 +2,20 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
+## 2026-12-23: Sichtbarkeits-Hook bindet auch die WHERE-Methode von Emby 4.11.0.26 und 4.11.0.27 (2.1.1.8)
+
+Problem: Auf der Beta 4.11.0.27 fehlen mit 2.1.1.7 alle Kanalordner, beim Admin und bei jedem Nutzer. Übrig bleiben nur Playlist-Ordner. Im Log steht „Personal catalog visibility unavailable; new personal folders are disabled“.
+
+Ursache: Emby 4.11.0.26 hat an die interne Methode, die die WHERE-Bedingungen einer Abfrage baut, zwei optionale Schalter angehängt, 4.11.0.27 zwei weitere. Das Plugin suchte die Methode über die exakte Parameterliste und fand sie nicht mehr. Damit fielen alle vier Sichtbarkeits-Hooks aus.
+
+Entscheidung: Fest sind nur noch die vier führenden Parameter. Dahinter dürfen beliebig viele `bool` oder `bool?` stehen, und es muss genau eine Methode passen. Die Strukturprüfungen in `FindTargets` (welche Methode ruft wen in welcher Reihenfolge auf) bleiben unverändert, sie sind weiter der eigentliche Beweis.
+
+Belege: `FindTargets` liefert mit dem Fix auf 4.10.3.0, 4.11.0.20, .24, .26 und .27 je vier Bindungen, ohne den Fix auf .26 und .27 keine. Im Wegwerf-Emby 4.11.0.27 sehen Admin und Nutzer die Kanalordner wieder.
+
+Verworfen:
+- Eine Liste bekannter Parameterformen: Die nächste Beta mit einem weiteren Schalter bricht wieder.
+- Die Methode nur über ihren Namen suchen: Ab 4.11.0.18 sind private Namen verschleiert.
+
 ## 2026-12-22: Upload-Wächter schreibt den Grund gescheiterter Feeds ins Log (2.1.1.7)
 
 Problem: Auf Elias' Server scheitern an 7 Tagen seit dem 12.12. morgens zwischen etwa 06 und 09 Uhr Berliner Zeit alle RSS-Feeds („15 feeds, 0 read, 15 failed“), in mehreren Blöcken. Ein Abruf aus dem Emby-Container zu anderer Zeit liefert 200 in 0,5 s, der Container hat nur IPv4, nächtliche Dienste am Host waren unauffällig, eine 429-Zeile fehlt. Den Grund konnte niemand belegen, weil der Wächter HTTP-Fehler, leere Feeds, Umleitungen und Netzfehler gleich als „failed“ zählt und nichts davon loggt. Außerdem schrieb er die Sammelzeile bei Totalausfall jede Minute und bei Teilausfall nie.

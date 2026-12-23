@@ -230,23 +230,37 @@ namespace Emby.YouTubePlugin
             catch (Exception error) when (error is not OutOfMemoryException) { return null; }
         }
 
-        // SqliteItemRepository.GetWhereClauses(query, parameters, prefix, flag):
-        // by name where readable, otherwise the single method of that exact
-        // signature on the server's IItemRepository implementation.
+        private static readonly Type[] WhereShape = { typeof(InternalItemsQuery), typeof(List<KeyValuePair<string, string>>), typeof(string), typeof(bool) };
+
+        // SqliteItemRepository.GetWhereClauses(query, parameters, prefix, flag, ...):
+        // by name where readable, otherwise the single method of that shape on
+        // the server's IItemRepository implementation. Emby 4.11.0.26 appended
+        // two optional flags and 4.11.0.27 two more, so only the leading
+        // parameters are fixed; the calls checked in FindTargets stay the proof.
         private static MethodInfo? WhereClauses(Assembly server)
         {
-            var shape = new[] { typeof(InternalItemsQuery), typeof(List<KeyValuePair<string, string>>), typeof(string), typeof(bool) };
+            static bool Matches(MethodInfo method)
+            {
+                if (method.ReturnType != typeof(List<string>) || method.IsAbstract || method.IsGenericMethod
+                    || method.GetMethodBody() == null) return false;
+                var parameters = method.GetParameters().Select(parameter => parameter.ParameterType).ToArray();
+                return parameters.Take(WhereShape.Length).SequenceEqual(WhereShape)
+                    && parameters.Skip(WhereShape.Length).All(type => type == typeof(bool) || type == typeof(bool?));
+            }
+            const BindingFlags declared = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly;
             var named = server.GetType("Emby.Server.Implementations.Data.SqliteItemRepository");
-            if (named != null) return Exact(named, "GetWhereClauses", typeof(List<string>), shape);
-            Type[] types;
-            try { types = server.GetTypes(); }
-            catch (ReflectionTypeLoadException error) { types = error.Types.Where(type => type != null).ToArray()!; }
-            var matches = types.Where(type => type.IsClass && !type.IsAbstract && typeof(IItemRepository).IsAssignableFrom(type))
-                .SelectMany(type => type.GetMethods(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly))
-                .Where(method => method.ReturnType == typeof(List<string>)
-                    && method.GetParameters().Select(parameter => parameter.ParameterType).SequenceEqual(shape))
-                .ToArray();
-            return matches.Length == 1 ? Exact(matches[0].DeclaringType!, matches[0].Name, typeof(List<string>), shape) : null;
+            MethodInfo[] matches;
+            if (named != null)
+                matches = named.GetMethods(declared).Where(method => method.Name == "GetWhereClauses" && Matches(method)).ToArray();
+            else
+            {
+                Type[] types;
+                try { types = server.GetTypes(); }
+                catch (ReflectionTypeLoadException error) { types = error.Types.Where(type => type != null).ToArray()!; }
+                matches = types.Where(type => type.IsClass && !type.IsAbstract && typeof(IItemRepository).IsAssignableFrom(type))
+                    .SelectMany(type => type.GetMethods(declared)).Where(Matches).ToArray();
+            }
+            return matches.Length == 1 ? matches[0] : null;
         }
 
         private static bool NormalizesBeforeRead(MethodInfo method, MethodInfo normalize)
