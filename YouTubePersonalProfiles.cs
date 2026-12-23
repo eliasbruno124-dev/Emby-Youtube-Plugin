@@ -283,6 +283,22 @@ internal sealed class YouTubePersonalProfiles
         });
     }
 
+    // The key is written once, together with the store.
+    internal DateTimeOffset Created => File.GetLastWriteTimeUtc(_keyPath);
+
+    /// <summary>Deletes everything stored for a user.</summary>
+    internal void Remove(Guid userId)
+    {
+        RequireUser(userId);
+        Access(() =>
+        {
+            var next = new Dictionary<Guid, Snapshot>(_profiles);
+            if (!next.Remove(userId)) return false;
+            Store(next);
+            return true;
+        });
+    }
+
     private static bool ValidGoogleAccount(string token, string? name, string? channelId) =>
         token.Length is >= 1 and <= 2048 && token.All(c => c > 32 && c < 127)
         && (name == null || name.Length <= 200)

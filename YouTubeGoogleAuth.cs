@@ -302,14 +302,27 @@ internal static class YouTubeGoogleAuth
             ? await GetAccessTokenAsync(store.Get(userId), config, ct, refused).ConfigureAwait(false) : null;
 
     /// <summary>Forgets the sign-in locally and revokes it at Google (best effort).</summary>
-    internal static void SignOut(Guid userId, YouTubePersonalProfiles store)
+    internal static void SignOut(Guid userId, YouTubePersonalProfiles store) =>
+        End(userId, store, () => store.SetGoogleAccount(userId, null, null, null), true);
+
+    /// <summary>Forgets the sign-in together with the whole profile of a deleted user.</summary>
+    internal static void RemoveUser(Guid userId, YouTubePersonalProfiles store, bool revoke) =>
+        End(userId, store, () => store.Remove(userId), revoke);
+
+    private static void End(Guid userId, YouTubePersonalProfiles store, Action remove, bool revoke)
     {
         if (PendingSignIns.TryRemove(userId, out var pending)) pending.Cancel.Cancel();
         AccessTokens.TryRemove(userId, out _);
         Rejected.TryRemove(userId, out _);
-        var refresh = store.Get(userId).GoogleRefreshToken;
-        store.SetGoogleAccount(userId, null, null, null);
-        if (string.IsNullOrEmpty(refresh)) return;
+        var profile = store.Get(userId);
+        remove();
+        var refresh = profile.GoogleRefreshToken;
+        if (!revoke || string.IsNullOrEmpty(refresh)) return;
+        // Revoking ends the app's access to the whole Google account. When
+        // another user of this server is signed in with the same one, or with
+        // one that cannot be told apart, forgetting the token has to do.
+        if (store.List().Any(other => !string.IsNullOrEmpty(other.GoogleRefreshToken)
+            && other.GoogleChannelId == profile.GoogleChannelId)) return;
         _ = Task.Run(async () =>
         {
             try
@@ -323,11 +336,6 @@ internal static class YouTubeGoogleAuth
                     + "). Remove the app under myaccount.google.com/permissions if needed.");
             }
         });
-    }
-
-    internal static void CancelPending(Guid userId)
-    {
-        if (PendingSignIns.TryRemove(userId, out var pending)) pending.Cancel.Cancel();
     }
 
     internal static void Shutdown()
