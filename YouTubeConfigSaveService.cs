@@ -131,15 +131,23 @@ namespace Emby.YouTubePlugin
             if (dto == null)
                 throw new ArgumentException("Empty or invalid YouTube configuration payload.");
 
+            // Every check comes before the first assignment: the live
+            // configuration must never keep half of a rejected payload.
+            if (dto.PersonalChannelVisibility != null
+                && dto.PersonalChannelVisibility is not ("OwnUser" or "Shared"))
+                throw new ArgumentException("Invalid personal channel visibility.");
+            if (dto.ApiKey != null && !UsableApiKey(dto.ApiKey.Trim()))
+                throw new ArgumentException("Invalid YouTube API key.");
+            if (dto.GoogleOAuthClientId != null && !YouTubeGoogleAuth.ValidClientId(dto.GoogleOAuthClientId.Trim()))
+                throw new ArgumentException("Invalid Google OAuth client ID.");
+            if (dto.GoogleOAuthClientSecret != null && !YouTubeGoogleAuth.ValidClientSecret(dto.GoogleOAuthClientSecret.Trim()))
+                throw new ArgumentException("Invalid Google OAuth client secret.");
+
             bool visibilityChanged;
             lock (SaveLock)
             lock (YouTubePersonalProfiles.SyncRoot)
             {
                 var config = plugin.Options;
-                if (dto.PersonalChannelVisibility != null
-                    && dto.PersonalChannelVisibility is not ("OwnUser" or "Shared"))
-                    throw new ArgumentException("Invalid personal channel visibility.");
-
                 visibilityChanged = dto.PersonalChannelVisibility != null
                     && dto.PersonalChannelVisibility != config.PersonalChannelVisibility;
 
@@ -149,10 +157,6 @@ namespace Emby.YouTubePlugin
                 if (dto.EnablePersonalApiKeys.HasValue) config.EnablePersonalApiKeys = dto.EnablePersonalApiKeys.Value;
                 if (dto.EnablePersonalSubscriptions.HasValue) config.EnablePersonalSubscriptions = dto.EnablePersonalSubscriptions.Value;
                 if (dto.PersonalChannelVisibility != null) config.PersonalChannelVisibility = dto.PersonalChannelVisibility;
-                if (dto.GoogleOAuthClientId != null && !YouTubeGoogleAuth.ValidClientId(dto.GoogleOAuthClientId.Trim()))
-                    throw new ArgumentException("Invalid Google OAuth client ID.");
-                if (dto.GoogleOAuthClientSecret != null && !YouTubeGoogleAuth.ValidClientSecret(dto.GoogleOAuthClientSecret.Trim()))
-                    throw new ArgumentException("Invalid Google OAuth client secret.");
                 if (dto.EnableGoogleSignIn.HasValue) config.EnableGoogleSignIn = dto.EnableGoogleSignIn.Value;
                 if (dto.GoogleOAuthClientId != null) config.GoogleOAuthClientId = dto.GoogleOAuthClientId.Trim();
                 if (dto.GoogleOAuthClientSecret != null) config.GoogleOAuthClientSecret = dto.GoogleOAuthClientSecret.Trim();
@@ -195,6 +199,11 @@ namespace Emby.YouTubePlugin
             YouTubeChannel.LogPublic("[YT] Configuration saved via plugin endpoint (Emby 4.10 PluginService 500 bypass).");
             return new SaveYouTubeConfigurationResult { Saved = true };
         }
+
+        // Google may change the format of its keys, so only text that cannot
+        // be a key is refused: spaces, control characters, a link.
+        private static bool UsableApiKey(string value) =>
+            value.Length <= 256 && value.All(c => c > 32 && c < 127 && c is not ('/' or ':'));
 
         private static async Task<ConfigDto?> ReadDtoAsync(SaveYouTubeConfiguration request)
         {
