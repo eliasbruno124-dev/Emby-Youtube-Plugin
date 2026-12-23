@@ -111,7 +111,7 @@ namespace Emby.YouTubePlugin
                 if (state == null)
                 {
                     state = new State { ItemId = id, VideoId = videoId, OriginalChapters = existing.ToArray() };
-                    if (Directory.EnumerateFiles(directory, "*.json").Take(MaximumItems).Count() >= MaximumItems) return;
+                    MakeRoom(directory);
                     Store(id, state);
                 }
                 // Local locks cannot serialize an external metadata editor.
@@ -215,6 +215,18 @@ namespace Emby.YouTubePlugin
                 && (fingerprint.Length != 64 || fingerprint.Any(c => c is not (>= '0' and <= '9' or >= 'A' and <= 'F'))))
                 throw new InvalidDataException("Invalid chapter ownership state.");
             return state;
+        }
+
+        // Records only grow, one per video that was opened. The oldest leave;
+        // their chapters stay in the library and are no longer updated.
+        private static void MakeRoom(string directory)
+        {
+            var records = new DirectoryInfo(directory).GetFiles("*.json");
+            if (records.Length < MaximumItems) return;
+            var old = records.OrderBy(file => file.LastWriteTimeUtc).Take(records.Length - MaximumItems + MaximumItems / 10).ToArray();
+            lock (StateGate)
+                foreach (var file in old) file.Delete();
+            YouTubeChannel.LogPublic("[YT] Chapter store full: released the " + old.Length + " oldest records.");
         }
 
         private static ChapterInfo CloneChapter(ChapterInfo chapter) => new()
