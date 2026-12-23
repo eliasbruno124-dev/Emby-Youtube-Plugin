@@ -349,10 +349,11 @@ namespace Emby.YouTubePlugin
                 return source;
 
             // Treat only a navigation away from the OSD as an exit; dialogs and OSD-to-OSD transitions stay untouched.
+            // Only the function head: Emby moved the base call behind it into an if.
             const string pauseStartBefore =
-                "VideoOsd.prototype.onPause=function(options){_baseview.default.prototype.onPause.apply(this,arguments),";
+                "VideoOsd.prototype.onPause=function(options){";
             const string pauseStartAfter =
-                "VideoOsd.prototype.onPause=function(options){var ytPluginCapturedPlayer=this.currentPlayer,ytPluginIsYoutube=null!=ytPluginCapturedPlayer&&\"youtubeplayer\"===ytPluginCapturedPlayer.id,ytPluginGeneration=null==ytPluginCapturedPlayer?void 0:ytPluginCapturedPlayer.ytGeneration20260908,ytPluginNext=null==options?null:options.newViewInfo,ytPluginPath=(null==ytPluginNext?\"\":ytPluginNext.path||ytPluginNext.contextPath||\"\").split(\"?\")[0].toLowerCase().replace(/^\\/+|\\/+$/g,\"\"),ytPluginGenuineExit=!!ytPluginPath&&!(null!=ytPluginNext.params&&\"true\"===ytPluginNext.params.asDialog)&&\"videoosd/videoosd.html\"!==ytPluginPath;_baseview.default.prototype.onPause.apply(this,arguments),";
+                "VideoOsd.prototype.onPause=function(options){var ytPluginCapturedPlayer=this.currentPlayer,ytPluginIsYoutube=null!=ytPluginCapturedPlayer&&\"youtubeplayer\"===ytPluginCapturedPlayer.id,ytPluginGeneration=null==ytPluginCapturedPlayer?void 0:ytPluginCapturedPlayer.ytGeneration20260908,ytPluginNext=null==options?null:options.newViewInfo,ytPluginPath=(null==ytPluginNext?\"\":ytPluginNext.path||ytPluginNext.contextPath||\"\").split(\"?\")[0].toLowerCase().replace(/^\\/+|\\/+$/g,\"\"),ytPluginGenuineExit=!!ytPluginPath&&!(null!=ytPluginNext.params&&\"true\"===ytPluginNext.params.asDialog)&&\"videoosd/videoosd.html\"!==ytPluginPath;";
             const string exitGateBefore =
                 "this.enableBackOnStop=!1,this.enableStopOnBack&&\"true\"!==(null==options||null==(statsOverlay=options.newViewInfo)||null==(statsOverlay=statsOverlay.params)?void 0:statsOverlay.asDialog)?";
             const string exitGateAfter =
@@ -779,8 +780,9 @@ function ytPluginDisposePlayback20260908(instance,triggerStopped){
             }
 
             if (!ReplaceRequired(ref patched,
-                    "YoutubePlayer.prototype.currentTime=function(val){var playerData;if(null==val)return null!=(null==(playerData=this.playerData)?void 0:playerData.currentTime)?1e3*playerData.currentTime:null;(playerData=null==(playerData=this.videoDialog)?void 0:playerData.querySelector(\"iframe\"))&&sendMessage(playerData,\"seekTo\",[val/1e3,!0])},",
-                    "YoutubePlayer.prototype.currentTime=function(val){var playerData;if(null==val)return null!=(null==(playerData=this.playerData)?void 0:playerData.currentTime)?1e3*playerData.currentTime:null;this.playerData&&(this.playerData.startTime=0),(playerData=null==(playerData=this.videoDialog)?void 0:playerData.querySelector(\"iframe\"))&&sendMessage(playerData,\"seekTo\",[val/1e3,!0])},",
+                    // Without the tail: builds differ in what follows the seekTo message.
+                    "YoutubePlayer.prototype.currentTime=function(val){var playerData;if(null==val)return null!=(null==(playerData=this.playerData)?void 0:playerData.currentTime)?1e3*playerData.currentTime:null;",
+                    "YoutubePlayer.prototype.currentTime=function(val){var playerData;if(null==val)return null!=(null==(playerData=this.playerData)?void 0:playerData.currentTime)?1e3*playerData.currentTime:this.playerData?null:this.ytFinalTime20261223;this.playerData&&(this.playerData.startTime=0);",
                     "webview cancel start on explicit seek"))
             {
                 return source;
