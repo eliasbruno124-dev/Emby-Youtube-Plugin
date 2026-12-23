@@ -608,6 +608,8 @@ define([
             this.watchLaterItems = [];
             // The two lists as the server last returned them.
             this._storedLists = { SavedItems: [], WatchLaterPlaylist: [] };
+            // Entries sent since then without an answer: stored or not.
+            this._unsureLists = {};
             // Text fields the user typed in and has not finished yet.
             this._openFields = new Set();
             // Changes that wait for the next save, and those on their way.
@@ -949,6 +951,7 @@ define([
                     this.savedItems = uniqueEntries(splitEntries(config.SavedItems));
                     this.watchLaterItems = uniqueEntries(splitEntries(config.WatchLaterPlaylist));
                     this._storedLists = { SavedItems: this.savedItems, WatchLaterPlaylist: this.watchLaterItems };
+                    this._unsureLists = {};
                     this.syncEntryFields(view);
                     this.renderAllEntryLists(view);
                     setChecked(view, 'chkShowRootFoldersAtTopLevel', !!config.ShowRootFoldersAtTopLevel);
@@ -1064,16 +1067,22 @@ define([
 
         // Only what the user changed on this page is sent: an older open tab must
         // not put back the other values. The lists go out with the list they
-        // started from, so the server can apply just the difference.
+        // started from, so the server can apply just the difference. While the
+        // answer to an earlier save is missing, that list is not known. Then all
+        // entries of this page count as added and the others it had as removed.
         takeChanges() {
             const changes = this._edits;
             this._edits = {};
             Object.keys(entryLists).forEach(key => {
                 const items = this[entryLists[key]];
                 const stored = this._storedLists[key];
-                if (items.join() !== stored.join()) {
+                const unsure = this._unsureLists[key];
+                if (unsure || items.join() !== stored.join()) {
                     changes[key] = items.join(', ');
-                    changes[key + 'Base'] = stored.join(', ');
+                    changes[key + 'Base'] = (unsure
+                        ? stored.concat(unsure).filter(item => items.indexOf(item) === -1)
+                        : stored).join(', ');
+                    this._unsureLists[key] = uniqueEntries((unsure || []).concat(items));
                 }
             });
             return changes;
@@ -1094,6 +1103,7 @@ define([
                 setStatus(view, 'Could not find the Emby API client.');
                 return;
             }
+            const unsureBefore = Object.assign({}, this._unsureLists);
             const changes = this.takeChanges();
             if (Object.keys(changes).length === 0) {
                 return;
@@ -1117,7 +1127,9 @@ define([
                 console.error('Error saving YouTube configuration:', error);
                 // Kept for the next save, unless the server refused the values:
                 // they would make every later save fail as well.
-                if (!error || error.status !== 400) {
+                if (error && error.status === 400) {
+                    this._unsureLists = unsureBefore;
+                } else {
                     Object.keys(entryLists).forEach(key => {
                         delete changes[key];
                         delete changes[key + 'Base'];
@@ -1146,6 +1158,7 @@ define([
                 // Keeps what the user changed while the request was running.
                 this[entryLists[key]] = mergeEntries(sent, this[entryLists[key]], stored);
                 this._storedLists[key] = stored;
+                delete this._unsureLists[key];
                 this.syncEntryFields(view);
                 this.renderAllEntryLists(view);
             });

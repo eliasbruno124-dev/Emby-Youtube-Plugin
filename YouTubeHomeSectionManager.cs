@@ -251,11 +251,13 @@ namespace Emby.YouTubePlugin
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
             // Rows the plugin deletes itself are forgotten first. After a crash
-            // in between they must not look like rows the user has removed.
+            // in between they must not look like rows the user has removed, so
+            // nothing is deleted while that cannot be written down.
             if (placed.RemoveWhere(id => liveIds.Contains(id)
-                    && (!desired.ContainsKey(id) || duplicateDesiredIds.Contains(id))) > 0)
+                    && (!desired.ContainsKey(id) || duplicateDesiredIds.Contains(id))) > 0
+                && !SavePlacedRows(placedRows))
             {
-                SavePlacedRows(placedRows);
+                return;
             }
 
             // Emby treats section ids case-insensitively. If a damaged layout
@@ -942,7 +944,7 @@ namespace Emby.YouTubePlugin
             }
         }
 
-        private static void SavePlacedRows(Dictionary<long, HashSet<string>> placedRows)
+        private static bool SavePlacedRows(Dictionary<long, HashSet<string>> placedRows)
         {
             var path = PlacedRowsPath;
             try
@@ -950,16 +952,18 @@ namespace Emby.YouTubePlugin
                 if (placedRows.Values.All(rows => rows.Count == 0))
                 {
                     File.Delete(path);
-                    return;
+                    return true;
                 }
 
                 File.WriteAllText(path + ".tmp", JsonSerializer.Serialize(placedRows, BackupJsonOptions));
                 File.Move(path + ".tmp", path, overwrite: true);
+                return true;
             }
             catch (Exception ex)
             {
                 YouTubeChannel.LogPublic(
                     $"[YT] Home rows: the list of placed rows could not be saved ({ex.Message}).");
+                return false;
             }
         }
 
