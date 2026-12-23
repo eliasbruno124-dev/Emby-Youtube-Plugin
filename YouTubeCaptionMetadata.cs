@@ -200,7 +200,7 @@ namespace Emby.YouTubePlugin
             if (overflow <= 0)
                 return;
 
-            foreach (var oldest in Cache
+            foreach (var oldest in Cache.ToArray()
                          .OrderBy(entry => entry.Value.CachedUtc)
                          .Take(overflow)
                          .Select(entry => entry.Key)

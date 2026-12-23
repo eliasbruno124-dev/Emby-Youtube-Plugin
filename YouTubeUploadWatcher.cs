@@ -44,11 +44,13 @@ namespace Emby.YouTubePlugin
         private const int KnownLimit = 60;
         // A video the feed lists before the uploads playlist does is refilled
         // again after 2, 4, 8, 16 and 32 minutes, then given up (about an
-        // hour, 6 fills). A Short never shows up when Shorts are switched off,
-        // or after a fill when the channel has a Videos folder but no Shorts
-        // folder, so there a pending id that YouTube's /shorts/<id> check
-        // calls a Short is dropped instead of refilled.
+        // hour, 6 fills). While YouTube gives no answer the tries go on every
+        // 32 minutes for a day. A Short never shows up when Shorts are switched
+        // off, or after a fill when the channel got no Shorts folder, so there
+        // a pending id that YouTube's /shorts/<id> check calls a Short is
+        // dropped instead of refilled.
         private const int MaxAttempts = 6;
+        private const int MaxAttemptsUnanswered = 50;
         private static readonly TimeSpan ScanRetry = TimeSpan.FromMinutes(2);
         private const int MaxFillsPerRound = 30;
         private const string FeedUrl = "https://www.youtube.com/feeds/videos.xml?";
@@ -214,24 +216,20 @@ namespace Emby.YouTubePlugin
                 if (pending.Count > 0 && fills < MaxFillsPerRound)
                 {
                     fills++;
-                    var filled = await RefillAsync(pair.Key, pair.Value, library, token).ConfigureAwait(false);
-                    refilled |= filled > 0;
+                    var refill = await RefillAsync(pair.Key, pair.Value, pending, library, token).ConfigureAwait(false);
+                    refilled |= refill.Filled > 0;
                     var visible = Visible(library, pair.Value, pending, token);
-                    if (filled >= 0 && visible.Count < pending.Count && LacksShortsFolder(pair.Value))
-                    {
-                        // The Videos folder drops Shorts and the channel has
-                        // no Shorts folder (yet): refilling cannot bring them.
-                        // Elsewhere a Short may only be late in the uploads
-                        // list, like any video, and keeps its retries.
-                        var kept = await DropShortsAsync(pair.Key, pending.Where(id => !visible.Contains(id)).ToList(),
-                            "no folder shows it", token).ConfigureAwait(false);
-                        pending = pending.Where(id => visible.Contains(id) || kept.Contains(id)).ToList();
-                    }
-                    Resolve(pair.Key, visible, filled >= 0 ? pending : null);
-                    if (filled < 0) Postpone(pair.Key, pending.Where(id => !visible.Contains(id)).ToList());
+                    var missing = pending.Where(id => !visible.Contains(id)).ToList();
+                    // Shorts have a folder of their own; without one refilling
+                    // cannot bring them. Elsewhere a Short may only be late in
+                    // the uploads list, like any video, and keeps its retries.
+                    if (refill is { Busy: false, Failed: 0 } && missing.Count > 0 && LacksShortsFolder(pair.Value))
+                        missing = await DropShortsAsync(pair.Key, missing, "no folder shows it", token).ConfigureAwait(false);
+                    Resolve(pair.Key, visible, refill.Busy ? null : missing, answered: refill.Failed == 0);
+                    if (refill.Busy) Postpone(pair.Key, missing);
                     var source = Label(pair.Key, pair.Value);
-                    YouTubeChannel.LogPublic(filled >= 0
-                        ? $"[YT] Upload watch: {pending.Count} new video(s) on {source}, {filled} folder(s) refilled, {visible.Count} now in the library."
+                    YouTubeChannel.LogPublic(!refill.Busy
+                        ? $"[YT] Upload watch: {pending.Count} new video(s) on {source}, {refill.Filled} folder(s) refilled, {visible.Count} now in the library."
                         : $"[YT] Upload watch: {pending.Count} new video(s) on {source}, cache dropped; a channel scan is running.");
                 }
 
@@ -311,28 +309,29 @@ namespace Emby.YouTubePlugin
                 {
                     var externalId = folder.ExternalId;
                     if (string.IsNullOrEmpty(externalId)) continue;
-                    string channelId, kind;
+                    string key, kind;
                     var match = ChannelFolder.Match(externalId);
                     if (match.Success)
                     {
                         kind = match.Groups[1].Value;
-                        channelId = match.Groups[2].Value;
+                        key = match.Groups[2].Value;
                     }
                     else if ((match = PlaylistFolder.Match(externalId)).Success
                         && YouTubeChannel.IsSupportedPublicPlaylistId(match.Groups[1].Value))
                     {
-                        var playlistId = match.Groups[1].Value;
-                        var uploads = playlistId.Length == 24 && playlistId.StartsWith("UU", StringComparison.Ordinal);
-                        kind = uploads ? "uploads" : "playlist";
-                        channelId = uploads ? "UC" + playlistId.Substring(2) : playlistId;
+                        kind = "playlist";
+                        key = KeyOf(match.Groups[1].Value);
                     }
                     else continue;
-                    if (!result.TryGetValue(channelId, out var list)) result[channelId] = list = new List<WatchedFolder>();
+                    if (!result.TryGetValue(key, out var list)) result[key] = list = new List<WatchedFolder>();
                     list.Add(new WatchedFolder(folder, kind));
                 }
             }
             return result;
         }
+
+        private static string KeyOf(string playlistId) =>
+            playlistId.Length == 24 && playlistId.StartsWith("UU", StringComparison.Ordinal) ? "UC" + playlistId.Substring(2) : playlistId;
 
         // Reason is set when Ids is null: "HTTP 404", "redirected to <host>"
         // (a consent page), "no feed" (other HTML), "empty feed" or the
@@ -399,10 +398,9 @@ namespace Emby.YouTubePlugin
                     : new List<string>();
         }
 
-        // Drops visible ids. With attempted set (a fill ran), the others of
-        // those ids wait twice as long each time; when a running scan stopped
-        // the fill (attempted null after a due check), they wait ScanRetry.
-        private static void Resolve(string channelId, HashSet<string> visible, List<string>? attempted)
+        // Drops visible ids. With attempted set (a fill ran), those ids wait
+        // twice as long each time and are given up in the end.
+        private static void Resolve(string channelId, HashSet<string> visible, List<string>? attempted, bool answered = true)
         {
             var now = DateTime.UtcNow;
             lock (StateLock)
@@ -415,15 +413,15 @@ namespace Emby.YouTubePlugin
                 {
                     if (!state.Pending.TryGetValue(id, out var entry)) continue;
                     entry.Attempts++;
-                    if (entry.Attempts >= MaxAttempts) state.Pending.Remove(id);
-                    else entry.NextTry = now + TimeSpan.FromMinutes(1 << entry.Attempts);
+                    if (entry.Attempts >= (answered ? MaxAttempts : MaxAttemptsUnanswered)) state.Pending.Remove(id);
+                    else entry.NextTry = now + TimeSpan.FromMinutes(1 << Math.Min(entry.Attempts, MaxAttempts - 1));
                     _dirty = true;
                 }
             }
         }
 
         private static bool LacksShortsFolder(List<WatchedFolder> folders) =>
-            folders.Any(folder => folder.Kind == "channelvideos")
+            folders.Any(folder => folder.Kind is "channel" or "channelvideos")
             && !folders.Any(folder => folder.Kind == "channelshorts");
 
         // Removes the ids YouTube calls Shorts from the pending list and
@@ -485,39 +483,77 @@ namespace Emby.YouTubePlugin
             return found;
         }
 
-        // Number of folders filled, or -1 when a running scan stopped it.
-        private static async Task<int> RefillAsync(string channelId, List<WatchedFolder> folders,
+        // Busy: a channel scan is running and nothing was filled. Failed: the
+        // folders YouTube gave no list for; what they had is still there.
+        private readonly record struct Refill(int Filled, int Failed, bool Busy);
+
+        // Fills the folders of a channel or playlist again. Folders that are new
+        // afterwards are added to the list.
+        private static async Task<Refill> RefillAsync(string key, List<WatchedFolder> folders, List<string> pending,
             ILibraryManager library, CancellationToken token)
         {
-            YouTubeApi.InvalidateCacheContaining(IsChannelKey(channelId) ? "UU" + channelId.Substring(2) : channelId);
+            YouTubeApi.InvalidateCacheContaining(IsChannelKey(key) ? "UU" + key.Substring(2) : key);
+            if (IsChannelKey(key)) YouTubeChannel.ExpireChannelPages(key);
             // A running scan reads the channel anyway, now without the stale
             // cache. Filling at the same time could store videos twice; the
             // next round checks whether the scan brought them.
-            if (ChannelRefreshInvoker.IsRefreshInProgress) return -1;
+            if (ChannelRefreshInvoker.IsRefreshInProgress) return new Refill(0, 0, true);
 
-            var parents = new HashSet<long>(folders.Select(folder => folder.Item.ParentId));
-            var targets = folders
-                // A channel root with Videos/Shorts/Live subfolders holds no
-                // videos itself; the subfolders are filled instead.
-                .Where(folder => folder.Kind != "channel" || !parents.Contains(folder.Item.InternalId))
-                .ToList();
-            var filled = 0;
-            foreach (var folder in targets)
+            int filled = 0, failed = 0;
+            async Task Fill(BaseItem folder)
             {
                 token.ThrowIfCancellationRequested();
                 try
                 {
-                    await FillAsync(folder.Item, token).ConfigureAwait(false);
-                    RemoveDuplicates(library, folder.Item);
+                    await FillAsync(folder, token).ConfigureAwait(false);
+                    RemoveDuplicates(library, folder);
                     filled++;
                 }
                 catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
                 catch (Exception error) when (error is not OutOfMemoryException)
                 {
-                    YouTubeChannel.LogPublic($"[YT] Upload watch: refilling folder {folder.Item.InternalId} failed ({error.GetBaseException().GetType().Name}: {error.GetBaseException().Message}).");
+                    failed++;
+                    YouTubeChannel.LogPublic($"[YT] Upload watch: refilling folder {folder.InternalId} failed ({error.GetBaseException().GetType().Name}: {error.GetBaseException().Message}).");
                 }
             }
-            return filled;
+
+            bool Has(WatchedFolder channel, string kind) =>
+                folders.Any(folder => folder.Kind == kind && folder.Item.ParentId == channel.Item.InternalId);
+            // A channel with a Videos folder lists only its subfolders.
+            var lists = folders.Where(folder => folder.Kind == "channel" && Has(folder, "channelvideos")).ToList();
+            foreach (var folder in folders.Except(lists).ToList()) await Fill(folder.Item).ConfigureAwait(false);
+
+            // The first Short or live stream of a channel needs a folder it does
+            // not have yet. The channel's own list brings it, empty.
+            if (lists.Count > 0 && Visible(library, folders, pending, token).Count < pending.Count)
+                foreach (var channel in lists)
+                    if (!Has(channel, "channellive") || Plugin.Instance?.Options.ShortsEnabled == true && !Has(channel, "channelshorts"))
+                        await Fill(channel.Item).ConfigureAwait(false);
+            foreach (var channel in folders.Where(folder => folder.Kind == "channel").ToList())
+                foreach (var item in library.GetItemList(new InternalItemsQuery
+                    { ParentIds = new[] { channel.Item.InternalId }, IsFolder = true, GroupByPresentationUniqueKey = false,
+                        EnableTotalRecordCount = false, ForceOriginalFolders = true }, token))
+                    if (ChannelFolder.Match(item.ExternalId ?? "") is { Success: true } match
+                        && !folders.Any(folder => folder.Item.InternalId == item.InternalId))
+                    {
+                        folders.Add(new WatchedFolder(item, match.Groups[1].Value));
+                        await Fill(item).ConfigureAwait(false);
+                    }
+            return new Refill(filled, failed, false);
+        }
+
+        // For the poll of the auto-refreshed playlists. Null when the playlist
+        // has no folder, false when it could not be filled now.
+        internal static async Task<bool?> RefillPlaylistAsync(string playlistId, CancellationToken token)
+        {
+            var library = Plugin.ResolveService<ILibraryManager>();
+            if (library == null) return false;
+            FindChannelFolders(library, token).TryGetValue(KeyOf(playlistId), out var folders);
+            folders?.RemoveAll(folder => folder.Kind != "playlist");
+            if (folders == null || folders.Count == 0) return null;
+            var refill = await RefillAsync(playlistId, folders, new List<string>(), library, token).ConfigureAwait(false);
+            if (refill.Filled > 0) PluginEntryPoint.RequestHomeSectionSync("playlist changed", TimeSpan.FromSeconds(5));
+            return !refill.Busy && refill.Failed == 0;
         }
 
         // Own async method: the AsyncLocal flag reaches GetChannelItems inside
@@ -533,7 +569,7 @@ namespace Emby.YouTubePlugin
         // store a video a second time. Keep the oldest copy.
         private static void RemoveDuplicates(ILibraryManager library, BaseItem folder)
         {
-            var extra = library.GetItemList(new InternalItemsQuery { ParentIds = new[] { folder.InternalId }, IsFolder = false })
+            var extra = library.GetItemList(new InternalItemsQuery { ParentIds = new[] { folder.InternalId } })
                 .Where(item => !string.IsNullOrEmpty(item.ExternalId))
                 .GroupBy(item => item.ExternalId, StringComparer.Ordinal)
                 .SelectMany(group => group.OrderBy(item => item.InternalId).Skip(1))
@@ -541,7 +577,7 @@ namespace Emby.YouTubePlugin
             foreach (var item in extra)
                 library.DeleteItem(item, new DeleteOptions { DeleteFileLocation = false, DeleteFromExternalProvider = false }, folder, false);
             if (extra.Count > 0)
-                YouTubeChannel.LogPublic($"[YT] Upload watch: removed {extra.Count} duplicate videos from folder {folder.InternalId}.");
+                YouTubeChannel.LogPublic($"[YT] Upload watch: removed {extra.Count} duplicate entries from folder {folder.InternalId}.");
         }
 
         private static void Load()

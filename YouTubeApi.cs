@@ -26,10 +26,11 @@ namespace Emby.YouTubePlugin
             byte[] Packed,
             long CachedAtMs,
             long ExpiresAtMs,
-            string? CacheTag)
+            string? CacheTag,
+            long FetchedAtMs)
         {
-            public CachedResponse(string json, long cachedAtMs, long expiresAtMs, string? cacheTag)
-                : this(Pack(json), cachedAtMs, expiresAtMs, cacheTag) { }
+            public CachedResponse(string json, long cachedAtMs, long expiresAtMs, string? cacheTag, long fetchedAtMs)
+                : this(Pack(json), cachedAtMs, expiresAtMs, cacheTag, fetchedAtMs) { }
 
             public string Json
             {
@@ -49,6 +50,9 @@ namespace Emby.YouTubePlugin
             }
         }
         private record DiskCacheHit(string Json, long AgeMs);
+        // Failure says in one sentence why there is no answer. Json and Failure
+        // both null: YouTube answered that there is nothing.
+        private sealed record ApiAnswer(string? Json, string? Failure);
         private static readonly ConcurrentDictionary<string, CachedResponse> ResponseCache = new();
         private static readonly ConcurrentDictionary<string, SharedInFlightRequest> InFlightRequests = new();
         private static readonly object CacheMutationLock = new();
@@ -152,16 +156,16 @@ namespace Emby.YouTubePlugin
         {
             private readonly object _sync = new();
             private readonly CancellationTokenSource _cancellation = new();
-            private readonly Lazy<Task<string?>> _work;
+            private readonly Lazy<Task<ApiAnswer>> _work;
             private int _waiters;
             private bool _abandoned;
             private bool _completed;
 
             public SharedInFlightRequest(
-                Func<CancellationToken, Task<string?>> factory,
+                Func<CancellationToken, Task<ApiAnswer>> factory,
                 Action<SharedInFlightRequest> onCompleted)
             {
-                _work = new Lazy<Task<string?>>(
+                _work = new Lazy<Task<ApiAnswer>>(
                     async () =>
                     {
                         try
@@ -185,7 +189,7 @@ namespace Emby.YouTubePlugin
                     LazyThreadSafetyMode.ExecutionAndPublication);
             }
 
-            public Task<string?> Work => _work.Value;
+            public Task<ApiAnswer> Work => _work.Value;
 
             public bool TryAddWaiter()
             {
@@ -277,6 +281,7 @@ namespace Emby.YouTubePlugin
         private static async Task<JsonDocument> GetJsonAsync(string url, CancellationToken ct)
         {
             HttpStatusCode? lastStatus = null;
+            string? lastReason = null;
             var personal = YouTubePersonalRequestContext.Current;
             var transport = CreateApiRequest(url);
             var renewed = false;
@@ -335,6 +340,7 @@ namespace Emby.YouTubePlugin
                         }
 
                         lastStatus = resp.StatusCode;
+                        lastReason = await ReadErrorReasonAsync(resp, attemptToken).ConfigureAwait(false);
 
                         if (lastStatus == HttpStatusCode.TooManyRequests)
                         {
@@ -405,10 +411,55 @@ namespace Emby.YouTubePlugin
                     await Task.Delay(nextDelay, ct).ConfigureAwait(false);
             }
 
-            var message = lastStatus.HasValue
-                ? $"YouTube API returned HTTP {(int)lastStatus.Value}"
-                : "YouTube API request failed before a valid response was received";
-            throw new HttpRequestException(message, null, lastStatus);
+            throw new YouTubeApiException(lastStatus, lastStatus == null ? null : lastReason);
+        }
+
+        // Google names the cause in "details" (API_KEY_INVALID), older errors
+        // only in "errors" (quotaExceeded, playlistNotFound).
+        private static async Task<string?> ReadErrorReasonAsync(HttpResponseMessage response, CancellationToken ct)
+        {
+            try
+            {
+                await using var stream = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
+                var body = new byte[16 * 1024];
+                int length = 0, read;
+                while (length < body.Length
+                    && (read = await stream.ReadAsync(body.AsMemory(length), ct).ConfigureAwait(false)) > 0)
+                    length += read;
+                using var doc = JsonDocument.Parse(body.AsMemory(0, length));
+                if (!doc.RootElement.TryGetProperty("error", out var error)) return null;
+                string? Reason(string list) => error.TryGetProperty(list, out var entries) && entries.ValueKind == JsonValueKind.Array
+                    ? entries.EnumerateArray().Select(entry => GetString(entry, "reason")).FirstOrDefault(value => !string.IsNullOrEmpty(value))
+                    : null;
+                var reason = Reason("details") ?? Reason("errors") ?? GetString(error, "status");
+                return reason is { Length: > 0 and <= 64 } && reason.All(c => c < 128 && (char.IsLetterOrDigit(c) || c == '_')) ? reason : null;
+            }
+            catch (Exception ex) when (ex is JsonException or IOException or InvalidOperationException or HttpRequestException) { return null; }
+        }
+
+        private sealed class YouTubeApiException : HttpRequestException
+        {
+            private readonly string? _reason;
+
+            internal YouTubeApiException(HttpStatusCode? status, string? reason)
+                : base(Describe(status, reason), null, status) => _reason = reason;
+
+            // YouTube knows the request and has nothing for it: a list that no
+            // longer exists, or no popular videos in this category and region.
+            internal bool IsAnswer => StatusCode == HttpStatusCode.NotFound
+                || StatusCode == HttpStatusCode.BadRequest && _reason == "videoChartNotFound";
+
+            private static string Describe(HttpStatusCode? status, string? reason)
+            {
+                if (status == null) return "YouTube could not be reached.";
+                var code = "HTTP " + (int)status.Value + (reason == null ? "" : ", " + reason);
+                if (reason is "quotaExceeded" or "dailyLimitExceeded")
+                    return "The YouTube API quota is used up for today (" + code + ").";
+                if (reason is "API_KEY_INVALID" or "keyInvalid")
+                    return "YouTube does not accept the API key (" + code + ").";
+                return IsTransientError(status.Value) ? "YouTube is temporarily unavailable (" + code + ")."
+                    : "YouTube refused the request (" + code + ").";
+            }
         }
 
         internal static (Uri Uri, string Key) CreateApiRequest(string url)
@@ -431,20 +482,45 @@ namespace Emby.YouTubePlugin
         private static string CacheIdentity(string url) => Convert.ToHexString(SHA256.HashData(
             Encoding.UTF8.GetBytes((YouTubePersonalRequestContext.Current?.CacheNamespace ?? "shared") + "|" + url)));
 
-        private static async Task<JsonDocument?> TryGetJsonAsync(string url, CancellationToken ct)
+        // Three requests in a row without an answer: the next ones of the same
+        // key fail at once for a minute. Each would otherwise take three
+        // attempts with pauses, and a scan of a few hundred folders would block
+        // the channel for hours.
+        private const int OutageAfterFailures = 3;
+        private const int OutagePauseMs = 60_000;
+        private sealed record Outage(int Failures, long Until, string Reason);
+        private static readonly ConcurrentDictionary<string, Outage> Outages = new(StringComparer.Ordinal);
+
+        private static async Task<(JsonDocument? Document, string? Failure)> TryGetJsonAsync(string url, CancellationToken ct)
         {
+            string credential;
+            try { credential = YouTubePersonalRequestContext.Current?.CacheNamespace ?? CreateApiRequest(url).Key; }
+            catch (ArgumentException) { return (null, "The YouTube API key is missing or invalid."); }
+            if (Outages.TryGetValue(credential, out var outage) && outage.Failures >= OutageAfterFailures
+                && Environment.TickCount64 < outage.Until)
+                return (null, outage.Reason);
             try
             {
-                return await GetJsonAsync(url, ct).ConfigureAwait(false);
+                var document = await GetJsonAsync(url, ct).ConfigureAwait(false);
+                Outages.TryRemove(credential, out _);
+                return (document, null);
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
                 throw;
             }
-            catch (Exception ex)
+            catch (YouTubeApiException ex) when (ex.IsAnswer)
             {
-                Debug.WriteLine($"[YouTubeApi] TryGetJsonAsync failed ({ex.GetType().Name}).");
-                return null;
+                Outages.TryRemove(credential, out _);
+                return (null, null);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                var reason = ex is YouTubeApiException ? ex.Message : "YouTube's answer could not be read (" + ex.GetType().Name + ").";
+                if (ex is not OperationCanceledException)
+                    Outages.AddOrUpdate(credential, _ => new Outage(1, Environment.TickCount64 + OutagePauseMs, reason),
+                        (_, last) => new Outage(last.Failures + 1, Environment.TickCount64 + OutagePauseMs, reason));
+                return (null, reason);
             }
         }
 
@@ -452,7 +528,8 @@ namespace Emby.YouTubePlugin
             string url,
             CancellationToken ct,
             long? customTtlMs = null,
-            string? cacheTag = null)
+            string? cacheTag = null,
+            long notBeforeMs = long.MinValue)
         {
             ct.ThrowIfCancellationRequested();
             var personal = YouTubePersonalRequestContext.Current;
@@ -468,7 +545,7 @@ namespace Emby.YouTubePlugin
                 // The same URL can be read with different lifetimes (a
                 // playlist in the music folders keeps a day, elsewhere six
                 // hours): fresh only within this caller's own lifetime.
-                if (now < cached.ExpiresAtMs && now - cached.CachedAtMs < memTtl)
+                if (now < cached.ExpiresAtMs && now - cached.CachedAtMs < memTtl && cached.FetchedAtMs >= notBeforeMs)
                 {
                     try { personal?.EnsureCurrent(); return JsonDocument.Parse(cached.Json); }
                     catch (JsonException ex)
@@ -486,7 +563,7 @@ namespace Emby.YouTubePlugin
             // Next stop: on-disk cache.
             var diskReadGeneration = Interlocked.Read(ref _cacheGeneration);
             var diskHit = TryReadDiskCache(url, diskTtl, cacheTag);
-            if (diskHit != null)
+            if (diskHit != null && now - diskHit.AgeMs >= notBeforeMs)
             {
                 // Preserve the original age. Promoting a nearly expired disk
                 // entry must not grant it a brand-new full memory lifetime.
@@ -500,7 +577,8 @@ namespace Emby.YouTubePlugin
                             diskHit.Json,
                             now - diskHit.AgeMs,
                             now + remainingMs,
-                            cacheTag);
+                            cacheTag,
+                            now - diskHit.AgeMs);
                         EvictCacheIfNeeded();
                         promoted = true;
                     }
@@ -533,10 +611,10 @@ namespace Emby.YouTubePlugin
                 RemoveInFlightRequest(inFlightKey, pending);
             }
 
-            string? freshJson;
+            ApiAnswer fresh;
             try
             {
-                freshJson = await pending.Work.WaitAsync(ct).ConfigureAwait(false);
+                fresh = await pending.Work.WaitAsync(ct).ConfigureAwait(false);
             }
             finally
             {
@@ -546,10 +624,10 @@ namespace Emby.YouTubePlugin
                     pending.Cancel();
                 }
             }
-            if (freshJson != null)
+            if (fresh.Json != null)
             {
                 personal?.EnsureCurrent();
-                return JsonDocument.Parse(freshJson);
+                return JsonDocument.Parse(fresh.Json);
             }
 
             // If YouTube is unreachable, fall back to the freshest disk copy
@@ -557,7 +635,7 @@ namespace Emby.YouTubePlugin
             // or after quota is blown.
             var staleReadGeneration = Interlocked.Read(ref _cacheGeneration);
             var staleHit = TryReadDiskCache(url, DiskCacheTtlMs, cacheTag);
-            if (staleHit != null)
+            if (staleHit != null && Environment.TickCount64 - staleHit.AgeMs >= notBeforeMs)
             {
                 Debug.WriteLine("[YouTubeApi] API unavailable, serving stale cache");
                 // Keep the stale copy in memory briefly so we retry soon
@@ -572,7 +650,8 @@ namespace Emby.YouTubePlugin
                             staleHit.Json,
                             staleCachedAt,
                             staleCachedAt + (5 * 60 * 1000),
-                            cacheTag);
+                            cacheTag,
+                            staleCachedAt - staleHit.AgeMs);
                         EvictCacheIfNeeded();
                         promoted = true;
                     }
@@ -581,7 +660,19 @@ namespace Emby.YouTubePlugin
                     return JsonDocument.Parse(staleHit.Json);
             }
 
+            if (fresh.Failure != null) YouTubeFolderRead.Fail(fresh.Failure);
             return null;
+        }
+
+        // One page of a list. A later page must not be older than the first
+        // one: a video that moved over the page border in between would be on
+        // neither, and Emby would delete it.
+        private static Task<JsonDocument?> ReadPageAsync(string url, string? pageToken, CancellationToken ct,
+            long ttlMs, string? cacheTag = null)
+        {
+            if (string.IsNullOrEmpty(pageToken)) return TryGetCachedJsonAsync(url, ct, ttlMs, cacheTag);
+            var notBefore = ResponseCache.TryGetValue(CacheIdentity(url), out var first) ? first.FetchedAtMs : long.MinValue;
+            return TryGetCachedJsonAsync(url + "&pageToken=" + Uri.EscapeDataString(pageToken), ct, ttlMs, cacheTag, notBefore);
         }
 
         private static string GetInFlightKey(
@@ -597,16 +688,17 @@ namespace Emby.YouTubePlugin
             ((ICollection<KeyValuePair<string, SharedInFlightRequest>>)InFlightRequests)
             .Remove(new KeyValuePair<string, SharedInFlightRequest>(inFlightKey, request));
 
-        private static async Task<string?> FetchAndCacheJsonAsync(
+        private static async Task<ApiAnswer> FetchAndCacheJsonAsync(
             string url,
             long memTtl,
             string? cacheTag,
             long cacheGeneration,
             CancellationToken cancellationToken)
         {
-            using var doc = await TryGetJsonAsync(url, cancellationToken).ConfigureAwait(false);
+            var (document, failure) = await TryGetJsonAsync(url, cancellationToken).ConfigureAwait(false);
+            using var doc = document;
             if (doc == null)
-                return null;
+                return new ApiAnswer(null, failure);
 
             var json = doc.RootElement.GetRawText();
             YouTubePersonalRequestContext.Current?.EnsureCurrent();
@@ -619,12 +711,17 @@ namespace Emby.YouTubePlugin
                         json,
                         cachedAt,
                         cachedAt + memTtl,
-                        cacheTag);
+                        cacheTag,
+                        cachedAt);
                     EvictCacheIfNeeded();
                     WriteDiskCache(url, json, cacheTag);
                 }
+                // The caller gets this answer, so the older copy on disk must
+                // not come back as the last known one in an outage.
+                else if (YouTubePersonalRequestContext.Current == null && !string.IsNullOrEmpty(Plugin.CachePath))
+                    TryDeleteCacheFile(GetDiskCacheFile(Plugin.CachePath, url, cacheTag));
             }
-            return json;
+            return new ApiAnswer(json, null);
         }
 
         // ---- disk cache helpers ----
@@ -818,7 +915,7 @@ namespace Emby.YouTubePlugin
                     try
                     {
                         var playlistTag = GetPlaylistCacheTag(substring);
-                        foreach (var kvp in ResponseCache.ToList())
+                        foreach (var kvp in ResponseCache)
                         {
                             if (string.Equals(kvp.Value.CacheTag, playlistTag, StringComparison.Ordinal))
                             {
@@ -872,7 +969,9 @@ namespace Emby.YouTubePlugin
 
         // Channel details.
 
-        public static async Task<(string? id, string? name, string? thumb, string? uploadsPlaylistId)>
+        // Answered is false when YouTube could not be asked. An unknown channel
+        // is an answer: no id for a handle, no name for a channel id.
+        public static async Task<(string? id, string? name, string? thumb, bool answered)>
             GetChannelDetailsAsync(string apiKey, string query, bool isHandle, CancellationToken ct)
         {
             try
@@ -884,7 +983,7 @@ namespace Emby.YouTubePlugin
                     var handle = query.TrimStart('@');
                     var url = $"{ApiBase}/channels?part=snippet,contentDetails&forHandle={Uri.EscapeDataString(handle)}&key={Uri.EscapeDataString(apiKey)}";
                     using var doc = await TryGetCachedJsonAsync(url, ct, ChannelDetailsCacheTtlMs).ConfigureAwait(false);
-                    if (doc == null) return (null, null, null, null);
+                    if (doc == null) return (null, null, null, false);
 
                     var root = doc.RootElement;
                     if (root.TryGetProperty("items", out var items2)
@@ -892,18 +991,9 @@ namespace Emby.YouTubePlugin
                         && items2.GetArrayLength() > 0)
                     {
                         var ch = items2[0];
-                        var channelId = GetString(ch, "id");
-                        var name = GetNestedString(ch, "snippet", "title");
-                        var thumb = GetBestThumbnail(ch);
-                        string? uploadsId = null;
-                        if (ch.TryGetProperty("contentDetails", out var cd)
-                            && cd.TryGetProperty("relatedPlaylists", out var rp))
-                        {
-                            uploadsId = GetString(rp, "uploads");
-                        }
-                        return (channelId, name, thumb, uploadsId);
+                        return (GetString(ch, "id"), GetNestedString(ch, "snippet", "title"), GetBestThumbnail(ch), true);
                     }
-                    return (null, null, null, null);
+                    return (null, null, null, true);
                 }
                 else
                 {
@@ -916,17 +1006,17 @@ namespace Emby.YouTubePlugin
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"[YouTubeApi] GetChannelDetailsAsync failed ({ex.GetType().Name}).");
+                YouTubeFolderRead.Fail("YouTube's answer could not be read (" + ex.GetType().Name + ").");
             }
-            return (null, null, null, null);
+            return (null, null, null, false);
         }
 
-        private static async Task<(string? id, string? name, string? thumb, string? uploadsPlaylistId)>
+        private static async Task<(string? id, string? name, string? thumb, bool answered)>
             GetChannelByIdAsync(string apiKey, string channelId, CancellationToken ct)
         {
             var url = $"{ApiBase}/channels?part=snippet,contentDetails&id={Uri.EscapeDataString(channelId)}&key={Uri.EscapeDataString(apiKey)}";
             using var doc = await TryGetCachedJsonAsync(url, ct, ChannelDetailsCacheTtlMs).ConfigureAwait(false);
-            if (doc == null) return (channelId, null, null, null);
+            if (doc == null) return (channelId, null, null, false);
 
             var root = doc.RootElement;
             if (root.TryGetProperty("items", out var items)
@@ -934,17 +1024,9 @@ namespace Emby.YouTubePlugin
                 && items.GetArrayLength() > 0)
             {
                 var ch = items[0];
-                var name = GetNestedString(ch, "snippet", "title");
-                var thumb = GetBestThumbnail(ch);
-                string? uploadsId = null;
-                if (ch.TryGetProperty("contentDetails", out var cd)
-                    && cd.TryGetProperty("relatedPlaylists", out var rp))
-                {
-                    uploadsId = GetString(rp, "uploads");
-                }
-                return (channelId, name, thumb, uploadsId);
+                return (channelId, GetNestedString(ch, "snippet", "title"), GetBestThumbnail(ch), true);
             }
-            return (channelId, null, null, null);
+            return (channelId, null, null, true);
         }
 
         // Playlist details.
@@ -987,7 +1069,7 @@ namespace Emby.YouTubePlugin
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"[YouTubeApi] GetPlaylistDetailsAsync failed ({ex.GetType().Name}).");
+                YouTubeFolderRead.Fail("YouTube's answer could not be read (" + ex.GetType().Name + ").");
             }
             return (null, null, 0, false);
         }
@@ -999,9 +1081,7 @@ namespace Emby.YouTubePlugin
         {
             var q = Uri.EscapeDataString(query ?? "");
             var url = $"{ApiBase}/search?part=snippet&q={q}&type=video&maxResults=50&key={Uri.EscapeDataString(apiKey)}";
-            if (!string.IsNullOrEmpty(pageToken))
-                url += $"&pageToken={Uri.EscapeDataString(pageToken)}";
-            return await TryGetCachedJsonAsync(url, ct, SearchTtlMs).ConfigureAwait(false);
+            return await ReadPageAsync(url, pageToken, ct, SearchTtlMs).ConfigureAwait(false);
         }
 
         // Channel uploads come from the uploads playlist (1 quota unit) instead
@@ -1030,9 +1110,7 @@ namespace Emby.YouTubePlugin
             var url = $"{ApiBase}/search?part=snippet&channelId={Uri.EscapeDataString(channelId)}" +
                       $"&type=video&maxResults=50&order={Uri.EscapeDataString(normalized)}" +
                       $"&key={Uri.EscapeDataString(apiKey)}";
-            if (!string.IsNullOrEmpty(pageToken))
-                url += $"&pageToken={Uri.EscapeDataString(pageToken)}";
-            return await TryGetCachedJsonAsync(url, ct, SearchTtlMs).ConfigureAwait(false);
+            return await ReadPageAsync(url, pageToken, ct, SearchTtlMs).ConfigureAwait(false);
         }
 
         // Signed-in account (Google sign-in). Only valid inside a personal
@@ -1058,9 +1136,7 @@ namespace Emby.YouTubePlugin
             // The key parameter is a placeholder that GetJsonAsync replaces by
             // the bearer token; CreateApiRequest still demands exactly one.
             var url = $"{ApiBase}/{path}&key=oauth";
-            if (!string.IsNullOrEmpty(pageToken))
-                url += $"&pageToken={Uri.EscapeDataString(pageToken)}";
-            return await TryGetCachedJsonAsync(url, ct, AccountListTtlMs).ConfigureAwait(false);
+            return await ReadPageAsync(url, pageToken, ct, AccountListTtlMs).ConfigureAwait(false);
         }
 
         // Playlist videos.
@@ -1070,12 +1146,11 @@ namespace Emby.YouTubePlugin
         {
             var url = $"{ApiBase}/playlistItems?part=snippet,contentDetails&playlistId={Uri.EscapeDataString(playlistId)}" +
                       $"&maxResults=50&key={Uri.EscapeDataString(apiKey)}";
-            if (!string.IsNullOrEmpty(pageToken))
-                url += $"&pageToken={Uri.EscapeDataString(pageToken)}";
             // Upload lists expire before an hourly channel refresh. Other
             // playlists retain their six-hour lifetime.
-            return await TryGetCachedJsonAsync(
+            return await ReadPageAsync(
                     url,
+                    pageToken,
                     ct,
                     playlistId.StartsWith("UU", StringComparison.Ordinal) ? ChannelUploadsTtlMs
                         : music ? MusicListTtlMs : FreshListTtlMs,
@@ -1244,8 +1319,9 @@ namespace Emby.YouTubePlugin
             var supported = Volatile.Read(ref _supportedContentRegions);
             if (supported == null)
             {
-                using var regionDocument = await GetI18nRegionsAsync(apiKey, ct).ConfigureAwait(false);
-                supported = Volatile.Read(ref _supportedContentRegions);
+                using (YouTubeFolderRead.Optional())
+                using (await GetI18nRegionsAsync(apiKey, ct).ConfigureAwait(false))
+                    supported = Volatile.Read(ref _supportedContentRegions);
             }
 
             // If the validation endpoint itself is temporarily unavailable,

@@ -15,7 +15,7 @@ internal static class YouTubeRootMigration
     internal const string FormatRevision = "youtube-root-layout-20261104-v1";
     private static YouTubeRootMaterialization? _current;
 
-    internal static void Start(ILibraryManager library, CancellationToken lifetime, bool force = false)
+    internal static void Start(ILibraryManager library, CancellationToken lifetime)
     {
         var engine = new YouTubeRootMaterialization(Capture,
             token => Task.FromResult(ReadRoots(library, token)),
@@ -24,13 +24,14 @@ internal static class YouTubeRootMigration
                 : Path.Combine(Plugin.DataPath, "youtube-root-materialization-v1.json"),
             YouTubeChannel.LogPublic, lifetime, AcceptExisting);
         Interlocked.Exchange(ref _current, engine)?.Dispose();
-        TryRequest("startup", force);
     }
 
     internal static bool TryRequest(string reason, bool force = false)
     {
         var engine = Volatile.Read(ref _current);
-        if (engine == null) return false;
+        // Without the visibility hooks no layout can be verified; the caller
+        // starts its own scan.
+        if (engine == null || !YouTubePersonalVisibility.IsReady) return false;
         try { _ = engine.RequestAsync(reason, force); }
         catch (Exception error) when (error is not OutOfMemoryException)
         { YouTubeChannel.LogPublic("[YT] Root migration request unavailable (" + error.GetType().Name + ")."); }
@@ -53,7 +54,7 @@ internal static class YouTubeRootMigration
     internal static void ObserveRoot(YouTubeRootMaterialization.RootAttempt? attempt, ChannelItemResult result)
     {
         if (attempt == null || YouTubePersonalRequestContext.Current != null || result.Items == null
-            || result.Items.Any(item => item.Type != ChannelItemType.Folder || string.IsNullOrEmpty(item.Id) || item.Id == "msg" || !ResolvedRootId(item.Id))) return;
+            || result.Items.Any(item => item.Type != ChannelItemType.Folder || string.IsNullOrEmpty(item.Id) || item.Id == YouTubeChannel.MessageId || !ResolvedRootId(item.Id))) return;
         Volatile.Read(ref _current)?.ObserveRoot(attempt, result.Items.Select(item => item.Id));
     }
 

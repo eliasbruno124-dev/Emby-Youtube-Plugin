@@ -85,11 +85,10 @@ namespace Emby.YouTubePlugin
             }
             catch (Exception ex)
             {
-                return Msg(new List<ChannelItemInfo>(), $"ERROR: {ex.Message}");
+                return Unavailable("YouTube's answer could not be read (" + ex.GetType().Name + ").");
             }
 
-            if (allVideos.Count == 0)
-                return Msg(new List<ChannelItemInfo>(), "No results.");
+            if (allVideos.Count == 0) return Msg("No results.");
 
             // Local Shorts upgrade via URL probe (no extra API quota).
             // ExtractTrendingVideos only catches Shorts via tag/hashtag, so this
@@ -109,7 +108,7 @@ namespace Emby.YouTubePlugin
             }
             catch (Exception ex)
             {
-                Log($"[YT] Trending Shorts upgrade failed: {ex.Message}");
+                YouTubeFolderRead.Fail("YouTube does not answer which videos are Shorts (" + ex.GetType().Name + ").");
             }
 
             // Re-apply the ShortsEnabled filter in case the probe just promoted
@@ -117,14 +116,7 @@ namespace Emby.YouTubePlugin
             if (!showShorts)
                 allVideos.RemoveAll(v => v.Id.StartsWith(ReelPrefix, StringComparison.Ordinal));
 
-            if (allVideos.Count == 0)
-                return Msg(new List<ChannelItemInfo>(), "No results.");
-
-            return new ChannelItemResult
-            {
-                Items = allVideos,
-                TotalRecordCount = allVideos.Count
-            };
+            return allVideos.Count == 0 ? Msg("No results.") : ToResult(allVideos);
         }
 
     }

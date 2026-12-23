@@ -41,10 +41,7 @@ namespace Emby.YouTubePlugin
 
         // Raised instead of returning an empty list when YouTube Music cannot
         // be read: an empty answer would make Emby delete the folder's items.
-        internal sealed class UnavailableException : Exception
-        {
-            internal UnavailableException() : base("YouTube Music is temporarily unavailable.") { }
-        }
+        internal static YouTubeUnavailableException Unavailable() => new("YouTube Music is temporarily unavailable.");
 
         internal static bool ShowsOwnRootFolder(PluginConfiguration config) => config.ShowMusicGenres && !config.ShowCategories;
 
@@ -71,7 +68,7 @@ namespace Emby.YouTubePlugin
         private static async Task<List<ChannelItemInfo>> GroupFoldersAsync(PluginConfiguration config, CancellationToken ct)
         {
             var groups = await YouTubeMusicCatalog.GetGroupsAsync(config, ct).ConfigureAwait(false)
-                ?? throw new UnavailableException();
+                ?? throw Unavailable();
             return groups.Select((group, index) => Folder(group.Name, GroupType + Sep + index,
                 FolderIcons.Cdn + GroupIcons[Math.Min(index, GroupIcons.Length - 1)] + ".png")).ToList();
         }
@@ -85,7 +82,7 @@ namespace Emby.YouTubePlugin
                 return result!;
             var folders = await GroupFoldersAsync(config, ct).ConfigureAwait(false);
             // A bare message entry ("No results.") is dropped; the music folders still work.
-            var videos = result.Items.Where(i => !string.Equals(i.Id, "msg", StringComparison.Ordinal)).ToList();
+            var videos = result.Items.Where(i => i.Id != YouTubeChannel.MessageId).ToList();
             result.Items = folders.Concat(videos).ToList();
             result.TotalRecordCount = result.Items.Count;
             return result;
@@ -105,9 +102,9 @@ namespace Emby.YouTubePlugin
                     // Without the list of opened playlists every playlist
                     // would answer empty and lose its videos. Stop here, so
                     // Emby keeps everything below.
-                    if (!YouTubeMusicBrowse.StateKnown) throw new UnavailableException();
+                    if (!YouTubeMusicBrowse.StateKnown) throw Unavailable();
                     var groups = await YouTubeMusicCatalog.GetGroupsAsync(config, ct).ConfigureAwait(false)
-                        ?? throw new UnavailableException();
+                        ?? throw Unavailable();
                     if (!int.TryParse(term, out var index) || index < 0 || index >= groups.Count)
                         return Result(new List<ChannelItemInfo>());
                     var categories = groups[index].Categories;
@@ -132,7 +129,7 @@ namespace Emby.YouTubePlugin
                 case CategoryType:
                 {
                     var page = await YouTubeMusicCatalog.GetPageAsync(term, config, ct).ConfigureAwait(false)
-                        ?? throw new UnavailableException();
+                        ?? throw Unavailable();
                     return Result(page.Sections.Select(section => Folder(section.Title,
                         SectionType + Sep + term + SectionSeparator + section.Key,
                         section.Entries.FirstOrDefault()?.Thumb ?? FolderIcons.Cdn + MusicIcon + ".png")).ToList());
@@ -148,13 +145,13 @@ namespace Emby.YouTubePlugin
                 case PlaylistType:
                     // Being stored by YouTubeMusicBrowse right now: a scan
                     // skips it instead of storing the videos a second time.
-                    if (YouTubeMusicBrowse.FillingElsewhere(term)) throw new UnavailableException();
+                    if (YouTubeMusicBrowse.FillingElsewhere(term)) throw Unavailable();
                     // Unopened playlists stay empty; see YouTubeMusicBrowse.
                     return YouTubeMusicBrowse.IsWanted(term) switch
                     {
                         true => null,
                         false => Result(new List<ChannelItemInfo>()),
-                        null => throw new UnavailableException()
+                        null => throw Unavailable()
                     };
             }
             return Result(new List<ChannelItemInfo>());
@@ -172,7 +169,7 @@ namespace Emby.YouTubePlugin
         {
             if (SplitSection(term) is not { } parts) return null;
             var page = await YouTubeMusicCatalog.GetPageAsync(parts.Params, config, ct).ConfigureAwait(false)
-                ?? throw new UnavailableException();
+                ?? throw Unavailable();
             return page.Sections.FirstOrDefault(s => string.Equals(s.Key, parts.Key, StringComparison.Ordinal));
         }
 

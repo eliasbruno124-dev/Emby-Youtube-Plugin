@@ -28,6 +28,11 @@ namespace Emby.YouTubePlugin
 
         internal static bool IsReady => _ready;
 
+        // Emby's answers leave out what a user may not see. True with only a
+        // part of the hooks too, when no new personal folder is created.
+        internal static bool HidesItems => _state != null && _hidesItems;
+        private static volatile bool _hidesItems;
+
         // Must be called before the provider returns any personal root. Only a
         // negative initial scan is cached; positive lineage and authorization
         // are never cached, so added folders and permission changes cannot leak.
@@ -43,7 +48,7 @@ namespace Emby.YouTubePlugin
         {
             lock (Sync)
             {
-                _ready = false;
+                _ready = _hidesItems = false;
                 _installed = false;
                 _state = null;
                 InstalledTargets.Clear();
@@ -119,8 +124,11 @@ namespace Emby.YouTubePlugin
                         InstalledTargets.Add(target);
                     }
                     string[] handlers = { nameof(QueryPostfix), nameof(ViewsPostfix), nameof(OneDtoPrefix), nameof(ManyDtoPrefix) };
-                    for (int i = 0; i < targets.Length; i++)
+                    // The query hook last: it fails first on a new Emby build,
+                    // and the others hide the items without it.
+                    for (int i = targets.Length - 1; i >= 0; i--)
                     {
+                        if (i == 1) _hidesItems = targets[2] != null && targets[3] != null;
                         if (targets[i] == null || i == 0 && !complete) continue;
                         if (i > 0)
                         {
@@ -710,7 +718,9 @@ namespace Emby.YouTubePlugin
 
         private static bool Allowed(State state, string externalId, long userId)
         {
-            if (!IsReady) return false;
+            // Without all hooks only the administrator's channels are shown,
+            // which are the same for everyone.
+            if (!IsReady && !externalId.StartsWith("channel_x_", StringComparison.Ordinal)) return false;
             try { return state.Authorize(externalId, userId); }
             catch (Exception error) when (error is not OutOfMemoryException) { return false; }
         }

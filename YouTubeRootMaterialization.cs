@@ -102,7 +102,7 @@ internal sealed class YouTubeRootMaterialization : IDisposable
     {
         var current = _capture();
         var ids = expectedIds.Distinct(StringComparer.Ordinal).OrderBy(id => id, StringComparer.Ordinal).ToArray();
-        if (ids.Any(id => string.IsNullOrEmpty(id) || id == "msg")) return;
+        if (ids.Any(id => string.IsNullOrEmpty(id) || id == YouTubeChannel.MessageId)) return;
         lock (_sync)
         {
             if (!_disposed && !_token.IsCancellationRequested && current?.Epoch == attempt.Layout.Epoch

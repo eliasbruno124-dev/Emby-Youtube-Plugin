@@ -187,7 +187,7 @@ namespace Emby.YouTubePlugin
                     runtimeTicks = direct.DurationTicks ?? runtimeTicks;
 
                 // Same Shorts signals we use during enrichment.
-                bool isReel = !isLive && HasShortsTagOrHashtag(el);
+                bool isReel = !isLive && !(runtimeTicks > MaxShortTicks) && HasShortsTagOrHashtag(el);
 
                 string itemId = isLive ? LivePrefix + videoId
                     : isReel ? ReelPrefix + videoId
