@@ -173,6 +173,7 @@ namespace Emby.YouTubePlugin
                 if (dto.ShowCategories.HasValue) config.ShowCategories = dto.ShowCategories.Value;
                 if (dto.ShowMusicGenres.HasValue) config.ShowMusicGenres = dto.ShowMusicGenres.Value;
                 if (dto.ShowRootFoldersAtTopLevel.HasValue) config.ShowRootFoldersAtTopLevel = dto.ShowRootFoldersAtTopLevel.Value;
+                if (dto.ShowRootFoldersAtTopLevel == false) YouTubeHomeSectionManager.ForgetPlacedRows();
                 if (dto.ShowShorts.HasValue) config.ShowShorts = dto.ShowShorts.Value;
                 if (dto.HideShorts.HasValue) config.HideShorts = dto.HideShorts.Value;
                 if (dto.TrendingRegion != null) config.TrendingRegion = dto.TrendingRegion;
