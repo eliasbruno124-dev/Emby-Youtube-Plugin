@@ -335,6 +335,16 @@ Verworfen:
 - Beschriftung je Nutzer: Emby hält eine MediaSource je Video für alle Nutzer.
 - Zweite Spuren durchnummerieren: Der Index muss gleich bleiben, wenn YouTube Spuren ergänzt oder entfernt.
 
+## 2026-12-23: Untertitel: Eine doppelt gelieferte Zeile steht nur einmal im Bild (2.1.1.8)
+
+Problem: YouTube liefert manche gestalteten manuellen Spuren doppelt. In einem Video waren 1234 von 2468 englischen und 904 von 1808 deutschen Einträgen Zeichen für Zeichen gleich, jeweils direkt hintereinander. Eingebrannt standen beide übereinander im Bild.
+
+Entscheidung: `YouTubeCaptionNormalizer` übernimmt einen Eintrag mit gleicher Zeit und gleichem Text nur einmal. Derselbe Satz zu einer anderen Zeit bleibt, er kann zweimal gesprochen sein.
+
+Belege: Der Anfang der echten Spur im Nachbau: auf allen drei Versionen steht jede Zeile einmal in der Datei, mit 2.1.1.7 doppelt. Eingebrannt auf 4.11.0.27 bleiben zwei verschiedene Zeilen zur selben Zeit beide sichtbar.
+
+Verworfen: Nur den Text vergleichen. In der deutschen Spur fielen dann fünf Zeilen weg, die wirklich wiederholt werden.
+
 ## 2026-12-23: Kapitel aus der Beschreibung lesen die üblichen Schreibweisen (2.1.1.8)
 
 Problem: „00:00 - 00:54 Intro“ ergab den Titel „00:54 Intro“, „00:00 – Intro (00:54)“ behielt die Endzeit. Nummerierte Listen und Zeiten am Zeilenende wurden nicht erkannt. Von 50 üblichen Schreibweisen waren 6 richtig.

@@ -52,6 +52,7 @@ namespace Emby.YouTubePlugin
             }
 
             var cues = new List<Cue>();
+            var known = new HashSet<Cue>();
             var text = new StringBuilder();
             long start = -1, end = -1;
             bool firstOfBlock = true, comment = false, sorted = true;
@@ -67,7 +68,9 @@ namespace Emby.YouTubePlugin
                     if (end - start <= ArtefactMilliseconds && cues.Count > 0 && cues[^1] is var last
                         && start - last.End is >= 0 and <= ArtefactMilliseconds && LastLine(last.Text) == plain)
                         cues[^1] = last with { End = end };
-                    else
+                    // YouTube delivers some styled tracks with every cue twice,
+                    // character for character; burned in, both lines are visible.
+                    else if (known.Add(new Cue(start, end, plain)))
                     {
                         sorted &= cues.Count == 0 || start >= cues[^1].Start;
                         cues.Add(new Cue(start, end, plain));
