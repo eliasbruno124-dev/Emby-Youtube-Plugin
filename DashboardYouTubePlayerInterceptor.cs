@@ -174,7 +174,7 @@ namespace Emby.YouTubePlugin
                 {
                     _patchedResponseLogsRemaining--;
                     YouTubeChannel.LogPublic(
-                        $"[YT] Dashboard YouTube player response patched for {NormalizeResourceName(resourceName)} ({DescribeRequest(request)}).");
+                        $"[YT] Dashboard YouTube player response patched for {LogText(NormalizeResourceName(resourceName), 120)} ({DescribeRequest(request)}).");
                 }
 
                 return false;
@@ -201,13 +201,17 @@ namespace Emby.YouTubePlugin
 
             try
             {
-                if (_diagLogsRemaining > 0)
+                // Without the sign-in check anyone who reaches the server could fill the log.
+                var request = GetProperty(service, "Request") as IRequest;
+                if (_diagLogsRemaining <= 0
+                    || request == null
+                    || Plugin.ResolveService<IAuthorizationContext>()?.GetAuthorizationInfo(request)?.User == null)
                 {
-                    _diagLogsRemaining--;
-                    var request = GetProperty(service, "Request") as IRequest;
-                    var msg = request?.QueryString["m"];
-                    YouTubeChannel.LogPublic($"[YT][DIAG] {msg ?? "?"} ({DescribeRequest(request)})");
+                    return;
                 }
+
+                _diagLogsRemaining--;
+                YouTubeChannel.LogPublic($"[YT][DIAG] {LogText(request.QueryString["m"], 64)} ({DescribeRequest(request)})");
             }
             catch
             {
@@ -228,14 +232,13 @@ namespace Emby.YouTubePlugin
             if (request == null)
                 return "client=?, device=?, ip=?, ua=?";
 
-            var client = RequestValue(request, "X-Emby-Client") ?? "?";
-            var device = RequestValue(request, "X-Emby-Device-Name") ?? "?";
-            var ip = request.XRealIp
-                     ?? request.XForwardedFor
-                     ?? request.RemoteIp?.ToString()
-                     ?? "?";
-            var userAgent = request.UserAgent ?? request.Headers["User-Agent"] ?? "?";
-            return $"client={client}, device={device}, ip={ip}, ua={Shorten(userAgent, 140)}";
+            var client = LogText(RequestValue(request, "X-Emby-Client"), 60);
+            var device = LogText(RequestValue(request, "X-Emby-Device-Name"), 60);
+            var ip = LogText(request.XRealIp
+                             ?? request.XForwardedFor
+                             ?? request.RemoteIp?.ToString(), 60);
+            var userAgent = LogText(request.UserAgent ?? request.Headers["User-Agent"], 140);
+            return $"client={client}, device={device}, ip={ip}, ua={userAgent}";
         }
 
         private static string? RequestValue(IRequest request, string name)
@@ -243,12 +246,18 @@ namespace Emby.YouTubePlugin
             return request.QueryString[name] ?? request.Headers[name];
         }
 
-        private static string Shorten(string value, int maxLength)
+        // Request values are the caller's text. A line break in one of them would
+        // start a forged log line, so every control or format character is blanked.
+        private static string LogText(string? value, int maxLength)
         {
-            if (value.Length <= maxLength)
-                return value;
+            if (string.IsNullOrWhiteSpace(value))
+                return "?";
 
-            return value.Substring(0, maxLength) + "...";
+            var text = value.Length <= maxLength ? value : value.Substring(0, maxLength) + "...";
+            return string.Concat(text.Select(c => char.GetUnicodeCategory(c) is UnicodeCategory.Control
+                or UnicodeCategory.Format
+                or UnicodeCategory.LineSeparator
+                or UnicodeCategory.ParagraphSeparator ? ' ' : c));
         }
 
         private static bool TryReadAndPatchResource(object service, string resourceName, out byte[] patchedBytes)
@@ -1102,7 +1111,8 @@ function ytPluginDisposePlayback20260908(instance,triggerStopped){
             + "function ytPluginStartCaptionGuard20260822(instance,player){try{if(!instance||!instance.videoDialog||!player)return;ytPluginStopCaptionGuard20260822(instance);instance.ytCaptionOffPlayer=player;var keep=function(){instance.videoDialog&&instance.ytCaptionOffPlayer===player&&instance.currentYoutubePlayer===player&&ytPluginForceCaptionsOff20260822(player)};keep();instance.ytCaptionOffTimers=[100,500,1500,4000].map(function(delay){return setTimeout(keep,delay)});instance.ytCaptionOffInterval=setInterval(keep,2000)}catch(e){}}"
             // Diagnostic beacon: pings the server so the in-webview playback flow is
             // visible in the plugin log as [YT][DIAG] lines (client console is unreachable).
-            + "function ytPluginDiag20260606(m){try{new Image().src=\"modules/youtubeplayer/ytdiag.js?m=\"+encodeURIComponent(m)+\"&t=\"+Date.now()}catch(e){}}"
+            // The server logs signed-in users only; the token travels in a header, never in the URL.
+            + "function ytPluginDiag20260606(m){try{var api=globalThis.ApiClient,token=api&&api.accessToken&&api.accessToken();token&&globalThis.fetch&&fetch(\"modules/youtubeplayer/ytdiag.js?m=\"+encodeURIComponent(m)+\"&t=\"+Date.now(),{headers:{\"X-Emby-Token\":token}}).catch(function(){})}catch(e){}}"
             + "function ytPluginHostOptions20260617(){try{var ua=(globalThis.navigator&&navigator.userAgent)||\"\";if(!/AFT|Fire[ \\/-]?TV|Android[ \\/-]?TV/i.test(ua)&&/Android|SamsungBrowser/i.test(ua)){ytPluginDiag20260606(\"if-host-nocookie\");return{host:\"https://www.youtube-nocookie.com\"}}}catch(e){}return{}}";
 
         private static object? GetProperty(object source, string name)
