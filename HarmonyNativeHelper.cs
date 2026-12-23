@@ -10,7 +10,8 @@ namespace Emby.YouTubePlugin
     // from its own resources to the hard-coded template /tmp/mm-exhelper.so.XXXXXX
     // (TMPDIR is ignored) and dlopens it. Where /tmp is mounted noexec
     // (Synology DSM, hardened servers), dlopen fails with "failed to map segment
-    // from shared object" and every hook throws DllNotFoundException.
+    // from shared object" and every hook throws DllNotFoundException. The same
+    // happens when /tmp is full or read-only at that moment.
     //
     // MonoMod creates the helper once per process and caches it in
     // LinuxSystem.lazyNativeExceptionHelper, and PosixExceptionHelper.CreateHelper
@@ -74,10 +75,11 @@ namespace Emby.YouTubePlugin
                 return true;
             }
 
-            // MonoMod's default works wherever /tmp allows executable mappings.
-            // Do not try it and fail: a failed PlatformTriple.Current leaves
-            // MonoMod in a state where no platform can be set any more.
-            if (lazyCurrent.GetValue(null) != null || !TmpIsNoExec())
+            // MonoMod's default works wherever /tmp takes the file and allows
+            // executable mappings. Do not try it and fail: a failed
+            // PlatformTriple.Current leaves MonoMod in a state where no platform
+            // can be set any more.
+            if (lazyCurrent.GetValue(null) != null || !TmpIsNoExec() && TmpTakesHelper(harmony))
                 return true;
             // Repeat PlatformTriple.CreateCurrent step by step and fill the
             // helper cache before the runtime part asks for it.
@@ -126,7 +128,7 @@ namespace Emby.YouTubePlugin
                 // dlopen keeps the mapping; the file itself is no longer needed.
                 try { File.Delete(file); } catch (IOException) { } catch (UnauthorizedAccessException) { }
             }
-            log("[YT] Harmony native helper loaded from Emby's data folder (/tmp does not allow executable code).");
+            log("[YT] Harmony native helper loaded from Emby's data folder (/tmp is full, read-only or does not allow executable code).");
             return true;
         }
 
@@ -161,6 +163,24 @@ namespace Emby.YouTubePlugin
                     bestNoExec = fields[5].Split(',').Contains("noexec");
                 }
                 return bestNoExec;
+            }
+            catch (IOException) { return false; }
+            catch (UnauthorizedAccessException) { return false; }
+        }
+
+        // Writes what MonoMod is going to write there and deletes it again.
+        private static bool TmpTakesHelper(Assembly harmony)
+        {
+            try
+            {
+                using var source = RuntimeResource() is { } resource ? harmony.GetManifestResourceStream(resource) : null;
+                if (source == null)
+                    return true;
+                using var target = new FileStream("/tmp/mm-exhelper-" + Guid.NewGuid().ToString("N"), FileMode.CreateNew,
+                    FileAccess.Write, FileShare.None, 4096, FileOptions.DeleteOnClose);
+                source.CopyTo(target);
+                target.Flush(true);
+                return true;
             }
             catch (IOException) { return false; }
             catch (UnauthorizedAccessException) { return false; }
