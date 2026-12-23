@@ -681,7 +681,7 @@ namespace Emby.YouTubePlugin
             var verified = YouTubeDirectPlayback.RequireDirectPlaybackInfo(response, videoId);
             if (defaultSubtitlesOff)
                 DefaultInitialNativeSubtitlesOff(verified);
-            YouTubeChapterSync.ApplyPlaybackInfo(verified, itemId, videoId);
+            await YouTubeChapterSync.ApplyPlaybackInfoAsync(verified, itemId, videoId).ConfigureAwait(false);
             return verified;
         }
 

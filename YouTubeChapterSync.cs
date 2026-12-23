@@ -17,7 +17,7 @@ namespace Emby.YouTubePlugin
     internal static class YouTubeChapterSync
     {
         private static readonly SemaphoreSlim Writer = new(1, 1);
-        private static readonly ConcurrentDictionary<long, byte> Queued = new();
+        private static readonly ConcurrentDictionary<(long Id, bool AfterPage), byte> Queued = new();
         private static readonly object StateGate = new();
         private const int MaximumQueued = 512;
         private const int MaximumItems = 4096;
@@ -34,9 +34,23 @@ namespace Emby.YouTubePlugin
             Apply(dto, withChapters ? dto : null, id, videoId);
         }
 
-        internal static void ApplyPlaybackInfo(object response, string? itemId, string videoId)
+        internal static async Task ApplyPlaybackInfoAsync(object response, string? itemId, string videoId)
         {
-            if (YouTubeDirectPlayback.Enabled && TryReadId(itemId, out long id)) Apply(response, null, id, videoId);
+            if (!YouTubeDirectPlayback.Enabled || !TryReadId(itemId, out long id)) return;
+            // Only a video without stored chapters waits a moment for them.
+            if (YouTubeWatchChapters.Pending(videoId) != null && !HasStoredChapters(id))
+                await YouTubeWatchChapters.WaitAsync(videoId).ConfigureAwait(false);
+            Apply(response, null, id, videoId);
+        }
+
+        private static bool HasStoredChapters(long id)
+        {
+            try
+            {
+                return Plugin.ResolveService<ILibraryManager>()?.GetItemById(id) is { } item
+                    && Plugin.ResolveService<IItemRepository>()?.GetChapters(item).Any(chapter => chapter.MarkerType == MarkerType.Chapter) == true;
+            }
+            catch (Exception error) when (error is not OutOfMemoryException) { return true; }
         }
 
         private static void Apply(object response, BaseItemDto? dto, long id, string videoId)
@@ -50,7 +64,8 @@ namespace Emby.YouTubePlugin
                 if (existing.Count > 4096) return;
                 var incoming = GetIncoming(item, videoId, out bool descriptionDerived);
                 var merged = Merge(id, videoId, existing, incoming, descriptionDerived, out var state);
-                if (merged != null || !descriptionDerived && state?.SourceKind == "description") SynchronizeSoon(id, videoId);
+                if (merged != null || YouTubeWatchChapters.Pending(videoId) != null
+                    || !descriptionDerived && state?.SourceKind == "description") SynchronizeSoon(id, videoId);
                 if (incoming.Length == 0 && existing.Count == 0) return;
                 // Emby copies an item's chapters from its media source, which
                 // has none here, instead of reading the stored ones.
@@ -68,14 +83,21 @@ namespace Emby.YouTubePlugin
         }
 
         // Emby lets a writer in only after every running read has ended, so no
-        // request writes itself.
+        // request writes itself. Chapters of a watch page that is still loading
+        // are saved once it is there.
         private static void SynchronizeSoon(long id, string videoId)
         {
-            if (Queued.Count >= MaximumQueued || !Queued.TryAdd(id, 0)) return;
+            var page = YouTubeWatchChapters.Pending(videoId);
+            var key = (id, page != null);
+            if (Queued.Count >= MaximumQueued || !Queued.TryAdd(key, 0)) return;
             _ = Task.Run(async () =>
             {
-                try { await Writer.WaitAsync().ConfigureAwait(false); }
-                finally { Queued.TryRemove(id, out _); } // Before reading, so that newer data queues again.
+                try
+                {
+                    if (page != null) await page.ConfigureAwait(false);
+                    await Writer.WaitAsync().ConfigureAwait(false);
+                }
+                finally { Queued.TryRemove(key, out _); } // Before reading, so that newer data queues again.
                 try { Synchronize(id, videoId); }
                 finally { Writer.Release(); }
             });
