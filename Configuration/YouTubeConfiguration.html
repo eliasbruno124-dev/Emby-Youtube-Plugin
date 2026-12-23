@@ -434,7 +434,10 @@
                         <h2 style="margin-top: 0;">API</h2>
                         <div class="inputContainer">
                             <label class="inputLabel inputLabelUnfocused" for="txtApiKey">YouTube Data API Key</label>
-                            <input is="emby-input" id="txtApiKey" type="password" autocomplete="off" />
+                            <!-- "new-password" and the data attributes keep password managers from filling
+                                these fields; browsers ignore "off" for passwords. -->
+                            <input is="emby-input" id="txtApiKey" type="password" autocomplete="new-password"
+                                data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" />
                             <div class="fieldDescription">
                                 Required. Create a key using the <strong>Setup Guide</strong>.
                             </div>
@@ -483,11 +486,13 @@
                         </div>
                         <div class="inputContainer">
                             <label class="inputLabel inputLabelUnfocused" for="txtGoogleOAuthClientId">OAuth Client ID</label>
-                            <input is="emby-input" id="txtGoogleOAuthClientId" type="text" autocomplete="off" spellcheck="false" maxlength="220" />
+                            <input is="emby-input" id="txtGoogleOAuthClientId" type="text" autocomplete="off" spellcheck="false" maxlength="220"
+                                data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" />
                         </div>
                         <div class="inputContainer">
                             <label class="inputLabel inputLabelUnfocused" for="txtGoogleOAuthClientSecret">OAuth Client Secret</label>
-                            <input is="emby-input" id="txtGoogleOAuthClientSecret" type="password" autocomplete="off" spellcheck="false" maxlength="200" />
+                            <input is="emby-input" id="txtGoogleOAuthClientSecret" type="password" autocomplete="new-password" spellcheck="false" maxlength="200"
+                                data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" />
                             <div class="fieldDescription">
                                 In the same Google Cloud project as your API key: create an OAuth client of type <strong>TV and Limited Input devices</strong>,
                                 add the scope <code>youtube.readonly</code> to the consent screen and set its publishing status to <strong>In production</strong>.
