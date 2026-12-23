@@ -5,6 +5,7 @@ using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Channels;
 using MediaBrowser.Model.Entities;
 using MediaBrowser.Model.Querying;
+using System.Collections.Concurrent;
 
 namespace Emby.YouTubePlugin;
 
@@ -27,12 +28,15 @@ internal sealed class YouTubeFolderRead : IDisposable
     private static readonly AsyncLocal<YouTubeFolderRead?> Slot = new();
     private static readonly Dictionary<string, DateTime> Logged = new(StringComparer.Ordinal);
     private static readonly TimeSpan LogInterval = TimeSpan.FromMinutes(15);
+    private static readonly ConcurrentDictionary<string, long> Doubts = new(StringComparer.Ordinal);
+    private const long DoubtMs = 12 * 60 * 60 * 1000;
 
     private readonly YouTubeFolderRead? _previous;
     private readonly string? _folderId;
     private readonly Lazy<BaseItem[]?> _stored;
     private readonly Lazy<HashSet<string>> _storedIds;
     private readonly HashSet<ChannelItemInfo> _unnamed = new(ReferenceEqualityComparer.Instance);
+    private readonly HashSet<string> _doubts = new(StringComparer.Ordinal);
     private string? _failure;
 
     internal YouTubeFolderRead(string? folderId) : this(folderId, false) { }
@@ -71,6 +75,24 @@ internal sealed class YouTubeFolderRead : IDisposable
     internal static void FailIfStored(string reason)
     {
         if (Current is { Stored: not { Length: 0 } }) Fail(reason);
+    }
+
+    // An odd answer that nothing else can confirm or refute. A glitch passes,
+    // so what every reading says for twelve hours is believed. Failing for good
+    // would freeze the folder. A restart begins the wait again.
+    internal static void Doubt(string reason)
+    {
+        if (Failed || Current is not { Stored: not { Length: 0 } } read) return;
+        var key = read._folderId + "|" + reason;
+        var now = Environment.TickCount64;
+        lock (read._doubts) read._doubts.Add(key);
+        if (now - Doubts.GetOrAdd(key, now) < DoubtMs) Fail(reason);
+    }
+
+    private void SettleDoubts()
+    {
+        foreach (var key in Doubts.Keys)
+            if (key.StartsWith(_folderId + "|", StringComparison.Ordinal) && !_doubts.Contains(key)) Doubts.TryRemove(key, out _);
     }
 
     public void Dispose() => Slot.Value = _previous;
@@ -149,7 +171,11 @@ internal sealed class YouTubeFolderRead : IDisposable
     internal ChannelItemResult Complete(ChannelItemResult result)
     {
         var failure = Volatile.Read(ref _failure);
-        if (failure == null) return result;
+        if (failure == null)
+        {
+            SettleDoubts();
+            return result;
+        }
         var real = result.Items?.Where(item => !IsMessage(item.Id)).ToList() ?? new List<ChannelItemInfo>();
         // The root names stored folders again where a lookup failed, so what
         // it lists is complete.

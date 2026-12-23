@@ -449,6 +449,12 @@ namespace Emby.YouTubePlugin
             internal bool IsAnswer => StatusCode == HttpStatusCode.NotFound
                 || StatusCode == HttpStatusCode.BadRequest && _reason == "videoChartNotFound";
 
+            // One list or channel is closed to this key (playlistItemsNotAccessible,
+            // playlistForbidden, accountSuspended). That says nothing about the next.
+            internal bool IsRefusal => StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.BadRequest && _reason != null
+                && new[] { "NotAccessible", "Forbidden", "Closed", "Suspended", "Unsupported" }
+                    .Any(end => _reason.EndsWith(end, StringComparison.Ordinal));
+
             private static string Describe(HttpStatusCode? status, string? reason)
             {
                 if (status == null) return "YouTube could not be reached.";
@@ -496,6 +502,8 @@ namespace Emby.YouTubePlugin
             string credential;
             try { credential = YouTubePersonalRequestContext.Current?.CacheNamespace ?? CreateApiRequest(url).Key; }
             catch (ArgumentException) { return (null, "The YouTube API key is missing or invalid."); }
+            // Searches have a small daily quota of their own.
+            if (url.StartsWith(ApiBase + "/search?", StringComparison.Ordinal)) credential += "|search";
             if (Outages.TryGetValue(credential, out var outage) && outage.Failures >= OutageAfterFailures
                 && Environment.TickCount64 < outage.Until)
                 return (null, outage.Reason);
@@ -517,7 +525,7 @@ namespace Emby.YouTubePlugin
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 var reason = ex is YouTubeApiException ? ex.Message : "YouTube's answer could not be read (" + ex.GetType().Name + ").";
-                if (ex is not OperationCanceledException)
+                if (ex is not OperationCanceledException && ex is not YouTubeApiException { IsRefusal: true })
                     Outages.AddOrUpdate(credential, _ => new Outage(1, Environment.TickCount64 + OutagePauseMs, reason),
                         (_, last) => new Outage(last.Failures + 1, Environment.TickCount64 + OutagePauseMs, reason));
                 return (null, reason);
@@ -630,14 +638,20 @@ namespace Emby.YouTubePlugin
                 return JsonDocument.Parse(fresh.Json);
             }
 
+            // YouTube has nothing for this request. An older copy would say
+            // that a deleted list still exists.
+            if (fresh.Failure == null) return null;
+
             // If YouTube is unreachable, fall back to the freshest disk copy
             // we have. Stale content beats an empty channel during an outage
-            // or after quota is blown.
+            // or after quota is blown. It is no complete list for a folder that
+            // may have newer videos already.
             var staleReadGeneration = Interlocked.Read(ref _cacheGeneration);
             var staleHit = TryReadDiskCache(url, DiskCacheTtlMs, cacheTag);
             if (staleHit != null && Environment.TickCount64 - staleHit.AgeMs >= notBeforeMs)
             {
                 Debug.WriteLine("[YouTubeApi] API unavailable, serving stale cache");
+                YouTubeFolderRead.FailIfStored(fresh.Failure);
                 // Keep the stale copy in memory briefly so we retry soon
                 // without hitting the disk on every request during an outage.
                 var promoted = false;
@@ -660,7 +674,7 @@ namespace Emby.YouTubePlugin
                     return JsonDocument.Parse(staleHit.Json);
             }
 
-            if (fresh.Failure != null) YouTubeFolderRead.Fail(fresh.Failure);
+            YouTubeFolderRead.Fail(fresh.Failure);
             return null;
         }
 
@@ -726,9 +740,11 @@ namespace Emby.YouTubePlugin
 
         // ---- disk cache helpers ----
 
+        // Without the API key: after a change of the key and back, the file of the
+        // first one would be older than what Emby has.
         private static string GetDiskCacheKey(string url)
         {
-            var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(CacheKeySchemaPrefix + url));
+            var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(CacheKeySchemaPrefix + CreateApiRequest(url).Uri.AbsoluteUri));
             return Convert.ToHexString(bytes).ToLowerInvariant();
         }
 
@@ -764,7 +780,9 @@ namespace Emby.YouTubePlugin
                 if (!File.Exists(file)) return null;
 
                 var lastWrite = File.GetLastWriteTimeUtc(file);
-                var ageMs = Math.Max(0, (long)(DateTime.UtcNow - lastWrite).TotalMilliseconds);
+                var ageMs = (long)(DateTime.UtcNow - lastWrite).TotalMilliseconds;
+                // From the future: the clock was wrong when it was written.
+                ageMs = ageMs < -5 * 60 * 1000 ? DiskCacheTtlMs : Math.Max(0, ageMs);
                 if (ageMs > ttlMs) return null;
 
                 var json = File.ReadAllText(file, Encoding.UTF8);

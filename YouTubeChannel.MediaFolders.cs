@@ -106,13 +106,16 @@ namespace Emby.YouTubePlugin
                     .ConfigureAwait(false);
                 if (doc == null)
                 {
-                    YouTubeFolderRead.FailIfStored("YouTube does not know a list right now that still has videos here.");
+                    // A channel that took all its videos offline has no list.
+                    if (pageToken != null || await CountAsync(apiKey, type, term, ct).ConfigureAwait(false) != 0)
+                        YouTubeFolderRead.FailIfStored("YouTube does not know a list right now that still has videos here.");
                     break;
                 }
 
                 var batch = ExtractVideos(doc, IsPlaylistDocument(type));
                 if (batch.Count == 0 && pageToken == null)
                     await DoubtEmptyListAsync(apiKey, type, term, TotalResults(doc), ct).ConfigureAwait(false);
+                if (IsPlaylistDocument(type) && !usesSearchEndpoint) DoubtGap(doc, pageToken, pageRequests);
                 pageToken = GetNextPageToken(doc);
                 hasMore = !string.IsNullOrEmpty(pageToken);
                 if (!hasMore)
@@ -175,10 +178,32 @@ namespace Emby.YouTubePlugin
         {
             if (YouTubeFolderRead.Current is not { Stored: not { Length: 0 } }) return;
             if (type == "search")
+            {
                 YouTubeFolderRead.Fail("YouTube finds nothing for a search that still has videos here.");
-            else if (listed > 0 || IsPlaylistDocument(type) && !YouTubeMusicGenres.HoldsVideos(type)
-                && await YouTubeApi.GetVideoCountAsync(apiKey, term, ct).ConfigureAwait(false) > 0)
-                YouTubeFolderRead.Fail("YouTube sent an empty list although it counts videos in it.");
+                return;
+            }
+            if (listed == 0 && YouTubeMusicGenres.HoldsVideos(type)) return;
+            var count = listed > 0 ? listed : await CountAsync(apiKey, type, term, ct).ConfigureAwait(false);
+            if (count > 0) YouTubeFolderRead.Fail("YouTube sent an empty list although it counts videos in it.");
+            else if (count == null) YouTubeFolderRead.Doubt("YouTube sent an empty list and no count for it.");
+        }
+
+        // How many videos YouTube counts in a list that has some here. Null when
+        // it does not say.
+        private static async Task<long?> CountAsync(string apiKey, string type, string term, CancellationToken ct) =>
+            IsPlaylistDocument(type) && !YouTubeMusicGenres.HoldsVideos(type) && !YouTubeFolderRead.Failed
+                && YouTubeFolderRead.Current is { Stored: not { Length: 0 } }
+                ? await YouTubeApi.GetVideoCountAsync(apiKey, term, ct).ConfigureAwait(false) : null;
+
+        // A later page without entries, or a full page that names no next one
+        // although YouTube counts more.
+        private static void DoubtGap(JsonDocument doc, string? pageToken, int pages)
+        {
+            var entries = doc.RootElement.TryGetProperty("items", out var items) && items.ValueKind == JsonValueKind.Array
+                ? items.GetArrayLength() : 0;
+            if (entries == 0 && pageToken != null
+                || entries >= 50 && string.IsNullOrEmpty(GetNextPageToken(doc)) && TotalResults(doc) > pages * 50)
+                YouTubeFolderRead.Doubt("YouTube sent a list with a gap.");
         }
 
         private static async Task<JsonDocument?> GetMediaPageAsync(

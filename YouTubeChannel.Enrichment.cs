@@ -450,7 +450,15 @@ namespace Emby.YouTubePlugin
                         else if (raw.StartsWith(ReelPrefix, StringComparison.Ordinal))
                             raw = raw.Substring(ReelPrefix.Length);
                         if (unplayableIds.Contains(raw)) return true;
-                        return queriedIds.Contains(raw) && !foundIds.Contains(raw);
+                        if (!queriedIds.Contains(raw) || foundIds.Contains(raw)) return false;
+                        // The list names it and only its details are missing.
+                        // What Emby has then stays under the id it has here.
+                        if (YouTubeFolderRead.Current is not { } read || item.Name is "Private video" or "Deleted video") return true;
+                        var stored = new[] { item.Id, raw, ReelPrefix + raw, LivePrefix + raw }.FirstOrDefault(read.Holds);
+                        if (stored == null) return true;
+                        item.Id = stored;
+                        YouTubeFolderRead.Unnamed(item);
+                        return false;
                     });
                 }
 

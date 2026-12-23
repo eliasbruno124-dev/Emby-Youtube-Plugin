@@ -317,8 +317,11 @@ namespace Emby.YouTubePlugin
         // The id of a channel or playlist that only personal folders show would
         // tell what a user follows, so the log names those folders by item id.
         private static string Label(string key, List<WatchedFolder> folders) =>
-            folders.All(folder => folder.Item.ExternalId?.StartsWith(YouTubePersonalCatalog.Prefix, StringComparison.Ordinal) == true)
+            folders.All(folder => IsPersonal(folder.Item))
                 ? "personal folder " + string.Join(", ", folders.Select(folder => folder.Item.InternalId)) : key;
+
+        private static bool IsPersonal(BaseItem folder) =>
+            folder.ExternalId?.StartsWith(YouTubePersonalCatalog.Prefix, StringComparison.Ordinal) == true;
 
         private static bool SkipFeed(string key)
         {
@@ -559,7 +562,8 @@ namespace Emby.YouTubePlugin
 
         // Busy: a channel scan is running and nothing was filled. Failed: the
         // folders YouTube gave no list for; what they had is still there.
-        private readonly record struct Refill(int Filled, int Failed, bool Busy);
+        // Personal: how many of those belong to a user.
+        private readonly record struct Refill(int Filled, int Failed, int Personal, bool Busy);
 
         // Fills the folders of a channel or playlist again. Folders that are new
         // afterwards are added to the list.
@@ -571,9 +575,9 @@ namespace Emby.YouTubePlugin
             // A running scan reads the channel anyway, now without the stale
             // cache. Filling at the same time could store videos twice; the
             // next round checks whether the scan brought them.
-            if (ChannelRefreshInvoker.IsRefreshInProgress) return new Refill(0, 0, true);
+            if (ChannelRefreshInvoker.IsRefreshInProgress) return new Refill(0, 0, 0, true);
 
-            int filled = 0, failed = 0;
+            int filled = 0, failed = 0, personal = 0;
             async Task Fill(BaseItem folder)
             {
                 token.ThrowIfCancellationRequested();
@@ -587,6 +591,7 @@ namespace Emby.YouTubePlugin
                 catch (Exception error) when (error is not OutOfMemoryException)
                 {
                     failed++;
+                    if (IsPersonal(folder)) personal++;
                     YouTubeChannel.LogPublic($"[YT] Upload watch: refilling folder {folder.InternalId} failed ({error.GetBaseException().GetType().Name}: {error.GetBaseException().Message}).");
                 }
             }
@@ -617,11 +622,12 @@ namespace Emby.YouTubePlugin
                         folders.Add(new WatchedFolder(item, match.Groups[1].Value));
                         await Fill(item).ConfigureAwait(false);
                     }
-            return new Refill(filled, failed, false);
+            return new Refill(filled, failed, personal, false);
         }
 
         // For the poll of the auto-refreshed playlists. Null when the playlist
-        // has no folder, false when it could not be filled now.
+        // has no folder, false when it could not be filled now. A user's own copy
+        // does not count: after an expired sign-in it fails every time.
         internal static async Task<bool?> RefillPlaylistAsync(string playlistId, CancellationToken token)
         {
             var library = Plugin.ResolveService<ILibraryManager>();
@@ -631,7 +637,7 @@ namespace Emby.YouTubePlugin
             if (folders == null || folders.Count == 0) return null;
             var refill = await RefillAsync(playlistId, folders, new List<string>(), library, token).ConfigureAwait(false);
             if (refill.Filled > 0) PluginEntryPoint.RequestHomeSectionSync("playlist changed", TimeSpan.FromSeconds(5));
-            return !refill.Busy && refill.Failed == 0;
+            return !refill.Busy && refill.Failed == refill.Personal;
         }
 
         // Own async method: the AsyncLocal flag reaches GetChannelItems inside

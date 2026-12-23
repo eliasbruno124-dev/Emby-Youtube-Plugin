@@ -125,7 +125,7 @@ internal sealed class YouTubeRootMaterialization : IDisposable
                 _pending = false;
                 layout = _requested; generation = _generation;
                 force = _force; _force = false;
-                if (_attempted == generation) continue;
+                if (_attempted == generation && !force) continue;
                 _attempted = generation;
             }
             try { await ApplyAsync(layout, generation, force).ConfigureAwait(false); }

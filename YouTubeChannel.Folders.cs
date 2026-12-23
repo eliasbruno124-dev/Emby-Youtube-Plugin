@@ -77,7 +77,7 @@ namespace Emby.YouTubePlugin
 
                 var details = await YouTubeApi.GetPlaylistDetailsAsync(apiKey, playlistId, ct)
                     .ConfigureAwait(false);
-                if (details.lookupSucceeded && details.videoCount <= 0)
+                if (details.lookupSucceeded && details.videoCount <= 0 && !IsLost(details.name, playlistId))
                 {
                     Log($"[YT] Skipping empty auto-refreshed playlist folder: {playlistId}");
                     continue;
@@ -93,6 +93,11 @@ namespace Emby.YouTubePlugin
                     details.thumb ?? FolderIcons.WatchLater));
             }
         }
+
+        // YouTube does not know a playlist that has a folder here: it is private
+        // now, or gone. The folder stays until it is removed in the settings.
+        private static bool IsLost(string? name, string playlistId) =>
+            name == null && YouTubeFolderRead.Current!.Holds($"playlist{FolderSeparator}{playlistId}");
 
         // Without a name from YouTube a stored folder keeps the one it has.
         private static void AddNamed(List<ChannelItemInfo> items, string? name, ChannelItemInfo folder)
@@ -211,7 +216,7 @@ namespace Emby.YouTubePlugin
                 {
                     var details = await YouTubeApi.GetPlaylistDetailsAsync(apiKey, term, ct)
                         .ConfigureAwait(false);
-                    if (details.lookupSucceeded && details.videoCount <= 0)
+                    if (details.lookupSucceeded && details.videoCount <= 0 && !IsLost(details.name, term))
                     {
                         Log($"[YT] Skipping empty saved playlist folder: {term}");
                         continue;

@@ -2616,7 +2616,8 @@ namespace Emby.YouTubePlugin
 
         // Reads the folder of a changed playlist again. An empty playlist has
         // none: the first level of the channel removes the folder and adds it
-        // when there is something in it.
+        // when there is something in it. Without a folder even then, the change
+        // counts as seen, or every poll would read the first level again.
         private static async Task<bool> ShowPlaylistAsync(string playlist, int entries, CancellationToken ct)
         {
             YouTubeApi.InvalidateCacheContaining(playlist);
@@ -2625,7 +2626,7 @@ namespace Emby.YouTubePlugin
             // For this method only: the folder it brings back is filled below.
             ChannelRefreshInvoker.WatcherFill.Value = true;
             await ChannelRefreshInvoker.TriggerRefreshAsync().WaitAsync(ct).ConfigureAwait(false);
-            return entries == 0 || await YouTubeUploadWatcher.RefillPlaylistAsync(playlist, ct).ConfigureAwait(false) == true;
+            return entries == 0 || await YouTubeUploadWatcher.RefillPlaylistAsync(playlist, ct).ConfigureAwait(false) != false;
         }
 
         private static string ComputePlaylistFingerprint(IEnumerable<string> videoIds, int totalResults)

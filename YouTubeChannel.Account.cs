@@ -129,10 +129,11 @@ public partial class YouTubeChannel
                     folders.Add(Folder(AccountText(snippet, "title") ?? channelId,
                         "playlist" + FolderSeparator + "UU" + channelId.Substring(2), AccountThumbnail(snippet)));
                 }
-            pageToken = doc.RootElement.TryGetProperty("nextPageToken", out var next) ? next.GetString() : null;
+            DoubtGap(doc, pageToken, page + 1);
+            pageToken = GetNextPageToken(doc);
             if (string.IsNullOrEmpty(pageToken)) break;
         }
-        return folders.Count == 0 ? Msg("No subscriptions found.") : ToResult(folders);
+        return folders.Count == 0 ? NothingHere("No subscriptions found.") : ToResult(folders);
     }
 
     private static async Task<ChannelItemResult> LoadAccountPlaylistsAsync(CancellationToken ct)
@@ -156,10 +157,18 @@ public partial class YouTubeChannel
                         || !seen.Add(id) || !item.TryGetProperty("snippet", out var snippet)) continue;
                     folders.Add(Folder(AccountText(snippet, "title") ?? id, "playlist" + FolderSeparator + id, AccountThumbnail(snippet)));
                 }
-            pageToken = doc.RootElement.TryGetProperty("nextPageToken", out var next) ? next.GetString() : null;
+            DoubtGap(doc, pageToken, page + 1);
+            pageToken = GetNextPageToken(doc);
             if (string.IsNullOrEmpty(pageToken)) break;
         }
-        return folders.Count == 0 ? Msg("No playlists found.") : ToResult(folders);
+        return folders.Count == 0 ? NothingHere("No playlists found.") : ToResult(folders);
+    }
+
+    // There is no second source for these lists.
+    private static ChannelItemResult NothingHere(string text)
+    {
+        YouTubeFolderRead.Doubt("YouTube sent an empty list for a Google account that still has content here.");
+        return Msg(text);
     }
 
     // channels.list mine=true names the likes playlist (normally "LL"; empty
@@ -177,7 +186,7 @@ public partial class YouTubeChannel
                 likes = likesValue.GetString();
         }
         if (likes is not { Length: >= 2 and <= 64 } || !likes.All(c => IsResourceIdCharacter(c)))
-            return Msg("Liked videos are not available for this account.");
+            return NothingHere("Liked videos are not available for this account.");
         return await LoadMediaFolderAsync(local.ApiKey, local, "playlist", likes, ct).ConfigureAwait(false);
     }
 
