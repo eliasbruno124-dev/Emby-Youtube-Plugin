@@ -239,10 +239,8 @@ namespace Emby.YouTubePlugin
 
         // The page does not know the duration; readers drop later chapters.
         internal static YouTubeDirectMetadata.Chapter[] ReadWatchChapters(string html) =>
-            ParseInitialData(html) is JsonElement initial
-                ? ReadChapters(initial, MaximumDuration).Select(chapter => new YouTubeDirectMetadata.Chapter(
-                    (long)Math.Round((double)chapter["start_time"]! * 1000) * TimeSpan.TicksPerMillisecond, (string)chapter["title"]!)).ToArray()
-                : Array.Empty<YouTubeDirectMetadata.Chapter>();
+            ReadChapters(ParseInitialData(html) ?? throw Failure(), MaximumDuration).Select(chapter => new YouTubeDirectMetadata.Chapter(
+                (long)Math.Round((double)chapter["start_time"]! * 1000) * TimeSpan.TicksPerMillisecond, (string)chapter["title"]!)).ToArray();
 
         internal static List<Dictionary<string, object?>> ReadChapters(JsonElement root, double? duration)
         {

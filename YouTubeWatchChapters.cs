@@ -9,6 +9,10 @@ namespace Emby.YouTubePlugin
     {
         private const int MaximumVideos = 256;
         private const long ReuseMilliseconds = 60 * 60 * 1000;
+        // On 23.12. a video with chapters got none from its first page, for a
+        // reason not found. A page that has none, or failed, is therefore asked
+        // for again soon.
+        private const long EmptyReuseMilliseconds = 60 * 1000;
         private const long FirstPauseMilliseconds = 5 * 60 * 1000;
         private const long LongestPauseMilliseconds = 60 * 60 * 1000;
         private const int StartBudgetMilliseconds = 500;
@@ -22,13 +26,17 @@ namespace Emby.YouTubePlugin
             lock (Gate)
             {
                 var now = Environment.TickCount64;
-                foreach (var old in Pages.Where(pair => now - pair.Value.Started >= ReuseMilliseconds).Select(pair => pair.Key).ToArray())
+                foreach (var old in Pages.Where(pair => now - pair.Value.Started >= (IsEmpty(pair.Value.Chapters) ? EmptyReuseMilliseconds : ReuseMilliseconds))
+                    .Select(pair => pair.Key).ToArray())
                     Pages.Remove(old);
                 if (now < _pausedUntil || Pages.ContainsKey(videoId)) return;
                 if (Pages.Count >= MaximumVideos) Pages.Remove(Pages.MinBy(pair => pair.Value.Started).Key);
                 Pages[videoId] = (now, Task.Run(() => LoadAsync(videoId)));
             }
         }
+
+        private static bool IsEmpty(Task<YouTubeDirectMetadata.Chapter[]> page) =>
+            page.IsCompleted && !(page.IsCompletedSuccessfully && page.Result.Length > 0);
 
         internal static YouTubeDirectMetadata.Chapter[] Get(string videoId)
         {
@@ -72,7 +80,6 @@ namespace Emby.YouTubePlugin
                 long pause;
                 lock (Gate)
                 {
-                    Pages.Remove(videoId); // The next resolution may try again.
                     if (denied)
                     {
                         _pause = Math.Clamp(_pause * 2, FirstPauseMilliseconds, LongestPauseMilliseconds);

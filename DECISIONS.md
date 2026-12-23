@@ -401,18 +401,20 @@ Entscheidung:
 - `YouTubeWatchChapters` lädt die Seite gleichzeitig mit dem Besucher-Token, sobald der Startabstand diesen Start zulässt. Der Resolver kennt sie nicht mehr.
 - PlaybackInfo wartet höchstens 0,5 s auf sie und nur, wenn das Video keine gespeicherten Kapitel hat. Später eintreffende Kapitel speichert der Hintergrundlauf, sie sind im nächsten PlaybackInfo und beim nächsten Öffnen da.
 - 403 und 429 auf der Watch-Seite pausieren nur weitere Watch-Seiten: 5 Minuten, bei Wiederholung doppelt so lang, höchstens 60 Minuten, nach einem Erfolg wieder von vorn. Das Log nennt die Pause. Für Player und Besucher-Token bleibt die serverweite Pause, sie hält auch die Watch-Seite an.
-- Eine geladene Seite gilt eine Stunde. Die Grenze liegt bei 400.000 JSON-Werten und 128 Ebenen, die Antwortgröße ist wie bisher vorher begrenzt.
+- Eine geladene Seite gilt eine Stunde, eine ohne Kapitel oder ein Fehlschlag nur eine Minute. Danach lädt das nächste Öffnen die Seite im Hintergrund neu, solange die Videodaten frisch sind (15 Minuten) und keine Kapitel gespeichert sind. Beim Öffnen darauf sind sie da.
+- Die Grenze liegt bei 400.000 JSON-Werten und 128 Ebenen, die Antwortgröße ist wie bisher vorher begrenzt. Eine Seite ohne den Datenblock `ytInitialData` steht im Log als nicht geladen. Vorher sah das aus wie ein Video ohne Kapitel.
 - Die Seite kommt komprimiert (rund ein Viertel der Menge), weil sie neben der Startmessung lädt.
 - Den Anfang der Seitendaten findet eine Textsuche. Das Suchmuster hatte 100 ms Zeit für die ganze Seite. Auf Elias' Server reichte das bei einer echten Seite einmal nicht, dann fehlten die Kapitel.
 
-Belege: 4.11.0.27: Seite 3,5 s zu spät: PlaybackInfo 0,5 statt 3,5 s, Kapitel danach gespeichert und auch nach einem Serverneustart da. Seite 403: beide Videos laufen, das zweite ohne Abruf der Seite. Pausen von 5 und 10 Minuten nachgemessen. Player 429 und Besucher-Token 403: Verhalten wie vorher. 4.11.0.20 und 4.10.3.0 ebenso (ohne die lange Pausenmessung). Start an einer gemeinsamen Leitung im Nachbau, Seite mit 1.300 KB: Unkomprimiert drückte sie die Messung, bei 6 Mbit/s auf 480p und bei 10 bis 12 Mbit/s auf 720p. Komprimiert (318 KB) sind es 720p und 1080p, so viel wie früher, als der Start auf die Seite wartete.
+Belege: 4.11.0.27: Seite 3,5 s zu spät: PlaybackInfo 0,5 statt 3,5 s, Kapitel danach gespeichert und auch nach einem Serverneustart da. Seite 403: beide Videos laufen, das zweite ohne Abruf der Seite. Pausen von 5 und 10 Minuten nachgemessen. Player 429 und Besucher-Token 403: Verhalten wie vorher. 4.11.0.20 und 4.10.3.0 ebenso (ohne die lange Pausenmessung). Start an einer gemeinsamen Leitung im Nachbau, Seite mit 1.300 KB: Unkomprimiert drückte sie die Messung, bei 6 Mbit/s auf 480p und bei 10 bis 12 Mbit/s auf 720p. Komprimiert (318 KB) sind es 720p und 1080p, so viel wie früher, als der Start auf die Seite wartete. Seite erst ohne, dann mit Kapiteln (alle drei Versionen): in der ersten Minute kein neuer Abruf, danach einer im Hintergrund, beim Öffnen darauf alle Kapitel. Ein Video ohne Kapitel lud die Seite bei 33 Aufrufen in 130 s dreimal.
 
 Verworfen:
 - Die Seite weglassen: Kapitel gäbe es nur noch aus Beschreibungen, YouTubes automatische Kapitel fehlten.
 - Auf die Seite warten, bis sie da ist: Jeder erste Start zahlt dafür, auch bei Videos ohne Kapitel.
 - Die Watch-Seite an die serverweite Pause hängen, nur kürzer: Ein Fehler bei einer Nebensache hielte weiter alle Videos an.
+- Eine Seite ohne Kapitel noch im selben Start ein zweites Mal laden: Die meisten Videos haben keine Kapitel, jeder dieser Starts lüde die Seite doppelt.
 
-Mit echtem YouTube (23.12., Elias' Server, Emby 4.11.0.27 und 4.11.0.20) lud die Seite bei allen Testvideos bis auf das eine mit der abgelaufenen Frist. Liefert YouTube einem Server eine Einwilligungsseite, steht bei jedem Video „Watch page for chapters not loaded“ im Log und es bleiben die Kapitel aus der Beschreibung.
+Mit echtem YouTube (23.12., Elias' Server, Emby 4.11.0.27) hatten 12 von 13 Videos ihre Kapitel sechs Sekunden nach dem ersten Öffnen, sieben davon hatten sie nur von der Watch-Seite. Beim dreizehnten brachte die erste Seite keine, ohne Zeile im Log. Weil auch so eine Seite damals eine Stunde galt, fehlten die Kapitel beim zweiten und dritten Öffnen, nach einem Neustart waren alle fünf da. Die Ursache ist offen: In 50 weiteren Abrufen, 20 davon für dieses Video, war die Liste immer in der Seite. Liefert YouTube einem Server eine Einwilligungsseite, steht bei jedem Video „Watch page for chapters not loaded“ im Log und es bleiben die Kapitel aus der Beschreibung.
 
 ## 2026-12-23: Vier Starts dürfen kurz hintereinander kommen (2.1.1.9)
 
@@ -608,6 +610,8 @@ Entscheidung:
 - 48, 50 und 60 Bilder werden halbiert, jede andere Rate über 30 wird auf 30 begrenzt (`YouTubeDirectQualityPolicy.OutputFrameRate`). Aus 50 wurden vorher 30: Von fünf Bildern blieben drei, die Bewegung lief ungleichmäßig. YouTubes Stufen bis 480p haben bei solchen Videos ohnehin die halbe Rate.
 
 Belege: Auf allen drei Versionen höchstens 1 ms Versatz, ab 0 und 5:00, über einen Wechsel 1080p60, 480p30 und zurück, und im HTTPS-Weg. Aus 50 Bildern werden 25 ohne Zeitsprung, auch beim Wechsel auf eine Stufe mit 25 und bei einem Client, der höchstens 30 erlaubt. Videos mit 30 Bildern haben gleich viele Bilder wie vorher. ffmpeg 5.1 (4.10.3) und 8.0 (4.11) kennen die Option. Auf einer GPU nicht gemessen; die Auswahl der Bilder sitzt in ffmpeg vor jedem Encoder an derselben Stelle.
+
+Mit echtem YouTube (23.12., Elias' Server, 4.11.0.27 ohne GPU) kommt der Ton rund ein Quellbild nach dem Bild: 16 bis 17 ms bei 60 und 35 bis 39 ms bei 30 Bildern je Sekunde, von Anfang an und nach einem Sprung gleich. Vermutlich schiebt Embys `-start_at_zero` Bild- und Ton-Eingang jeden für sich auf null. Das bleibt so.
 
 Verworfen:
 - `fps=30` als erster Filter: im Versuch gleich genau. Es ändert aber die Form von Embys Filterkette, die das Plugin und Elias' Leiter prüfen, und ffmpeg baut die Kette bei jedem Größenwechsel neu.

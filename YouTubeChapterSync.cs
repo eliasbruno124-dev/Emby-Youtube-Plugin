@@ -37,9 +37,14 @@ namespace Emby.YouTubePlugin
         internal static async Task ApplyPlaybackInfoAsync(object response, string? itemId, string videoId)
         {
             if (!YouTubeDirectPlayback.Enabled || !TryReadId(itemId, out long id)) return;
-            // Only a video without stored chapters waits a moment for them.
-            if (YouTubeWatchChapters.Pending(videoId) != null && !HasStoredChapters(id))
-                await YouTubeWatchChapters.WaitAsync(videoId).ConfigureAwait(false);
+            // Only a video without stored chapters needs its watch page and waits
+            // a moment for one that is loading. A page that had none is loaded
+            // again in the background: its chapters show at the next opening.
+            if (!HasStoredChapters(id))
+            {
+                if (YouTubeWatchChapters.Pending(videoId) != null) await YouTubeWatchChapters.WaitAsync(videoId).ConfigureAwait(false);
+                else if (YouTubeDirectMetadata.TryGet(videoId, out _)) YouTubeWatchChapters.Load(videoId);
+            }
             Apply(response, null, id, videoId);
         }
 
