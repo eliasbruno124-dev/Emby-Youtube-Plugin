@@ -126,7 +126,7 @@ namespace Emby.YouTubePlugin
             // every channel scan; one line each would flood the log.
             if (query.FolderId?.StartsWith(YouTubeMusicGenres.SectionType + FolderSeparator, StringComparison.Ordinal) != true
                 && query.FolderId?.StartsWith(YouTubeMusicGenres.PlaylistType + FolderSeparator, StringComparison.Ordinal) != true)
-                Log($"[YT] GetChannelItems called. FolderId={query.FolderId ?? "(root)"}, ApiKey={!string.IsNullOrEmpty(apiKey)}, SavedItems={config.SavedItems ?? "(empty)"}");
+                Log($"[YT] GetChannelItems called. FolderId={query.FolderId ?? "(root)"}, ApiKey={!string.IsNullOrEmpty(apiKey)}, SavedItems={SplitConfiguredItems(config.SavedItems).Count()}");
 
             try
             {

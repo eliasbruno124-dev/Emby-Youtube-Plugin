@@ -63,6 +63,7 @@ namespace Emby.YouTubePlugin
                 try
                 {
                     await _signal.WaitAsync(ct).ConfigureAwait(false);
+                    var updated = 0;
 
                     while (!ct.IsCancellationRequested)
                     {
@@ -80,8 +81,15 @@ namespace Emby.YouTubePlugin
                             break;
 
                         if (await RepairWithRetry(item, ct).ConfigureAwait(false))
+                        {
+                            updated++;
                             await Task.Delay(UpdateSpacing, ct).ConfigureAwait(false);
+                        }
                     }
+
+                    // One line for the whole batch: a new channel brings hundreds of items.
+                    if (updated > 0)
+                        YouTubeChannel.LogPublic($"[YT] SortName repair updated {updated} item(s).");
                 }
                 catch (OperationCanceledException)
                 {
@@ -116,8 +124,6 @@ namespace Emby.YouTubePlugin
                         return false;
 
                     item.UpdateToRepository(ItemUpdateType.MetadataEdit);
-                    // Without the name: it ends with the title, also in personal folders.
-                    YouTubeChannel.LogPublic($"[YT] SortName repair updated item {item.InternalId}.");
                     return true;
                 }
                 catch (Exception ex)

@@ -49,6 +49,7 @@ namespace Emby.YouTubePlugin
         private readonly MethodInfo? _moveHomeSections;
         private readonly SemaphoreSlim _syncGate = new(1, 1);
         private readonly HashSet<long> _removalLogged = new();
+        private readonly HashSet<long> _implicitLogged = new();
         private int _unsupportedLogged;
         private static int _forgetPlacedRows;
 
@@ -187,8 +188,9 @@ namespace Emby.YouTubePlugin
             // complete saved layout and make the legacy defaults disappear.
             if (current == null || current.Length == 0)
             {
-                YouTubeChannel.LogPublic(
-                    $"[YT] Home row sync skipped for user {user.Name}: HomeSections are still implicit/empty.");
+                if (_implicitLogged.Add(user.InternalId))
+                    YouTubeChannel.LogPublic(
+                        $"[YT] Home row sync skipped for user {user.Name}: HomeSections are still implicit/empty.");
                 return;
             }
 
