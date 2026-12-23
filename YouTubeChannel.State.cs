@@ -45,12 +45,17 @@ namespace Emby.YouTubePlugin
             return id;
         }
 
+        // The shortest playlist IDs are PL plus 16 digits. Shorter texts with
+        // the same first letters ("OLED", "PLC", "WLAN") are search words.
+        private static bool LooksLikeResourceId(string value) =>
+            value.Length >= 18 && HasResourceIdCharacters(value);
+
         internal static bool IsSupportedPublicPlaylistId(string? value) =>
-            value is { Length: > 2 }
+            value != null
             && (value.StartsWith("PL", StringComparison.Ordinal)
                 || value.StartsWith("UU", StringComparison.Ordinal)
                 || value.StartsWith("OL", StringComparison.Ordinal))
-            && HasResourceIdCharacters(value);
+            && LooksLikeResourceId(value);
 
         private static bool IsSupportedChannelId(string value) =>
             value.Length == 24
@@ -71,15 +76,14 @@ namespace Emby.YouTubePlugin
                 || character == '-');
 
         private static bool IsPrivateWatchLaterPlaylistId(string value) =>
-            value.StartsWith("WL", StringComparison.Ordinal);
+            value == "WL"
+            || value.StartsWith("WL", StringComparison.Ordinal) && LooksLikeResourceId(value);
 
+        // Asked last: what is left here is a broken handle or channel ID. A
+        // search for that text would only cost quota.
         private static bool HasReservedResourcePrefix(string value) =>
-            value.StartsWith(ChannelIdPrefix, StringComparison.Ordinal)
-            || value.StartsWith("PL", StringComparison.Ordinal)
-            || value.StartsWith("UU", StringComparison.Ordinal)
-            || value.StartsWith("OL", StringComparison.Ordinal)
-            || value.StartsWith("WL", StringComparison.Ordinal)
-            || value.StartsWith(HandlePrefix, StringComparison.Ordinal);
+            value.StartsWith(HandlePrefix, StringComparison.Ordinal)
+            || value.StartsWith(ChannelIdPrefix, StringComparison.Ordinal) && LooksLikeResourceId(value);
 
         private const string LivePrefix = "LIVE_";
         private const string ReelPrefix = "REEL_";
