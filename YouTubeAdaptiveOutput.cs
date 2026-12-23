@@ -48,11 +48,12 @@ namespace Emby.YouTubePlugin
         {
             try
             {
-                if (Manifests.IsEmpty || string.IsNullOrEmpty(__result)) return;
+                if (string.IsNullOrEmpty(__result)) return;
                 var input0 = __instance.GetType().GetProperty("Input0")?.GetValue(__instance);
                 var url = input0?.GetType().GetProperty("Url")?.GetValue(input0) as string;
-                if (url == null || !Manifests.TryGetValue(url, out var registration)) return;
-                YouTubeDirectPlayback.RequireOwnedManifestPath(url);
+                if (url == null || !YouTubeDirectPlayback.IsOwnedInput(url)) return;
+                __result = InSync(__result);
+                if (!Manifests.TryGetValue(url, out var registration)) return;
                 var adjusted = Adjust(__result, url, registration.Width, registration.Height, out var mode, out var target);
                 // Command first, then switching: never switch on an unadjusted command.
                 if (adjusted != null) __result = adjusted;
@@ -67,6 +68,15 @@ namespace Emby.YouTubePlugin
                 // Never break a native transcode; the ladder stays on its start.
             }
         }
+
+        // Reducing 60 to 30 fps, ffmpeg leaves a picture out only when it is more
+        // than one output picture late, so the picture ran 67 ms behind the sound
+        // (measured on 4.10.3.0, 4.11.0.20 and 4.11.0.27). With this threshold a
+        // picture whose time is over is left out at once: below 1 ms, and nothing
+        // changes at 30 fps. A global option, in front it holds for all outputs.
+        private static string InSync(string command) =>
+            command.Contains(" -r:v:0 ", StringComparison.Ordinal) && !command.Contains("-frame_drop_threshold ", StringComparison.Ordinal)
+                ? "-frame_drop_threshold 0.1 " + command : command;
 
         // Software decoding above 1080p is not real time on ordinary servers:
         // 4K VP9 decode + x264 encode measured 0.65x, and live on 16.12. a

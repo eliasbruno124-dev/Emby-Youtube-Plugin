@@ -526,6 +526,16 @@ namespace Emby.YouTubePlugin
             finally { ManifestGate.Release(); }
         }
 
+        // A direct source of this plugin: loopback address or stored manifest.
+        // Anything else is false without an exception, so films cost nothing.
+        internal static bool IsOwnedInput(string value)
+        {
+            if (YouTubeDirectRangeProxy.IsOwnedUri(value)) return true;
+            if (!IsOwnedManifest(value)) return false;
+            RequireOwnedManifestPath(value);
+            return true;
+        }
+
         private static bool IsOwnedManifest(string path)
         {
             var name = Path.GetFileName(path);
@@ -897,6 +907,10 @@ namespace Emby.YouTubePlugin
                 else if (source.Protocol == MediaProtocol.File && string.Equals(source.Container, "hls", StringComparison.OrdinalIgnoreCase))
                     YouTubeDirectPlayback.RequireOwnedManifestPath(source.Path);
                 else return;
+                // 25 for a 50 fps source, also when the client allows 30.
+                var sourceRate = source.VideoStream?.AverageFrameRate;
+                var limit = sourceRate > YouTubeDirectQualityPolicy.MaximumFrameRate
+                    ? (float)YouTubeDirectQualityPolicy.OutputFrameRate(sourceRate.Value) : YouTubeDirectQualityPolicy.MaximumFrameRate;
                 // Bound the final target, not only maxframerate: Emby's explicit
                 // framerate option takes precedence over its maximum option.
                 // Use Emby's own source/interlace normalization for the optional
@@ -904,11 +918,11 @@ namespace Emby.YouTubePlugin
                 if (!__result.HasValue && __1)
                 {
                     var effective = (float?)binding.TargetFrameRate.Invoke(__instance, new object[] { __0, false });
-                    if (effective == YouTubeDirectQualityPolicy.MaximumFrameRate)
+                    if (effective == limit)
                         __result = effective;
                 }
-                if (__result is > YouTubeDirectQualityPolicy.MaximumFrameRate)
-                    __result = YouTubeDirectQualityPolicy.MaximumFrameRate;
+                if (__result > limit)
+                    __result = limit;
             }
             catch
             {
@@ -948,7 +962,7 @@ namespace Emby.YouTubePlugin
                 var rate = oldRate.HasValue && validRequested.HasValue ? Math.Min(oldRate.Value, validRequested.Value)
                     : oldRate ?? validRequested;
                 if (rate is not > 0 || !double.IsFinite(rate.Value)) return;
-                var cappedRate = Math.Min(rate.Value, YouTubeDirectQualityPolicy.MaximumFrameRate);
+                var cappedRate = YouTubeDirectQualityPolicy.OutputFrameRate(rate.Value);
                 // Keep existing exact fractions and very small positive rates
                 // unchanged when no reduction is needed.
                 if (oldRate == cappedRate) return;

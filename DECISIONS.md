@@ -560,6 +560,25 @@ Belege: Neue Videos auf einem öffentlichen und auf privaten Kanälen. Vorher (4
 Verworfen:
 - Titel nur bei persönlichen Einträgen weglassen: Der Titel hilft bei der Fehlersuche nicht mehr als die ID, und eine Unterscheidung lässt sich bei der nächsten Änderung übersehen.
 
+## 2026-12-23: Bild und Ton bleiben bei 60 Bildern je Sekunde zusammen, 50 werden zu 25 (2.1.1.8)
+
+Ergänzt „Bildrate: bleibt bei 30 fps“ vom 16.12. Die Grenze von 30 gilt weiter.
+
+Problem: Bei jedem Video mit 60 Bildern je Sekunde lag das Bild 67 ms hinter dem Ton. Gemessen mit einem Testvideo, dessen Blitz und Piepton zur selben Zeit kommen, auf 4.11.0.27, 4.11.0.20 und 4.10.3.0. Videos mit 30 Bildern lagen unter 1 ms.
+
+Ursache: Die Ausgabe ist auf 30 Bilder begrenzt (`-r:v:0 30`). ffmpeg lässt dabei ein Bild erst weg, wenn es mehr als ein Ausgabebild zu spät ist. Bis dahin reiht es die überzähligen Bilder ein, und der Rückstand aus den ersten Bildern bleibt bis zum Ende.
+
+Entscheidung:
+- Vor dem fertigen Befehl steht bei eigenen Quellen mit fester Ausgaberate `-frame_drop_threshold 0.1` (`YouTubeAdaptiveOutput.InSync`). Damit fällt ein Bild sofort weg, wenn seine Zeit vorbei ist. Die Option ist global und gilt für alle Ausgaben des Befehls. Elias' Leiter übernimmt den Teil bis zum letzten `-i` unverändert, also gilt sie dort für alle Stufen.
+- 48, 50 und 60 Bilder werden halbiert, jede andere Rate über 30 wird auf 30 begrenzt (`YouTubeDirectQualityPolicy.OutputFrameRate`). Aus 50 wurden vorher 30: Von fünf Bildern blieben drei, die Bewegung lief ungleichmäßig. YouTubes Stufen bis 480p haben bei solchen Videos ohnehin die halbe Rate.
+
+Belege: Auf allen drei Versionen höchstens 1 ms Versatz, ab 0 und 5:00, über einen Wechsel 1080p60, 480p30 und zurück, und im HTTPS-Weg. Aus 50 Bildern werden 25 ohne Zeitsprung, auch beim Wechsel auf eine Stufe mit 25 und bei einem Client, der höchstens 30 erlaubt. Videos mit 30 Bildern haben gleich viele Bilder wie vorher. ffmpeg 5.1 (4.10.3) und 8.0 (4.11) kennen die Option. Auf einer GPU nicht gemessen; die Auswahl der Bilder sitzt in ffmpeg vor jedem Encoder an derselben Stelle.
+
+Verworfen:
+- `fps=30` als erster Filter: im Versuch gleich genau. Es ändert aber die Form von Embys Filterkette, die das Plugin und Elias' Leiter prüfen, und ffmpeg baut die Kette bei jedem Größenwechsel neu.
+- Den Ton verschieben: Der Versatz hängt davon ab, mit welcher Bildrate die Wiedergabe beginnt und wohin die Qualität wechselt.
+- 60 Bilder ausgeben: doppelte Last für den Encoder.
+
 ## 2026-12-23: Qualität nach Bildfläche statt nach Höhe, Leiter folgt Embys Ausgabegröße (2.1.1.8)
 
 Problem: Ein Short lief höchstens in 480x854 und hieß „854p“. Grenze und Leiter verglichen die Höhe, und die nächste Stufe eines Hochkant-Videos hat 1280 Zeilen. Umgekehrt lud der Software-Weg immer die beste Stufe, auch wenn der Client 480p verlangte: Der Reviewer fand 1080p-Segmente für eine 852x480-Ausgabe.
