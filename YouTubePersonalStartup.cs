@@ -29,9 +29,14 @@ public sealed class YouTubePersonalStartup : IServerEntryPoint, IRunBeforeStartu
                 + error?.GetType().Name + ": " + error?.Message + ").");
         }
         YouTubePersonalCatalog.Start(_library, _users, _views);
+        YouTubePersonalRequestGuard.Install(_library, _users);
         // Complete identity loading/bootstrap before Emby opens HTTP. This is
         // independent of the channel-provider cache and performs no root refresh.
         YouTubeAdminProvenance.BootstrapAsync().GetAwaiter().GetResult();
     }
-    public void Dispose() => YouTubePersonalCatalog.Stop();
+    public void Dispose()
+    {
+        YouTubePersonalRequestGuard.Remove();
+        YouTubePersonalCatalog.Stop();
+    }
 }
