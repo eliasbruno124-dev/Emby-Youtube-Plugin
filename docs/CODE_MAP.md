@@ -224,7 +224,7 @@ Plugin Compile source (SDK default); 1538 bytes; 52 lines.
 <a id="file-3265de6859f23663"></a>
 ## [Configuration/YouTubeConfiguration.html](../Configuration/YouTubeConfiguration.html)
 
-EmbeddedResource; 54394 bytes; 984 lines.
+EmbeddedResource; 54718 bytes; 987 lines.
 
 Resource/controller references:
 
@@ -826,7 +826,7 @@ EmbeddedResource; 51577 bytes; 1195 lines.
 <a id="file-20908b7c57487625"></a>
 ## [Configuration/YouTubePersonal.html](../Configuration/YouTubePersonal.html)
 
-EmbeddedResource; 5498 bytes; 71 lines.
+EmbeddedResource; 5660 bytes; 71 lines.
 
 Resource/controller references:
 
@@ -1076,7 +1076,7 @@ EmbeddedResource; 87137 bytes.
 <a id="file-be5c3eb56c8a1eeb"></a>
 ## [DECISIONS.md](../DECISIONS.md)
 
-Documentation/resource; 162557 bytes; 1235 lines.
+Documentation/resource; 163767 bytes; 1245 lines.
 
 <a id="file-d1ed9d5e47f4e374"></a>
 ## [DashboardYouTubePlayerInterceptor.cs](../DashboardYouTubePlayerInterceptor.cs)
@@ -14816,7 +14816,7 @@ Documentation/resource; 6611 bytes; 54 lines.
 <a id="file-64a559c071ddff74"></a>
 ## [docs/GOOGLE_SIGNIN.md](../docs/GOOGLE_SIGNIN.md)
 
-Documentation/resource; 5372 bytes; 107 lines.
+Documentation/resource; 5636 bytes; 112 lines.
 
 <a id="file-b0baa6a0de87a8db"></a>
 ## [docs/PERSONAL_YOUTUBE.md](../docs/PERSONAL_YOUTUBE.md)

@@ -785,10 +785,10 @@
     },
     {
       "path": "Configuration/YouTubeConfiguration.html",
-      "sha256": "33c75d547f346d4cccb7304fe0507d60bf8db46421712f6e5593a6bdefcb235e",
-      "bytes": 54394,
+      "sha256": "10d5b8b548b83b9a503b9cde29bcac258f4ecfce9ae5475a9f0761466a619894",
+      "bytes": 54718,
       "anchor": "file-3265de6859f23663",
-      "lines": 984,
+      "lines": 987,
       "buildRole": "EmbeddedResource",
       "symbols": [
         {
@@ -7510,8 +7510,8 @@
     },
     {
       "path": "Configuration/YouTubePersonal.html",
-      "sha256": "4de94fa877f56345eef0b6bdd743aaf38bd29fa61e33f29d92b5ba4cbe19aab6",
-      "bytes": 5498,
+      "sha256": "ca44ca4095019c8883ea68b414c36f1b8924c3bfa0b95890f5e04e2c0eab41d7",
+      "bytes": 5660,
       "anchor": "file-20908b7c57487625",
       "lines": 71,
       "buildRole": "EmbeddedResource",
@@ -7703,7 +7703,7 @@
           "line": 46,
           "column": 21,
           "endLine": 46,
-          "start": 3703,
+          "start": 3865,
           "length": 98,
           "signature": "button#btnGoogleSignIn",
           "language": "HTML"
@@ -7715,7 +7715,7 @@
           "line": 47,
           "column": 21,
           "endLine": 47,
-          "start": 3863,
+          "start": 4025,
           "length": 85,
           "signature": "button#btnGoogleSignOut",
           "language": "HTML"
@@ -7727,7 +7727,7 @@
           "line": 52,
           "column": 17,
           "endLine": 52,
-          "start": 4120,
+          "start": 4282,
           "length": 51,
           "signature": "h2#personalKeyHeading",
           "language": "HTML"
@@ -7739,7 +7739,7 @@
           "line": 53,
           "column": 17,
           "endLine": 53,
-          "start": 4203,
+          "start": 4365,
           "length": 53,
           "signature": "div#personalKeyPolicy",
           "language": "HTML"
@@ -7751,7 +7751,7 @@
           "line": 54,
           "column": 17,
           "endLine": 54,
-          "start": 4279,
+          "start": 4441,
           "length": 53,
           "signature": "div#personalKeyStatus",
           "language": "HTML"
@@ -7763,7 +7763,7 @@
           "line": 58,
           "column": 25,
           "endLine": 60,
-          "start": 4591,
+          "start": 4753,
           "length": 286,
           "signature": "input#txtPersonalApiKey",
           "language": "HTML"
@@ -7775,7 +7775,7 @@
           "line": 64,
           "column": 25,
           "endLine": 64,
-          "start": 5110,
+          "start": 5272,
           "length": 101,
           "signature": "button#btnSavePersonalKey",
           "language": "HTML"
@@ -7787,7 +7787,7 @@
           "line": 65,
           "column": 25,
           "endLine": 65,
-          "start": 5266,
+          "start": 5428,
           "length": 88,
           "signature": "button#btnClearPersonalKey",
           "language": "HTML"
@@ -9523,10 +9523,10 @@
     },
     {
       "path": "DECISIONS.md",
-      "sha256": "2f8f599e32468f041467cc2489c3461ab4f1980db6e26f235705fedb84da18e5",
-      "bytes": 162557,
+      "sha256": "645a0ac08eea7e6162a1cc43e1a98350a8366addd8117d9f01dd8bbd6ad3dd7f",
+      "bytes": 163767,
       "anchor": "file-be5c3eb56c8a1eeb",
-      "lines": 1235,
+      "lines": 1245,
       "buildRole": "Documentation/resource",
       "symbols": [],
       "resources": []
@@ -172582,10 +172582,10 @@
     },
     {
       "path": "docs/GOOGLE_SIGNIN.md",
-      "sha256": "bd9ffb55aea2ab9c5037cb919d86e0e146dc2fdc3fc91b2728d8ddeb4bd4da2f",
-      "bytes": 5372,
+      "sha256": "84bc4b4b29e3da0faee6e5fbcf68dfd1e4c0754558bb1d70282079322996dd4b",
+      "bytes": 5636,
       "anchor": "file-64a559c071ddff74",
-      "lines": 107,
+      "lines": 112,
       "buildRole": "Documentation/resource",
       "symbols": [],
       "resources": []

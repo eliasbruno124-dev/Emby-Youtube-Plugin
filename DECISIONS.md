@@ -2,6 +2,16 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
+## 2026-12-23: Abos aus Dritt-Apps können fehlen: Hinweis in Hilfe und Anleitung (2.1.2.0)
+
+Anlass: Am 16.12. zeigte youtube.com für ein Google-Konto 13 Abos, die Data API lieferte 7. Das Plugin hatte keins weggelassen. Die fehlenden sechs waren in der YouTube-App eines Drittanbieters abonniert worden. Nach dem erneuten Abonnieren auf youtube.com oder in der offiziellen App kamen alle 13 über die API. Warum YouTube solche Abos nur auf der Website führt, lässt sich von außen nicht belegen.
+
+Entscheidung: Die Seite „My YouTube“, Schritt 6 der Google-Anleitung in den Einstellungen und `docs/GOOGLE_SIGNIN.md` nennen den Fall und die Lösung. Das README folgt mit dem Release.
+
+Verworfen:
+- Fehlende Kanäle zusätzlich per @handle eintragen: Der Ordner „Subscriptions“ soll genau die Abos des Kontos zeigen (Elias, 16.12.).
+- Die Data Portability API: höchstens ein Export in 24 Stunden, ein eigener Scope der Stufe „Sensitive“, Zugriff für längstens 180 Tage und laut [Anleitung](https://developers.google.com/data-portability/user-guide/time-based) eine Anmeldung mit Rückruf-Adresse, die ein Heimserver nicht hat. Ob ihr Export die Liste der Website enthält, ist nicht geprüft.
+
 ## 2026-12-23: Untertitel mit Grafikkarte: Den Text zeichnet immer die CPU (2.1.2.0)
 
 Problem: Rechnet Emby 4.11 ein Video auf der Grafikkarte um und sind Untertitel eingeschaltet, fehlen nach jedem Sprung die ersten Zeilen (im Nachbau 9 bis 18), und die Qualität wechselt während der Wiedergabe nicht mehr. Mit Embys Standard für AMD endet das Video außerdem zu früh. Kann der Treiber keine Bilder überlagern (Radeon 680M, auf Elias' Server am 29.11. auch mit Embys eigenem ffmpeg nachgestellt), bricht ffmpeg sofort ab, und der Start hängt. Auf Elias' Server schreibt ein Wrapper den Befehl um, dort startet das Video. Die übrigen Fehler zeigt auch eine Kopie dieses Wrappers, und die Qualitätsleiter des Servers läuft mit Untertiteln nicht.
