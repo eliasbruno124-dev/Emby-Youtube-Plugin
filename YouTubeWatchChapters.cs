@@ -53,7 +53,7 @@ namespace Emby.YouTubePlugin
         {
             try
             {
-                using var http = new HttpClient(new YouTubeManagedHttp(videoId, YouTubeDirectHttp.CreateResolverClient()))
+                using var http = new HttpClient(new YouTubeManagedHttp(videoId, YouTubeDirectHttp.CreatePageClient()))
                 { Timeout = Timeout.InfiniteTimeSpan };
                 using var request = new HttpRequestMessage(HttpMethod.Get, "https://www.youtube.com/watch?v=" + videoId);
                 request.Headers.TryAddWithoutValidation("Accept", "text/html");

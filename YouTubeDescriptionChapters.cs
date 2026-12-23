@@ -28,13 +28,18 @@ namespace Emby.YouTubePlugin
         // "Intro (00:54)", "Intro - 00:54": the end or the length, not the title.
         private static readonly Regex TimeBehindTitle = Pattern(@"\s*(?:" + Dash + @"\s*" + Clock + "|" + Open + @"\s*" + Clock + RangeEnd + @"\s*" + Close + @")\s*\z");
         private static readonly Regex Address = Pattern(@"\bhttps?://\S+");
+        // Behind the time: "19:00 Uhr", "7:00 PM". Not "am", a German title can
+        // begin with it.
+        private static readonly Regex TimeOfDay = Pattern(@"\A\s*(?:[Uu]hr|[AP]M|pm|[aApP]\.[mM]\.)(?!\p{L})");
         private static readonly char[] Separators = " -–—―−~→⇒➜►▶»›|•·=:".ToCharArray();
         private static readonly char[] Leaders = Separators.Concat(".…_").ToArray();
 
         private static Regex Pattern(string pattern) =>
             new(pattern, RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
 
-        private readonly record struct Mark(long Ticks, string Title, bool TimeFirst);
+        // Vague: a time of day or no title. A mark within the list ("3:20 Uhr
+        // ausbauen" of a watchmaker), behind other text an appointment.
+        private readonly record struct Mark(long Ticks, string Title, bool TimeFirst, bool Vague);
 
         internal static ChapterInfo[] Read(string? description, long? durationTicks)
         {
@@ -56,21 +61,24 @@ namespace Emby.YouTubePlugin
         {
             var list = new List<Mark> { marks[first]!.Value };
             var between = 0;
+            var gap = false; // Something else since the last mark, if only a blank line.
             for (var index = first + 1; index < lines.Length && between <= MaximumLinesBetween; index++)
             {
-                if (marks[index] is not Mark mark || mark.TimeFirst != list[0].TimeFirst)
+                if (marks[index] is not Mark mark || mark.TimeFirst != list[0].TimeFirst || gap && mark.Vague)
                 {
                     if (!string.IsNullOrWhiteSpace(lines[index])) between++;
+                    gap = true;
                     continue;
                 }
                 if (mark.Ticks == 0) break; // A second list, often in another language.
                 if (mark.Ticks <= list[^1].Ticks || mark.Ticks >= durationTicks)
                 {
-                    if (between > 0) break; // Ordinary text behind the list.
+                    if (gap) break; // Ordinary text behind the list.
                     return null;
                 }
                 list.Add(mark);
                 between = 0;
+                gap = false;
             }
             // Descriptions are plain text; markup is no title.
             if (list.Count < 3 || list.Count > YouTubeDirectMetadata.MaximumChapters
@@ -95,11 +103,13 @@ namespace Emby.YouTubePlugin
             var parts = match.Groups["time"].Value.Split(':').Select(part => int.Parse(part, NumberStyles.None, CultureInfo.InvariantCulture)).ToArray();
             if (parts.Skip(1).Any(part => part > 59)) return null;
             var seconds = parts.Aggregate(0L, (sum, part) => sum * 60 + part);
-            var title = TimeBehindTitle.Replace(Address.Replace(timeFirst ? line[match.Length..] : line[..match.Index], string.Empty), string.Empty);
+            var text = timeFirst ? line[match.Length..] : line[..match.Index];
+            var title = TimeBehindTitle.Replace(Address.Replace(text, string.Empty), string.Empty);
             title = new string(title.Select(character => char.IsControl(character) || char.IsWhiteSpace(character) ? ' ' : character).ToArray());
             title = timeFirst ? title.TrimStart(Separators).TrimEnd() : title.TrimStart(Separators).TrimEnd(Leaders);
             return new Mark(seconds * TimeSpan.TicksPerSecond,
-                YouTubeDirectMetadata.LimitText(title, YouTubeDirectMetadata.MaximumChapterTitleCharacters), timeFirst);
+                YouTubeDirectMetadata.LimitText(title, YouTubeDirectMetadata.MaximumChapterTitleCharacters), timeFirst,
+                title.Length == 0 || timeFirst && TimeOfDay.IsMatch(text));
         }
     }
 }

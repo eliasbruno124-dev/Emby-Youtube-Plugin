@@ -69,7 +69,8 @@ namespace Emby.YouTubePlugin
                         || header.Key.Equals("Accept", StringComparison.OrdinalIgnoreCase))
                         forwarded.Headers.TryAddWithoutValidation(header.Key, header.Value);
                 }
-                forwarded.Headers.TryAddWithoutValidation("Accept-Encoding", "identity");
+                // The watch page comes packed (YouTubeDirectHttp.CreatePageClient).
+                if (endpoint != "watch") forwarded.Headers.TryAddWithoutValidation("Accept-Encoding", "identity");
                 forwarded.Headers.TryAddWithoutValidation("Origin", "https://www.youtube.com");
                 if (request.Content != null)
                 {
@@ -106,7 +107,8 @@ namespace Emby.YouTubePlugin
                     Deny(verification: false);
                 }
                 if (!response.IsSuccessStatusCode) throw Failure(YouTubeManagedFailureKind.HTTP_FAILED);
-                // No redirect following, encoded responses or silently expanded bodies.
+                // No redirect following and no encoding the transport did not
+                // undo itself; the size limit below counts the unpacked bytes.
                 if (response.Content.Headers.ContentEncoding.Any(value => !value.Equals("identity", StringComparison.OrdinalIgnoreCase)))
                     throw Failure(YouTubeManagedFailureKind.INVALID_RESPONSE);
                 string? mediaType = response.Content.Headers.ContentType?.MediaType;

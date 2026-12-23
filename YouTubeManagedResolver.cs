@@ -27,7 +27,9 @@ namespace Emby.YouTubePlugin
         private const int MaximumJsonDepth = 128;
         private static readonly Regex LanguagePattern = new("\\A[A-Za-z0-9][A-Za-z0-9_-]{0,79}\\z", RegexOptions.CultureInvariant);
         private static readonly Regex IdentityPattern = new("\\A[A-Za-z0-9_.-]{1,60}\\z", RegexOptions.CultureInvariant);
-        private static readonly Regex InitialDataPattern = new(@"(?:(?:var\s+)?\bytInitialData|\bwindow\s*\[\s*(?:""ytInitialData""|'ytInitialData')\s*\])\s*=\s*", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
+        // var ytInitialData = {…} or window["ytInitialData"] = {…}
+        private const string InitialDataName = "ytInitialData";
+        private static readonly Regex InitialDataAssignment = new(@"\G\bytInitialData(?:[""']\s*\])?\s*=\s*", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
         private static Func<HttpClient> _transportFactory = YouTubeDirectHttp.CreateResolverClient;
 
         internal static async Task<byte[]> ResolveAsync(string videoId, CancellationToken cancellationToken)
@@ -287,8 +289,17 @@ namespace Emby.YouTubePlugin
         internal static JsonElement? ParseInitialData(string html)
         {
             if (html.Length > YouTubeManagedHttp.MaximumResponseBytes) return null;
-            var match = InitialDataPattern.Match(html);
-            if (!match.Success) return null;
+            // The name as plain text first: a page has up to two million
+            // characters, too many for a pattern with a time limit on a busy
+            // server (23.12.).
+            int at = -1;
+            Match match;
+            do
+            {
+                at = html.IndexOf(InitialDataName, at + 1, StringComparison.Ordinal);
+                if (at < 0) return null;
+                match = InitialDataAssignment.Match(html, at);
+            } while (!match.Success);
             int start = match.Index + match.Length;
             if (start >= html.Length || html[start] != '{') return null;
             int depth = 0; bool quoted = false, escaped = false;

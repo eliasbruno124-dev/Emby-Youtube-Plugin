@@ -641,6 +641,10 @@ namespace Emby.YouTubePlugin
         // Never change the existing exact media-range transport contract here.
         internal static HttpClient CreateResolverClient() => CreateClient(allowCompression: false);
 
+        // For the watch page: more than a megabyte of text, read while the start
+        // measures the line for its quality.
+        internal static HttpClient CreatePageClient() => CreateClient();
+
         private static async ValueTask<Stream> ConnectPublicAddressAsync(
             SocketsHttpConnectionContext context, CancellationToken cancellationToken)
         {
