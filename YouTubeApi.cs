@@ -279,11 +279,13 @@ namespace Emby.YouTubePlugin
             HttpStatusCode? lastStatus = null;
             var personal = YouTubePersonalRequestContext.Current;
             var transport = CreateApiRequest(url);
+            var renewed = false;
 
             for (int attempt = 0; attempt <= RetryDelaysMs.Length; attempt++)
             {
                 int? overrideDelayMs = null;
                 var shouldRetry = true;
+                var bearer = personal?.BearerToken;
 
                 try
                 {
@@ -303,7 +305,7 @@ namespace Emby.YouTubePlugin
                         using var request = new HttpRequestMessage(HttpMethod.Get, transport.Uri);
                         // Signed-in account folders: the OAuth token alone
                         // authorizes and bills the OAuth client's project.
-                        if (personal?.BearerToken is { } bearer)
+                        if (bearer != null)
                             request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", bearer);
                         else
                             request.Headers.Add("X-Goog-Api-Key", transport.Key);
@@ -381,6 +383,18 @@ namespace Emby.YouTubePlugin
                 {
                     lastStatus = null;
                     Debug.WriteLine($"[YouTubeApi] Invalid JSON on attempt {attempt + 1} ({ex.GetType().Name}).");
+                }
+
+                // Google can end an access token before its hour is over. One
+                // renewal, then the same request once more.
+                if (lastStatus == HttpStatusCode.Unauthorized && bearer != null && !renewed)
+                {
+                    renewed = true;
+                    if (await personal!.RenewBearerAsync(bearer, ct).ConfigureAwait(false))
+                    {
+                        attempt--;
+                        continue;
+                    }
                 }
 
                 if (!shouldRetry || attempt == RetryDelaysMs.Length)

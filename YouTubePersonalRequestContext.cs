@@ -20,7 +20,8 @@ internal sealed class YouTubePersonalRequestContext : IDisposable
     // Google sign-in: requests carry this OAuth access token instead of an
     // API key. The cache namespace stays bound to the stored refresh token, so
     // an hourly access-token renewal keeps the cached pages of this account.
-    internal string? BearerToken { get; }
+    internal string? BearerToken { get; private set; }
+    private readonly Guid _owner;
     private int _disposed;
 
     internal YouTubePersonalRequestContext(Guid owner, long revision, string credential,
@@ -31,6 +32,7 @@ internal sealed class YouTubePersonalRequestContext : IDisposable
     {
         if (owner == Guid.Empty || string.IsNullOrWhiteSpace(credential))
             throw new ArgumentException("A valid personal metadata context is required.");
+        _owner = owner;
         _isCurrent = isCurrent;
         UsesPersonalKey = usesPersonalKey;
         BearerToken = bearerToken;
@@ -49,6 +51,16 @@ internal sealed class YouTubePersonalRequestContext : IDisposable
         // decide whether the work may continue.
         if (!_isCurrent())
             throw new OperationCanceledException("Personal YouTube settings changed; refresh the page.");
+    }
+
+    // Several requests of one folder can fail with the same token; the first
+    // renews it and the others get that one.
+    internal async Task<bool> RenewBearerAsync(string refused, CancellationToken ct)
+    {
+        var renewed = await YouTubeGoogleAuth.RenewAccessTokenAsync(_owner, refused, ct).ConfigureAwait(false);
+        if (renewed == null) return false;
+        BearerToken = renewed;
+        return true;
     }
 
     public void Dispose()

@@ -37,8 +37,10 @@ internal static class YouTubeGoogleAuth
 
     private static readonly ConcurrentDictionary<Guid, Pending> PendingSignIns = new();
     private static readonly ConcurrentDictionary<Guid, AccessToken> AccessTokens = new();
-    // Refresh-token fingerprints Google rejected (invalid_grant): the user must
-    // sign in again. Kept in memory; a restart retries once and re-learns it.
+    // Sign-ins Google ended (invalid_grant), as fingerprint of refresh token and
+    // client: the user must sign in again. Google also answers this for a token
+    // of another client, so a corrected client ID is asked again. Kept in
+    // memory; a restart retries once and re-learns it.
     private static readonly ConcurrentDictionary<Guid, string> Rejected = new();
     private static readonly SemaphoreSlim RenewGate = new(1, 1);
     private static CancellationTokenSource _lifetime = new();
@@ -79,6 +81,12 @@ internal static class YouTubeGoogleAuth
     private static string Fingerprint(string refreshToken) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(refreshToken)));
 
+    private static bool IsRejected(YouTubePersonalProfiles.Snapshot profile, PluginConfiguration config) =>
+        Rejected.TryGetValue(profile.UserId, out var rejected) && rejected == Attempt(profile, config);
+
+    private static string Attempt(YouTubePersonalProfiles.Snapshot profile, PluginConfiguration config) =>
+        Fingerprint(config.GoogleOAuthClientId.Trim() + "|" + profile.GoogleRefreshToken);
+
     internal static Status GetStatus(YouTubePersonalProfiles.Snapshot profile, PluginConfiguration config)
     {
         // A kept sign-in stays visible (and removable) while the feature is off.
@@ -99,8 +107,7 @@ internal static class YouTubeGoogleAuth
                 return new Status { State = state };
         }
         if (string.IsNullOrEmpty(profile.GoogleRefreshToken)) return new Status { State = "SignedOut" };
-        var expired = Rejected.TryGetValue(profile.UserId, out var rejected) && rejected == Fingerprint(profile.GoogleRefreshToken);
-        return new Status { State = expired ? "SignInExpired" : "SignedIn", AccountName = profile.GoogleAccountName };
+        return new Status { State = IsRejected(profile, config) ? "SignInExpired" : "SignedIn", AccountName = profile.GoogleAccountName };
     }
 
     /// <summary>Requests a device code and starts polling in the background.</summary>
@@ -233,56 +240,66 @@ internal static class YouTubeGoogleAuth
 
     /// <summary>
     /// A valid access token for the profile's stored refresh token, renewed
-    /// when it expires within five minutes. Null when Google rejects the
-    /// sign-in (user revoked it, client changed, unused for six months) or is
-    /// unreachable; the caller shows a message instead of using another key.
+    /// when it expires within five minutes or when YouTube refused it. Null when
+    /// Google ended the sign-in (revoked, unused for six months); the caller
+    /// shows a message instead of using another key. Any other failure throws:
+    /// the folder then keeps its content until the next refresh.
     /// </summary>
     internal static async Task<string?> GetAccessTokenAsync(YouTubePersonalProfiles.Snapshot profile,
-        PluginConfiguration config, CancellationToken ct)
+        PluginConfiguration config, CancellationToken ct, string? refused = null)
     {
-        if (!HasAccount(profile, config)) return null;
+        if (!HasAccount(profile, config) || IsRejected(profile, config)) return null;
         var refresh = profile.GoogleRefreshToken!;
         var fingerprint = Fingerprint(refresh);
-        if (Rejected.TryGetValue(profile.UserId, out var rejected) && rejected == fingerprint) return null;
-        if (AccessTokens.TryGetValue(profile.UserId, out var cached) && cached.Fingerprint == fingerprint
-            && cached.ExpiresUtc - RenewMargin > DateTime.UtcNow) return cached.Token;
+        string? Cached() => AccessTokens.TryGetValue(profile.UserId, out var cached) && cached.Fingerprint == fingerprint
+            && cached.Token != refused && cached.ExpiresUtc - RenewMargin > DateTime.UtcNow ? cached.Token : null;
+        if (Cached() is { } current) return current;
         await RenewGate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            if (AccessTokens.TryGetValue(profile.UserId, out cached) && cached.Fingerprint == fingerprint
-                && cached.ExpiresUtc - RenewMargin > DateTime.UtcNow) return cached.Token;
-            using var document = await PostFormAsync(TokenEndpoint, new Dictionary<string, string>
+            if (Cached() is { } renewed) return renewed;
+            string reason;
+            try
             {
-                ["client_id"] = config.GoogleOAuthClientId.Trim(), ["client_secret"] = config.GoogleOAuthClientSecret.Trim(),
-                ["refresh_token"] = refresh, ["grant_type"] = "refresh_token"
-            }, ct).ConfigureAwait(false);
-            var root = document.RootElement;
-            var error = ErrorCode(root);
-            if (error is "invalid_grant" or "unauthorized_client" or "invalid_client")
-            {
-                Rejected[profile.UserId] = fingerprint;
-                AccessTokens.TryRemove(profile.UserId, out _);
-                YouTubeChannel.LogPublic("[YT] Google sign-in of a user is no longer valid (" + error + "); the user must sign in again.");
-                return null;
+                using var document = await PostFormAsync(TokenEndpoint, new Dictionary<string, string>
+                {
+                    ["client_id"] = config.GoogleOAuthClientId.Trim(), ["client_secret"] = config.GoogleOAuthClientSecret.Trim(),
+                    ["refresh_token"] = refresh, ["grant_type"] = "refresh_token"
+                }, ct).ConfigureAwait(false);
+                var root = document.RootElement;
+                reason = ErrorCode(root);
+                if (reason == "invalid_grant")
+                {
+                    Rejected[profile.UserId] = Attempt(profile, config);
+                    AccessTokens.TryRemove(profile.UserId, out _);
+                    YouTubeChannel.LogPublic("[YT] Google sign-in of a user is no longer valid (" + reason + "); the user must sign in again.");
+                    return null;
+                }
+                var access = root.TryGetProperty("access_token", out var accessValue) ? accessValue.GetString() : null;
+                if (reason.Length == 0 && !string.IsNullOrEmpty(access))
+                {
+                    var lifetime = root.TryGetProperty("expires_in", out var expires) && expires.TryGetInt32(out var seconds) ? seconds : 3600;
+                    AccessTokens[profile.UserId] = new AccessToken(fingerprint, access, DateTime.UtcNow.AddSeconds(lifetime));
+                    return access;
+                }
+                if (reason.Length == 0) reason = "no token";
             }
-            var access = root.TryGetProperty("access_token", out var accessValue) ? accessValue.GetString() : null;
-            if (error.Length != 0 || string.IsNullOrEmpty(access))
-            {
-                YouTubeChannel.LogPublic("[YT] Google token renewal failed (" + (error.Length == 0 ? "no token" : error) + ").");
-                return null;
-            }
-            var lifetime = root.TryGetProperty("expires_in", out var expires) && expires.TryGetInt32(out var seconds) ? seconds : 3600;
-            AccessTokens[profile.UserId] = new AccessToken(fingerprint, access, DateTime.UtcNow.AddSeconds(lifetime));
-            return access;
-        }
-        catch (Exception error) when (error is HttpRequestException or JsonException or InvalidDataException
-            || error is TaskCanceledException && !ct.IsCancellationRequested)
-        {
-            YouTubeChannel.LogPublic("[YT] Google token renewal failed (" + error.GetType().Name + ").");
-            return null;
+            catch (Exception error) when (error is HttpRequestException or JsonException or InvalidDataException
+                || error is TaskCanceledException && !ct.IsCancellationRequested)
+            { reason = error.GetType().Name; }
+            // A wrong client ID or secret is the administrator's mistake. The
+            // sign-ins go on as soon as it is corrected.
+            YouTubeChannel.LogPublic("[YT] Google token renewal failed (" + reason + ")." + (reason is "invalid_client" or "unauthorized_client"
+                ? " Check the OAuth client ID and secret in the plugin settings; the users stay signed in." : ""));
+            throw new HttpRequestException("Google token renewal failed.");
         }
         finally { RenewGate.Release(); }
     }
+
+    /// <summary>A new access token after YouTube answered 401 to <paramref name="refused"/>.</summary>
+    internal static async Task<string?> RenewAccessTokenAsync(Guid userId, string refused, CancellationToken ct) =>
+        Plugin.Instance?.Options is { } config && YouTubePersonalProfiles.Current is { } store
+            ? await GetAccessTokenAsync(store.Get(userId), config, ct, refused).ConfigureAwait(false) : null;
 
     /// <summary>Forgets the sign-in locally and revokes it at Google (best effort).</summary>
     internal static void SignOut(Guid userId, YouTubePersonalProfiles store)
