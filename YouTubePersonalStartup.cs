@@ -74,7 +74,8 @@ public sealed class YouTubePersonalStartup : IServerEntryPoint, IRunBeforeStartu
         {
             if (YouTubePersonalProfiles.Unavailable || YouTubePersonalProfiles.Current is not { } store) return;
             var known = store.List().Select(profile => profile.UserId).Intersect(users).ToArray();
-            foreach (var user in known) YouTubeGoogleAuth.RemoveUser(user, store, revoke);
+            // All of them: a user without stored settings can be signing in.
+            foreach (var user in users) YouTubeGoogleAuth.RemoveUser(user, store, revoke);
             if (known.Length > 0) YouTubeChannel.LogPublic("[YT] Removed the personal settings of " + known.Length + " deleted user(s).");
         }
         catch (Exception error) when (error is not OutOfMemoryException)

@@ -108,7 +108,15 @@ namespace Emby.YouTubePlugin
                             && method.GetParameters().Any(parameter => parameter.Name == "prefix")
                             && method.GetParameters().Any(parameter => parameter.Name == "postfix"));
                     if (patch == null) return 0;
-                    try { EmbyPatchSafety.RequirePatchable(targets); } catch (InvalidOperationException) { return 0; }
+                    // Each hook hides something of its own, so a protected one
+                    // must not take the others with it.
+                    for (int i = 1; i < targets.Length; i++)
+                        try { EmbyPatchSafety.RequirePatchable(new[] { targets[i] }); }
+                        catch (InvalidOperationException)
+                        {
+                            targets[i] = null;
+                            complete = false;
+                        }
                     void Apply(MethodInfo target, string handlerName, bool postfix)
                     {
                         if (InstalledTargets.Contains(target)) return;
@@ -135,7 +143,11 @@ namespace Emby.YouTubePlugin
                             Apply(targets[i]!, handlers[i], i < 2);
                             continue;
                         }
-                        try { Apply(targets[0]!, handlers[0], true); }
+                        try
+                        {
+                            EmbyPatchSafety.RequirePatchable(new[] { targets[0] });
+                            Apply(targets[0]!, handlers[0], true);
+                        }
                         catch (Exception error) when (error is not OutOfMemoryException)
                         {
                             // Emby 4.11.0.24: no LibraryManager method can be
@@ -396,8 +408,12 @@ namespace Emby.YouTubePlugin
             if (state == null || userId <= 0) return;
             long channel = state.ChannelId();
             if (channel <= 0) return;
+            // The library root contains the channel, and Emby leaves the live TV
+            // view out of its SQL. Only a folder with a parent narrows the query.
             var scope = Scope(query);
-            var roots = scope.Length == 0 || scope.Contains(channel) ? ReadRoots(state, channel, context, cancellation)
+            bool all = scope.Length == 0 || scope.Any(id => id == channel
+                || state.Lookup(id, context) is not { ParentId: > 0 } or UserView);
+            var roots = all ? ReadRoots(state, channel, context, cancellation)
                 : scope.Select(id => RootOf(state, channel, id, context)).Where(root => root != null && IsGuarded(root, channel)).ToArray()!;
             var denied = Denied(state, roots!, userId, cancellation);
             if (denied.Length == 0) return;
@@ -502,7 +518,7 @@ namespace Emby.YouTubePlugin
         // Folders and every known user's exclusions are computed together by the
         // timer, outside any query, and swapped in one step: the WHERE prefix
         // neither reads the library nor asks the user manager.
-        private sealed record Snapshot(long Channel, HashSet<long> Tree, IReadOnlyDictionary<long, (long[] Roots, long[] Folders)> Denied);
+        private sealed record Snapshot(long Channel, IReadOnlyDictionary<long, (long[] Roots, long[] Folders)> Denied);
         private static volatile Snapshot? _snapshot;
         private static readonly System.Collections.Concurrent.ConcurrentDictionary<long, byte> KnownUsers = new();
         private static Timer? _snapshotTimer;
@@ -518,8 +534,8 @@ namespace Emby.YouTubePlugin
             if (snapshot != null && snapshot.Channel > 0 && snapshot.Channel == state.ChannelId()
                 && snapshot.Denied.TryGetValue(userId, out var denied))
             {
-                var scope = Scope(__0!);
-                if (denied.Roots.Length > 0 && (scope.Length == 0 || scope.Any(snapshot.Tree.Contains))) Exclude(__0!, denied.Roots, denied.Folders);
+                // For every folder: which of them narrow the query needs a lookup.
+                if (denied.Roots.Length > 0) Exclude(__0!, denied.Roots, denied.Folders);
                 return;
             }
             // Unknown user or stale channel: schedule an immediate snapshot. Until
@@ -536,8 +552,6 @@ namespace Emby.YouTubePlugin
             {
                 long channel = state.ChannelId();
                 var roots = channel > 0 ? ReadRoots(state, channel, null, CancellationToken.None) : Array.Empty<BaseItem>();
-                var tree = new HashSet<long> { channel };
-                if (channel > 0) tree.UnionWith(ReadFolders(state, new[] { channel }, null, CancellationToken.None));
                 var denied = KnownUsers.Keys.ToDictionary(user => user, user =>
                 {
                     var hidden = Denied(state, roots, user, CancellationToken.None);
@@ -545,7 +559,7 @@ namespace Emby.YouTubePlugin
                 });
                 // A plugin shutdown during the read must not publish into the
                 // next lifetime.
-                if (ReferenceEquals(_state, state)) _snapshot = new Snapshot(channel, tree, denied);
+                if (ReferenceEquals(_state, state)) _snapshot = new Snapshot(channel, denied);
             }
             catch (Exception error) when (error is not OutOfMemoryException)
             {
@@ -600,6 +614,9 @@ namespace Emby.YouTubePlugin
             // Ownership is meaningful only inside this provider's verified tree.
             while (cursor != null && (channel <= 0 || cursor.InternalId != channel) && seen.Add(cursor.InternalId))
             {
+                // Emby loads the external id only for some queries.
+                if (cursor.ExternalId == null && channel > 0 && cursor.ParentId == channel)
+                    cursor = state.Lookup(cursor.InternalId, context) ?? cursor;
                 providerHint |= LooksGuarded(cursor.ExternalId);
                 if (IsGuarded(cursor, channel)) guarded.Add(cursor.ExternalId);
                 // Parentless persons/genres/studios and incomplete unrelated
