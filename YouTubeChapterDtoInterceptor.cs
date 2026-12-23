@@ -1,6 +1,7 @@
 using MediaBrowser.Controller.Dto;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Model.Dto;
+using MediaBrowser.Model.Querying;
 using System.Globalization;
 using System.Reflection;
 
@@ -79,22 +80,28 @@ namespace Emby.YouTubePlugin
             return result.Distinct().ToArray();
         }
 
-        private static void ApplyOnePostfix(BaseItem __0, BaseItemDto? __result)
+        // Lists ask for neither field: they neither carry chapters nor pay for them.
+        private static bool Wanted(DtoOptions? options) =>
+            options != null && (options.ContainsField(ItemFields.Chapters) || options.ContainsField(ItemFields.MediaSources));
+
+        private static void ApplyOnePostfix(BaseItem __0, DtoOptions? __1, BaseItemDto? __result)
         {
-            if (__0 != null && __result != null) YouTubeChapterSync.ApplyItemDto(__0, __result);
+            if (__0 != null && __result != null && Wanted(__1))
+                YouTubeChapterSync.ApplyItemDto(__0, __result, __1!.ContainsField(ItemFields.Chapters));
         }
 
-        private static void ApplyManyPostfix(BaseItem[]? __0, BaseItemDto[]? __result)
+        private static void ApplyManyPostfix(BaseItem[]? __0, DtoOptions? __1, BaseItemDto[]? __result)
         {
-            if (!YouTubeDirectPlayback.Enabled || __0 == null || __result == null
+            if (!YouTubeDirectPlayback.Enabled || __0 == null || __result == null || !Wanted(__1)
                 || __0.Length > 4096 || __result.Length > 4096) return;
+            bool withChapters = __1!.ContainsField(ItemFields.Chapters);
             // Match by native identity, not output order: native implementations
             // may filter or reorder arrays while assembling results.
             var items = __0.Where(item => item != null && item.InternalId > 0)
                 .GroupBy(item => item.InternalId).ToDictionary(group => group.Key, group => group.First());
             foreach (var dto in __result)
                 if (dto != null && long.TryParse(dto.Id, NumberStyles.None, CultureInfo.InvariantCulture, out long id)
-                    && items.TryGetValue(id, out var item)) YouTubeChapterSync.ApplyItemDto(item, dto);
+                    && items.TryGetValue(id, out var item)) YouTubeChapterSync.ApplyItemDto(item, dto, withChapters);
         }
     }
 }
