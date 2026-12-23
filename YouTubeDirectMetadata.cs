@@ -206,7 +206,7 @@ namespace Emby.YouTubePlugin
                 .Select(group => group.First()).Take(MaximumChapters).ToArray();
         }
 
-        private static string LimitText(string value, int maximum)
+        internal static string LimitText(string value, int maximum)
         {
             int length = Math.Min(value.Length, maximum);
             if (length > 0 && char.IsHighSurrogate(value[length - 1])) length--;
