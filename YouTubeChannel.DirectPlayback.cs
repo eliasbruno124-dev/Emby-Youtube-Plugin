@@ -190,10 +190,12 @@ namespace Emby.YouTubePlugin
                     else
                     {
                     stage = "HLS adaptive ladder";
-                    var adaptive = AdaptiveVideo(master, masterUri, maximumHeight, selected, headers, family);
+                    var renewal = new YouTubeHlsRenewal(cancellation => RenewedMasterAsync(videoId, cancellation));
+                    var adaptive = AdaptiveVideo(master, masterUri, maximumHeight, selected, headers, family, renewal);
                     var reported = adaptive?.Best ?? selected;
                     var manifestPath = await StoreManifestAsync(adaptive?.Content
-                        ?? LoopbackMediaPlaylists(selected.VideoContent ?? selected.Content, headers), cancellationToken).ConfigureAwait(false);
+                        ?? LoopbackMediaPlaylist(selected.VideoContent ?? selected.Content, headers, renewal,
+                            SameVideo(selected.Height, family), true), cancellationToken).ConfigureAwait(false);
                     if (adaptive != null)
                         YouTubeAdaptiveOutput.Register(manifestPath, adaptive.Value.Token, reported.Width, reported.Height);
                     stage = "HLS source metadata";
@@ -223,7 +225,8 @@ namespace Emby.YouTubePlugin
                         {
                             Type = MediaStreamType.Audio, Index = YouTubeAudioTracks.Index(track.Key), Codec = selected.AudioCodec,
                             IsExternal = true, Protocol = MediaProtocol.File,
-                            Path = await StoreManifestAsync(LoopbackMediaPlaylists(track.Content, headers), cancellationToken).ConfigureAwait(false),
+                            Path = await StoreManifestAsync(LoopbackMediaPlaylist(track.Content, headers, renewal,
+                                SameTrack(selected.Height, family, track.Key), track.IsDefault), cancellationToken).ConfigureAwait(false),
                             Channels = track.Channels, Language = track.Language, IsDefault = track.IsDefault,
                             Title = track.Name, DisplayTitle = track.Name
                         });
@@ -409,13 +412,45 @@ namespace Emby.YouTubePlugin
         // ffmpeg's HLS reader skips a segment it cannot open. With separate
         // audio that shifts the video against the sound, so the media
         // playlists are read through the loopback proxy, which retries.
-        private static string LoopbackMediaPlaylists(string content, IReadOnlyDictionary<string, string> headers)
+        private static string LoopbackMediaPlaylist(string content, IReadOnlyDictionary<string, string> headers,
+            YouTubeHlsRenewal renewal, Func<YouTubeHlsMaster, Uri?> locate, bool prefetch)
         {
-            var lines = content.Split('\n');
-            for (int i = 0; i < lines.Length; i++)
-                if (lines[i].Length > 0 && !lines[i].StartsWith('#'))
-                    lines[i] = YouTubeDirectRangeProxy.RegisterMediaPlaylist(YouTubeDirectHttp.ValidateMediaUri(lines[i]), headers);
-            return string.Join('\n', lines);
+            var address = Address(content);
+            return content.Replace(address, YouTubeDirectRangeProxy.RegisterMediaPlaylist(
+                YouTubeDirectHttp.ValidateMediaUri(address), headers, renewal, locate, prefetch), StringComparison.Ordinal);
+        }
+
+        // The media playlist a one-variant wrapper points to.
+        private static string Address(string content) =>
+            content.Split('\n').Single(line => line.Length > 0 && !line.StartsWith('#'));
+
+        // The same renditions in a newer master of the video. Kept as long as
+        // the playback may run, so these hold nothing but the few values.
+        private static Func<YouTubeHlsMaster, Uri?> SameVideo(int height, string family) =>
+            master => Same(master, height, family).VideoUri;
+
+        private static Func<YouTubeHlsMaster, Uri?> SameTrack(int height, string family, string key) =>
+            master => Same(master, height, family).AudioTracks.FirstOrDefault(track => track.Key == key) is { } same
+                ? YouTubeDirectHttp.ValidateMediaUri(Address(same.Content)) : null;
+
+        private static Func<YouTubeHlsMaster, int, Uri?> SameRung(int[] heights, int maximumHeight, string family) =>
+            (master, index) => YouTubeDirectManifest.Ladder(master.Text, master.Uri, maximumHeight, YouTubeDirectHttp.ValidateMediaUri, family, "aac")
+                .FirstOrDefault(rung => rung.Height == heights[index])?.VideoUri;
+
+        private static YouTubeHlsSelection Same(YouTubeHlsMaster master, int height, string family) =>
+            YouTubeDirectManifest.Select(master.Text, master.Uri, height, YouTubeDirectHttp.ValidateMediaUri, family, requiredAudioCodec: "aac");
+
+        private static async Task<YouTubeHlsMaster?> RenewedMasterAsync(string videoId, CancellationToken cancellationToken)
+        {
+            YouTubeStreamResolver.Invalidate(videoId);
+            var metadata = (await YouTubeStreamResolver.ResolveAsync(videoId, cancellationToken).ConfigureAwait(false)).Metadata;
+            var address = Text(metadata, "hls_manifest_url");
+            if (address.Length == 0) return null;
+            var uri = YouTubeDirectHttp.ValidateMediaUri(address);
+            var headers = Headers(metadata);
+            var text = new UTF8Encoding(false, true).GetString(await _fetchMaster(uri, headers,
+                YouTubeDirectManifest.MaximumMasterBytes, cancellationToken).ConfigureAwait(false));
+            return YouTubeDirectManifest.IsProtected(text) ? null : new YouTubeHlsMaster(text, uri, headers);
         }
 
         // Emby 4.10's ffmpeg 5.1 crashed (exit 139) when the VP9 variant
@@ -436,7 +471,8 @@ namespace Emby.YouTubePlugin
         // keeps the previous single-variant source (only one variant, muxed
         // audio, or a start variant that is not part of the ladder).
         private static (YouTubeHlsSelection Best, string Content, string Token)? AdaptiveVideo(string master, Uri masterUri,
-            int maximumHeight, YouTubeHlsSelection selected, IReadOnlyDictionary<string, string> headers, string family)
+            int maximumHeight, YouTubeHlsSelection selected, IReadOnlyDictionary<string, string> headers, string family,
+            YouTubeHlsRenewal renewal)
         {
             // Without the command hook the ladder could never switch; then the
             // source keeps reporting what it actually delivers.
@@ -447,13 +483,10 @@ namespace Emby.YouTubePlugin
             int start = ladder.ToList().FindIndex(v => v.VideoUri == selected.VideoUri);
             if (ladder.Count < 2 || start < 0 || ladder.Count > 16) return null;
             var registered = YouTubeDirectRangeProxy.RegisterAdaptiveGroup(
-                ladder.Select(v => (v.VideoUri, v.Height, v.Bitrate)).ToArray(), start, headers);
-            var lines = selected.VideoContent.Split('\n');
-            int replaced = 0;
-            for (int i = 0; i < lines.Length; i++)
-                if (lines[i].Length > 0 && !lines[i].StartsWith('#')) { lines[i] = registered.Url; replaced++; }
-            if (replaced != 1) return null;
-            return (ladder[^1], string.Join('\n', lines), registered.Token);
+                ladder.Select(v => (v.VideoUri, v.Height, v.Bitrate)).ToArray(), start, headers, renewal,
+                SameRung(ladder.Select(v => v.Height).ToArray(), maximumHeight, family));
+            return (ladder[^1], selected.VideoContent.Replace(Address(selected.VideoContent), registered.Url, StringComparison.Ordinal),
+                registered.Token);
         }
 
         private static async Task<string> StoreManifestAsync(string content, CancellationToken cancellationToken)

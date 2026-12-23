@@ -2,6 +2,48 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
+## 2026-12-23: Transport laufender Wiedergaben: ffmpeg bremst YouTube nicht mehr, Adressen werden erneuert, jeder Zuschauer regelt für sich (2.1.1.8)
+
+Löst aus dem Eintrag vom 20.12. (2.1.1.6) zwei Punkte ab: die verworfene Idee, bei verweigerten Segmenten neue Adressen zu holen, und die hingenommene Sperre aller Stufen nach einem Netzausfall. Ergänzt die Einträge vom 16.12. (2.1.1.4, ruhigeres Umschalten) und vom 29.11. (2.1.0.4, Segmente über den Loopback-Server).
+
+Problem, aus Elias' Live-Log vom 08. bis 22.12.: 166 Segmente scheiterten endgültig, jedes ist ein Sprung im Bild, den der Ton nicht mitmacht. 73 davon sind „timed out“, obwohl YouTube lieferte. Von 325 Schritten nach unten waren rund 120 unnötig, ffmpeg war dabei zwei Minuten voraus.
+
+Ursachen, jede im Nachbau gezeigt:
+- Emby hält ffmpeg an, wenn genug vorgerechnet ist. Der Proxy schrieb direkt an ffmpeg und wartete mit. Die Zehn-Sekunden-Frist lief dabei weiter und brach das Segment ab, oder YouTube schloss die Verbindung.
+- ffmpeg öffnet das nächste Segment schon beim Lesen des aktuellen, für Bild und Ton. Mit 8 Plätzen und 4 Verbindungen je Host wartete der dritte Zuschauer eines 1080p60-Videos bis zu eine Minute.
+- YouTubes Adressen gelten etwa sechs Stunden und nur für die öffentliche IP, unter der sie geholt wurden. Nach der nächtlichen Zwangstrennung kam für alle Segmente 403, die Wiedergabe war zu Ende.
+- Drei Versuche in zwei Sekunden überbrücken keine getrennte Leitung.
+- Alle Zuschauer eines Videos teilten sich eine Schätzung und eine Stufe. Der langsamste zog die anderen mit.
+- Der Weg über einzelne Dateien (Videos mit DRM-Master) hatte einen einzigen Versuch je Stück. Ein 503 beendete die Wiedergabe mit HTTP 500.
+- Jede Segmentadresse lag als eigenes `Uri`-Objekt im Speicher. Ein Zehn-Stunden-Video kostete 290 MB je Start.
+
+Entscheidung:
+- Zwischen YouTube und ffmpeg liegt ein Puffer im Speicher (`YouTubeSegmentReadAhead`, 32 MB je Segment, 256 MB insgesamt). Die ersten Bytes gehen weiter sofort an ffmpeg. Fristen laufen nur, während auf YouTube gewartet wird.
+- 32 Plätze und 32 Verbindungen je Host für Medien. Warten auf einen Platz zählt nicht als langsame Leitung.
+- Scheitert ein Segment, geht es mit Pausen von 0,4 bis 5 s weiter: bis 75 s, wenn YouTube mit einem Fehler antwortet, bis 5 min, wenn nichts antwortet. Emby ist meist ein bis zwei Minuten voraus, Warten kostet dann nichts.
+- Lehnt YouTube mit 403, 404 oder 410 ab, kommt das Segment wie bisher zuerst aus einer anderen Stufe. Lehnen alle ab oder ist die Adresse über ihr Ende hinaus, fragt `YouTubeHlsRenewal` den Player einmal neu und ersetzt alle Listen des Videos. Höchstens eine Anfrage in 5 min je Start, nach einem Fehlschlag frühestens nach 15 s. Data-API-Quota kostet das keine.
+- Gesperrt wird eine Stufe nur noch bei klarer Ablehnung, oder wenn sie dreimal scheiterte und die nächste sofort lieferte. Ein Netzausfall sperrt nichts mehr.
+- Jeder ffmpeg-Lauf bekommt eine eigene Nummer in den Segmentadressen und damit einen eigenen Zustand (`Reader`): Stufe, Schätzung, Vorsprung. Beim Spulen startet der neue Lauf mit dem letzten Stand.
+- Der Proxy schätzt, wie viele Sekunden ffmpeg voraus ist. Bleiben nach einem langsamen Segment mindestens 20 s, geht es nur herunter, wenn die Schätzung die Stufe nicht mehr trägt (85 % statt 60 % Reserve) oder zwei Segmente hintereinander länger als ihre Spieldauer brauchten. Ohne Vorsprung gelten die Regeln vom 16.12.
+- Gemessen wird über alle laufenden Übertragungen eines Laufs, weil zwei parallele Segmente je nur einen Teil der Leitung sehen.
+- Der Dateiweg wiederholt jedes Stück genauso, beginnt mit 512 KB (ffmpeg wartet auf das erste Stück) und darf nach 10 min wieder neue Adressen holen.
+- Adressen werden ohne den gemeinsamen Anfang gespeichert. Listen verfallen 30 min nach dem letzten Zugriff und werden bei Bedarf neu gelesen, der Zugang selbst bleibt 12 h nach dem letzten Zugriff (vorher 6 h nach dem Start).
+
+Belege (Nachbau von YouTube, Emby 4.11.0.27, vorher 2.1.1.7 mit dem WHERE-Fix, nachher dieser Stand):
+- ffmpeg hält 11 bis 14 s mitten im Segment an: vorher 1,5 von 3,9 MB, nachher vollständig mit einer Anfrage je Segment.
+- Leitung 45 s weg: vorher 9 Bild- und 9 Ton-Segmente verloren, nachher keines.
+- Neue öffentliche IP oder abgelaufene Adressen: vorher alle weiteren Segmente 403, nachher ein Player-Aufruf und keine Lücke.
+- Fünf Zuschauer eines 1080p60-Videos an 60 Mbit/s: vorher fällt jeder für drei Segmente auf 720p, nachher bleiben alle auf 1080p60.
+- Dateiweg: 40 s Ausfall und fünfmal 503 vorher HTTP 500, nachher ohne Lücke; zwei hängende Antworten vorher 2,2 s Sprung, nachher keiner.
+- Zehn-Stunden-Video: 15 bis 20 statt 290 MB je Start.
+Echte YouTube-Adressen und Elias' Server stehen noch aus.
+
+Verworfen:
+- Jedes Segment erst ganz laden und dann ausliefern: Das war schon am 29.11. zu langsam für Embys 15 s bis zur ersten Ausgabe.
+- Die Frist nur verlängern: YouTube schließt eine Verbindung, von der lange niemand liest, und der Platz bleibt belegt.
+- Adressen nach der Uhr erneuern: Das kostet Player-Aufrufe für jede Wiedergabe, auch wenn nie etwas abläuft, und hilft bei einer neuen IP nicht.
+- Unbegrenzt wiederholen: Ein gelöschtes oder gesperrtes Video hielte ffmpeg und einen Platz fest.
+
 ## 2026-12-23: Sichtbarkeits-Hook bindet auch die WHERE-Methode von Emby 4.11.0.26 und 4.11.0.27 (2.1.1.8)
 
 Problem: Auf der Beta 4.11.0.27 fehlen mit 2.1.1.7 alle Kanalordner, beim Admin und bei jedem Nutzer. Übrig bleiben nur Playlist-Ordner. Im Log steht „Personal catalog visibility unavailable; new personal folders are disabled“.
