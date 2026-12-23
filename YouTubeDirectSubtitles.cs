@@ -19,6 +19,8 @@ namespace Emby.YouTubePlugin
         private const int MaximumCacheFiles = 512;
         private const long MaximumCacheBytes = 128L * 1024 * 1024;
         private static readonly TimeSpan Retention = TimeSpan.FromHours(12);
+        // A player that was opened moments ago is in no session yet.
+        private static readonly TimeSpan RecentUse = TimeSpan.FromMinutes(10);
         private static readonly TimeSpan TotalBudget = TimeSpan.FromSeconds(20);
         private static readonly TimeSpan TrackBudget = TimeSpan.FromSeconds(8);
         private static readonly SemaphoreSlim InvocationGate = new(4, 4);
@@ -296,18 +298,16 @@ namespace Emby.YouTubePlugin
                 var keyHash = Hash(StrictUtf8.GetBytes(key));
                 var contentHash = Hash(payload);
                 var path = Path.Combine(directory, $"ytcap-{videoId}-{keyHash}-{contentHash}.vtt");
-                if (File.Exists(path))
+                var existing = new FileInfo(path);
+                if (existing.Exists && IsLink(existing))
+                    return null;
+                // A file of this name with other content was cut off by a crash.
+                if (!existing.Exists || existing.Length != payload.Length
+                    || Hash(await File.ReadAllBytesAsync(path, cancellationToken).ConfigureAwait(false)) != contentHash)
                 {
-                    var existing = new FileInfo(path);
-                    if (IsLink(existing) || existing.Length != payload.Length
-                        || Hash(await File.ReadAllBytesAsync(path, cancellationToken).ConfigureAwait(false)) != contentHash)
-                        return null; // Never overwrite a path potentially used by playback.
-                }
-                else
-                {
-                    if (!HasCapacity(directory, payload.Length, now))
+                    if (!MakeRoom(directory, payload.Length, now))
                     {
-                        YouTubeChannel.LogPublic("[YT] Direct subtitle cache full or active-state unknown; no active caption file was evicted.");
+                        YouTubeChannel.LogPublic("[YT] Direct subtitle cache is full of files in use; a caption track was not stored.");
                         return null;
                     }
                     temporaryPath = path + "." + Guid.NewGuid().ToString("N") + ".part";
@@ -317,7 +317,7 @@ namespace Emby.YouTubePlugin
                         await output.WriteAsync(payload.AsMemory(), cancellationToken).ConfigureAwait(false);
                         await output.FlushAsync(cancellationToken).ConfigureAwait(false);
                     }
-                    File.Move(temporaryPath, path, overwrite: false);
+                    File.Move(temporaryPath, path, overwrite: true);
                     temporaryPath = null;
                 }
                 File.SetLastWriteTimeUtc(path, now);
@@ -341,36 +341,33 @@ namespace Emby.YouTubePlugin
             }
         }
 
-        private static bool HasCapacity(string directory, int incomingBytes, DateTime now)
+        // Expired files go first, then the ones unused for the longest time. A
+        // file is in use while its video is in a session or was just opened.
+        private static bool MakeRoom(string directory, int incomingBytes, DateTime now)
         {
-            // Exact dedicated directory, no recursion and no removal of unknown
-            // files. Inability to account for it fails closed for new captions.
-            var files = new DirectoryInfo(directory).EnumerateFiles().Take(MaximumCacheFiles + 1).ToArray();
-            if (files.Length > MaximumCacheFiles)
-                return false;
             var activeVideos = TryGetActiveVideos();
-            long bytes = 0;
-            var count = 0;
+            var unused = now - (activeVideos == null ? Retention : RecentUse);
+            // Exact dedicated directory, no recursion and no removal of unknown files.
+            var files = new DirectoryInfo(directory).EnumerateFiles().Where(file => !IsLink(file))
+                .OrderBy(file => file.LastWriteTimeUtc).ToArray();
+            var count = files.Length;
+            var bytes = files.Sum(file => file.Length) + incomingBytes;
             foreach (var file in files)
             {
-                if (IsLink(file))
-                    return false;
+                if (count < MaximumCacheFiles && bytes <= MaximumCacheBytes && now - file.LastWriteTimeUtc < Retention) break;
                 var videoId = OwnedFileVideoId(file.Name);
-                if (videoId != null && activeVideos != null && !activeVideos.Contains(videoId)
-                    && now - file.LastWriteTimeUtc >= Retention)
+                if (videoId == null || file.LastWriteTimeUtc > unused || activeVideos?.Contains(videoId) == true) continue;
+                try
                 {
-                    try
-                    {
-                        file.Delete();
-                        continue;
-                    }
-                    catch (IOException) { }
-                    catch (UnauthorizedAccessException) { }
+                    var length = file.Length;
+                    file.Delete();
+                    count--;
+                    bytes -= length;
                 }
-                bytes = checked(bytes + file.Length);
-                count++;
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
             }
-            return count < MaximumCacheFiles && bytes + incomingBytes <= MaximumCacheBytes;
+            return count < MaximumCacheFiles && bytes <= MaximumCacheBytes;
         }
 
         private static HashSet<string>? TryGetActiveVideos()
@@ -379,17 +376,15 @@ namespace Emby.YouTubePlugin
             {
                 var manager = Plugin.ResolveService<ISessionManager>();
                 if (manager == null)
-                    return null; // Unknown means no deletion, not no playback.
+                    return null; // Unknown: only expired files may go.
                 var result = new HashSet<string>(StringComparer.Ordinal);
                 foreach (var session in manager.Sessions)
                 {
+                    // Emby leaves this empty only for something outside the
+                    // library, which is never one of these videos.
                     var item = session.FullNowPlayingItem;
                     if (item == null)
-                    {
-                        if (session.NowPlayingItem != null)
-                            return null;
                         continue;
-                    }
                     var id = YouTubeImageProvider.TryGetVideoId(item);
                     if (!string.IsNullOrEmpty(id))
                         result.Add(id);
@@ -448,6 +443,9 @@ namespace Emby.YouTubePlugin
         private static string? OwnedFileVideoId(string name)
         {
             const int expectedLength = 6 + 11 + 1 + 64 + 1 + 64 + 4;
+            // Also the temporary file of a write that a crash interrupted.
+            if (name.Length > expectedLength && name.EndsWith(".part", StringComparison.Ordinal))
+                name = name[..expectedLength];
             if (name.Length != expectedLength || !name.StartsWith("ytcap-", StringComparison.Ordinal)
                 || !name.EndsWith(".vtt", StringComparison.Ordinal) || name[17] != '-' || name[82] != '-')
                 return null;
