@@ -58,13 +58,15 @@ namespace Emby.YouTubePlugin
         internal static bool PipelineEnabled => Enabled || Plugin.Instance?.Options.NativeTrailersEnabled == true;
         internal static bool IsVideoIdCharacter(char c) => c is >= 'A' and <= 'Z' or >= 'a' and <= 'z' or >= '0' and <= '9' or '_' or '-';
 
-        internal static async Task<IEnumerable<MediaSourceInfo>> GetMediaSourcesAsync(string videoId, CancellationToken cancellationToken)
+        internal static async Task<IEnumerable<MediaSourceInfo>> GetMediaSourcesAsync(string videoId, CancellationToken cancellationToken, bool withCaptions = true)
         {
             PluginEntryPoint.SuppressLegacyPlaybackForDirectMode();
             var stage = "resolver";
             try
             {
                 var resolved = await YouTubeStreamResolver.ResolveAsync(videoId, cancellationToken).ConfigureAwait(false);
+                // Loads beside the preparation of the stream, not after it.
+                var captions = withCaptions ? YouTubeDirectSubtitles.Load(resolved) : null;
                 stage = "format selection";
                 if (!PipelineEnabled) throw new InvalidOperationException("Direct playback mode changed; retry playback.");
                 var metadata = resolved.Metadata;
@@ -313,9 +315,7 @@ namespace Emby.YouTubePlugin
                 source.RequiredHttpHeaders = headers;
                 source.DefaultAudioStreamIndex = source.MediaStreams.First(s => s.Type == MediaStreamType.Audio).Index;
                 stage = "subtitle preparation";
-                var occupiedIndices = source.MediaStreams.Select(stream => stream.Index).ToHashSet();
-                source.MediaStreams.AddRange((await YouTubeDirectSubtitles.GetStreamsAsync(resolved, 2, cancellationToken).ConfigureAwait(false))
-                    .Where(stream => occupiedIndices.Add(stream.Index)));
+                if (captions != null) await captions.AddToAsync(source, cancellationToken).ConfigureAwait(false);
                 // Captions are available, but YouTube starts without them. The
                 // PlaybackInfo prefix also makes Off explicit before Emby's
                 // automatic language selection; manual track requests survive.

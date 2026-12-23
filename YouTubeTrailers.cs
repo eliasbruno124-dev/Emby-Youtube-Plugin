@@ -353,13 +353,12 @@ namespace Emby.YouTubePlugin
             if (Recent.TryGetValue(videoId, out var recent) && now - recent.At < Reuse) return Copy(recent.Sources);
             foreach (var stale in Recent.Where(pair => now - pair.Value.At >= Reuse).Select(pair => pair.Key).ToArray())
                 Recent.TryRemove(stale, out _);
-            var sources = (await YouTubeDirectPlayback.GetMediaSourcesAsync(videoId, cancellationToken)
+            var sources = (await YouTubeDirectPlayback.GetMediaSourcesAsync(videoId, cancellationToken, withCaptions: false)
                 .ConfigureAwait(false)).ToList();
             foreach (var source in sources)
             {
                 // Caption delivery is bound to YouTube channel items. A trailer
                 // offers video and audio only, which also keeps TV burn-in off.
-                source.MediaStreams?.RemoveAll(stream => stream.Type == MediaStreamType.Subtitle);
                 source.DefaultSubtitleStreamIndex = -1;
             }
             Recent[videoId] = (now, sources);

@@ -658,7 +658,9 @@ namespace Emby.YouTubePlugin
                     var videoId = TryResolveYouTubeVideoId(itemId);
                     if (!string.IsNullOrEmpty(videoId) && __result != null)
                         __result = RequireDirectPlaybackInfoAsync(__result, videoId, itemId,
-                            IsNewNativePlayback(__0, GetServiceRequest(__instance)));
+                            IsNewNativePlayback(__0, GetServiceRequest(__instance)),
+                            TryReadIntProperty(__0, "SubtitleStreamIndex")
+                                ?? TryReadInt(GetServiceRequest(__instance)?.QueryString["SubtitleStreamIndex"]));
                     return;
                 }
                 var context = CapturePlaybackInfo(__instance, __0);
@@ -671,9 +673,11 @@ namespace Emby.YouTubePlugin
             }
         }
 
-        private static async Task<object> RequireDirectPlaybackInfoAsync(Task<object> responseTask, string videoId, string? itemId, bool defaultSubtitlesOff)
+        private static async Task<object> RequireDirectPlaybackInfoAsync(Task<object> responseTask, string videoId, string? itemId, bool defaultSubtitlesOff,
+            int? subtitleIndex)
         {
             var response = await responseTask.ConfigureAwait(false);
+            await YouTubeDirectSubtitles.WaitForSelectionAsync(videoId, subtitleIndex).ConfigureAwait(false);
             var verified = YouTubeDirectPlayback.RequireDirectPlaybackInfo(response, videoId);
             if (defaultSubtitlesOff)
                 DefaultInitialNativeSubtitlesOff(verified);
