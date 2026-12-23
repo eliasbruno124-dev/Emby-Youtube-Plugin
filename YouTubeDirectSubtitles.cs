@@ -1,3 +1,4 @@
+using MediaBrowser.Controller.Configuration;
 using MediaBrowser.Controller.Session;
 using MediaBrowser.Model.Entities;
 using MediaBrowser.Model.Globalization;
@@ -121,6 +122,7 @@ namespace Emby.YouTubePlugin
             if (metadata.ValueKind != JsonValueKind.Object)
                 return new List<CaptionCandidate>();
             var commonHeaders = YouTubeDirectHttp.ReadHeaders(Property(metadata, "http_headers"));
+            var german = GermanServer;
             foreach (var (property, automatic) in new[] { ("subtitles", false), ("automatic_captions", true) })
             {
                 var dictionary = Property(metadata, property);
@@ -170,10 +172,14 @@ namespace Emby.YouTubePlugin
                             foreach (var header in YouTubeDirectHttp.ReadHeaders(Property(format, "http_headers")))
                                 headers[header.Key] = header.Value;
                             var display = CleanTitle(Text(format, "name") ?? sourceLanguage);
+                            // YouTube marks automatic tracks itself, in English.
+                            const string mark = " (auto-generated)";
+                            if (automatic && display.EndsWith(mark, StringComparison.OrdinalIgnoreCase))
+                                display = display[..^mark.Length];
+                            display += automatic ? german ? " (automatisch)" : mark : german ? " (manuell)" : " (manual)";
                             // yt-dlp's Original alias is preferred without changing
                             // its identity or merging manual and ASR of one language.
-                            candidate = new CaptionCandidate(key, CanonicalLanguage(sourceLanguage),
-                                display + (automatic ? " (automatisch)" : " (manuell)"), automatic, uri, data, headers);
+                            candidate = new CaptionCandidate(key, CanonicalLanguage(sourceLanguage), display, automatic, uri, data, headers);
                             break;
                         }
                         catch (Exception ex) when (ex is ArgumentException or InvalidDataException or FormatException or InvalidOperationException)
@@ -187,11 +193,52 @@ namespace Emby.YouTubePlugin
                         translated++;
                 }
             }
-            var ordered = selected.Values.OrderBy(c => c.Language, StringComparer.Ordinal)
-                .ThenBy(c => c.Automatic).ThenBy(c => c.Key, StringComparer.Ordinal).ToArray();
+            // This order decides which tracks survive the limit, which are
+            // fetched first and how they are listed.
+            var preferred = PreferredLanguages(metadata);
+            int Rank(CaptionCandidate candidate) =>
+                preferred.IndexOf(candidate.Language) is >= 0 and var rank ? rank : preferred.Count;
+            var ordered = selected.Values.OrderBy(Rank).ThenBy(c => c.Automatic)
+                .ThenBy(c => c.Language, StringComparer.Ordinal).ThenBy(c => c.Key, StringComparer.Ordinal).ToArray();
             truncated = Math.Max(0, ordered.Length - MaximumTracks);
             return ordered.Take(MaximumTracks).ToList();
         }
+
+        // Spoken language first, then the languages of the server, then English.
+        private static List<string> PreferredLanguages(JsonElement metadata)
+        {
+            var languages = new List<string>();
+            var formats = Property(metadata, "formats");
+            if (formats.ValueKind == JsonValueKind.Array)
+                foreach (var mark in new[] { "audio_is_original", "audio_is_default" })
+                    languages.AddRange(formats.EnumerateArray().Where(format => Property(format, mark).ValueKind == JsonValueKind.True)
+                        .Select(format => Text(format, "language") ?? string.Empty));
+            // A video with a single audio track does not name its language,
+            // but YouTube transcribes it in the language that is spoken.
+            var automatic = Property(metadata, "automatic_captions");
+            if (languages.Count == 0 && automatic.ValueKind == JsonValueKind.Object)
+                languages.AddRange(automatic.EnumerateObject().Where(entry => entry.Name.EndsWith("-orig", StringComparison.Ordinal))
+                    .Select(entry => entry.Name[..^5]).Take(1));
+            var server = ServerLanguages();
+            languages.Add(server.Interface);
+            languages.Add(server.Metadata);
+            languages.Add("en");
+            return languages.Where(language => language.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase)
+                .Select(CanonicalLanguage).Distinct(StringComparer.Ordinal).ToList();
+        }
+
+        private static (string Interface, string Metadata) ServerLanguages()
+        {
+            try
+            {
+                var configuration = Plugin.ResolveService<IServerConfigurationManager>()?.Configuration;
+                return (configuration?.UICulture ?? string.Empty, configuration?.PreferredMetadataLanguage ?? string.Empty);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { return (string.Empty, string.Empty); }
+        }
+
+        private static bool GermanServer =>
+            ServerLanguages().Interface.Split('-', '_')[0].Equals("de", StringComparison.OrdinalIgnoreCase);
 
         private static async Task<MediaStream?> GetStreamAsync(
             string videoId, CaptionCandidate candidate, int index, CancellationToken cancellationToken)
@@ -401,16 +448,19 @@ namespace Emby.YouTubePlugin
         {
             if (string.IsNullOrWhiteSpace(language) || language.Length > 100)
                 return "und";
+            // Named tracks can carry an id of their own: "en-nP7-2PuUl7o".
+            var primary = language.Split('-', '_')[0];
             try
             {
-                var known = Plugin.ResolveService<ILocalizationManager>()?.FindLanguageInfo(language);
+                var localization = Plugin.ResolveService<ILocalizationManager>();
+                var known = localization?.FindLanguageInfo(language) ?? localization?.FindLanguageInfo(primary);
                 if (!string.IsNullOrEmpty(known?.ThreeLetterISOLanguageName))
                     return known.ThreeLetterISOLanguageName.ToLowerInvariant();
             }
             catch (Exception ex) when (ex is not OutOfMemoryException) { }
             try
             {
-                var culture = CultureInfo.GetCultureInfo(language);
+                var culture = CultureInfo.GetCultureInfo(primary);
                 var iso = culture.ThreeLetterISOLanguageName;
                 return iso.Length == 3 && iso != "ivl" ? iso.ToLowerInvariant() : "und";
             }
