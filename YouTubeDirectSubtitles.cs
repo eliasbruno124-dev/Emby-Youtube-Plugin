@@ -214,14 +214,10 @@ namespace Emby.YouTubePlugin
                             track.CancelAfter(TrackBudget);
                             byte[] payload;
                             if (candidate.Data != null)
-                            {
-                                if (StrictUtf8.GetByteCount(candidate.Data) > MaximumCaptionBytes)
-                                    return null;
-                                payload = StrictUtf8.GetBytes(candidate.Data);
-                            }
+                                payload = Encoding.UTF8.GetBytes(candidate.Data);
                             else if (candidate.Url != null)
                                 payload = await YouTubeDirectHttp.GetBytesAsync(candidate.Url, candidate.Headers,
-                                    MaximumCaptionBytes, track.Token).ConfigureAwait(false);
+                                    YouTubeCaptionNormalizer.MaximumSourceBytes, track.Token).ConfigureAwait(false);
                             else
                                 return null;
                             if (!YouTubeCaptionNormalizer.TryNormalize(payload, out var normalized))
@@ -268,7 +264,7 @@ namespace Emby.YouTubePlugin
                     return null;
                 var info = new FileInfo(entry.Path);
                 if (!info.Exists || IsLink(info) || info.Length > MaximumCaptionBytes
-                    || !YouTubeCaptionNormalizer.IsCanonical(await File.ReadAllBytesAsync(entry.Path, cancellationToken).ConfigureAwait(false)))
+                    || !entry.Path.EndsWith("-" + Hash(await File.ReadAllBytesAsync(entry.Path, cancellationToken).ConfigureAwait(false)) + ".vtt", StringComparison.Ordinal))
                 {
                     Cache.Remove(key);
                     return null;
@@ -405,8 +401,6 @@ namespace Emby.YouTubePlugin
                 return null;
             }
         }
-
-        internal static bool IsValidVtt(byte[] payload) => YouTubeCaptionNormalizer.TryNormalize(payload, out _);
 
         private static string CanonicalLanguage(string language)
         {

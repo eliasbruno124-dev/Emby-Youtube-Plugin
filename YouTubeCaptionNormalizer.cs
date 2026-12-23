@@ -1,244 +1,203 @@
 using System.Globalization;
 using System.Net;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace Emby.YouTubePlugin
 {
     // Source captions use absolute video times. This is a format compatibility
     // boundary, not a seek/timeline mapper or proof of native client rendering.
+    // Only a payload that is no caption file is refused. An odd character, tag
+    // or cue costs that one place, never the whole track.
     internal static class YouTubeCaptionNormalizer
     {
-        internal const string CacheRevision = "plain-vtt-v3";
+        internal const string CacheRevision = "plain-vtt-v4";
+        // Largest stored file; YouTubeSubtitleDelivery accepts no larger one.
         internal const int MaximumPayloadBytes = 2 * 1024 * 1024;
-        private const int MaximumLines = 100000;
-        private const int MaximumCueCharacters = 64 * 1024;
+        // Automatic captions tag and time every word: about 0.5 MiB per hour.
+        internal const int MaximumSourceBytes = 16 * 1024 * 1024;
+        private const int MaximumCueSourceCharacters = 64 * 1024;
+        private const int MaximumCueCharacters = 4096;
+        private const int MaximumTagCharacters = 1024;
         private const long MaximumTimestampMilliseconds = 7L * 24 * 60 * 60 * 1000;
-        private static readonly UTF8Encoding StrictUtf8 = new(false, true);
+        private const long ArtefactMilliseconds = 50;
+        private const string Header = "WEBVTT\n\n";
+        private static readonly UTF8Encoding LenientUtf8 = new(false, false);
+        private static readonly Regex Timing = new(
+            @"\A[ \t]*(?:([0-9]{1,4}):)?([0-9]{1,2}):([0-9]{1,2})(?:[.,]([0-9]{1,3}))?[ \t]*-->[ \t]*(?:([0-9]{1,4}):)?([0-9]{1,2}):([0-9]{1,2})(?:[.,]([0-9]{1,3}))?(?:[ \t]|\z)",
+            RegexOptions.CultureInvariant | RegexOptions.Compiled);
+        private static readonly Regex Arrow = new("-{2,}>", RegexOptions.CultureInvariant | RegexOptions.Compiled);
+
+        // Text is already escaped for VTT.
+        private readonly record struct Cue(long Start, long End, string Text);
 
         internal static bool TryNormalize(byte[]? payload, out byte[] normalized)
         {
             normalized = Array.Empty<byte>();
-            if (payload == null || payload.Length == 0 || payload.Length > MaximumPayloadBytes)
+            if (payload == null || payload.Length == 0 || payload.Length > MaximumSourceBytes)
                 return false;
-            string text;
-            try { text = StrictUtf8.GetString(payload); }
-            catch (DecoderFallbackException) { return false; }
-            if (!SafeCharacters(text))
+            // Invalid UTF-8 is decoded as U+FFFD and dropped by Clean.
+            using var reader = new StreamReader(new MemoryStream(payload, writable: false), LenientUtf8, false);
+            string? Next() => reader.ReadLine() is string source ? Clean(source) : null;
+            var line = Next();
+            if (line == null || !line.StartsWith("WEBVTT", StringComparison.Ordinal)
+                || (line.Length > 6 && line[6] != ' ' && line[6] != '\t'))
                 return false;
-            if (text[0] == '\uFEFF')
-                text = text[1..];
-            var lines = text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Split('\n');
-            if (lines.Length < 4 || lines.Length > MaximumLines
-                || !lines[0].StartsWith("WEBVTT", StringComparison.Ordinal)
-                || (lines[0].Length > 6 && lines[0][6] != ' ' && lines[0][6] != '\t'))
-                return false;
-            var index = 0;
-            while (index < lines.Length && lines[index].Length != 0)
+            for (line = Next(); !string.IsNullOrEmpty(line) && !TryTiming(line, out _, out _); line = Next())
             {
                 // Mapped transport captions are not absolute source captions.
                 // Silently dropping their map would change the timebase.
-                if (lines[index].Length > 1024 || lines[index].Contains("-->", StringComparison.Ordinal)
-                    || lines[index].StartsWith("X-TIMESTAMP-MAP", StringComparison.OrdinalIgnoreCase))
+                if (line.StartsWith("X-TIMESTAMP-MAP", StringComparison.OrdinalIgnoreCase))
                     return false;
-                index++;
             }
-            if (index == lines.Length)
-                return false;
 
-            var output = new StringBuilder("WEBVTT\n\n");
-            var cues = 0;
-            long previousStart = -1;
-            while (index < lines.Length)
+            var cues = new List<Cue>();
+            var text = new StringBuilder();
+            long start = -1, end = -1;
+            bool firstOfBlock = true, comment = false, sorted = true;
+            void Finish()
             {
-                while (index < lines.Length && lines[index].Length == 0) index++;
-                if (index == lines.Length) break;
-                var first = index;
-                while (index < lines.Length && lines[index].Length != 0) index++;
-                var end = index;
-                if (lines[first] is "STYLE" or "REGION" or "NOTE"
-                    || lines[first].StartsWith("NOTE ", StringComparison.Ordinal)
-                    || lines[first].StartsWith("NOTE\t", StringComparison.Ordinal))
-                    continue;
-
-                var timing = lines[first].Contains("-->", StringComparison.Ordinal) ? first : first + 1;
-                if (timing >= end || lines[first].Length > MaximumCueCharacters
-                    || !TryTiming(lines[timing], out var startToken, out var endToken, out var startMs)
-                    || startMs < previousStart)
-                    return false;
-                previousStart = startMs;
-                var sourceText = new StringBuilder();
-                for (var i = timing + 1; i < end; i++)
+                if (start >= 0 && end > start && end <= MaximumTimestampMilliseconds
+                    && PlainText(text.ToString()) is { Length: > 0 } plain)
                 {
-                    if (lines[i].Contains("-->", StringComparison.Ordinal)
-                        || sourceText.Length + lines[i].Length + 1 > MaximumCueCharacters)
-                        return false;
-                    if (i > timing + 1) sourceText.Append('\n');
-                    sourceText.Append(lines[i]);
+                    // Automatic captions repeat the finished line for 10 ms
+                    // between two windows. It is on screen already; a cue of its
+                    // own only makes the line jump and the file twice as large.
+                    // Nothing else is merged: a repeated word can be spoken twice.
+                    if (end - start <= ArtefactMilliseconds && cues.Count > 0 && cues[^1] is var last
+                        && start - last.End is >= 0 and <= ArtefactMilliseconds && LastLine(last.Text) == plain)
+                        cues[^1] = last with { End = end };
+                    else
+                    {
+                        sorted &= cues.Count == 0 || start >= cues[^1].Start;
+                        cues.Add(new Cue(start, end, plain));
+                    }
                 }
-                if (!TryPlainText(sourceText.ToString(), out var cueText))
-                    return false;
-                // YouTube ASR emits valid empty clearing windows, including
-                // timing-only cues. Validate them above, then omit their empty
-                // presentation; normal WebVTT text already ends at its own cue
-                // endpoint. Never truncate another, possibly overlapping cue.
-                if (cueText.Length == 0)
-                    continue;
-                // Do not merge overlapping ASR windows or deduplicate repeated
-                // words: those operations can discard genuinely spoken content.
-                if (output.Length + startToken.Length + endToken.Length + cueText.Length + 8 > MaximumPayloadBytes)
-                    return false;
-                output.Append(startToken).Append(" --> ").Append(endToken).Append('\n')
-                    .Append(cueText).Append("\n\n");
-                cues++;
+                start = -1;
+                text.Clear();
             }
-            var canonical = output.ToString();
-            if (cues == 0 || StrictUtf8.GetByteCount(canonical) > MaximumPayloadBytes)
+            for (; line != null; line = Next())
+            {
+                if (line.Length == 0)
+                {
+                    Finish();
+                    firstOfBlock = true;
+                    comment = false;
+                    continue;
+                }
+                if (firstOfBlock)
+                    comment = line is "STYLE" or "REGION" or "NOTE" || line.StartsWith("NOTE ", StringComparison.Ordinal)
+                        || line.StartsWith("NOTE\t", StringComparison.Ordinal);
+                firstOfBlock = false;
+                if (comment)
+                    continue;
+                if (TryTiming(line, out var from, out var to))
+                {
+                    Finish();
+                    (start, end) = (from, to);
+                }
+                else if (start >= 0 && text.Length < MaximumCueSourceCharacters)
+                {
+                    if (text.Length > 0) text.Append('\n');
+                    text.Append(line, 0, Math.Min(line.Length, MaximumCueSourceCharacters - text.Length));
+                }
+                // Anything else is an identifier or a cue with an unreadable time.
+            }
+            Finish();
+            if (cues.Count == 0)
                 return false;
-            normalized = StrictUtf8.GetBytes(canonical);
+            if (!sorted)
+                cues = cues.OrderBy(cue => cue.Start).ToList();
+            normalized = Write(cues);
             return true;
         }
 
-        internal static bool IsCanonical(byte[] payload) =>
-            TryNormalize(payload, out var normalized) && payload.AsSpan().SequenceEqual(normalized);
-
-        private static bool TryTiming(string line, out string start, out string end, out long startMs)
+        private static byte[] Write(List<Cue> cues)
         {
-            start = end = string.Empty;
-            startMs = 0;
-            if (line.Length > 4096)
-                return false;
-            var separator = line.IndexOf("-->", StringComparison.Ordinal);
-            if (separator <= 0 || line.IndexOf("-->", separator + 3, StringComparison.Ordinal) >= 0)
-                return false;
-            start = line[..separator].Trim();
-            var after = line[(separator + 3)..].Trim();
-            var whitespace = after.IndexOfAny(new[] { ' ', '\t' });
-            end = whitespace < 0 ? after : after[..whitespace];
-            // Geometry, regions and alignment are checked but not copied.
-            return TryTimestamp(start, out startMs) && TryTimestamp(end, out var endMs) && endMs > startMs
-                && (whitespace < 0 || ValidSettings(after[(whitespace + 1)..]));
-        }
-
-        private static bool ValidSettings(string settings)
-        {
-            var seen = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var token in settings.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries))
+            if (Header.Length + cues.Sum(Size) > MaximumPayloadBytes)
             {
-                var colon = token.IndexOf(':');
-                if (colon <= 0 || colon == token.Length - 1) return false;
-                var name = token[..colon];
-                var value = token[(colon + 1)..];
-                if (!seen.Add(name)) return false;
-                var components = value.Split(',');
-                bool Percentage(string number) => number.EndsWith('%')
-                    && number.Length <= 12 && number[..^1].All(c => c is >= '0' and <= '9' or '.')
-                    && decimal.TryParse(number[..^1], NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var percent)
-                    && percent is >= 0 and <= 100;
-                switch (name)
+                // The two-line windows of automatic captions carry every line
+                // twice. One line per window keeps all words of a very long video.
+                for (var index = cues.Count - 1; index > 0; index--)
                 {
-                    case "vertical":
-                        if (value is not ("rl" or "lr")) return false;
-                        break;
-                    case "align":
-                        if (value is not ("start" or "center" or "middle" or "end" or "left" or "right")) return false;
-                        break;
-                    case "size":
-                        if (!Percentage(value)) return false;
-                        break;
-                    case "position":
-                        if (components.Length > 2 || !Percentage(components[0])
-                            || (components.Length == 2 && components[1] is not ("line-left" or "center" or "line-right" or "auto")))
-                            return false;
-                        break;
-                    case "line":
-                        if (components.Length > 2
-                            || (components[0] != "auto" && !Percentage(components[0])
-                                && (!int.TryParse(components[0], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var line)
-                                    || line is < -10000 or > 10000))
-                            || (components.Length == 2 && components[1] is not ("start" or "center" or "end")))
-                            return false;
-                        break;
-                    case "region":
-                        if (value.Length > 128 || !value.All(c => c is >= 'a' and <= 'z' or >= 'A' and <= 'Z'
-                            or >= '0' and <= '9' or '-' or '_' or '.')) return false;
-                        break;
-                    default:
-                        return false;
+                    var repeated = LastLine(cues[index - 1].Text) + "\n";
+                    if (cues[index].Text.StartsWith(repeated, StringComparison.Ordinal))
+                        cues[index] = cues[index] with { Text = cues[index].Text[repeated.Length..] };
                 }
             }
+            var output = new StringBuilder(Header);
+            var bytes = Header.Length;
+            foreach (var cue in cues)
+            {
+                bytes += Size(cue);
+                if (bytes > MaximumPayloadBytes)
+                {
+                    YouTubeChannel.LogPublic("[YT] A caption track is larger than " + MaximumPayloadBytes / 1024 / 1024
+                        + " MiB; it ends at " + Timestamp(cue.Start) + ".");
+                    break;
+                }
+                output.Append(Timestamp(cue.Start)).Append(" --> ").Append(Timestamp(cue.End)).Append('\n')
+                    .Append(cue.Text).Append("\n\n");
+            }
+            return LenientUtf8.GetBytes(output.ToString());
+        }
+
+        // Two times of up to 13 characters, the arrow and three line feeds.
+        private static int Size(Cue cue) => 34 + LenientUtf8.GetByteCount(cue.Text);
+
+        private static string LastLine(string text) => text[(text.LastIndexOf('\n') + 1)..];
+
+        private static string Timestamp(long milliseconds) => string.Create(CultureInfo.InvariantCulture,
+            $"{milliseconds / 3600000:00}:{milliseconds / 60000 % 60:00}:{milliseconds / 1000 % 60:00}.{milliseconds % 1000:000}");
+
+        // Geometry, regions and alignment behind the times are not copied.
+        private static bool TryTiming(string line, out long start, out long end)
+        {
+            start = end = 0;
+            if (!line.Contains("-->", StringComparison.Ordinal))
+                return false;
+            var match = Timing.Match(line);
+            if (!match.Success)
+                return false;
+            long Read(int group)
+            {
+                long Number(int offset) => match.Groups[group + offset].Success
+                    ? long.Parse(match.Groups[group + offset].Value, NumberStyles.None, CultureInfo.InvariantCulture) : 0;
+                var fraction = match.Groups[group + 3].Value.PadRight(3, '0');
+                return ((Number(0) * 60 + Number(1)) * 60 + Number(2)) * 1000 + int.Parse(fraction, NumberStyles.None, CultureInfo.InvariantCulture);
+            }
+            start = Read(1);
+            end = Read(5);
             return true;
         }
 
-        private static bool TryTimestamp(string value, out long milliseconds)
+        private static string PlainText(string source)
         {
-            milliseconds = 0;
-            var parts = value.Split(':');
-            if (parts.Length is not (2 or 3)) return false;
-            var seconds = parts[^1].Split('.');
-            if (seconds.Length != 2 || seconds[0].Length != 2 || seconds[1].Length != 3
-                || parts[^2].Length != 2 || (parts.Length == 3 && parts[0].Length is < 2 or > 3))
-                return false;
-            static bool Number(string token, out int number)
-            {
-                number = 0;
-                return token.All(character => character is >= '0' and <= '9')
-                    && int.TryParse(token, NumberStyles.None, CultureInfo.InvariantCulture, out number);
-            }
-            if (!Number(parts[^2], out var minutes) || minutes > 59
-                || !Number(seconds[0], out var secs) || secs > 59 || !Number(seconds[1], out var ms))
-                return false;
-            var hours = 0;
-            if (parts.Length == 3 && !Number(parts[0], out hours)) return false;
-            milliseconds = (hours * 3600L + minutes * 60L + secs) * 1000 + ms;
-            return milliseconds <= MaximumTimestampMilliseconds;
-        }
-
-        private static bool TryPlainText(string source, out string text)
-        {
-            text = string.Empty;
             var stripped = new StringBuilder(source.Length);
             for (var index = 0; index < source.Length; index++)
             {
-                var character = source[index];
-                if (character != '<')
+                var close = source[index] == '<'
+                    ? source.IndexOf('>', index + 1, Math.Min(MaximumTagCharacters, source.Length - index - 1)) : -1;
+                if (close < 0 || !IsMarkup(source[(index + 1)..close], out var lineBreak))
                 {
-                    stripped.Append(character);
+                    stripped.Append(source[index]);
                     continue;
                 }
-                var close = source.IndexOf('>', index + 1);
-                if (close < 0)
-                    return false;
-                var tag = source[(index + 1)..close];
-                if (tag.Length > 1024 || tag.Contains('<') || tag.Contains('\n'))
-                    return false;
-                if (tag.Length > 0 && tag[0] is >= '0' and <= '9')
-                {
-                    if (!TryTimestamp(tag, out _)) return false;
-                }
-                else
-                {
-                    var content = tag.StartsWith('/') ? tag[1..] : tag;
-                    var boundary = content.IndexOfAny(new[] { '.', ' ', '\t', '/' });
-                    var name = boundary < 0 ? content : content[..boundary];
-                    if (name is "br")
-                        stripped.Append('\n');
-                    else if (name is not ("b" or "i" or "u" or "c" or "v" or "lang" or "ruby" or "rt" or "font"))
-                        return false;
-                }
+                if (lineBreak) stripped.Append('\n');
                 index = close;
             }
             // Decode entities only after tags have been removed, so escaped
             // literal markup stays visible text, never an active tag.
-            var decoded = WebUtility.HtmlDecode(stripped.ToString())
-                .Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n');
-            if (!SafeCharacters(decoded))
-                return false;
+            var decoded = Clean(WebUtility.HtmlDecode(stripped.ToString())).Replace('\r', '\n');
+            // An arrow in the text can pass for a timing line in SRT and VTT.
+            decoded = Arrow.Replace(decoded, "->");
+            if (decoded.Length > MaximumCueCharacters)
+                decoded = decoded[..(char.IsHighSurrogate(decoded[MaximumCueCharacters - 1]) ? MaximumCueCharacters - 1 : MaximumCueCharacters)];
             var escaped = new StringBuilder(decoded.Length);
-            var meaningful = false;
             foreach (var line in decoded.Split('\n'))
             {
-                if (string.IsNullOrWhiteSpace(line)) continue;
-                if (meaningful) escaped.Append('\n');
+                if (!line.Any(IsVisible)) continue;
+                if (escaped.Length > 0) escaped.Append('\n');
                 foreach (var character in line)
                 {
                     switch (character)
@@ -249,17 +208,45 @@ namespace Emby.YouTubePlugin
                         default: escaped.Append(character); break;
                     }
                 }
-                meaningful = true;
             }
-            text = escaped.ToString();
-            // Empty is valid cue content, not invalid markup. The caller omits
-            // it and still rejects an entire track with no visible-text cues.
-            return true;
+            return escaped.ToString();
         }
 
-        private static bool SafeCharacters(string text) => text.All(character =>
-            (!char.IsControl(character) || character is '\t' or '\r' or '\n')
-            && character is not (>= '\u202A' and <= '\u202E')
-            && character is not (>= '\u2066' and <= '\u2069'));
+        // WebVTT and SRT markup without the brackets. "<3" or "a < b" is text.
+        private static bool IsMarkup(string tag, out bool lineBreak)
+        {
+            lineBreak = false;
+            if (tag.Contains('<') || tag.Contains('\n'))
+                return false;
+            if (tag.Length >= 9 && tag[^4] == '.' && tag[^7] == ':'
+                && tag.All(character => character is >= '0' and <= '9' or ':' or '.'))
+                return true; // Time of the next word.
+            var name = tag.StartsWith('/') ? tag[1..] : tag;
+            var boundary = name.IndexOfAny(new[] { '.', ' ', '\t', '/' });
+            if (boundary >= 0) name = name[..boundary];
+            name = name.ToLowerInvariant();
+            lineBreak = name == "br";
+            return lineBreak || name is "b" or "i" or "u" or "c" or "v" or "lang" or "ruby" or "rt" or "font";
+        }
+
+        private static bool IsVisible(char character) => !char.IsWhiteSpace(character)
+            && char.GetUnicodeCategory(character) != UnicodeCategory.Format;
+
+        // Control characters break SRT and VTT readers or show as boxes. The
+        // direction marks of Arabic and Hebrew captions are ordinary text.
+        private static string Clean(string text)
+        {
+            static bool Keep(char character) => character is '\t' or '\r' or '\n'
+                || !char.IsControl(character) && character is not ('\u2028' or '\u2029' or '\uFEFF' or '\uFFFD' or '\uFFFE' or '\uFFFF');
+            if (text.All(Keep))
+                return text;
+            var result = new StringBuilder(text.Length);
+            foreach (var character in text)
+            {
+                if (Keep(character)) result.Append(character);
+                else if (char.IsWhiteSpace(character)) result.Append(' '); // Vertical tab, form feed, NEL, line separators.
+            }
+            return result.ToString();
+        }
     }
 }

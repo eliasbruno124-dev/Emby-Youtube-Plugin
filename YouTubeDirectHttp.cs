@@ -460,10 +460,11 @@ namespace Emby.YouTubePlugin
             Uri uri, IReadOnlyDictionary<string, string> headers, int maximumBytes,
             CancellationToken cancellationToken, HttpClient client, bool mediaPlaylist)
         {
-            if (maximumBytes <= 0 || maximumBytes > (mediaPlaylist ? MaximumMediaPlaylistBytes : MaximumPayloadBytes))
-                throw Failure("Invalid YouTube response limit.");
             if (uri == null) throw Failure("Invalid YouTube URL.");
             bool isCaption = !mediaPlaylist && IsYouTubeHost(uri.Host);
+            // Automatic captions of a twelve-hour video are about 6 MiB.
+            if (maximumBytes <= 0 || maximumBytes > (mediaPlaylist || isCaption ? MaximumMediaPlaylistBytes : MaximumPayloadBytes))
+                throw Failure("Invalid YouTube response limit.");
             Func<string, Uri> validate = isCaption ? ValidateCaptionUri : ValidateMediaUri;
             var current = validate(uri.OriginalString);
             ValidateHeaders(headers);
