@@ -81,10 +81,10 @@ namespace Emby.YouTubePlugin
         }
 
         // Called from the encoder command hook: switching is allowed only
-        // while that command forces one output size (and up to its height).
-        internal static void ConfigureAdaptive(string token, bool enabled, int maximumHeight)
+        // while that command forces one output size, up to the quality of it.
+        internal static void ConfigureAdaptive(string token, bool enabled, int output)
         {
-            lock (Gate) _server?.ConfigureAdaptive(token, enabled, maximumHeight);
+            lock (Gate) _server?.ConfigureAdaptive(token, enabled, output);
         }
 
         // One segment of a list. YouTube's segment addresses repeat about a
@@ -310,16 +310,16 @@ namespace Emby.YouTubePlugin
                     foreach (var list in media.Group?.Variants ?? new[] { media }) list.Forget();
             }
 
-            internal void ConfigureAdaptive(string token, bool enabled, int maximumHeight)
+            internal void ConfigureAdaptive(string token, bool enabled, int output)
             {
                 AdaptiveGroup? group;
                 lock (_gate) group = _mediaPlaylists.TryGetValue(token ?? "", out var media) ? media.Group : null;
                 if (group == null) return;
                 lock (group.Sync)
                 {
-                    int ceiling = 0;
-                    for (int i = 0; i < group.Heights.Length; i++) if (group.Heights[i] <= maximumHeight) ceiling = i;
-                    group.Ceiling = ceiling;
+                    // The cheapest quality that fills the output.
+                    int ceiling = Array.FindIndex(group.Heights, height => height >= output);
+                    group.Ceiling = ceiling < 0 ? group.Heights.Length - 1 : ceiling;
                     if (group.Current > group.Ceiling) group.Current = group.Ceiling;
                     if (enabled && !group.Enabled)
                         YouTubeChannel.LogPublic("[YT] Adaptive: switching enabled from " + group.Name(group.Current)

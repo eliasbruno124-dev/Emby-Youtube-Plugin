@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
+using System.Text.RegularExpressions;
 
 namespace Emby.YouTubePlugin
 {
@@ -15,7 +16,9 @@ namespace Emby.YouTubePlugin
     // -noautoscale, so the finished command line is adjusted for owned
     // manifests only:
     // - filter chain on [0:0]: software scale to the fixed size first, and
-    //   -reinit_filter 0 on that input (frames of any size enter one graph);
+    //   -reinit_filter 0 on that input (frames of any size enter one graph).
+    //   Where Emby scales down for the client, that is the size, and nothing
+    //   better is loaded for it;
     // - no filter chain, software encoder: -s:v:0 (ffmpeg scales at the end).
     // Any other shape (hardware decoding, other encoders) keeps the ladder on
     // its start variant.
@@ -78,16 +81,20 @@ namespace Emby.YouTubePlugin
         internal static int BitrateMaximumHeight(long bitrate) =>
             bitrate <= 0 ? int.MaxValue : bitrate >= 10_000_000 ? 2160 : bitrate >= 6_000_000 ? 1440 : SoftwareMaximumHeight;
 
+        // Emby's own scaler in the first chain (scale@f1=width=1280:height=720).
+        private static readonly Regex OwnScale = new("[\\],](?:scale(?:_vaapi|_qsv|_cuda)?|vpp_qsv)(?:@\\w+)?=(?:w|width)=([0-9]{2,5}):(?:h|height)=([0-9]{2,5})",
+            RegexOptions.CultureInvariant);
+
+        // target: the quality of the output, the ladder's upper end.
         internal static string? Adjust(string command, string path, int width, int height, out string mode, out int target)
         {
-            target = height;
+            target = YouTubeDirectQualityPolicy.Quality(width, height);
             string Size(string separator) => width.ToString(CultureInfo.InvariantCulture) + separator + height.ToString(CultureInfo.InvariantCulture);
             void Limit(int maximum)
             {
-                // The short side counts (portrait videos are 1080 wide).
-                int shorter = Math.Min(width, height);
-                if (shorter <= maximum) return;
-                double factor = (double)maximum / shorter;
+                int quality = YouTubeDirectQualityPolicy.Quality(width, height);
+                if (quality <= maximum) return;
+                double factor = (double)maximum / quality;
                 width = Math.Max(2, (int)Math.Round(width * factor) & ~1);
                 height = Math.Max(2, (int)Math.Round(height * factor) & ~1);
             }
@@ -132,7 +139,13 @@ namespace Emby.YouTubePlugin
                 mode = encoder.EndsWith("_vaapi", StringComparison.Ordinal) ? "vaapi"
                     : encoder.EndsWith("_qsv", StringComparison.Ordinal) ? "qsv (untested)"
                     : encoder.EndsWith("_nvenc", StringComparison.Ordinal) ? "nvenc (untested)" : "software";
-                target = height;
+                int chainEnd = command.IndexOf('[', filters + chain.Length);
+                if (OwnScale.Match(command, filters + chain.Length - 1, Math.Max(0, chainEnd - filters - chain.Length + 1)) is { Success: true } own)
+                {
+                    width = Math.Min(width, int.Parse(own.Groups[1].Value, CultureInfo.InvariantCulture));
+                    height = Math.Min(height, int.Parse(own.Groups[2].Value, CultureInfo.InvariantCulture));
+                }
+                target = YouTubeDirectQualityPolicy.Quality(width, height);
                 size = Size(":");
                 if (command.Contains(chain + "scale=" + size + ",", StringComparison.Ordinal)) return command;
                 var scaled = command.Insert(filters + chain.Length, "scale=" + size + ",");
@@ -140,7 +153,7 @@ namespace Emby.YouTubePlugin
             }
             if (encoder is not ("libx264" or "libx265")) { mode = "encoder " + encoder; return null; }
             mode = "software";
-            target = height;
+            target = YouTubeDirectQualityPolicy.Quality(width, height);
             string codec = "-c:v:0 " + encoder;
             int at = command.IndexOf(codec, input, StringComparison.Ordinal);
             if (at < 0) return null;
@@ -151,7 +164,7 @@ namespace Emby.YouTubePlugin
 
         private static string? HardwareDecoded(string command, string head, int input, int width, int height, out string mode, out int target)
         {
-            target = height;
+            target = YouTubeDirectQualityPolicy.Quality(width, height);
             mode = "hardware decoding";
             // VAAPI tested on AMD (scale_vaapi). QSV (scale_qsv/vpp_qsv) and
             // CUDA (scale_cuda) take the same w/h options in Emby's ffmpeg
@@ -187,14 +200,16 @@ namespace Emby.YouTubePlugin
             var items = parameters.Split(':', StringSplitOptions.RemoveEmptyEntries);
             mode = api == "vaapi" ? "vaapi decoding" : api + " decoding (untested)";
             string adjusted;
-            string? nativeHeight = items.FirstOrDefault(p => p.StartsWith("h=", StringComparison.Ordinal) || p.StartsWith("height=", StringComparison.Ordinal));
-            if (items.Any(p => p.StartsWith("w=", StringComparison.Ordinal) || p.StartsWith("width=", StringComparison.Ordinal)) && nativeHeight != null)
+            string? Option(string name) => items.FirstOrDefault(p => p.StartsWith(name[..1] + "=", StringComparison.Ordinal)
+                || p.StartsWith(name + "=", StringComparison.Ordinal))?.Split('=', 2)[1];
+            if (Option("width") is { } ownWidth && Option("height") is { } ownHeight)
             {
                 // Emby already scales to its own output size (client or bitrate
                 // limit): keep it; the switch only needs -noautoscale then.
                 adjusted = command;
-                if (int.TryParse(nativeHeight.Substring(nativeHeight.IndexOf('=') + 1), NumberStyles.None, CultureInfo.InvariantCulture, out var own))
-                    target = Math.Min(height, own);
+                if (int.TryParse(ownWidth, NumberStyles.None, CultureInfo.InvariantCulture, out var w)
+                    && int.TryParse(ownHeight, NumberStyles.None, CultureInfo.InvariantCulture, out var h))
+                    target = Math.Min(target, YouTubeDirectQualityPolicy.Quality(w, h));
             }
             else
             {
@@ -218,7 +233,7 @@ namespace Emby.YouTubePlugin
         private static string? HardwareChain(string command, string api, string scaler, string encoder, int input,
             int width, int height, out string mode, out int target)
         {
-            target = height;
+            target = YouTubeDirectQualityPolicy.Quality(width, height);
             mode = api == "vaapi" ? "vaapi decoding, own chain" : api + " decoding, own chain (untested)";
             const string map = " -map 0:0 ";
             int at = command.IndexOf(map, input, StringComparison.Ordinal);

@@ -2,6 +2,25 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
+## 2026-12-23: Qualität nach Bildfläche statt nach Höhe, Leiter folgt Embys Ausgabegröße (2.1.1.8)
+
+Problem: Ein Short lief höchstens in 480x854 und hieß „854p“. Grenze und Leiter verglichen die Höhe, und die nächste Stufe eines Hochkant-Videos hat 1280 Zeilen. Umgekehrt lud der Software-Weg immer die beste Stufe, auch wenn der Client 480p verlangte: Der Reviewer fand 1080p-Segmente für eine 852x480-Ausgabe.
+
+Entscheidung:
+- `YouTubeDirectQualityPolicy.Quality` rechnet Breite und Höhe in YouTubes „p“ um: die kurze Seite, mindestens aber die lange Seite mal 9/16. 1080x1920 und 1920x804 sind damit 1080p. Grenze, Leiter, Startbudget, Name und Log benutzen diesen Wert.
+- Steht in Embys Filterkette schon eine Zielgröße, nimmt `YouTubeAdaptiveOutput` sie für die eigene Skalierung, und die Leiter endet bei der günstigsten Stufe, die diese Größe füllt. Vorher galt das nur beim GPU-Entpacken, und dort endete sie bei der nächstkleineren.
+- Eine Stufe, die mehr kostet als eine bessere, fliegt aus der Leiter.
+- Der Ton kommt aus der Gruppe der besten Stufe. Bei schwacher Startmessung blieb sonst die 48-kbit/s-Spur bis zum Ende, auch wenn das Bild auf 1080p stieg. Der Schlüssel einer Tonspur enthält die Gruppe nicht mehr, damit eine gemerkte Auswahl beim nächsten Start noch passt.
+
+Außerdem:
+- Ein Nutzer ohne das Recht „Videos konvertieren“ bekommt von PlaybackInfo jetzt `NotAllowed`. Emby gab ihm eine Adresse, deren erstes Segment mit HTTP 500 endete, weil Bild und Ton getrennte Eingänge sind und immer umgerechnet wird.
+- Ein fremder Ordner im Manifest-Zwischenspeicher (Synology legt `@eaDir` an) beendet nicht mehr jede Wiedergabe.
+- Lässt sich eine PlaybackInfo-Methode nicht patchen, bleiben Kapitel, Trailer und Untertitel trotzdem an. Mehr als zwei passende Codec-Methoden in einer künftigen Emby-Version schalten die direkte Wiedergabe nicht mehr ab, der Hook darauf ändert mehrfach aufgerufen nichts.
+
+Belege (Nachbau, Emby 4.11.0.27): Short 1080x1920 wird gemeldet und für einen Web-Client mit 1080 Zeilen als 608x1080 aus der 720p-Stufe geliefert. Client mit 480p lädt nach dem ersten Segment nur noch 480p. Bei einer Leitung, die von 20 auf 2,2 und 1,1 Mbit/s fällt, geht es auf 360p und kurz auf 240p, mit 2.1.1.7 bis auf 144p für 23 Segmente.
+
+Verworfen: Immer die beste Stufe laden und verkleinern. Das Bild ist etwas schärfer, kostet aber ein Mehrfaches an Leitung und Entpackzeit, und der GPU-Weg macht es seit 2.1.1.1 schon anders.
+
 ## 2026-12-23: Transport laufender Wiedergaben: ffmpeg bremst YouTube nicht mehr, Adressen werden erneuert, jeder Zuschauer regelt für sich (2.1.1.8)
 
 Löst aus dem Eintrag vom 20.12. (2.1.1.6) zwei Punkte ab: die verworfene Idee, bei verweigerten Segmenten neue Adressen zu holen, und die hingenommene Sperre aller Stufen nach einem Netzausfall. Ergänzt die Einträge vom 16.12. (2.1.1.4, ruhigeres Umschalten) und vom 29.11. (2.1.0.4, Segmente über den Loopback-Server).

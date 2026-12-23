@@ -160,7 +160,7 @@ namespace Emby.YouTubePlugin
                         deadline.CancelAfter(Timeout.InfiniteTimeSpan);
                         return count;
                     }
-                    var stall = TimeSpan.FromSeconds(10);
+                    var stall = TimeSpan.FromSeconds(6);
                     int read = await ReadAsync(firstByteLimit).ConfigureAwait(false), start = 0;
                     if (read == 0) throw Refused("YouTube returned an empty segment.");
                     while (skip >= read)
