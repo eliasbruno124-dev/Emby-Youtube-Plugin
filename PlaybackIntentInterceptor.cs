@@ -136,16 +136,14 @@ namespace Emby.YouTubePlugin
                     // Emby 4.11.0.20 renamed the request DTOs: GET takes
                     // GetPlaybackInfoLegacy, POST takes GetPlaybackInfo.
                     if (PatchPublicMethod(harmony, prefix, postfix, mediaInfoServiceType, "Get",
-                            "Emby.Server.MediaEncoding.Api.GetPlaybackInfo")
-                        || PatchPublicMethod(harmony, prefix, postfix, mediaInfoServiceType, "Get",
+                            "Emby.Server.MediaEncoding.Api.GetPlaybackInfo",
                             "Emby.Server.MediaEncoding.Api.GetPlaybackInfoLegacy"))
                     {
                         patched++;
                     }
 
                     if (PatchPublicMethod(harmony, prefix, postfix, mediaInfoServiceType, "Post",
-                            "Emby.Server.MediaEncoding.Api.GetPostedPlaybackInfo")
-                        || PatchPublicMethod(harmony, prefix, postfix, mediaInfoServiceType, "Post",
+                            "Emby.Server.MediaEncoding.Api.GetPostedPlaybackInfo",
                             "Emby.Server.MediaEncoding.Api.GetPlaybackInfo"))
                     {
                         patched++;
@@ -312,31 +310,27 @@ namespace Emby.YouTubePlugin
             object postfix,
             Type serviceType,
             string methodName,
-            string requestTypeName)
+            params string[] requestTypeNames)
         {
-            var requestType = serviceType.Assembly.GetType(requestTypeName, throwOnError: false);
-            if (requestType == null)
+            foreach (var requestTypeName in requestTypeNames)
             {
-                // Expected on unsupported older/newer Emby builds.
-                YouTubeChannel.LogPublic($"[YT] Playback intent patch target missing: {requestTypeName}");
-                return false;
+                var requestType = serviceType.Assembly.GetType(requestTypeName, throwOnError: false);
+                var method = requestType == null ? null : serviceType.GetMethod(
+                    methodName,
+                    BindingFlags.Public | BindingFlags.Instance,
+                    binder: null,
+                    types: new[] { requestType },
+                    modifiers: null);
+                if (method == null)
+                    continue;
+
+                InvokeHarmonyPatch(harmony, method, prefix, postfix);
+                return true;
             }
 
-            var method = serviceType.GetMethod(
-                methodName,
-                BindingFlags.Public | BindingFlags.Instance,
-                binder: null,
-                types: new[] { requestType },
-                modifiers: null);
-
-            if (method == null)
-            {
-                YouTubeChannel.LogPublic($"[YT] Playback intent patch method missing: {serviceType.FullName}.{methodName}({requestType.Name})");
-                return false;
-            }
-
-            InvokeHarmonyPatch(harmony, method, prefix, postfix);
-            return true;
+            // Only now: a name that one Emby version lacks is normal while another one matches.
+            YouTubeChannel.LogPublic($"[YT] Playback intent patch missing: no known request type for {serviceType.FullName}.{methodName}.");
+            return false;
         }
 
         private static void InvokeHarmonyPatch(object harmony, MethodInfo original, object prefix, object postfix)

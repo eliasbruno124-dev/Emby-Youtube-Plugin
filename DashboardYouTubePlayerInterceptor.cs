@@ -1,7 +1,9 @@
 using MediaBrowser.Controller.Net;
 using MediaBrowser.Model.Services;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -22,6 +24,7 @@ namespace Emby.YouTubePlugin
         private static Type? _harmonyType;
         private static int _patchedResponseLogsRemaining = 24;
         private static int _optionalPatchLogsRemaining = 12;
+        private static readonly ConcurrentDictionary<string, byte> MissingPatterns = new();
 
         internal static void Install()
         {
@@ -316,7 +319,7 @@ namespace Emby.YouTubePlugin
             // YouTube-player registration site so browser-engine Theater/Xbox
             // clients load Emby's normal YouTube player instead of falling
             // through to a native/raw playback path.
-            if (normalizedResourceName.EndsWith("app.js", StringComparison.OrdinalIgnoreCase))
+            if (IsAppResource(normalizedResourceName))
                 return PatchAppJs(source);
 
             if (IsVideoOsdResource(normalizedResourceName))
@@ -1011,7 +1014,9 @@ function ytPluginDisposePlayback20260908(instance,triggerStopped){
         {
             if (!source.Contains(oldValue, StringComparison.Ordinal))
             {
-                YouTubeChannel.LogPublic($"[YT] Dashboard YouTube player patch pattern missing: {label}.");
+                // Once per pattern: every page load of every client requests these files again.
+                if (MissingPatterns.TryAdd(label, 0))
+                    YouTubeChannel.LogPublic($"[YT] Dashboard YouTube player patch pattern missing: {label}.");
                 return false;
             }
 
@@ -1025,13 +1030,18 @@ function ytPluginDisposePlayback20260908(instance,triggerStopped){
             // player-registration block. index.html and apploader.js stay under
             // Emby's original generation path.
             var normalized = NormalizeResourceName(resourceName);
-            return normalized.EndsWith("app.js", StringComparison.OrdinalIgnoreCase)
+            return IsAppResource(normalized)
                    || normalized.EndsWith("modules/youtubeplayer/plugin.js", StringComparison.OrdinalIgnoreCase)
                    || normalized.EndsWith("modules/youtubeplayer/plugin_webview.js", StringComparison.OrdinalIgnoreCase)
                    || IsPlaybackManagerResource(normalized)
                    || IsVideoOsdResource(normalized)
                    || IsEmbedResource(normalized);
         }
+
+        // Whole file name: serviceworker-app.js ends with "app.js" too and registers no player.
+        private static bool IsAppResource(string? resourceName) =>
+            ("/" + NormalizeResourceName(resourceName))
+                .EndsWith("/app.js", StringComparison.OrdinalIgnoreCase);
 
         private static bool IsVideoOsdResource(string? resourceName) =>
             NormalizeResourceName(resourceName)
