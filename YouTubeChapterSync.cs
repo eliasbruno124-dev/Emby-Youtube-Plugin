@@ -4,6 +4,7 @@ using MediaBrowser.Controller.Persistence;
 using MediaBrowser.Model.Dto;
 using MediaBrowser.Model.Entities;
 using System.Collections;
+using System.Collections.Concurrent;
 using System.Globalization;
 using System.Reflection;
 using System.Security.Cryptography;
@@ -15,94 +16,139 @@ namespace Emby.YouTubePlugin
     // markers and chapters edited outside this plugin are never replaced.
     internal static class YouTubeChapterSync
     {
-        private static readonly object[] Gates = Enumerable.Range(0, 16).Select(_ => new object()).ToArray();
-        private static readonly object StateAdmissionGate = new();
+        private static readonly SemaphoreSlim Writer = new(1, 1);
+        private static readonly ConcurrentDictionary<(long Id, bool AfterPage), byte> Queued = new();
+        private static readonly object StateGate = new();
+        private const int MaximumQueued = 512;
         private const int MaximumItems = 4096;
         private const int MaximumStateBytes = 256 * 1024;
 
-        internal static void Synchronize(string? itemId, string videoId)
+        // Item detail and NowPlaying responses. Everything here is local: no
+        // resolver request while Emby's synchronous DTO service is executing.
+        internal static void ApplyItemDto(BaseItem originalItem, BaseItemDto dto, bool withChapters)
         {
-            if (!YouTubeDirectPlayback.Enabled || !long.TryParse(itemId, NumberStyles.None,
-                    CultureInfo.InvariantCulture, out var id) || id <= 0)
-                return;
+            if (!YouTubeDirectPlayback.Enabled || originalItem.InternalId <= 0
+                || !TryReadId(dto.Id, out long id) || id != originalItem.InternalId) return;
+            string? videoId = YouTubeImageProvider.TryGetVideoId(originalItem);
+            if (string.IsNullOrEmpty(videoId) || !IsOwnedItem(originalItem, videoId)) return;
+            Apply(dto, withChapters ? dto : null, id, videoId);
+        }
+
+        internal static async Task ApplyPlaybackInfoAsync(object response, string? itemId, string videoId)
+        {
+            if (!YouTubeDirectPlayback.Enabled || !TryReadId(itemId, out long id)) return;
+            // Only a video without stored chapters needs its watch page and waits
+            // a moment for one that is loading. A page that had none is loaded
+            // again in the background: its chapters show at the next opening.
+            if (!HasStoredChapters(id))
+            {
+                if (YouTubeWatchChapters.Pending(videoId) != null) await YouTubeWatchChapters.WaitAsync(videoId).ConfigureAwait(false);
+                else if (YouTubeDirectMetadata.TryGet(videoId, out _)) YouTubeWatchChapters.Load(videoId);
+            }
+            Apply(response, null, id, videoId);
+        }
+
+        private static bool HasStoredChapters(long id)
+        {
             try
             {
-                lock (Gates[(int)(id % Gates.Length)])
+                return Plugin.ResolveService<ILibraryManager>()?.GetItemById(id) is { } item
+                    && Plugin.ResolveService<IItemRepository>()?.GetChapters(item).Any(chapter => chapter.MarkerType == MarkerType.Chapter) == true;
+            }
+            catch (Exception error) when (error is not OutOfMemoryException) { return true; }
+        }
+
+        private static void Apply(object response, BaseItemDto? dto, long id, string videoId)
+        {
+            try
+            {
+                var item = Plugin.ResolveService<ILibraryManager>()?.GetItemById(id);
+                var repository = Plugin.ResolveService<IItemRepository>();
+                if (item == null || repository == null || !IsOwnedItem(item, videoId)) return;
+                var existing = repository.GetChapters(item);
+                if (existing.Count > 4096) return;
+                var incoming = GetIncoming(item, videoId, out bool descriptionDerived);
+                var merged = Merge(id, videoId, existing, incoming, descriptionDerived, out var state);
+                if (merged != null || YouTubeWatchChapters.Pending(videoId) != null
+                    || !descriptionDerived && state?.SourceKind == "description") SynchronizeSoon(id, videoId);
+                if (incoming.Length == 0 && existing.Count == 0) return;
+                // Emby copies an item's chapters from its media source, which
+                // has none here, instead of reading the stored ones.
+                if (dto != null) dto.Chapters = (merged ?? existing).Select(CloneChapter).ToList();
+                if (response.GetType().GetProperty("MediaSources", BindingFlags.Public | BindingFlags.Instance)
+                    ?.GetValue(response) is not IEnumerable sources) return;
+                foreach (var source in sources.Cast<object>().OfType<MediaSourceInfo>()
+                    .Where(source => string.Equals(source.Id, YouTubeDirectPlayback.SourceId(videoId), StringComparison.Ordinal)))
+                    source.Chapters = (merged ?? existing).Select(CloneChapter).ToArray();
+            }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            {
+                YouTubeChannel.LogPublic("[YT] Native chapter selection unavailable (" + error.GetType().Name + ").");
+            }
+        }
+
+        // Emby lets a writer in only after every running read has ended, so no
+        // request writes itself. Chapters of a watch page that is still loading
+        // are saved once it is there.
+        private static void SynchronizeSoon(long id, string videoId)
+        {
+            var page = YouTubeWatchChapters.Pending(videoId);
+            var key = (id, page != null);
+            if (Queued.Count >= MaximumQueued || !Queued.TryAdd(key, 0)) return;
+            _ = Task.Run(async () =>
+            {
+                try
                 {
-                    var library = Plugin.ResolveService<ILibraryManager>();
-                    var repository = Plugin.ResolveService<IItemRepository>();
-                    var item = library?.GetItemById(id);
-                    if (item == null || repository == null || !IsOwnedItem(item, videoId))
-                        return;
-                    var incoming = GetIncoming(item, videoId, out bool descriptionDerived);
-                    if (incoming.Length == 0) return; // Absence is never a deletion request.
-                    var existing = repository.GetChapters(item);
-                    if (existing.Count > 4096) return;
-                    var ordinary = existing.Where(c => c.MarkerType == MarkerType.Chapter).ToArray();
-                    var oldHash = Fingerprint(ordinary);
-                    var newHash = Fingerprint(incoming);
-                    if (oldHash == newHash)
-                    {
-                        // Equivalent validated resolver data still upgrades the
-                        // origin of our own description-derived chapter set.
-                        // Never claim matching but externally owned chapters.
-                        if (!descriptionDerived)
-                        {
-                            var matching = ReadState(id, videoId);
-                            if (matching?.OwnedFingerprint == newHash && matching.SourceKind == "description")
-                            {
-                                matching.SourceKind = "resolver";
-                                Store(Path.Combine(Plugin.DataPath!, "youtube-chapter-state",
-                                    id.ToString(CultureInfo.InvariantCulture) + ".json"), matching);
-                            }
-                        }
-                        return;
-                    }
-                    var root = Plugin.DataPath;
-                    if (string.IsNullOrWhiteSpace(root)) return;
-                    var directory = Path.Combine(root, "youtube-chapter-state");
-                    Directory.CreateDirectory(directory);
-                    if (new DirectoryInfo(directory).LinkTarget != null) return;
-                    var path = Path.Combine(directory, id.ToString(CultureInfo.InvariantCulture) + ".json");
-                    State? state = ReadState(id, videoId);
-                    // A short-lived resolver cache expiring must not downgrade
-                    // previously persisted resolver chapters to a description.
-                    // Old ownership files have unknown origin, so preserve them.
-                    if (descriptionDerived && ordinary.Length > 0 && state?.SourceKind != "description") return;
-                    // Without an ownership record, existing ordinary chapters
-                    // are user/provider data. A later edit, including deleting
-                    // every ordinary chapter, also wins. A rollback-only record
-                    // with no owned fingerprint has not yet claimed any chapters.
-                    if (state?.OwnedFingerprint is string ownedFingerprint)
-                    {
-                        if (ownedFingerprint != oldHash) return;
-                    }
-                    else if (ordinary.Length != 0) return;
-                    var merged = existing.Where(c => c.MarkerType != MarkerType.Chapter)
-                        .Concat(incoming).OrderBy(c => c.StartPositionTicks).ToList();
-                    state ??= new State { ItemId = id, VideoId = videoId, OriginalChapters = existing.ToArray() };
-                    // Persist the initial per-item rollback before the first DB
-                    // write. No whole-library rewrite or metadata scan is used.
-                    if (!File.Exists(path))
-                    {
-                        // Different item stripes can arrive concurrently. Count
-                        // and admit new ownership records under one bounded lock.
-                        lock (StateAdmissionGate)
-                        {
-                            if (Directory.EnumerateFiles(directory, "*.json").Take(MaximumItems).Count() >= MaximumItems)
-                                return;
-                            Store(path, state);
-                        }
-                    }
-                    // Local locks cannot serialize an external metadata editor.
-                    // Recheck after the rollback flush rather than knowingly
-                    // replacing chapters changed while the backup was written.
-                    if (Fingerprint(repository.GetChapters(item)) != Fingerprint(existing)) return;
-                    repository.SaveChapters(id, merged);
-                    state.OwnedFingerprint = newHash;
-                    state.SourceKind = descriptionDerived ? "description" : "resolver";
-                    Store(path, state);
+                    if (page != null) await page.ConfigureAwait(false);
+                    await Writer.WaitAsync().ConfigureAwait(false);
                 }
+                finally { Queued.TryRemove(key, out _); } // Before reading, so that newer data queues again.
+                try { Synchronize(id, videoId); }
+                finally { Writer.Release(); }
+            });
+        }
+
+        private static void Synchronize(long id, string videoId)
+        {
+            try
+            {
+                var repository = Plugin.ResolveService<IItemRepository>();
+                var item = Plugin.ResolveService<ILibraryManager>()?.GetItemById(id);
+                var directory = StateDirectory();
+                if (item == null || repository == null || directory == null || !IsOwnedItem(item, videoId)) return;
+                var existing = repository.GetChapters(item);
+                if (existing.Count > 4096) return;
+                var incoming = GetIncoming(item, videoId, out bool descriptionDerived);
+                var merged = Merge(id, videoId, existing, incoming, descriptionDerived, out var state);
+                if (merged == null)
+                {
+                    // Equivalent validated resolver data still upgrades the
+                    // origin of our own description-derived chapter set.
+                    // Never claim matching but externally owned chapters.
+                    if (!descriptionDerived && state?.SourceKind == "description" && state.OwnedFingerprint == Fingerprint(incoming))
+                    {
+                        state.SourceKind = "resolver";
+                        Store(id, state);
+                    }
+                    return;
+                }
+                Directory.CreateDirectory(directory);
+                // Persist the initial per-item rollback before the first DB
+                // write. No whole-library rewrite or metadata scan is used.
+                if (state == null)
+                {
+                    state = new State { ItemId = id, VideoId = videoId, OriginalChapters = existing.ToArray() };
+                    MakeRoom(directory);
+                    Store(id, state);
+                }
+                // Local locks cannot serialize an external metadata editor.
+                // Recheck after the rollback flush rather than knowingly
+                // replacing chapters changed while the backup was written.
+                if (Fingerprint(repository.GetChapters(item)) != Fingerprint(existing)) return;
+                repository.SaveChapters(id, merged);
+                state.OwnedFingerprint = Fingerprint(incoming);
+                state.SourceKind = descriptionDerived ? "description" : "resolver";
+                Store(id, state);
             }
             catch (Exception error) when (error is not OutOfMemoryException)
             {
@@ -113,92 +159,32 @@ namespace Emby.YouTubePlugin
             }
         }
 
-        internal static void ApplyItemDto(BaseItem originalItem, BaseItemDto dto)
+        // What the item gets, or null when the stored chapters stay: nothing
+        // new, or a set that is not ours.
+        private static List<ChapterInfo>? Merge(long id, string videoId, List<ChapterInfo> existing, ChapterInfo[] incoming,
+            bool descriptionDerived, out State? state)
         {
-            if (!YouTubeDirectPlayback.Enabled || originalItem.InternalId <= 0
-                || !long.TryParse(dto.Id, NumberStyles.None, CultureInfo.InvariantCulture, out long id)
-                || id != originalItem.InternalId) return;
-            string? videoId = YouTubeImageProvider.TryGetVideoId(originalItem);
-            if (string.IsNullOrEmpty(videoId) || !IsOwnedItem(originalItem, videoId)) return;
-            // Both calls are local/cache-only. Never start or wait for a network
-            // resolver flight while Emby's synchronous DTO service is executing.
-            Synchronize(dto.Id, videoId);
-            try
-            {
-                lock (Gates[(int)(id % Gates.Length)])
-                {
-                    var item = Plugin.ResolveService<ILibraryManager>()?.GetItemById(id);
-                    var repository = Plugin.ResolveService<IItemRepository>();
-                    if (item == null || repository == null || !IsOwnedItem(item, videoId)) return;
-                    var existing = repository.GetChapters(item);
-                    if (existing.Count > 4096) return;
-                    var incoming = GetIncoming(item, videoId);
-                    // Keep an already supplied DTO collection when neither the
-                    // repository nor this plugin has new authoritative metadata.
-                    var fallback = incoming.Length > 0 ? incoming : dto.Chapters?.ToArray() ?? Array.Empty<ChapterInfo>();
-                    dto.Chapters = Preferred(existing, fallback, id, videoId).Select(CloneChapter).ToList();
-                    ApplySources(dto, item, existing, id, videoId);
-                }
-            }
-            catch (Exception error) when (error is not OutOfMemoryException)
-            {
-                YouTubeChannel.LogPublic("[YT] Native item chapter selection unavailable (" + error.GetType().Name + ").");
-            }
+            state = null;
+            if (incoming.Length == 0) return null; // Absence is never a deletion request.
+            var ordinary = existing.Where(c => c.MarkerType == MarkerType.Chapter).ToArray();
+            var stored = Fingerprint(ordinary);
+            state = ReadState(id, videoId);
+            if (stored == Fingerprint(incoming)) return null;
+            // A short-lived resolver cache expiring must not downgrade
+            // previously persisted resolver chapters to a description.
+            // Old ownership files have unknown origin, so preserve them.
+            if (descriptionDerived && ordinary.Length > 0 && state?.SourceKind != "description") return null;
+            // Without an ownership record, existing ordinary chapters
+            // are user/provider data. A later edit, including deleting
+            // every ordinary chapter, also wins. A rollback-only record
+            // with no owned fingerprint has not yet claimed any chapters.
+            if (state?.OwnedFingerprint is string owned ? owned != stored : ordinary.Length != 0) return null;
+            return existing.Where(c => c.MarkerType != MarkerType.Chapter)
+                .Concat(incoming).OrderBy(c => c.StartPositionTicks).ToList();
         }
 
-        internal static void ApplyPreferredChapters(object response, string? itemId, string videoId)
-        {
-            if (!YouTubeDirectPlayback.Enabled || !long.TryParse(itemId, NumberStyles.None,
-                    CultureInfo.InvariantCulture, out var id) || id <= 0)
-                return;
-            try
-            {
-                lock (Gates[(int)(id % Gates.Length)])
-                {
-                    var library = Plugin.ResolveService<ILibraryManager>();
-                    var repository = Plugin.ResolveService<IItemRepository>();
-                    var item = library?.GetItemById(id);
-                    if (item == null || repository == null || !IsOwnedItem(item, videoId))
-                        return;
-                    var existing = repository.GetChapters(item);
-                    if (existing.Count > 4096) return;
-                    ApplySources(response, item, existing, id, videoId);
-                }
-            }
-            catch (Exception error) when (error is not OutOfMemoryException)
-            {
-                YouTubeChannel.LogPublic("[YT] Native playback chapter selection unavailable ("
-                    + error.GetType().Name + ").");
-            }
-        }
-
-        private static void ApplySources(object response, BaseItem item, List<ChapterInfo> existing, long id, string videoId)
-        {
-            var sources = response.GetType().GetProperty("MediaSources", BindingFlags.Public | BindingFlags.Instance)
-                ?.GetValue(response) as IEnumerable;
-            if (sources == null) return;
-            foreach (var source in sources.Cast<object>().OfType<MediaSourceInfo>()
-                .Where(source => string.Equals(source.Id, YouTubeDirectPlayback.SourceId(videoId), StringComparison.Ordinal)))
-            {
-                var fallback = source.Chapters?.Length > 0 ? source.Chapters : GetIncoming(item, videoId);
-                source.Chapters = Preferred(existing, fallback, id, videoId).Select(CloneChapter).ToArray();
-            }
-        }
-
-        private static IEnumerable<ChapterInfo> Preferred(List<ChapterInfo> existing, ChapterInfo[] fallback, long id, string videoId)
-        {
-            if (existing.Any(chapter => chapter.MarkerType == MarkerType.Chapter)) return existing;
-            var state = ReadState(id, videoId);
-            // An empty repository after plugin-owned chapters existed proves a
-            // manual deletion. Mere emptiness before/after failed synchronization
-            // does not: retain a fresh resolved source until persistence succeeds.
-            if (state?.OwnedFingerprint is string fingerprint
-                && fingerprint != Fingerprint(Array.Empty<ChapterInfo>())) return existing;
-            return existing.Concat(fallback.Where(chapter => chapter.MarkerType == MarkerType.Chapter))
-                .OrderBy(chapter => chapter.StartPositionTicks);
-        }
-
-        private static ChapterInfo[] GetIncoming(BaseItem item, string videoId) => GetIncoming(item, videoId, out _);
+        private static bool TryReadId(string? value, out long id) =>
+            long.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out id) && id > 0;
 
         private static ChapterInfo[] GetIncoming(BaseItem item, string videoId, out bool descriptionDerived)
         {
@@ -225,23 +211,49 @@ namespace Emby.YouTubePlugin
                 || (uri.Host == "youtu.be" && uri.AbsolutePath == "/" + videoId && uri.Query.Length == 0);
         }
 
-        private static State? ReadState(long id, string videoId)
+        private static string? StateDirectory()
         {
             var root = Plugin.DataPath;
             if (string.IsNullOrWhiteSpace(root)) return null;
             var directory = Path.Combine(root, "youtube-chapter-state");
             if (Directory.Exists(directory) && new DirectoryInfo(directory).LinkTarget != null)
                 throw new InvalidDataException("Unsafe chapter state directory.");
-            var path = Path.Combine(directory, id.ToString(CultureInfo.InvariantCulture) + ".json");
-            if (!File.Exists(path)) return null;
-            var info = new FileInfo(path);
-            if (info.LinkTarget != null || info.Length > MaximumStateBytes)
-                throw new InvalidDataException("Unsafe chapter state.");
-            var state = JsonSerializer.Deserialize<State>(File.ReadAllBytes(path));
+            return directory;
+        }
+
+        private static string StatePath(string directory, long id) =>
+            Path.Combine(directory, id.ToString(CultureInfo.InvariantCulture) + ".json");
+
+        private static State? ReadState(long id, string videoId)
+        {
+            if (StateDirectory() is not { } directory) return null;
+            var path = StatePath(directory, id);
+            byte[] bytes;
+            lock (StateGate)
+            {
+                if (!File.Exists(path)) return null;
+                var info = new FileInfo(path);
+                if (info.LinkTarget != null || info.Length > MaximumStateBytes)
+                    throw new InvalidDataException("Unsafe chapter state.");
+                bytes = File.ReadAllBytes(path);
+            }
+            var state = JsonSerializer.Deserialize<State>(bytes);
             if (state?.ItemId != id || state.VideoId != videoId || state.OwnedFingerprint is string fingerprint
                 && (fingerprint.Length != 64 || fingerprint.Any(c => c is not (>= '0' and <= '9' or >= 'A' and <= 'F'))))
                 throw new InvalidDataException("Invalid chapter ownership state.");
             return state;
+        }
+
+        // Records only grow, one per video that was opened. The oldest leave;
+        // their chapters stay in the library and are no longer updated.
+        private static void MakeRoom(string directory)
+        {
+            var records = new DirectoryInfo(directory).GetFiles("*.json");
+            if (records.Length < MaximumItems) return;
+            var old = records.OrderBy(file => file.LastWriteTimeUtc).Take(records.Length - MaximumItems + MaximumItems / 10).ToArray();
+            lock (StateGate)
+                foreach (var file in old) file.Delete();
+            YouTubeChannel.LogPublic("[YT] Chapter store full: released the " + old.Length + " oldest records.");
         }
 
         private static ChapterInfo CloneChapter(ChapterInfo chapter) => new()
@@ -267,8 +279,9 @@ namespace Emby.YouTubePlugin
             return Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(value)));
         }
 
-        private static void Store(string path, State state)
+        private static void Store(long id, State state)
         {
+            var path = StatePath(StateDirectory()!, id);
             var bytes = JsonSerializer.SerializeToUtf8Bytes(state);
             if (bytes.Length > MaximumStateBytes) throw new InvalidDataException("Chapter state exceeds limit.");
             var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -279,9 +292,12 @@ namespace Emby.YouTubePlugin
                     file.Write(bytes);
                     file.Flush(true);
                 }
-                if (File.Exists(path) && new FileInfo(path).LinkTarget != null)
-                    throw new InvalidDataException("Unsafe chapter state.");
-                File.Move(temporary, path, true);
+                lock (StateGate)
+                {
+                    if (File.Exists(path) && new FileInfo(path).LinkTarget != null)
+                        throw new InvalidDataException("Unsafe chapter state.");
+                    File.Move(temporary, path, true);
+                }
             }
             finally
             {

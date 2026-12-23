@@ -81,7 +81,7 @@ namespace Emby.YouTubePlugin
                     bitrate, "aac")
                 : fallback;
             var selected = Choose(observation);
-            if (ShouldRetry(observation, selected.Height, preferred.Height))
+            if (ShouldRetry(observation, selected.Quality, preferred.Quality))
             {
                 var first = observation;
                 var second = await Remeasure(preferred.VideoUri, safeHeaders, first)
@@ -91,8 +91,8 @@ namespace Emby.YouTubePlugin
                 selected = Choose(observation);
                 LogRetry("HLS", first, second);
             }
-            LogSelection("HLS", selected.Height, selected.FrameRate, selected.Bitrate,
-                preferred.Height, observation.Bitrate, observation.Reason);
+            LogSelection("HLS", selected.Quality, selected.FrameRate, selected.Bitrate,
+                preferred.Quality, observation.Bitrate, observation.Reason);
             return selected;
         }
 

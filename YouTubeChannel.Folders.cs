@@ -1,4 +1,5 @@
 using MediaBrowser.Controller.Channels;
+using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Providers;
 using MediaBrowser.Model.Channels;
 using MediaBrowser.Model.Dto;
@@ -34,7 +35,19 @@ namespace Emby.YouTubePlugin
                 items.Add(Folder("🎵 Music", YouTubeMusicGenres.RootFolderId, FolderIcons.ForCategory(YouTubeMusicGenres.MusicCategoryId)));
 
             await AddSavedContentFoldersAsync(items, apiKey, config, ct).ConfigureAwait(false);
+            // A channel can be configured as handle and as id, a playlist twice.
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            items.RemoveAll(item => !seen.Add(item.Id));
+            if (apiKey.Length == 0)
+            {
+                // Nothing new without a key. What Emby has stays with its
+                // watched marks until there is one again.
+                var read = YouTubeFolderRead.Current!;
+                items.RemoveAll(item => !read.Holds(item.Id));
+            }
+            var common = items.Count > 0;
             await AddPersonalRootsAsync(items, config, ct).ConfigureAwait(false);
+            if (apiKey.Length == 0 && (common || items.Count == 0)) items.Insert(0, Message(NoApiKey));
 
             Log($"[YT] Root level: returning {items.Count} items");
             return ToResult(items);
@@ -64,7 +77,7 @@ namespace Emby.YouTubePlugin
 
                 var details = await YouTubeApi.GetPlaylistDetailsAsync(apiKey, playlistId, ct)
                     .ConfigureAwait(false);
-                if (details.lookupSucceeded && details.videoCount <= 0)
+                if (details.lookupSucceeded && details.videoCount <= 0 && !IsLost(details.name, playlistId))
                 {
                     Log($"[YT] Skipping empty auto-refreshed playlist folder: {playlistId}");
                     continue;
@@ -74,11 +87,34 @@ namespace Emby.YouTubePlugin
                     ? "\u2B50 " + (details.name ?? "Auto-refreshed playlist")
                     : "\u2B50 " + (details.name ?? $"Auto-refreshed playlist {index + 1}");
 
-                items.Add(Folder(
+                AddNamed(items, details.name, Folder(
                     displayName,
                     $"playlist{FolderSeparator}{playlistId}",
                     details.thumb ?? FolderIcons.WatchLater));
             }
+        }
+
+        // YouTube does not know a playlist that has a folder here: it is private
+        // now, or gone. The folder stays until it is removed in the settings.
+        private static bool IsLost(string? name, string playlistId) =>
+            name == null && YouTubeFolderRead.Current!.Holds($"playlist{FolderSeparator}{playlistId}");
+
+        // Without a name from YouTube a stored folder keeps the one it has.
+        private static void AddNamed(List<ChannelItemInfo> items, string? name, ChannelItemInfo folder)
+        {
+            if (name == null) YouTubeFolderRead.Unnamed(folder);
+            items.Add(folder);
+        }
+
+        // Names stored folders again whose configured handle has no channel id,
+        // because a folder that is missing in the list is deleted.
+        private static void KeepStored(List<ChannelItemInfo> items, string prefix)
+        {
+            var read = YouTubeFolderRead.Current!;
+            var listed = items.Select(item => item.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            foreach (var stored in read.Require())
+                if (read.IdOf(stored) is var id && id.StartsWith(prefix, StringComparison.Ordinal) && listed.Add(id))
+                    items.Add(Folder(stored.Name, id, null));
         }
 
         private static async Task AddSavedContentFoldersAsync(
@@ -86,7 +122,8 @@ namespace Emby.YouTubePlugin
         {
             if (YouTubePersonalRequestContext.Current != null)
             {
-                await AddConfiguredTermsAsync(items, apiKey, SplitConfiguredItems(config.SavedItems), ct).ConfigureAwait(false);
+                if (!await AddConfiguredTermsAsync(items, apiKey, SplitConfiguredItems(config.SavedItems), ct).ConfigureAwait(false))
+                    KeepStored(items, "channel_x_");
                 return;
             }
             var hash = PluginEntryPoint.ComputeConfigHash(config);
@@ -97,17 +134,21 @@ namespace Emby.YouTubePlugin
             var shared = YouTubePersonalCatalog.SharedChannels(snapshot).ToArray();
             YouTubeChannelProvenance.EnsureCurrent(hash, revision);
             var adminItems = new List<ChannelItemInfo>();
-            await AddConfiguredTermsAsync(adminItems, apiKey, SplitConfiguredItems(snapshot.SavedItems), ct,
-                (handle, id) => YouTubeAdminProvenance.Record(snapshot, handle, id, ct),
+            var complete = await AddConfiguredTermsAsync(adminItems, apiKey, SplitConfiguredItems(snapshot.SavedItems), ct,
+                (handle, id) => YouTubeAdminProvenance.Record(snapshot, handle, id),
                 handle => YouTubeAdminProvenance.KnownChannel(snapshot, handle)).ConfigureAwait(false);
             var adminIds = adminItems.Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
+            // Which stored channel an unknown handle belongs to cannot be told,
+            // so all of them stay.
+            if (!complete) KeepStored(adminItems, "channel_x_");
             items.AddRange(adminItems);
             var sharedIds = new List<string>();
             foreach (var term in shared)
             {
                 var contribution = new List<ChannelItemInfo>();
-                await AddConfiguredTermsAsync(contribution, apiKey, new[] { term }, ct,
-                    knownAdmin: handle => YouTubeAdminProvenance.KnownChannel(snapshot, handle)).ConfigureAwait(false);
+                if (!await AddConfiguredTermsAsync(contribution, apiKey, new[] { term }, ct,
+                    knownAdmin: handle => YouTubeAdminProvenance.KnownChannel(snapshot, handle)).ConfigureAwait(false))
+                    KeepStored(items, YouTubeChannelProvenance.Wrap(YouTubeChannelProvenance.Token(term), ""));
                 foreach (var item in contribution)
                 {
                     sharedIds.Add(item.Id);
@@ -127,14 +168,12 @@ namespace Emby.YouTubePlugin
                 YouTubePersonalVisibility.MarkPersonalContent();
         }
 
-        private sealed class ChannelIdentityUnavailableException : Exception
-        {
-            internal ChannelIdentityUnavailableException() : base("Configured admin channel identity is unavailable.") { }
-        }
-
-        private static async Task AddConfiguredTermsAsync(List<ChannelItemInfo> items, string apiKey,
+        // False when a handle has no channel id: YouTube did not answer or does
+        // not know it, and no earlier answer is recorded.
+        private static async Task<bool> AddConfiguredTermsAsync(List<ChannelItemInfo> items, string apiKey,
             IEnumerable<string> saved, CancellationToken ct, Action<string, string>? adminResolved = null, Func<string, string?>? knownAdmin = null)
         {
+            var complete = true;
             foreach (var term in saved.Distinct(StringComparer.Ordinal))
             {
                 ct.ThrowIfCancellationRequested();
@@ -145,20 +184,26 @@ namespace Emby.YouTubePlugin
                     var details = await YouTubeApi.GetChannelDetailsAsync(apiKey, term, true, ct)
                         .ConfigureAwait(false);
                     Log($"[YT] Handle {term} resolved to id={details.id}, name={details.name}");
-                    if (details.id != null && IsSupportedChannelId(details.id)) adminResolved?.Invoke(term, details.id);
-                    var canonical = details.id != null && IsSupportedChannelId(details.id) ? details.id : knownAdmin?.Invoke(term);
-                    if (canonical == null && adminResolved != null)
-                        throw new ChannelIdentityUnavailableException();
-                    items.Add(Folder(
+                    var channelId = details.id != null && IsSupportedChannelId(details.id) ? details.id : null;
+                    if (channelId != null) adminResolved?.Invoke(term, channelId);
+                    else channelId = knownAdmin?.Invoke(term);
+                    if (channelId == null)
+                    {
+                        complete = false;
+                        if (!details.answered) YouTubeFolderRead.Current!.RootIncomplete = true;
+                        else Log($"[YT] {term} is not known to YouTube. Check the spelling in the plugin settings.");
+                        continue;
+                    }
+                    AddNamed(items, details.name, Folder(
                         details.name ?? term,
-                        $"channel{FolderSeparator}{canonical ?? term}",
+                        $"channel{FolderSeparator}{channelId}",
                         details.thumb));
                 }
                 else if (IsSupportedChannelId(term))
                 {
                     var details = await YouTubeApi.GetChannelDetailsAsync(apiKey, term, false, ct)
                         .ConfigureAwait(false);
-                    items.Add(Folder(
+                    AddNamed(items, details.name, Folder(
                         details.name ?? "Channel",
                         $"channel{FolderSeparator}{term}",
                         details.thumb));
@@ -171,13 +216,13 @@ namespace Emby.YouTubePlugin
                 {
                     var details = await YouTubeApi.GetPlaylistDetailsAsync(apiKey, term, ct)
                         .ConfigureAwait(false);
-                    if (details.lookupSucceeded && details.videoCount <= 0)
+                    if (details.lookupSucceeded && details.videoCount <= 0 && !IsLost(details.name, term))
                     {
                         Log($"[YT] Skipping empty saved playlist folder: {term}");
                         continue;
                     }
 
-                    items.Add(Folder(
+                    AddNamed(items, details.name, Folder(
                         details.name ?? "Playlist",
                         $"playlist{FolderSeparator}{term}",
                         details.thumb));
@@ -194,6 +239,7 @@ namespace Emby.YouTubePlugin
                         FolderIcons.Search));
                 }
             }
+            return complete;
         }
 
         internal static IEnumerable<string> ConfiguredTerms(string? value) => SplitConfiguredItems(value);
@@ -231,55 +277,45 @@ namespace Emby.YouTubePlugin
         private static async Task<ChannelItemResult> BuildChannelSubfoldersAsync(
             string apiKey, PluginConfiguration config, string term, CancellationToken ct)
         {
-            var items = new List<ChannelItemInfo>();
-            var channelThumb = (string?)null;
-            var resolvedChannelId = term;
+            var read = YouTubeFolderRead.Current!;
+            string? channelId = term, channelThumb;
+            if (IsSupportedChannelId(term))
+                // Only for the picture of the subfolders.
+                using (YouTubeFolderRead.Optional())
+                    channelThumb = (await YouTubeApi.GetChannelDetailsAsync(apiKey, term, false, ct).ConfigureAwait(false)).thumb;
+            else
+                (channelId, _, channelThumb, _) = await YouTubeApi.GetChannelDetailsAsync(apiKey, term, true, ct).ConfigureAwait(false);
+            if (channelId == null || !IsSupportedChannelId(channelId))
+                return Unavailable("YouTube does not know this channel.");
 
-            try
+            // The layout a channel got first stays. Emby cannot move a video to
+            // another folder: it would delete it with its watched state and add
+            // it again. A Shorts folder stays as long as it has content, because
+            // the channel's Shorts page does not list every Short.
+            var stored = read.Require();
+            BaseItem? Stored(string type) => stored.FirstOrDefault(item => read.IdOf(item) == type + FolderSeparator + channelId);
+            var folders = new List<ChannelItemInfo>();
+            if (config.ShortsEnabled)
             {
-                var details = await YouTubeApi.GetChannelDetailsAsync(
-                    apiKey, term, term.StartsWith(HandlePrefix), ct)
-                    .ConfigureAwait(false);
-                channelThumb = details.thumb;
-                if (!string.IsNullOrEmpty(details.id))
-                    resolvedChannelId = details.id!;
+                var shorts = Stored("channelshorts");
+                if ((await ChannelHasShortsAsync(channelId, ct).ConfigureAwait(false) ?? shorts != null)
+                    || shorts != null && YouTubeFolderRead.HasContent(shorts))
+                    folders.Add(Folder("⚡ Shorts", $"channelshorts{FolderSeparator}{channelId}", channelThumb ?? FolderIcons.Shorts));
             }
-            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            if (await ChannelHasLiveAsync(apiKey, channelId, ct).ConfigureAwait(false) ?? Stored("channellive") != null)
+                folders.Add(Folder("🔴 Live & Upcoming", $"channellive{FolderSeparator}{channelId}", channelThumb ?? FolderIcons.Live));
+
+            // A new channel with nothing but videos shows them directly, so
+            // users don't have to click through a folder with a single child.
+            if (stored.Length > 0 ? Stored("channelvideos") != null : folders.Count > 0)
             {
-                throw;
+                folders.Insert(0, Folder("📺 Videos", $"channelvideos{FolderSeparator}{channelId}", channelThumb ?? FolderIcons.Videos));
+                return ToResult(folders);
             }
-            catch (Exception ex)
-            {
-                Log($"[YT] Channel details lookup failed for {term}: {ex.Message}");
-            }
-
-            var includeShorts = config.ShortsEnabled
-                && await ChannelHasShortsAsync(apiKey, resolvedChannelId, ct).ConfigureAwait(false);
-            var includeLive = await ChannelHasLiveAsync(apiKey, resolvedChannelId, ct).ConfigureAwait(false);
-
-            // If the channel would only have a single "Videos" subfolder, skip the
-            // wrapper level and return the videos directly so users don't have to
-            // click through an empty parent folder containing one child.
-            if (!includeShorts && !includeLive)
-            {
-                return await LoadMediaFolderAsync(apiKey, config, "channelvideos", resolvedChannelId, ct)
-                    .ConfigureAwait(false);
-            }
-
-            items.Add(Folder("📺 Videos", $"channelvideos{FolderSeparator}{resolvedChannelId}", channelThumb ?? FolderIcons.Videos));
-
-            if (includeShorts)
-                items.Add(Folder("⚡ Shorts", $"channelshorts{FolderSeparator}{resolvedChannelId}", channelThumb ?? FolderIcons.Shorts));
-
-            if (includeLive)
-            {
-                items.Add(Folder(
-                    "🔴 Live & Upcoming",
-                    $"channellive{FolderSeparator}{resolvedChannelId}",
-                    channelThumb ?? FolderIcons.Live));
-            }
-
-            return ToResult(items);
+            var videos = await LoadMediaFolderAsync(apiKey, config, "channelvideos", channelId, ct).ConfigureAwait(false);
+            if (folders.Count == 0) return videos;
+            folders.AddRange(videos.Items.Where(item => item.Id != MessageId));
+            return ToResult(folders);
         }
 
         private static async Task<ChannelItemResult> LoadCategoryRootAsync(
@@ -306,7 +342,7 @@ namespace Emby.YouTubePlugin
                 .ToList();
 
             return items.Count == 0
-                ? Msg(items, "No categories available.")
+                ? Msg("No categories available.")
                 : ToResult(items);
         }
 
@@ -350,70 +386,45 @@ namespace Emby.YouTubePlugin
             CancellationToken ct)
         {
             var nonEmpty = new ConcurrentDictionary<string, byte>(StringComparer.Ordinal);
+            var folder = YouTubeFolderRead.Current!;
             using var probeSem = new SemaphoreSlim(6, 6);
-            var probes = candidates.Select(async category =>
+            await Task.WhenAll(candidates.Select(async category =>
             {
                 await probeSem.WaitAsync(ct).ConfigureAwait(false);
                 try
                 {
+                    // A category YouTube gives no answer for stays as it is,
+                    // the others are updated.
+                    using var probe = YouTubeFolderRead.Optional();
                     using var doc = await YouTubeApi.GetTrendingAsync(apiKey, region, category.id, ct)
                         .ConfigureAwait(false);
-                    if (doc == null) return;
+                    if (doc == null)
+                    {
+                        if (YouTubeFolderRead.Failed && folder.Holds("category" + FolderSeparator + category.id))
+                            nonEmpty.TryAdd(category.id, 1);
+                        return;
+                    }
 
                     var videos = ExtractTrendingVideos(doc, region);
-                    if (videos.Count == 0) return;
-
                     // When Shorts are off, run the same local URL probe we use
                     // when actually opening the folder. Otherwise a category
                     // that's all Shorts would show up here but be empty inside.
                     if (!showShorts)
                     {
-                        try
-                        {
-                            await ApplyShortsProbeUpgradeAsync(
-                                    videos,
-                                    ct,
-                                    removeUnknown: true)
-                                .ConfigureAwait(false);
-                        }
-                        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
-                        catch { /* probe can fail, no big deal */ }
+                        await ApplyShortsProbeUpgradeAsync(videos, ct).ConfigureAwait(false);
                         videos.RemoveAll(v => v.Id.StartsWith(ReelPrefix, StringComparison.Ordinal));
                     }
 
                     if (videos.Count > 0)
                         nonEmpty.TryAdd(category.id, 1);
                 }
-                catch (OperationCanceledException) when (ct.IsCancellationRequested)
-                {
-                    throw;
-                }
-                catch (Exception ex)
-                {
-                    Log($"[YT] Category probe failed for {category.id}: {ex.Message}");
-                }
                 finally
                 {
                     probeSem.Release();
                 }
-            });
-
-            try { await Task.WhenAll(probes).ConfigureAwait(false); }
-            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
-            catch (Exception ex) { Log($"[YT] Category probes failed: {ex.Message}"); }
+            })).ConfigureAwait(false);
 
             return nonEmpty;
-        }
-
-        private static bool AnyTrendingVideoSurvives(JsonDocument doc, bool showShorts)
-        {
-            foreach (var video in ExtractTrendingVideos(doc))
-            {
-                if (!showShorts && video.Id.StartsWith(ReelPrefix, StringComparison.Ordinal)) continue;
-                return true;
-            }
-
-            return false;
         }
     }
 }

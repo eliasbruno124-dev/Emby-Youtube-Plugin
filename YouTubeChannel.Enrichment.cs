@@ -41,34 +41,19 @@ namespace Emby.YouTubePlugin
             CancellationToken ct,
             bool removeUnknown = false)
         {
-            if (batch == null || batch.Count == 0) return;
-
             var candidates = new List<(ChannelItemInfo item, string id)>();
             foreach (var item in batch)
             {
-                if (item == null || string.IsNullOrEmpty(item.Id)) continue;
                 if (item.Id.StartsWith(ReelPrefix, StringComparison.Ordinal)) continue;
                 if (item.Id.StartsWith(LivePrefix, StringComparison.Ordinal)) continue;
 
-                var rawId = item.Id;
-                // Strip prefix if it slipped in.
-                if (rawId.StartsWith(LivePrefix, StringComparison.Ordinal))
-                    rawId = rawId.Substring(LivePrefix.Length);
-                else if (rawId.StartsWith(ReelPrefix, StringComparison.Ordinal))
-                    rawId = rawId.Substring(ReelPrefix.Length);
-
                 // Longer videos cannot be Shorts. Unknown/missing runtimes are
                 // still probed so an API metadata failure cannot leak a Short.
-                double? secs = null;
-                if (item.RunTimeTicks.HasValue && item.RunTimeTicks.Value > 0)
-                    secs = TimeSpan.FromTicks(item.RunTimeTicks.Value).TotalSeconds;
-                else if (MetaCache.TryGetValue(item.Id, out var meta)
-                         && meta.RuntimeTicks.HasValue && meta.RuntimeTicks.Value > 0)
-                    secs = TimeSpan.FromTicks(meta.RuntimeTicks.Value).TotalSeconds;
+                var runtime = item.RunTimeTicks > 0 ? item.RunTimeTicks
+                    : MetaCache.TryGetValue(item.Id, out var meta) ? meta.RuntimeTicks : null;
+                if (runtime > MaxShortTicks) continue;
 
-                if (secs.HasValue && secs.Value > 240.0) continue;
-
-                candidates.Add((item, rawId));
+                candidates.Add((item, item.Id));
             }
 
             if (candidates.Count == 0) return;
@@ -78,40 +63,21 @@ namespace Emby.YouTubePlugin
             await Task.WhenAll(candidates.Select(async c =>
             {
                 await sem.WaitAsync(ct).ConfigureAwait(false);
-                try
-                {
-                    classifications[c.id] = await IsShortByUrlProbeAsync(c.id, ct).ConfigureAwait(false);
-                }
-                catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
-                catch { classifications[c.id] = ShortsClassification.Unknown; }
+                try { classifications[c.id] = await IsShortByUrlProbeAsync(c.id, ct).ConfigureAwait(false); }
                 finally { sem.Release(); }
             })).ConfigureAwait(false);
 
             foreach (var candidate in candidates)
             {
-                if (!classifications.TryGetValue(candidate.id, out var classification))
-                    classification = ShortsClassification.Unknown;
-
-                if (classification == ShortsClassification.Short
-                    && !candidate.item.Id.StartsWith(ReelPrefix, StringComparison.Ordinal)
-                    && !candidate.item.Id.StartsWith(LivePrefix, StringComparison.Ordinal))
-                {
-                    candidate.item.Id = ReelPrefix + candidate.id;
-                    if (!candidate.item.Name.StartsWith("▶ Short:", StringComparison.Ordinal))
-                        candidate.item.Name = $"▶ Short: {candidate.item.Name}";
-                }
+                if (classifications[candidate.id] != ShortsClassification.Short) continue;
+                candidate.item.Id = ReelPrefix + candidate.id;
+                if (!candidate.item.Name.StartsWith("▶ Short:", StringComparison.Ordinal))
+                    candidate.item.Name = $"▶ Short: {candidate.item.Name}";
             }
 
             if (removeUnknown)
-            {
-                batch.RemoveAll(item =>
-                {
-                    if (item == null || string.IsNullOrEmpty(item.Id)) return false;
-                    var rawId = StripPrefix(item.Id);
-                    return classifications.TryGetValue(rawId, out var classification)
-                           && classification == ShortsClassification.Unknown;
-                });
-            }
+                batch.RemoveAll(item => classifications.TryGetValue(StripPrefix(item.Id), out var classification)
+                    && classification == ShortsClassification.Unknown);
         }
 
         private static void EvictExpiredMetaCache()
@@ -124,7 +90,7 @@ namespace Emby.YouTubePlugin
                     MetaCache.TryRemove(kvp.Key, out _);
             }
             if (MetaCache.Count <= MaxMetaCacheEntries) return;
-            var oldest = MetaCache
+            var oldest = MetaCache.ToArray()
                 .OrderBy(kvp => kvp.Value.CachedAt)
                 .Take(MetaCache.Count - MaxMetaCacheEntries)
                 .Select(kvp => kvp.Key)
@@ -218,14 +184,6 @@ namespace Emby.YouTubePlugin
                             if (HasShortsTagOrHashtag(det))
                             {
                                 probeResults[vid] = ShortsClassification.Short;
-                                continue;
-                            }
-                            if (ShortsUrlProbeCache.TryGetValue(vid, out var cachedProbe)
-                                && (DateTime.UtcNow - cachedProbe.CachedAt) < ShortsUrlProbeTtl)
-                            {
-                                probeResults[vid] = cachedProbe.IsShort
-                                    ? ShortsClassification.Short
-                                    : ShortsClassification.Regular;
                                 continue;
                             }
                             var durStr = YouTubeApi.GetNestedString(det, "contentDetails", "duration");
@@ -435,13 +393,12 @@ namespace Emby.YouTubePlugin
                             // video details. This also removes a stale LIVE_ prefix
                             // after a broadcast has ended.
                             var isLiveOrUpcoming = IsLiveOrUpcomingVideo(detail);
+                            if (isLiveOrUpcoming) NoteBroadcast(rawId, detail);
+                            else Broadcasts.TryRemove(rawId, out _);
                             if (isLiveOrUpcoming)
                             {
-                                if (!batchItem.Id.StartsWith(LivePrefix, StringComparison.Ordinal))
-                                {
-                                    batchItem.Name = $"🔴 LIVE: {RemoveLivePrefix(batchItem.Name)}";
-                                    batchItem.Id = LivePrefix + rawId;
-                                }
+                                batchItem.Name = BroadcastTitle(detail, batchItem.Name);
+                                batchItem.Id = LivePrefix + rawId;
                                 batchItem.RunTimeTicks = null;
                                 batchItem.MediaSources = MakeMediaSources(rawId, true);
                             }
@@ -468,7 +425,6 @@ namespace Emby.YouTubePlugin
                 }
 
                 EvictExpiredMetaCache();
-                PersistShortsProbeCache();
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
@@ -476,7 +432,7 @@ namespace Emby.YouTubePlugin
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"[YouTubeChannel] EnrichBatch error: {ex.Message}");
+                YouTubeFolderRead.Fail("The video details could not be read (" + ex.GetType().Name + ").");
             }
             finally
             {
@@ -494,7 +450,15 @@ namespace Emby.YouTubePlugin
                         else if (raw.StartsWith(ReelPrefix, StringComparison.Ordinal))
                             raw = raw.Substring(ReelPrefix.Length);
                         if (unplayableIds.Contains(raw)) return true;
-                        return queriedIds.Contains(raw) && !foundIds.Contains(raw);
+                        if (!queriedIds.Contains(raw) || foundIds.Contains(raw)) return false;
+                        // The list names it and only its details are missing.
+                        // What Emby has then stays under the id it has here.
+                        if (YouTubeFolderRead.Current is not { } read || item.Name is "Private video" or "Deleted video") return true;
+                        var stored = new[] { item.Id, raw, ReelPrefix + raw, LivePrefix + raw }.FirstOrDefault(read.Holds);
+                        if (stored == null) return true;
+                        item.Id = stored;
+                        YouTubeFolderRead.Unnamed(item);
+                        return false;
                     });
                 }
 
@@ -534,12 +498,29 @@ namespace Emby.YouTubePlugin
                 || !string.IsNullOrEmpty(YouTubeApi.GetString(liveDetails, "actualStartTime"));
         }
 
+        private const string LiveTitlePrefix = "🔴 LIVE: ";
+        private const string UpcomingTitlePrefix = "🕒 UPCOMING: ";
+
+        // The upload watcher fills the folder again after the announced start,
+        // that changes the title.
+        private static string BroadcastTitle(JsonElement video, string title) =>
+            (IsUpcoming(video) ? UpcomingTitlePrefix : LiveTitlePrefix) + RemoveLivePrefix(title);
+
+        // Only for a video that is live or announced.
+        private static bool IsUpcoming(JsonElement video)
+        {
+            var state = YouTubeApi.GetNestedString(video, "snippet", "liveBroadcastContent");
+            if (!string.IsNullOrEmpty(state)) return string.Equals(state, "upcoming", StringComparison.OrdinalIgnoreCase);
+            return string.IsNullOrEmpty(YouTubeApi.GetNestedString(video, "liveStreamingDetails", "actualStartTime"))
+                && string.IsNullOrEmpty(YouTubeApi.GetNestedString(video, "liveStreamingDetails", "concurrentViewers"));
+        }
+
         private static string RemoveLivePrefix(string value)
         {
-            const string prefix = "🔴 LIVE: ";
-            return value.StartsWith(prefix, StringComparison.Ordinal)
-                ? value.Substring(prefix.Length)
-                : value;
+            foreach (var prefix in new[] { LiveTitlePrefix, UpcomingTitlePrefix })
+                if (value.StartsWith(prefix, StringComparison.Ordinal))
+                    return value.Substring(prefix.Length);
+            return value;
         }
 
         private static void ApplyCachedMeta(List<ChannelItemInfo> batch)

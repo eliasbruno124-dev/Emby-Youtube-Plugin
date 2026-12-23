@@ -16,6 +16,7 @@ namespace Emby.YouTubePlugin
         int Bitrate, float? FrameRate, string VideoCodec, string AudioCodec,
         int? AudioChannels, string? AudioLanguage)
     {
+        internal int Quality => YouTubeDirectQualityPolicy.Quality(Width, Height);
         internal string? VideoContent { get; init; }
         internal IReadOnlyList<YouTubeHlsAudioTrack> AudioTracks { get; init; } = Array.Empty<YouTubeHlsAudioTrack>();
     }
@@ -47,15 +48,15 @@ namespace Emby.YouTubePlugin
         }
 
         internal static YouTubeHlsSelection Select(
-            string text, Uri masterUri, int maximumHeight, Func<string, Uri> validateUri,
+            string text, Uri masterUri, int maximumQuality, Func<string, Uri> validateUri,
             string? requiredVideoCodec = null, int? maximumBitrate = null, string? requiredAudioCodec = null)
         {
             if (text.Length > MaximumMasterBytes || !text.TrimStart('\uFEFF', ' ', '\r', '\n').StartsWith("#EXTM3U", StringComparison.Ordinal))
                 throw new InvalidOperationException("Invalid HLS master.");
-            maximumHeight = Math.Clamp(maximumHeight, 144, 2160);
+            maximumQuality = YouTubeDirectQualityPolicy.ClampHeight(maximumQuality);
             var lines = text.Replace("\r", "", StringComparison.Ordinal).Split('\n').Select(x => x.Trim()).ToArray();
             var audio = new List<Dictionary<string, string>>();
-            var variants = new List<(Dictionary<string, string> Attributes, Uri Uri, int Width, int Height, int Bitrate)>();
+            var variants = new List<(Dictionary<string, string> Attributes, Uri Uri, int Width, int Height, int Bitrate, int Quality)>();
             for (var i = 0; i < lines.Length; i++)
             {
                 var line = lines[i];
@@ -89,20 +90,20 @@ namespace Emby.YouTubePlugin
                         || !int.TryParse(Value(attrs, "BANDWIDTH"), NumberStyles.None, CultureInfo.InvariantCulture, out var bitrate)
                         || bitrate <= 0)
                         throw new InvalidOperationException("Missing HLS video dimensions or bitrate.");
-                    variants.Add((attrs, uri, width, height, bitrate));
+                    variants.Add((attrs, uri, width, height, bitrate, YouTubeDirectQualityPolicy.Quality(width, height)));
                 }
             }
 
             // Runtime compatibility is decided before quality ranking. The
             // chosen variant still undergoes full codec/audio validation below;
             // a malformed preferred candidate must not fall through to another.
-            var eligible = variants.Where(v => v.Height <= maximumHeight)
+            var eligible = variants.Where(v => v.Quality <= maximumQuality)
                 .Where(v => EightBitSdr(v.Attributes))
                 .Where(v => requiredVideoCodec == null || Value(v.Attributes, "CODECS").Split(',')
                     .Any(codec => VideoCodec(codec.Trim()) == requiredVideoCodec))
                 .Where(v => requiredAudioCodec == null || Value(v.Attributes, "CODECS").Split(',')
                     .Any(codec => AudioCodec(codec.Trim()) == requiredAudioCodec))
-                .OrderByDescending(v => v.Height)
+                .OrderByDescending(v => v.Quality)
                 .ThenByDescending(v => Value(v.Attributes, "CODECS").Contains("avc1", StringComparison.OrdinalIgnoreCase))
                 .ThenByDescending(v => FrameRate(v.Attributes) is > 0 and <= YouTubeDirectQualityPolicy.MaximumFrameRate)
                 .ThenByDescending(v => FrameRate(v.Attributes) ?? 0)
@@ -115,35 +116,39 @@ namespace Emby.YouTubePlugin
             if (!maximumBitrate.HasValue) return preferred;
             var affordable = eligible.Where(v => v.Bitrate <= maximumBitrate.Value).ToList();
             var selected = affordable.Count > 0 ? affordable[0]
-                : eligible.OrderBy(v => v.Bitrate).ThenBy(v => v.Height).First();
+                : eligible.OrderBy(v => v.Bitrate).ThenBy(v => v.Quality).First();
             return BuildSelection(selected, audio, masterUri, validateUri);
         }
 
-        // Every height the master offers for the same codec requirements, one
-        // validated selection per height, cheapest first. Used as the ladder
-        // the loopback proxy switches along during playback.
-        internal static IReadOnlyList<YouTubeHlsSelection> Ladder(string text, Uri masterUri, int maximumHeight,
+        // Every quality the master offers for the same codec requirements, one
+        // validated selection each, cheapest first. Used as the ladder the
+        // loopback proxy switches along during playback.
+        internal static IReadOnlyList<YouTubeHlsSelection> Ladder(string text, Uri masterUri, int maximumQuality,
             Func<string, Uri> validateUri, string requiredVideoCodec, string requiredAudioCodec)
         {
-            var heights = text.Replace("\r", "", StringComparison.Ordinal).Split('\n')
-                .Where(line => line.StartsWith("#EXT-X-STREAM-INF:", StringComparison.Ordinal))
-                .Select(line => Value(ParseAttributes(line.Substring(18)), "RESOLUTION").Split('x'))
-                .Select(parts => parts.Length == 2 && int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out var h) ? h : 0)
-                .Where(h => h > 0 && h <= maximumHeight).Distinct().ToArray();
             var ladder = new List<YouTubeHlsSelection>();
-            foreach (var height in heights)
+            for (int limit = maximumQuality; ; limit = ladder[^1].Quality - 1)
             {
-                YouTubeHlsSelection selection;
-                try { selection = Select(text, masterUri, height, validateUri, requiredVideoCodec, requiredAudioCodec: requiredAudioCodec); }
-                catch (YouTubeNoHlsVariantException) { continue; }
-                if (selection.Height == height && ladder.All(known => known.VideoUri != selection.VideoUri))
-                    ladder.Add(selection);
+                try { ladder.Add(Select(text, masterUri, limit, validateUri, requiredVideoCodec, requiredAudioCodec: requiredAudioCodec)); }
+                catch (YouTubeNoHlsVariantException) { break; }
+                if (ladder[^1].Quality <= YouTubeDirectQualityPolicy.MinimumHeight) break;
             }
-            return ladder.OrderBy(selection => selection.Bitrate).ThenBy(selection => selection.Height).ToArray();
+            // A rung that costs more than a better one is never the right choice.
+            for (int i = ladder.Count - 1; i > 0; i--)
+                if (ladder.Take(i).Any(better => better.Bitrate <= ladder[i].Bitrate)) ladder.RemoveAt(i);
+            ladder.Reverse();
+            return ladder;
         }
 
+        // YouTube sets DEFAULT=NO on every track of a dubbed video, the original
+        // included (23.12.). It marks the original by name and by the track id
+        // it also uses in the player answer ("en.4"; dubs end with 3 or 10).
+        private static bool IsOriginal(Dictionary<string, string> rendition) =>
+            YouTubeAudioTracks.HasExplicitOriginalLabel(Value(rendition, "NAME"))
+            || Value(rendition, "YT-EXT-AUDIO-CONTENT-ID").EndsWith(".4", StringComparison.Ordinal);
+
         private static YouTubeHlsSelection BuildSelection(
-            (Dictionary<string, string> Attributes, Uri Uri, int Width, int Height, int Bitrate) selected,
+            (Dictionary<string, string> Attributes, Uri Uri, int Width, int Height, int Bitrate, int Quality) selected,
             List<Dictionary<string, string>> audio, Uri masterUri, Func<string, Uri> validateUri)
         {
             var codecs = Value(selected.Attributes, "CODECS").Split(',').Select(x => x.Trim()).ToArray();
@@ -159,7 +164,7 @@ namespace Emby.YouTubePlugin
             if (group.Length > 0)
             {
                 rendition = audio.Where(a => Value(a, "GROUP-ID") == group)
-                    .OrderByDescending(a => YouTubeAudioTracks.HasExplicitOriginalLabel(Value(a, "NAME")))
+                    .OrderByDescending(IsOriginal)
                     .ThenByDescending(a => Value(a, "DEFAULT") == "YES")
                     .ThenByDescending(a => Value(a, "AUTOSELECT") == "YES")
                     .ThenBy(a => Value(a, "NAME"), StringComparer.Ordinal).FirstOrDefault();
@@ -203,7 +208,7 @@ namespace Emby.YouTubePlugin
             if (rendition != null)
             {
                 var groupTracks = audio.Where(a => Value(a, "GROUP-ID") == group)
-                    .OrderByDescending(a => YouTubeAudioTracks.HasExplicitOriginalLabel(Value(a, "NAME")))
+                    .OrderByDescending(IsOriginal)
                     .ThenByDescending(a => Value(a, "DEFAULT") == "YES")
                     .ThenByDescending(a => Value(a, "AUTOSELECT") == "YES")
                     .ThenBy(a => Value(a, "LANGUAGE"), StringComparer.Ordinal)
@@ -214,7 +219,9 @@ namespace Emby.YouTubePlugin
                     if (name.Length == 0 || Value(track, "URI").Length == 0)
                         throw new InvalidOperationException("HLS audio rendition has no stable identity or input.");
                     var uri = Resolve(Value(track, "URI"), masterUri, validateUri);
-                    string key = "hls:" + group + "\n" + language + "\n" + name;
+                    // Without the group: a client that remembers a track keeps
+                    // it when the next start picks another quality's group.
+                    string key = "hls:" + language + "\n" + name;
                     int? trackChannels = int.TryParse(Value(track, "CHANNELS").Split('/')[0], NumberStyles.None,
                         CultureInfo.InvariantCulture, out var trackCount) && trackCount is > 0 and <= 32 ? trackCount : null;
                     // The parent's total BANDWIDTH is a conservative bound for

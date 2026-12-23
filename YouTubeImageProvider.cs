@@ -164,7 +164,7 @@ namespace Emby.YouTubePlugin
             if (_failedFetches.Count > MaxFailedFetches)
             {
                 var overflow = _failedFetches.Count - MaxFailedFetches;
-                var oldest = _failedFetches
+                var oldest = _failedFetches.ToArray()
                     .OrderBy(kvp => kvp.Value)
                     .Take(overflow)
                     .Select(kvp => kvp.Key)

@@ -58,13 +58,15 @@ namespace Emby.YouTubePlugin
         internal static bool PipelineEnabled => Enabled || Plugin.Instance?.Options.NativeTrailersEnabled == true;
         internal static bool IsVideoIdCharacter(char c) => c is >= 'A' and <= 'Z' or >= 'a' and <= 'z' or >= '0' and <= '9' or '_' or '-';
 
-        internal static async Task<IEnumerable<MediaSourceInfo>> GetMediaSourcesAsync(string videoId, CancellationToken cancellationToken)
+        internal static async Task<IEnumerable<MediaSourceInfo>> GetMediaSourcesAsync(string videoId, CancellationToken cancellationToken, bool withCaptions = true)
         {
             PluginEntryPoint.SuppressLegacyPlaybackForDirectMode();
             var stage = "resolver";
             try
             {
                 var resolved = await YouTubeStreamResolver.ResolveAsync(videoId, cancellationToken).ConfigureAwait(false);
+                // Loads beside the preparation of the stream, not after it.
+                var captions = withCaptions ? YouTubeDirectSubtitles.Load(resolved) : null;
                 stage = "format selection";
                 if (!PipelineEnabled) throw new InvalidOperationException("Direct playback mode changed; retry playback.");
                 var metadata = resolved.Metadata;
@@ -74,35 +76,21 @@ namespace Emby.YouTubePlugin
                     || formats.GetArrayLength() > 1000)
                     throw new InvalidOperationException("No direct playback formats available.");
                 var maximumHeight = YouTubeDirectQualityPolicy.ClampHeight(Plugin.Instance?.Options.DirectPlaybackMaxHeight);
-                var candidates = formats.EnumerateArray().Where(f => Integer(f, "height") is > 0
-                    && Integer(f, "height") <= maximumHeight && Text(f, "vcodec") is not ("" or "none")).ToArray();
-                var hls = candidates.Where(f => Text(f, "protocol").StartsWith("m3u8", StringComparison.Ordinal)
-                    && Text(f, "manifest_url").Length > 0 && Integer(f, "height") <= 1080
-                    && YouTubeDirectManifest.VideoCodec(Text(f, "vcodec")) == "h264")
-                    .OrderByDescending(f => Integer(f, "height")).ThenByDescending(f => Number(f, "fps") ?? 0).ToArray();
                 var headers = Headers(metadata);
                 MediaSourceInfo source;
-                // Managed player responses expose a real master URL separately,
-                // not fabricated per-height HLS formats. Once advertised, a bad
-                // or denied master must fail, never trigger another route. The
+                // Player responses expose a real master URL separately, not
+                // fabricated per-height HLS formats. Once advertised, a bad or
+                // denied master must fail, never trigger another route. The
                 // one exception is a master with key material (DRM): its
                 // renditions cannot play here at all, so the unencrypted
                 // adaptive formats of the same video are used instead.
                 Uri? masterUri = null;
-                bool managedMaster = metadata.TryGetProperty("hls_manifest_url", out var masterValue)
-                    && masterValue.ValueKind != JsonValueKind.Null;
-                if (managedMaster)
+                if (metadata.TryGetProperty("hls_manifest_url", out var masterValue)
+                    && masterValue.ValueKind != JsonValueKind.Null)
                 {
                     if (masterValue.ValueKind != JsonValueKind.String || string.IsNullOrEmpty(masterValue.GetString()))
                         throw new InvalidOperationException("Invalid direct HLS master metadata.");
                     masterUri = YouTubeDirectHttp.ValidateMediaUri(masterValue.GetString()!);
-                }
-                else if (hls.Length > 0)
-                {
-                    // Retain the previous input schema for compatibility, but
-                    // all real video/audio eligibility is checked in the master.
-                    foreach (var header in Headers(hls[0])) headers[header.Key] = header.Value;
-                    masterUri = YouTubeDirectHttp.ValidateMediaUri(Text(hls[0], "manifest_url"));
                 }
                 bool hookFree = !YouTubeDirectSeekCompatibility.Available && YouTubeDirectSeekCompatibility.PermanentlyUnavailable;
                 if (hookFree && masterUri == null)
@@ -134,23 +122,18 @@ namespace Emby.YouTubePlugin
                     stage = "HLS master selection";
                     var advertised = YouTubeDirectManifest.Select(master, masterUri, maximumHeight,
                         YouTubeDirectHttp.ValidateMediaUri, requiredVideoCodec: "h264");
-                    // Unsupported higher codecs are not eligible on this runtime.
-                    // A missing advertised compatible quality is still an error,
-                    // never a reason to hide master corruption with a downgrade.
-                    if (!managedMaster && advertised.Height < Integer(hls[0], "height"))
-                        throw new InvalidOperationException("HLS master does not contain the selected source quality.");
                     // Above 1080p YouTube serves only VP9 (and AV1). The codec
                     // family is fixed per playback: a VP9 ladder when the video
                     // has a rung above the best AVC one and adaptive output is
                     // available, otherwise AVC as before.
                     string family = "h264";
-                    if (!hookFree && YouTubeAdaptiveOutput.Available && maximumHeight > advertised.Height && VariantSwitchingVp9Safe)
+                    if (!hookFree && YouTubeAdaptiveOutput.Available && maximumHeight > advertised.Quality && VariantSwitchingVp9Safe)
                     {
                         try
                         {
                             var vp9 = YouTubeDirectManifest.Ladder(master, masterUri, maximumHeight,
                                 YouTubeDirectHttp.ValidateMediaUri, "vp9", "aac");
-                            if (vp9.Count >= 2 && vp9[^1].Height > advertised.Height) family = "vp9";
+                            if (vp9.Count >= 2 && vp9[^1].Quality > advertised.Quality) family = "vp9";
                         }
                         catch (Exception) { family = "h264"; }
                     }
@@ -172,7 +155,7 @@ namespace Emby.YouTubePlugin
                         source = new MediaSourceInfo
                         {
                             Id = SourceId(videoId), Path = playlist, Protocol = MediaProtocol.Http,
-                            Container = "hls", Name = "YouTube Auto (bis " + selected.Height.ToString(CultureInfo.InvariantCulture) + "p)",
+                            Container = "hls", Name = SourceName(selected.Quality, false),
                             Bitrate = selected.Bitrate, RequiredHttpHeaders = new Dictionary<string, string>(headers, StringComparer.OrdinalIgnoreCase),
                             MediaStreams = new List<MediaStream>
                             {
@@ -188,19 +171,21 @@ namespace Emby.YouTubePlugin
                     else
                     {
                     stage = "HLS adaptive ladder";
-                    var adaptive = AdaptiveVideo(master, masterUri, maximumHeight, selected, headers, family);
+                    var renewal = new YouTubeHlsRenewal(cancellation => RenewedMasterAsync(videoId, cancellation));
+                    var adaptive = AdaptiveVideo(master, masterUri, maximumHeight, selected, headers, family, renewal);
+                    // Also for the sound: a weak start would otherwise keep
+                    // the lowest qualities' 48 kbit/s track to the end.
                     var reported = adaptive?.Best ?? selected;
                     var manifestPath = await StoreManifestAsync(adaptive?.Content
-                        ?? LoopbackMediaPlaylists(selected.VideoContent ?? selected.Content, headers), cancellationToken).ConfigureAwait(false);
+                        ?? LoopbackMediaPlaylist(selected.VideoContent ?? selected.Content, headers, renewal,
+                            SameVideo(selected.Quality, family), true), cancellationToken).ConfigureAwait(false);
                     if (adaptive != null)
                         YouTubeAdaptiveOutput.Register(manifestPath, adaptive.Value.Token, reported.Width, reported.Height);
                     stage = "HLS source metadata";
                     source = new MediaSourceInfo
                     {
                         Id = SourceId(videoId), Path = manifestPath, Protocol = MediaProtocol.File,
-                        Container = "hls", Name = adaptive != null
-                            ? "YouTube Auto (adaptiv bis " + reported.Height.ToString(CultureInfo.InvariantCulture) + "p)"
-                            : "YouTube Auto (bis " + selected.Height.ToString(CultureInfo.InvariantCulture) + "p)",
+                        Container = "hls", Name = SourceName(adaptive != null ? reported.Quality : selected.Quality, adaptive != null),
                         Bitrate = reported.Bitrate, MediaStreams = new List<MediaStream>
                         {
                             new() { Type = MediaStreamType.Video, Index = 0, Codec = selected.VideoCodec,
@@ -216,14 +201,15 @@ namespace Emby.YouTubePlugin
                                 PixelFormat = YouTubeDirectManifest.PixelFormat, BitDepth = 8 }
                         }
                     };
-                    foreach (var track in selected.AudioTracks)
+                    foreach (var track in reported.AudioTracks)
                         source.MediaStreams.Add(new MediaStream
                         {
-                            Type = MediaStreamType.Audio, Index = YouTubeAudioTracks.Index(track.Key), Codec = selected.AudioCodec,
+                            Type = MediaStreamType.Audio, Index = YouTubeAudioTracks.Index(track.Key), Codec = reported.AudioCodec,
                             IsExternal = true, Protocol = MediaProtocol.File,
-                            Path = await StoreManifestAsync(LoopbackMediaPlaylists(track.Content, headers), cancellationToken).ConfigureAwait(false),
+                            Path = await StoreManifestAsync(LoopbackMediaPlaylist(track.Content, headers, renewal,
+                                SameTrack(reported.Quality, family, track.Key), track.IsDefault), cancellationToken).ConfigureAwait(false),
                             Channels = track.Channels, Language = track.Language, IsDefault = track.IsDefault,
-                            Title = track.Name, DisplayTitle = track.Name
+                            Title = YouTubeAudioTracks.HlsTitle(track.Name), DisplayTitle = YouTubeAudioTracks.HlsTitle(track.Name)
                         });
                     if (selected.AudioTracks.Count == 0)
                         source.MediaStreams.Add(new MediaStream { Type = MediaStreamType.Audio, Index = 1,
@@ -273,7 +259,7 @@ namespace Emby.YouTubePlugin
                     {
                         Id = SourceId(videoId), Path = RequireOwnedMediaUri(videoPath),
                         Protocol = MediaProtocol.Http, Container = Text(video, "ext"),
-                        Name = "YouTube Auto (bis " + Integer(video, "height").ToString(CultureInfo.InvariantCulture) + "p)",
+                        Name = SourceName(YouTubeDirectQualityPolicy.Quality(Integer(video, "width"), Integer(video, "height")), false),
                         Bitrate = BitsPerSecond(Number(video, "tbr") + (audio.HasValue ? Number(audio.Value, "tbr") : 0)),
                         MediaStreams = new List<MediaStream>
                         {
@@ -313,9 +299,7 @@ namespace Emby.YouTubePlugin
                 source.RequiredHttpHeaders = headers;
                 source.DefaultAudioStreamIndex = source.MediaStreams.First(s => s.Type == MediaStreamType.Audio).Index;
                 stage = "subtitle preparation";
-                var occupiedIndices = source.MediaStreams.Select(stream => stream.Index).ToHashSet();
-                source.MediaStreams.AddRange((await YouTubeDirectSubtitles.GetStreamsAsync(resolved, 2, cancellationToken).ConfigureAwait(false))
-                    .Where(stream => occupiedIndices.Add(stream.Index)));
+                if (captions != null) await captions.AddToAsync(source, cancellationToken).ConfigureAwait(false);
                 // Captions are available, but YouTube starts without them. The
                 // PlaybackInfo prefix also makes Off explicit before Emby's
                 // automatic language selection; manual track requests survive.
@@ -387,6 +371,14 @@ namespace Emby.YouTubePlugin
         }
 
         internal static string SourceId(string videoId) => "youtube-direct-" + videoId;
+
+        private static string SourceName(int quality, bool adaptive)
+        {
+            var range = YouTubeDirectSubtitles.GermanServer ? adaptive ? "adaptiv bis" : "bis"
+                : adaptive ? "adaptive up to" : "up to";
+            return $"YouTube Auto ({range} {quality.ToString(CultureInfo.InvariantCulture)}p)";
+        }
+
         internal static string RequireOwnedMediaUri(string value)
         {
             // Host/port checks alone cannot prove ownership of a loopback URL.
@@ -409,13 +401,45 @@ namespace Emby.YouTubePlugin
         // ffmpeg's HLS reader skips a segment it cannot open. With separate
         // audio that shifts the video against the sound, so the media
         // playlists are read through the loopback proxy, which retries.
-        private static string LoopbackMediaPlaylists(string content, IReadOnlyDictionary<string, string> headers)
+        private static string LoopbackMediaPlaylist(string content, IReadOnlyDictionary<string, string> headers,
+            YouTubeHlsRenewal renewal, Func<YouTubeHlsMaster, Uri?> locate, bool prefetch)
         {
-            var lines = content.Split('\n');
-            for (int i = 0; i < lines.Length; i++)
-                if (lines[i].Length > 0 && !lines[i].StartsWith('#'))
-                    lines[i] = YouTubeDirectRangeProxy.RegisterMediaPlaylist(YouTubeDirectHttp.ValidateMediaUri(lines[i]), headers);
-            return string.Join('\n', lines);
+            var address = Address(content);
+            return content.Replace(address, YouTubeDirectRangeProxy.RegisterMediaPlaylist(
+                YouTubeDirectHttp.ValidateMediaUri(address), headers, renewal, locate, prefetch), StringComparison.Ordinal);
+        }
+
+        // The media playlist a one-variant wrapper points to.
+        private static string Address(string content) =>
+            content.Split('\n').Single(line => line.Length > 0 && !line.StartsWith('#'));
+
+        // The same renditions in a newer master of the video. Kept as long as
+        // the playback may run, so these hold nothing but the few values.
+        private static Func<YouTubeHlsMaster, Uri?> SameVideo(int quality, string family) =>
+            master => Same(master, quality, family).VideoUri;
+
+        private static Func<YouTubeHlsMaster, Uri?> SameTrack(int quality, string family, string key) =>
+            master => Same(master, quality, family).AudioTracks.FirstOrDefault(track => track.Key == key) is { } same
+                ? YouTubeDirectHttp.ValidateMediaUri(Address(same.Content)) : null;
+
+        private static Func<YouTubeHlsMaster, int, Uri?> SameRung(int[] qualities, int maximumHeight, string family) =>
+            (master, index) => YouTubeDirectManifest.Ladder(master.Text, master.Uri, maximumHeight, YouTubeDirectHttp.ValidateMediaUri, family, "aac")
+                .FirstOrDefault(rung => rung.Quality == qualities[index])?.VideoUri;
+
+        private static YouTubeHlsSelection Same(YouTubeHlsMaster master, int quality, string family) =>
+            YouTubeDirectManifest.Select(master.Text, master.Uri, quality, YouTubeDirectHttp.ValidateMediaUri, family, requiredAudioCodec: "aac");
+
+        private static async Task<YouTubeHlsMaster?> RenewedMasterAsync(string videoId, CancellationToken cancellationToken)
+        {
+            YouTubeStreamResolver.Invalidate(videoId);
+            var metadata = (await YouTubeStreamResolver.ResolveAsync(videoId, cancellationToken).ConfigureAwait(false)).Metadata;
+            var address = Text(metadata, "hls_manifest_url");
+            if (address.Length == 0) return null;
+            var uri = YouTubeDirectHttp.ValidateMediaUri(address);
+            var headers = Headers(metadata);
+            var text = new UTF8Encoding(false, true).GetString(await _fetchMaster(uri, headers,
+                YouTubeDirectManifest.MaximumMasterBytes, cancellationToken).ConfigureAwait(false));
+            return YouTubeDirectManifest.IsProtected(text) ? null : new YouTubeHlsMaster(text, uri, headers);
         }
 
         // Emby 4.10's ffmpeg 5.1 crashed (exit 139) when the VP9 variant
@@ -433,27 +457,26 @@ namespace Emby.YouTubePlugin
         // The whole AVC ladder of the master behind one loopback playlist that
         // starts at the measured variant. Emby is told the best variant, so the
         // client offers every quality; the proxy then follows the line. Null
-        // keeps the previous single-variant source (only one variant, muxed
-        // audio, or a start variant that is not part of the ladder).
+        // keeps the previous single-variant source (only one variant, or muxed
+        // audio).
         private static (YouTubeHlsSelection Best, string Content, string Token)? AdaptiveVideo(string master, Uri masterUri,
-            int maximumHeight, YouTubeHlsSelection selected, IReadOnlyDictionary<string, string> headers, string family)
+            int maximumHeight, YouTubeHlsSelection selected, IReadOnlyDictionary<string, string> headers, string family,
+            YouTubeHlsRenewal renewal)
         {
             // Without the command hook the ladder could never switch; then the
             // source keeps reporting what it actually delivers.
             if (selected.VideoContent == null || !YouTubeAdaptiveOutput.Available) return null;
-            IReadOnlyList<YouTubeHlsSelection> ladder;
-            try { ladder = YouTubeDirectManifest.Ladder(master, masterUri, maximumHeight, YouTubeDirectHttp.ValidateMediaUri, family, "aac"); }
+            List<YouTubeHlsSelection> ladder;
+            try { ladder = YouTubeDirectManifest.Ladder(master, masterUri, maximumHeight, YouTubeDirectHttp.ValidateMediaUri, family, "aac").ToList(); }
             catch (Exception) { return null; }
-            int start = ladder.ToList().FindIndex(v => v.VideoUri == selected.VideoUri);
-            if (ladder.Count < 2 || start < 0 || ladder.Count > 16) return null;
+            int start = ladder.FindIndex(v => v.VideoUri == selected.VideoUri);
+            // The ladder leaves out a rung when a better one costs no more.
+            if (start < 0) start = ladder.FindLastIndex(v => v.Bitrate <= selected.Bitrate);
+            if (ladder.Count < 2 || start < 0 || ladder.Count > 16 || ladder[start].VideoContent is not { } content) return null;
             var registered = YouTubeDirectRangeProxy.RegisterAdaptiveGroup(
-                ladder.Select(v => (v.VideoUri, v.Height, v.Bitrate)).ToArray(), start, headers);
-            var lines = selected.VideoContent.Split('\n');
-            int replaced = 0;
-            for (int i = 0; i < lines.Length; i++)
-                if (lines[i].Length > 0 && !lines[i].StartsWith('#')) { lines[i] = registered.Url; replaced++; }
-            if (replaced != 1) return null;
-            return (ladder[^1], string.Join('\n', lines), registered.Token);
+                ladder.Select(v => (v.VideoUri, v.Quality, v.Bitrate)).ToArray(), start, headers, renewal,
+                SameRung(ladder.Select(v => v.Quality).ToArray(), maximumHeight, family));
+            return (ladder[^1], content.Replace(Address(content), registered.Url, StringComparison.Ordinal), registered.Token);
         }
 
         private static async Task<string> StoreManifestAsync(string content, CancellationToken cancellationToken)
@@ -477,32 +500,24 @@ namespace Emby.YouTubePlugin
                     File.SetLastWriteTimeUtc(path, DateTime.UtcNow);
                     return path;
                 }
-                var files = Directory.EnumerateFiles(directory).Where(IsOwnedManifest).Select(p => new FileInfo(p)).ToArray();
-                foreach (var file in files.Where(f => f.LinkTarget == null && DateTime.UtcNow - f.LastWriteTimeUtc > ManifestLifetime)) file.Delete();
-                // More language wrappers must not reduce the former video
-                // capacity or expand its absolute 128 x 512KiB byte envelope.
-                // Count every entry, including unknown files; never traverse a
-                // link or nested directory while assessing the private cache.
-                int fileCount = 0;
-                long totalBytes = bytes.Length;
-                foreach (var entry in Directory.EnumerateFileSystemEntries(directory))
-                {
-                    var file = new FileInfo(entry);
-                    if (file.LinkTarget != null || (file.Attributes & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != 0)
-                        throw new InvalidOperationException("Unsafe manifest cache entry.");
-                    if (++fileCount >= MaximumManifestFiles || file.Length > MaximumManifestBytes - totalBytes)
-                        throw new InvalidOperationException("Direct manifest cache is full; retry later.");
-                    totalBytes += file.Length;
-                }
+                // Files only: a NAS puts folders of its own everywhere (Synology:
+                // @eaDir), and a single one used to end every playback.
+                var files = new DirectoryInfo(directory).EnumerateFiles().Where(f => f.LinkTarget == null).ToList();
+                foreach (var file in files.Where(f => IsOwnedManifest(f.Name)
+                    && DateTime.UtcNow - f.LastWriteTimeUtc > ManifestLifetime).ToArray())
+                { file.Delete(); files.Remove(file); }
+                if (files.Count >= MaximumManifestFiles || files.Sum(f => f.Length) > MaximumManifestBytes - bytes.Length)
+                    throw new InvalidOperationException("Direct manifest cache is full; retry later.");
                 var temporary = Path.Combine(directory, name + "." + Guid.NewGuid().ToString("N") + ".tmp");
                 try
                 {
                     using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                     {
                         RestrictAccess(temporary, 384); //0600
-                        // Tiny bounded manifest; no network/media I/O under this lock.
+                        // Not flushed to the disk: the addresses inside end
+                        // with this process, and a video with twenty languages
+                        // waited for twenty flushes at its start.
                         stream.Write(bytes, 0, bytes.Length);
-                        stream.Flush(flushToDisk: true);
                     }
                     File.Move(temporary, path);
                 }
@@ -510,6 +525,16 @@ namespace Emby.YouTubePlugin
                 return path;
             }
             finally { ManifestGate.Release(); }
+        }
+
+        // A direct source of this plugin: loopback address or stored manifest.
+        // Anything else is false without an exception, so films cost nothing.
+        internal static bool IsOwnedInput(string value)
+        {
+            if (YouTubeDirectRangeProxy.IsOwnedUri(value)) return true;
+            if (!IsOwnedManifest(value)) return false;
+            RequireOwnedManifestPath(value);
+            return true;
         }
 
         private static bool IsOwnedManifest(string path)
@@ -691,8 +716,8 @@ namespace Emby.YouTubePlugin
                             .Where(m => m.IsPrivate && m.ReturnType == typeof(string)
                                 && m.GetParameters() is var p && p.Length == 1 && p[0].ParameterType == streamState)
                             .ToArray();
-                    if (codecSelectors.Length == 0 || codecSelectors.Length > 2
-                        || codecSelectors.Any(m => m.ReturnType != typeof(string))) throw new InvalidOperationException();
+                    if (codecSelectors.Length == 0 || codecSelectors.Any(m => m.ReturnType != typeof(string)))
+                        throw new InvalidOperationException();
                     stage = "frame rate signature";
                     var frameRateSelector = state.GetMethod("GetTargetFramerate",
                         BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance,
@@ -883,6 +908,10 @@ namespace Emby.YouTubePlugin
                 else if (source.Protocol == MediaProtocol.File && string.Equals(source.Container, "hls", StringComparison.OrdinalIgnoreCase))
                     YouTubeDirectPlayback.RequireOwnedManifestPath(source.Path);
                 else return;
+                // 25 for a 50 fps source, also when the client allows 30.
+                var sourceRate = source.VideoStream?.AverageFrameRate;
+                var limit = sourceRate > YouTubeDirectQualityPolicy.MaximumFrameRate
+                    ? (float)YouTubeDirectQualityPolicy.OutputFrameRate(sourceRate.Value) : YouTubeDirectQualityPolicy.MaximumFrameRate;
                 // Bound the final target, not only maxframerate: Emby's explicit
                 // framerate option takes precedence over its maximum option.
                 // Use Emby's own source/interlace normalization for the optional
@@ -890,11 +919,11 @@ namespace Emby.YouTubePlugin
                 if (!__result.HasValue && __1)
                 {
                     var effective = (float?)binding.TargetFrameRate.Invoke(__instance, new object[] { __0, false });
-                    if (effective == YouTubeDirectQualityPolicy.MaximumFrameRate)
+                    if (effective == limit)
                         __result = effective;
                 }
-                if (__result is > YouTubeDirectQualityPolicy.MaximumFrameRate)
-                    __result = YouTubeDirectQualityPolicy.MaximumFrameRate;
+                if (__result > limit)
+                    __result = limit;
             }
             catch
             {
@@ -934,7 +963,7 @@ namespace Emby.YouTubePlugin
                 var rate = oldRate.HasValue && validRequested.HasValue ? Math.Min(oldRate.Value, validRequested.Value)
                     : oldRate ?? validRequested;
                 if (rate is not > 0 || !double.IsFinite(rate.Value)) return;
-                var cappedRate = Math.Min(rate.Value, YouTubeDirectQualityPolicy.MaximumFrameRate);
+                var cappedRate = YouTubeDirectQualityPolicy.OutputFrameRate(rate.Value);
                 // Keep existing exact fractions and very small positive rates
                 // unchanged when no reduction is needed.
                 if (oldRate == cappedRate) return;

@@ -10,6 +10,9 @@ define([
 
     const pluginId = 'B2C3D4E5-F6A7-4B5C-9D0E-1F2A3B4C5D6E';
     const defaultDonateUrl = 'https://paypal.me/eliasbruno123';
+    const googleRemoval = 'Users can no longer sign in with Google. The account folders of signed-in users '
+        + 'are deleted from Emby, including watched marks and resume positions.';
+
     function client() {
         return window.ApiClient || (window.Dashboard && Dashboard.getCurrentApiClient && Dashboard.getCurrentApiClient());
     }
@@ -49,12 +52,91 @@ define([
         }
     }
 
-    function numberValue(view, id, fallback, min, max) {
-        let parsed = parseInt(value(view, id), 10);
-        if (Number.isNaN(parsed)) {
-            parsed = fallback;
+    // Checkboxes and selects: what a change sends to the server.
+    const choiceFields = {
+        chkEnablePersonalApiKeys: on => ({ EnablePersonalApiKeys: on }),
+        chkEnablePersonalSubscriptions: on => ({ EnablePersonalSubscriptions: on }),
+        selectPersonalChannelVisibility: choice => ({ PersonalChannelVisibility: choice }),
+        chkEnableGoogleSignIn: on => ({ EnableGoogleSignIn: on }),
+        chkDirectPlayback: on => ({ DirectPlaybackEnabled: on }),
+        // One limit for the source and the H.264 output (the server keeps both).
+        selectDirectPlaybackMaxHeight: choice => ({
+            DirectPlaybackMaxHeight: parseInt(choice, 10),
+            DirectPlaybackH264MaxHeight: parseInt(choice, 10)
+        }),
+        chkNativeTrailers: on => ({ NativeTrailersEnabled: on }),
+        chkPresentVideosAsVideos: on => ({ PresentVideosAsVideos: on }),
+        chkShowRootFoldersAtTopLevel: on => ({ ShowRootFoldersAtTopLevel: on }),
+        chkShowTrending: on => ({ ShowTrending: on }),
+        chkShowCategories: on => ({ ShowCategories: on }),
+        chkShowMusicGenres: on => ({ ShowMusicGenres: on }),
+        // HideShorts is the older name of the same setting and would win.
+        chkShowShorts: on => ({ ShowShorts: on, HideShorts: false }),
+        selectTrendingRegion: choice => ({ TrendingRegion: choice }),
+        selectTrendingCategory: choice => ({ TrendingCategory: choice }),
+        selectChannelSortBy: choice => ({ ChannelSortBy: choice }),
+        chkShowLikeCount: on => ({ ShowLikeCount: on }),
+        chkShowCommentCount: on => ({ ShowCommentCount: on })
+    };
+
+    function numberField(key, label, min, max) {
+        return {
+            key: key,
+            label: label,
+            parse: Number,
+            problem: text => /^\d+$/.test(text) && Number(text) >= min && Number(text) <= max
+                ? ''
+                : 'Enter a whole number from ' + min + ' to ' + max + '.'
+        };
+    }
+
+    // Text and number fields are saved when the user leaves them. Emptying one
+    // with a removal text costs content or a function, so that needs a confirmation.
+    const textFields = {
+        txtApiKey: {
+            key: 'ApiKey',
+            label: 'API key',
+            secret: true,
+            problem: text => /^[!-~]*$/.test(text) && !/[/:]/.test(text)
+                ? ''
+                : 'An API key has no spaces or special letters and is not a link.',
+            removal: 'Without an API key the plugin cannot read anything from YouTube. '
+                + 'The folders and videos in Emby stay as they are and get nothing new.'
+        },
+        txtGoogleOAuthClientId: {
+            key: 'GoogleOAuthClientId',
+            label: 'OAuth client ID',
+            problem: text => /^([A-Za-z0-9._-]{1,180}\.apps\.googleusercontent\.com)?$/.test(text)
+                ? ''
+                : 'The OAuth client ID must end in .apps.googleusercontent.com.',
+            removal: googleRemoval
+        },
+        txtGoogleOAuthClientSecret: {
+            key: 'GoogleOAuthClientSecret',
+            label: 'OAuth client secret',
+            secret: true,
+            problem: text => /^[!-~]*$/.test(text) ? '' : 'The OAuth client secret has no spaces or special letters.',
+            removal: googleRemoval
+        },
+        numWatchLaterPollMinutes: numberField('WatchLaterPollMinutes', 'Playlist poll interval', 1, 60),
+        numMaxChannelVideos: numberField('MaxChannelVideos', 'Max videos per channel or playlist', 1, 150),
+        numMaxSearchVideos: numberField('MaxSearchVideos', 'Max videos per search query', 1, 150)
+    };
+
+    // Message right below a field, for a value that was not saved.
+    function setHint(control, text) {
+        const anchor = control.closest('.entryInputRow') || control;
+        let hint = anchor.nextElementSibling;
+        if (!hint || !hint.classList.contains('fieldHint')) {
+            if (!text) {
+                return;
+            }
+            hint = document.createElement('div');
+            hint.className = 'fieldDescription fieldHint';
+            hint.setAttribute('role', 'alert');
+            anchor.after(hint);
         }
-        return Math.min(Math.max(parsed, min), max);
+        hint.textContent = text || '';
     }
 
     function setStatus(view, text) {
@@ -87,6 +169,21 @@ define([
         });
 
         return result;
+    }
+
+    // Setting -> list of this page.
+    const entryLists = { SavedItems: 'savedItems', WatchLaterPlaylist: 'watchLaterItems' };
+
+    // YouTube ignores upper and lower case in handles, but not in IDs.
+    function hasEntry(entries, item) {
+        return entries.some(entry => entry === item
+            || item.charAt(0) === '@' && entry.toLowerCase() === item.toLowerCase());
+    }
+
+    // Applies to "current" what changed between "before" and "after".
+    function mergeEntries(before, after, current) {
+        const kept = current.filter(item => after.indexOf(item) !== -1 || before.indexOf(item) === -1);
+        return uniqueEntries(kept.concat(after.filter(item => before.indexOf(item) === -1)));
     }
 
     function setConfigurationControlsDisabled(view, disabled) {
@@ -159,34 +256,78 @@ define([
         }
     }
 
-    function isSupportedPlaylistId(item) {
-        return /^(PL|UU|OL)[A-Za-z0-9_-]+$/.test(item);
-    }
-
+    // Same rules as YouTubeChannel.State.cs. Only the shape of a whole ID counts:
+    // "WLAN", "OLED TV" and "PLC" start like an ID but are search words.
     function classifySavedItem(item) {
-        if (item.indexOf('@') === 0) {
+        const looksLikeId = /^[A-Za-z0-9_-]{18,}$/.test(item);
+        if (item.charAt(0) === '@') {
             return item.length > 1 && !/\s/.test(item) ? 'Handle' : 'Invalid ID';
         }
-        if (item.indexOf('UC') === 0) {
-            return /^UC[A-Za-z0-9_-]{22}$/.test(item) ? 'Channel' : 'Invalid ID';
+        if (looksLikeId && item.indexOf('UC') === 0) {
+            return item.length === 24 ? 'Channel' : 'Invalid ID';
         }
-        if (item.indexOf('WL') === 0) {
+        if (item === 'WL' || looksLikeId && item.indexOf('WL') === 0) {
             return 'Private / unsupported';
         }
-        if (item.indexOf('PL') === 0 || item.indexOf('UU') === 0 || item.indexOf('OL') === 0) {
-            return isSupportedPlaylistId(item) ? 'Playlist' : 'Invalid ID';
-        }
-        return 'Search';
+        return looksLikeId && /^(PL|UU|OL)/.test(item) ? 'Playlist' : 'Search';
     }
 
     function classifyAutoPlaylistItem(item) {
-        if (item.indexOf('WL') === 0) {
-            return 'Private / unsupported';
+        const kind = classifySavedItem(item);
+        return kind === 'Playlist' || kind === 'Private / unsupported' ? kind : 'Invalid ID';
+    }
+
+    // Turns a pasted link into the @handle or ID in it. As it is, a link would
+    // become a search for its own text and use up the few search calls a day.
+    function readEntry(text) {
+        const link = /^(https?:\/\/|([a-z0-9-]+\.)*(youtube\.com|youtu\.be)(\/|$))/i.test(text);
+        if (!link) {
+            // "@name/videos" or "PL…&index=2" copied out of a link.
+            return { item: text.replace(/^(@[^\s/?#&]+|(?:PL|UU|OL|UC)[A-Za-z0-9_-]{16,})[/?#&].*$/, '$1') };
         }
-        if (isSupportedPlaylistId(item)) {
-            return 'Playlist';
+
+        let url, path;
+        try {
+            url = new URL(/^https?:/i.test(text) ? text : 'https://' + text);
+            path = decodeURIComponent(url.pathname).split('/').filter(part => part);
+        } catch (e) {
+            return { problem: 'This link is not complete.' };
         }
-        return 'Invalid ID';
+        if (!/(^|\.)(youtube\.com|youtu\.be)$/i.test(url.hostname)) {
+            return { problem: 'This is not a YouTube link.' };
+        }
+
+        const list = url.searchParams.get('list');
+        if (list) {
+            return classifySavedItem(list) === 'Playlist'
+                ? { item: list }
+                : { problem: 'YouTube shares only public and unlisted playlists with the plugin. Mixes, liked videos and Watch later do not work.' };
+        }
+        if (path.length && path[0].charAt(0) === '@') {
+            return { item: path[0] };
+        }
+        if (path[0] === 'channel' && path[1] && classifySavedItem(path[1]) === 'Channel') {
+            return { item: path[1] };
+        }
+        if (path[0] === 'c' || path[0] === 'user') {
+            return { problem: 'This old kind of channel link contains no handle. Open the channel in YouTube and copy its @handle.' };
+        }
+        return { problem: 'This link leads to no channel or playlist. Use an @handle, a channel link or a playlist link.' };
+    }
+
+    function checkSavedItem(text) {
+        const entry = readEntry(text);
+        const kind = entry.problem ? '' : classifySavedItem(entry.item);
+        return kind === 'Invalid ID' || kind === 'Private / unsupported'
+            ? { problem: 'Private or malformed YouTube IDs were not added.' }
+            : entry;
+    }
+
+    function checkAutoPlaylistItem(text) {
+        const entry = readEntry(text);
+        return entry.problem || classifyAutoPlaylistItem(entry.item) === 'Playlist'
+            ? entry
+            : { problem: 'Only public or unlisted PL, UU or OL playlist IDs can be auto-refreshed.' };
     }
 
     function setDonateButton(view) {
@@ -218,7 +359,7 @@ define([
     function populateTrendingRegions(view, regionResult, selectedValue) {
         const select = field(view, 'selectTrendingRegion');
         if (!select) {
-            return false;
+            return;
         }
 
         const selected = String(selectedValue || '').trim().toUpperCase();
@@ -239,15 +380,17 @@ define([
             select.appendChild(option);
         });
 
-        const selectedIsSupported = normalized.some(region => region.Code === selected);
-        if (selected && !selectedIsSupported && !lookupSucceeded) {
+        // The server falls back to the default for a region YouTube does not
+        // know. Opening this page must not change the stored value.
+        if (selected && !normalized.some(region => region.Code === selected)) {
             const savedOption = document.createElement('option');
             savedOption.value = selected;
-            savedOption.textContent = 'Saved value (' + selected + ')';
+            savedOption.textContent = lookupSucceeded
+                ? selected + ' (not supported by YouTube, default is used)'
+                : 'Saved value (' + selected + ')';
             select.appendChild(savedOption);
         }
-        select.value = selectedIsSupported || !lookupSucceeded ? selected : '';
-        return !!selected && lookupSucceeded && !selectedIsSupported;
+        select.value = selected;
     }
 
     function fetchTrendingRegions(apiClient) {
@@ -335,11 +478,14 @@ define([
         });
     }
 
-    function askConfirmation(text, title, primaryText) {
+    // deletes: Cancel comes first and the other button is not highlighted.
+    function askConfirmation(text, title, primaryText, deletes) {
         return new Promise(resolve => {
             try {
                 require(['confirm'], confirm => {
-                    Promise.resolve(confirm({ text: text, title: title, confirmText: primaryText }))
+                    const options = { text: text, title: title, confirmText: primaryText };
+                    if (deletes) options.primary = 'cancel';
+                    Promise.resolve(confirm(options))
                         .then(() => resolve(true), () => resolve(false));
                 }, () => resolve(window.confirm(text)));
             } catch (e) {
@@ -460,9 +606,16 @@ define([
             this.config = {};
             this.savedItems = [];
             this.watchLaterItems = [];
-            this._saveInFlight = false;
-            this._pendingSave = null;
-            this._saveRevision = 0;
+            // The two lists as the server last returned them.
+            this._storedLists = { SavedItems: [], WatchLaterPlaylist: [] };
+            // Entries sent since then without an answer: stored or not.
+            this._unsureLists = {};
+            // Text fields the user typed in and has not finished yet.
+            this._openFields = new Set();
+            // Changes that wait for the next save, and those on their way.
+            this._edits = {};
+            this._sending = null;
+            this._saveAgain = false;
             this._loadRevision = 0;
             this._hasLoadedConfiguration = false;
             this._regionResult = { LookupSucceeded: false, Regions: [] };
@@ -477,7 +630,17 @@ define([
                 this._regionResult,
                 value(this.view, 'selectTrendingRegion'));
             this.bindEventListeners(this.view);
+            document.addEventListener('visibilitychange', this._onTabHidden);
+            window.addEventListener('pagehide', this._onTabClosed);
             this.loadData(this.view);
+        }
+
+        onPause(options) {
+            document.removeEventListener('visibilitychange', this._onTabHidden);
+            window.removeEventListener('pagehide', this._onTabClosed);
+            this.finishOpenFields(this.view);
+            this.saveData(this.view);
+            super.onPause(options);
         }
 
         bindEventListeners(view) {
@@ -488,29 +651,69 @@ define([
             view.youtubeConfigurationBound = true;
             bindTabNavigation(view);
 
+            this._onTabHidden = () => {
+                if (document.visibilityState !== 'hidden') {
+                    return;
+                }
+                // Mobile browsers may drop a hidden tab without another event.
+                // A key is left alone: people switch tabs to copy it.
+                this._openFields.forEach(id => {
+                    if (!textFields[id].secret && value(view, id).trim()) {
+                        this.finishField(view, id);
+                    }
+                });
+                this.saveData(view);
+            };
+            this._onTabClosed = () => {
+                this.finishOpenFields(view);
+                this.saveOnClose(view);
+            };
+
             const form = view.querySelector('.youtubeConfigurationForm');
             if (form) {
                 form.addEventListener('submit', (e) => {
                     e.preventDefault();
-                    if (this._autoSaveReady) {
-                        this.saveData(view);
-                    }
                     return false;
                 });
-                // Auto-save: there is no Save button. Any control change persists
-                // immediately (debounced via scheduleAutoSave). Programmatic value
-                // changes during loadData don't fire these events, and the
-                // _autoSaveReady guard blocks saves until the initial load is done.
-                form.addEventListener('change', () => this.scheduleAutoSave(view));
-                form.addEventListener('input', (e) => {
-                    // The "add entry" boxes aren't persisted config fields —
-                    // their text only matters once Add is pressed — so typing
-                    // in them must not schedule a save.
-                    const id = e.target && e.target.id;
-                    if (id === 'txtSavedItemEntry' || id === 'txtWatchLaterEntry') {
+                // Auto-save: there is no Save button. Checkboxes and selects are
+                // saved right away (debounced via scheduleAutoSave), text fields
+                // when the user leaves them or presses Enter. A half-typed key or
+                // number would delete videos and their watched marks.
+                form.addEventListener('change', e => {
+                    const choice = choiceFields[e.target.id];
+                    if (choice) {
+                        this.queueEdits(view, choice(e.target.type === 'checkbox' ? e.target.checked : e.target.value));
+                    }
+                });
+                form.addEventListener('input', e => {
+                    // Password managers fill fields without the focus. That is
+                    // never an edit of the user.
+                    if (e.target !== document.activeElement) {
                         return;
                     }
-                    this.scheduleAutoSave(view);
+                    setHint(e.target, '');
+                    if (textFields[e.target.id]) {
+                        this._openFields.add(e.target.id);
+                    }
+                });
+                form.addEventListener('focusout', e => {
+                    if (!textFields[e.target.id]) {
+                        return;
+                    }
+                    // A hint or dialog right now would move the target of the click
+                    // that took the focus. The field keeps the focus in the document
+                    // when only the window or browser tab changes.
+                    setTimeout(() => {
+                        if (document.activeElement !== e.target) {
+                            this.finishField(view, e.target.id);
+                        }
+                    }, 250);
+                });
+                form.addEventListener('keydown', e => {
+                    if (e.key === 'Enter' && textFields[e.target.id]) {
+                        e.preventDefault();
+                        this.finishField(view, e.target.id);
+                    }
                 });
             }
 
@@ -522,11 +725,7 @@ define([
                 () => this.savedItems,
                 value => { this.savedItems = value; },
                 item => classifySavedItem(item),
-                item => {
-                    const kind = classifySavedItem(item);
-                    return kind !== 'Invalid ID' && kind !== 'Private / unsupported';
-                },
-                'Private or malformed YouTube IDs were not added.');
+                checkSavedItem);
 
             this.bindEntryControls(
                 view,
@@ -536,11 +735,10 @@ define([
                 () => this.watchLaterItems,
                 value => { this.watchLaterItems = value; },
                 item => classifyAutoPlaylistItem(item),
-                item => classifyAutoPlaylistItem(item) === 'Playlist',
-                'Only public or unlisted PL, UU or OL playlist IDs can be auto-refreshed.');
+                checkAutoPlaylistItem);
         }
 
-        bindEntryControls(view, inputId, buttonId, listId, getItems, setItems, classify, validate, invalidMessage) {
+        bindEntryControls(view, inputId, buttonId, listId, getItems, setItems, classify, check) {
             const input = field(view, inputId);
             const button = field(view, buttonId);
             const add = () => {
@@ -549,17 +747,21 @@ define([
                     return;
                 }
 
-                const acceptedItems = validate ? newItems.filter(validate) : newItems;
-                if (acceptedItems.length !== newItems.length) {
-                    setStatus(view, invalidMessage || 'Some entries were not valid.');
-                    showToast('error', invalidMessage || 'Some entries were not valid');
-                }
-                if (acceptedItems.length === 0) {
-                    return;
-                }
-
-                setItems(uniqueEntries(getItems().concat(acceptedItems)));
-                setValue(view, inputId, '');
+                const items = getItems().slice();
+                const refused = [];
+                let problem = '';
+                newItems.forEach(text => {
+                    const entry = check(text);
+                    if (entry.problem) {
+                        refused.push(text);
+                        problem = entry.problem;
+                    } else if (!hasEntry(items, entry.item)) {
+                        items.push(entry.item);
+                    }
+                });
+                setItems(items);
+                setValue(view, inputId, refused.join(', '));
+                setHint(input, problem);
                 this.renderEntryList(view, listId, getItems, setItems, classify);
                 this.syncEntryFields(view);
                 this.scheduleAutoSave(view);
@@ -574,6 +776,14 @@ define([
                     if (e.key === 'Enter') {
                         e.preventDefault();
                         add();
+                    }
+                });
+                // A single-line field turns pasted line breaks into spaces.
+                input.addEventListener('paste', e => {
+                    const text = e.clipboardData ? e.clipboardData.getData('text/plain').trim() : '';
+                    if (/[\n\r]/.test(text)) {
+                        e.preventDefault();
+                        input.setRangeText(splitEntries(text).join(', '), input.selectionStart, input.selectionEnd, 'end');
                     }
                 });
             }
@@ -624,10 +834,20 @@ define([
                 remove.setAttribute('aria-label', 'Remove ' + item);
                 remove.textContent = '×';
                 remove.addEventListener('click', () => {
-                    setItems(getItems().filter(existing => existing !== item));
-                    this.renderEntryList(view, listId, getItems, setItems, classify);
-                    this.syncEntryFields(view);
-                    this.scheduleAutoSave(view);
+                    askConfirmation(
+                        'Remove "' + item + '"? Its folder and videos are deleted from Emby. '
+                            + 'Watched marks and resume positions are lost, even if you add it again.',
+                        'Remove entry',
+                        'Remove',
+                        true).then(ok => {
+                        if (!ok) {
+                            return;
+                        }
+                        setItems(getItems().filter(existing => existing !== item));
+                        this.renderEntryList(view, listId, getItems, setItems, classify);
+                        this.syncEntryFields(view);
+                        this.scheduleAutoSave(view);
+                    });
                 });
                 chip.appendChild(remove);
 
@@ -677,14 +897,7 @@ define([
                 const displayResult = regionResult.LookupSucceeded
                     ? regionResult
                     : this._regionResult;
-                const resetUnsupported = populateTrendingRegions(
-                    view,
-                    displayResult,
-                    selectedBeforeLookup);
-                if (resetUnsupported) {
-                    setStatus(view, 'The saved region is not supported by YouTube and was reset to the default.');
-                    this.scheduleAutoSave(view);
-                }
+                populateTrendingRegions(view, displayResult, selectedBeforeLookup);
             });
         }
 
@@ -693,48 +906,40 @@ define([
             setConfigurationControlsDisabled(view, true);
             const apiClient = client();
             if (!apiClient) {
-                if (this._autoSaveTimer) {
-                    clearTimeout(this._autoSaveTimer);
-                    this._autoSaveTimer = null;
-                }
                 setStatus(view, 'Could not find the Emby API client.');
                 return;
             }
 
-            // Preserve a debounced edit before reloading, then wait until the
-            // serialized save queue is empty. A stale GET must never repaint
-            // the form while an older POST is still being committed.
-            if (this._autoSaveTimer) {
-                clearTimeout(this._autoSaveTimer);
-                this._autoSaveTimer = null;
-                this.saveData(view);
-            }
+            // Preserve a debounced edit before reloading, then wait until no
+            // save is running. A stale GET must never repaint the form while an
+            // older POST is still being committed.
+            this.saveData(view);
             const loadRevision = ++this._loadRevision;
             const requestWhenIdle = () => {
                 if (loadRevision !== this._loadRevision) {
                     return;
                 }
-                if (this._saveInFlight || this._pendingSave) {
+                if (this._sending) {
                     setTimeout(requestWhenIdle, 100);
                     return;
                 }
 
-                const saveRevisionAtRequest = this._saveRevision;
                 loading.show();
                 apiClient.getPluginConfiguration(pluginId).then(loadedConfig => {
                     if (loadRevision !== this._loadRevision) {
                         loading.hide();
                         return;
                     }
-                    if (this._saveInFlight
-                        || this._pendingSave
-                        || saveRevisionAtRequest !== this._saveRevision) {
+                    if (this._sending) {
                         loading.hide();
                         setTimeout(requestWhenIdle, 100);
                         return;
                     }
                     this.config = loadedConfig || {};
                     const config = this.config;
+                    // The form now shows what is stored, so nothing is open.
+                    this._edits = {};
+                    this._openFields.clear();
 
                     setValue(view, 'txtApiKey', config.ApiKey);
                     setChecked(view, 'chkEnablePersonalApiKeys', config.EnablePersonalApiKeys === true);
@@ -745,6 +950,8 @@ define([
                     setValue(view, 'txtGoogleOAuthClientSecret', config.GoogleOAuthClientSecret);
                     this.savedItems = uniqueEntries(splitEntries(config.SavedItems));
                     this.watchLaterItems = uniqueEntries(splitEntries(config.WatchLaterPlaylist));
+                    this._storedLists = { SavedItems: this.savedItems, WatchLaterPlaylist: this.watchLaterItems };
+                    this._unsureLists = {};
                     this.syncEntryFields(view);
                     this.renderAllEntryLists(view);
                     setChecked(view, 'chkShowRootFoldersAtTopLevel', !!config.ShowRootFoldersAtTopLevel);
@@ -752,10 +959,7 @@ define([
                     setChecked(view, 'chkShowCategories', config.ShowCategories !== false);
                     setChecked(view, 'chkShowMusicGenres', config.ShowMusicGenres === true);
                     setChecked(view, 'chkShowShorts', config.HideShorts === true ? false : config.ShowShorts !== false);
-                    const resetFromKnownRegions = populateTrendingRegions(
-                        view,
-                        this._regionResult,
-                        config.TrendingRegion);
+                    populateTrendingRegions(view, this._regionResult, config.TrendingRegion);
                     setValue(view, 'selectTrendingCategory', config.TrendingCategory === '0' ? '' : (config.TrendingCategory || ''));
                     setChecked(view, 'chkShowLikeCount', config.ShowLikeCount !== false);
                     setChecked(view, 'chkShowCommentCount', !!config.ShowCommentCount);
@@ -776,11 +980,6 @@ define([
                     this._hasLoadedConfiguration = true;
                     this._autoSaveReady = true;
                     setConfigurationControlsDisabled(view, false);
-
-                    if (resetFromKnownRegions) {
-                        setStatus(view, 'The saved region is not supported by YouTube and was reset to the default.');
-                        this.scheduleAutoSave(view);
-                    }
 
                     // Region discovery is deliberately independent of the
                     // main config load. A slow or unreachable YouTube API must
@@ -806,135 +1005,191 @@ define([
             requestWhenIdle();
         }
 
+        // The value the server has or is about to get.
+        currentValue(key) {
+            const source = [this._edits, this._sending, this.config].find(values => values && values[key] != null);
+            return source ? source[key] : '';
+        }
+
+        // Checks a field the user typed in and queues its value. closing: the page
+        // is on its way out, too late for a hint or a question.
+        finishField(view, id, closing) {
+            const control = field(view, id);
+            const rule = textFields[id];
+            if (!control || !this._openFields.has(id)) {
+                return;
+            }
+
+            const text = control.value.trim();
+            const current = this.currentValue(rule.key);
+            const problem = rule.problem(text);
+            if (problem) {
+                if (closing) {
+                    this._openFields.delete(id);
+                    showToast('error', rule.label + ' not saved. ' + problem);
+                } else {
+                    setHint(control, 'Not saved. ' + problem + (rule.secret || current === '' ? '' : ' Still saved: ' + current));
+                }
+                return;
+            }
+
+            this._openFields.delete(id);
+            const edited = rule.parse ? rule.parse(text) : text;
+            if (edited === current) {
+                return;
+            }
+            if (text || !rule.removal) {
+                setValue(view, id, edited);
+                this.queueEdits(view, { [rule.key]: edited });
+                return;
+            }
+            if (closing) {
+                showToast('info', 'The ' + rule.label + ' was kept. Removing it needs a confirmation.');
+                return;
+            }
+            askConfirmation(rule.removal, 'Remove the ' + rule.label + '?', 'Remove', true).then(ok => {
+                if (ok) {
+                    this.queueEdits(view, { [rule.key]: '' });
+                } else {
+                    setValue(view, id, current);
+                }
+            });
+        }
+
+        finishOpenFields(view) {
+            this._openFields.forEach(id => this.finishField(view, id, true));
+        }
+
+        queueEdits(view, values) {
+            Object.assign(this._edits, values);
+            this.scheduleAutoSave(view);
+        }
+
+        // Only what the user changed on this page is sent: an older open tab must
+        // not put back the other values. The lists go out with the list they
+        // started from, so the server can apply just the difference. While the
+        // answer to an earlier save is missing, that list is not known. Then all
+        // entries of this page count as added and the others it had as removed.
+        takeChanges() {
+            const changes = this._edits;
+            this._edits = {};
+            Object.keys(entryLists).forEach(key => {
+                const items = this[entryLists[key]];
+                const stored = this._storedLists[key];
+                const unsure = this._unsureLists[key];
+                if (unsure || items.join() !== stored.join()) {
+                    changes[key] = items.join(', ');
+                    changes[key + 'Base'] = (unsure
+                        ? stored.concat(unsure).filter(item => items.indexOf(item) === -1)
+                        : stored).join(', ');
+                    this._unsureLists[key] = uniqueEntries((unsure || []).concat(items));
+                }
+            });
+            return changes;
+        }
+
         saveData(view) {
+            if (this._autoSaveTimer) {
+                clearTimeout(this._autoSaveTimer);
+                this._autoSaveTimer = null;
+            }
+            // One request at a time, so a slow older one cannot overwrite a newer.
+            if (this._sending) {
+                this._saveAgain = true;
+                return;
+            }
             const apiClient = client();
             if (!apiClient) {
                 setStatus(view, 'Could not find the Emby API client.');
                 return;
             }
-
-            const config = Object.assign({}, this.config || {});
-            config.ApiKey = value(view, 'txtApiKey').trim();
-            config.EnablePersonalApiKeys = checked(view, 'chkEnablePersonalApiKeys');
-            config.EnablePersonalSubscriptions = checked(view, 'chkEnablePersonalSubscriptions');
-            config.PersonalChannelVisibility = value(view, 'selectPersonalChannelVisibility') === 'Shared' ? 'Shared' : 'OwnUser';
-            config.EnableGoogleSignIn = checked(view, 'chkEnableGoogleSignIn');
-            config.GoogleOAuthClientId = value(view, 'txtGoogleOAuthClientId').trim();
-            config.GoogleOAuthClientSecret = value(view, 'txtGoogleOAuthClientSecret').trim();
-            if (config.GoogleOAuthClientId && !/^[A-Za-z0-9._-]{1,180}\.apps\.googleusercontent\.com$/.test(config.GoogleOAuthClientId)) {
-                setStatus(view, 'The OAuth client ID must end in .apps.googleusercontent.com.');
-                showToast('error', 'Invalid Google OAuth client ID');
-                return;
-            }
-            this.syncEntryFields(view);
-            config.SavedItems = this.savedItems.join(', ');
-            config.WatchLaterPlaylist = this.watchLaterItems.join(', ');
-            config.ShowRootFoldersAtTopLevel = checked(view, 'chkShowRootFoldersAtTopLevel');
-            config.ShowTrending = checked(view, 'chkShowTrending');
-            config.ShowCategories = checked(view, 'chkShowCategories');
-            config.ShowMusicGenres = checked(view, 'chkShowMusicGenres');
-            config.ShowShorts = checked(view, 'chkShowShorts');
-            config.HideShorts = false;
-            config.TrendingRegion = value(view, 'selectTrendingRegion').trim().toUpperCase();
-            config.TrendingCategory = value(view, 'selectTrendingCategory').trim();
-            config.ShowLikeCount = checked(view, 'chkShowLikeCount');
-            config.ShowCommentCount = checked(view, 'chkShowCommentCount');
-            config.ChannelSortBy = value(view, 'selectChannelSortBy') || 'date';
-            config.MaxChannelVideos = numberValue(view, 'numMaxChannelVideos', 50, 1, 150);
-            config.MaxSearchVideos = numberValue(view, 'numMaxSearchVideos', 50, 1, 150);
-            config.WatchLaterPollMinutes = numberValue(view, 'numWatchLaterPollMinutes', 3, 1, 60);
-            config.DirectPlaybackEnabled = checked(view, 'chkDirectPlayback');
-            // One limit for the source and the H.264 output (the server keeps both).
-            config.DirectPlaybackMaxHeight = parseInt(value(view, 'selectDirectPlaybackMaxHeight'), 10) || 1080;
-            config.DirectPlaybackH264MaxHeight = config.DirectPlaybackMaxHeight;
-            config.NativeTrailersEnabled = checked(view, 'chkNativeTrailers');
-            config.PresentVideosAsVideos = checked(view, 'chkPresentVideosAsVideos');
-            config.Donate = defaultDonateUrl;
-            delete config.YtDlpPath;
-            delete config.YtDlpJsRuntimePath;
-            delete config.YtDlpAutoUpdateEnabled;
-            delete config.ShowRecentlyAdded;
-            delete config.ShowLiveFolders;
-            delete config.RecentlyAddedPerChannel;
-            delete config.QuotaStatus;
-            delete config.QuotaUsedToday;
-            delete config.QuotaDailyLimit;
-            delete config.QuotaResetSeconds;
-            delete config.QuotaLifetime;
-            delete config.QuotaSearchCallsToday;
-            delete config.QuotaSearchDailyLimit;
-            delete config.QuotaOtherUnitsToday;
-            delete config.QuotaOtherDailyLimit;
-            delete config.QuotaTotalSearchCalls;
-            delete config.QuotaTotalOtherUnits;
-            delete config.ShortsEnabled;
-
-            this._pendingSave = {
-                apiClient,
-                config,
-                revision: ++this._saveRevision,
-                view
-            };
-            this.flushSaveQueue();
-        }
-
-        flushSaveQueue() {
-            if (this._saveInFlight || !this._pendingSave) {
+            const unsureBefore = Object.assign({}, this._unsureLists);
+            const changes = this.takeChanges();
+            if (Object.keys(changes).length === 0) {
                 return;
             }
 
-            const pending = this._pendingSave;
-            this._pendingSave = null;
-            this._saveInFlight = true;
-
-            // Save through the plugin's own endpoint. Requests are serialized and
-            // edits made while one is in flight collapse into the newest snapshot,
-            // so a slow older response can never overwrite newer settings.
-            const view = pending.view;
+            this._sending = changes;
             setStatus(view, 'Saving…');
-            pending.apiClient.ajax({
+            apiClient.ajax({
                 type: 'POST',
-                url: pending.apiClient.getUrl('YouTubePlugin/SaveConfiguration'),
-                data: JSON.stringify(pending.config),
-                contentType: 'application/json'
-            }).then(() => {
-                this.config = pending.config;
-                setDonateButton(view);
-                if (!this._pendingSave && pending.revision === this._saveRevision) {
-                    setStatus(view, 'Saved automatically.');
-                    const savedApiKey = String(pending.config.ApiKey || '').trim();
-                    if (savedApiKey !== this._regionLookupApiKey) {
-                        this.refreshTrendingRegions(view, pending.apiClient, null, savedApiKey);
-                    }
+                url: apiClient.getUrl('YouTubePlugin/SaveConfiguration'),
+                data: JSON.stringify(changes),
+                contentType: 'application/json',
+                dataType: 'json'
+            }).then(result => {
+                this.acceptSaved(view, changes, result);
+                setStatus(view, 'Saved automatically.');
+                if (changes.ApiKey != null && changes.ApiKey !== this._regionLookupApiKey) {
+                    this.refreshTrendingRegions(view, apiClient, null, changes.ApiKey);
                 }
-            }, error => {
+            }).catch(error => {
                 console.error('Error saving YouTube configuration:', error);
-                if (!this._pendingSave && pending.revision === this._saveRevision) {
-                    setStatus(view, 'Could not save plugin settings.');
-                    showToast('error', 'Could not save YouTube settings');
+                // Kept for the next save, unless the server refused the values:
+                // they would make every later save fail as well.
+                if (error && error.status === 400) {
+                    this._unsureLists = unsureBefore;
+                } else {
+                    Object.keys(entryLists).forEach(key => {
+                        delete changes[key];
+                        delete changes[key + 'Base'];
+                    });
+                    this._edits = Object.assign(changes, this._edits);
                 }
+                setStatus(view, 'Could not save plugin settings.');
+                showToast('error', 'Could not save YouTube settings');
             }).then(() => {
-                this._saveInFlight = false;
-                this.flushSaveQueue();
-            }, error => {
-                console.error('Error finalizing YouTube configuration save:', error);
-                this._saveInFlight = false;
-                this.flushSaveQueue();
+                this._sending = null;
+                if (this._saveAgain) {
+                    this._saveAgain = false;
+                    this.saveData(view);
+                }
             });
         }
 
+        acceptSaved(view, changes, result) {
+            Object.assign(this.config, changes);
+            Object.keys(entryLists).forEach(key => {
+                if (changes[key] == null) {
+                    return;
+                }
+                const sent = splitEntries(changes[key]);
+                const stored = result && result[key] != null ? splitEntries(result[key]) : sent;
+                // Keeps what the user changed while the request was running.
+                this[entryLists[key]] = mergeEntries(sent, this[entryLists[key]], stored);
+                this._storedLists[key] = stored;
+                delete this._unsureLists[key];
+                this.syncEntryFields(view);
+                this.renderAllEntryLists(view);
+            });
+        }
+
+        // The browser tab closes or reloads. Only a keepalive request survives
+        // that, so it also repeats a save that may be cut off.
+        saveOnClose(view) {
+            const apiClient = client();
+            const changes = Object.assign({}, this._sending, this.takeChanges());
+            if (!apiClient || Object.keys(changes).length === 0) {
+                return;
+            }
+            fetch(apiClient.getUrl('YouTubePlugin/SaveConfiguration'), {
+                method: 'POST',
+                keepalive: true,
+                headers: { 'Content-Type': 'application/json', 'X-Emby-Token': apiClient.accessToken() },
+                body: JSON.stringify(changes)
+            }).catch(error => console.error('Error saving YouTube configuration:', error));
+            this.acceptSaved(view, changes);
+        }
+
         scheduleAutoSave(view) {
-            // Debounce so typing in a text field doesn't fire a save per keystroke.
+            // Debounce, so several quick changes become one save and one scan.
             if (!this._autoSaveReady) {
                 return;
             }
             if (this._autoSaveTimer) {
                 clearTimeout(this._autoSaveTimer);
             }
-            this._autoSaveTimer = setTimeout(() => {
-                this._autoSaveTimer = null;
-                this.saveData(view);
-            }, 600);
+            this._autoSaveTimer = setTimeout(() => this.saveData(view), 600);
         }
     };
 });

@@ -194,11 +194,10 @@ namespace Emby.YouTubePlugin
         public void Run()
         {
             _current = this;
-            // If the plugin DLL was updated, wipe transient caches automatically
+            // If the plugin DLL was updated, wipe the caches it builds itself
             // so users don't have to clear them by hand. Persistent plugin
             // state stays intact: config hash, quota, logs and resume
-            // checkpoints are not cache files. Runs BEFORE LoadShortsProbeCache
-            // so stale probe cache entries can't sneak back into memory.
+            // checkpoints are not cache files.
             var upgradeRefreshQueued = WipeCachesIfPluginUpgraded();
             EnsureChannelSurfaceMigration(upgradeRefreshQueued);
 
@@ -244,7 +243,10 @@ namespace Emby.YouTubePlugin
             _userManager.UserCreated += OnHomeSectionUserChanged;
             _userManager.UserPolicyUpdated += OnHomeSectionUserChanged;
             QueueHomeSectionSync("plugin startup", TimeSpan.FromSeconds(15));
-            YouTubeRootMigration.Start(_libraryManager!, _lifetimeToken, upgradeRefreshQueued);
+            YouTubeRootMigration.Start(_libraryManager!, _lifetimeToken);
+            // An update refreshes the channel once Emby has settled (see
+            // WipeCachesIfPluginUpgraded).
+            if (!upgradeRefreshQueued) YouTubeRootMigration.TryRequest("startup");
         }
 
         private void OnHomeSectionUserChanged(
@@ -2148,7 +2150,7 @@ namespace Emby.YouTubePlugin
 
         private const string PluginBuildRevision = "resume-identity-persistence-20261026";
 
-        // Wipes transient caches when the installed plugin version differs
+        // Wipes the plugin's own results when the installed version differs
         // from the one we recorded last time. Saves the user from having to
         // clear caches by hand after every upgrade. Library items are NOT
         // touched.
@@ -2175,15 +2177,19 @@ namespace Emby.YouTubePlugin
                 if (string.Equals(previous, current, StringComparison.Ordinal))
                     return false;
 
-                YouTubeChannel.LogPublic($"[YT] Plugin version changed ({previous ?? "<none>"} -> {current}); wiping caches.");
+                YouTubeChannel.LogPublic($"[YT] Plugin version changed ({previous ?? "<none>"} -> {current}); clearing what it derived from YouTube's answers.");
 
+                // The folders hold what the plugin made of YouTube's answers.
+                // The files next to them stay: the answers themselves, which
+                // would cost quota again, and the Shorts checks. Their names
+                // change together with their format.
                 var cacheDir = Plugin.CachePath;
                 if (!string.IsNullOrEmpty(cacheDir) && Directory.Exists(cacheDir))
-                {
-                    try { Directory.Delete(cacheDir, recursive: true); }
-                    catch (Exception ex) { YouTubeChannel.LogPublic($"[YT] Failed to delete cache dir: {ex.Message}"); }
-                    try { Directory.CreateDirectory(cacheDir); } catch { }
-                }
+                    foreach (var directory in Directory.GetDirectories(cacheDir))
+                    {
+                        try { Directory.Delete(directory, recursive: true); }
+                        catch (Exception ex) { YouTubeChannel.LogPublic($"[YT] Failed to delete cache dir: {ex.Message}"); }
+                    }
 
                 var dataDir = Plugin.DataPath;
                 if (!string.IsNullOrEmpty(dataDir) && Directory.Exists(dataDir))
@@ -2203,7 +2209,9 @@ namespace Emby.YouTubePlugin
                     try
                     {
                         await Task.Delay(TimeSpan.FromMinutes(2), _lifetimeToken).ConfigureAwait(false);
-                        if (string.IsNullOrWhiteSpace(Plugin.Instance?.Options.ApiKey))
+                        var config = Plugin.Instance?.Options;
+                        if (config == null || string.IsNullOrWhiteSpace(config.ApiKey)
+                            && !config.EnablePersonalApiKeys && !YouTubeGoogleAuth.IsConfigured(config))
                         {
                             YouTubeChannel.LogPublic("[YT] Skipping post-upgrade channel refresh; API key is not configured.");
                             return;
@@ -2212,7 +2220,7 @@ namespace Emby.YouTubePlugin
                         // Hiding Shorts changes the persisted child-item set, so
                         // refresh those children once after an upgrade. Keep the
                         // normal bootstrap refresh shallow for all other installs.
-                        var refreshDepth = Plugin.Instance?.Options.ShortsEnabled == false
+                        var refreshDepth = !config.ShortsEnabled
                             ? ChannelRefreshInvoker.ContentRefreshDepth
                             : ChannelRefreshInvoker.RootRefreshDepth;
 
@@ -2224,6 +2232,7 @@ namespace Emby.YouTubePlugin
                             await ChannelRefreshInvoker.TriggerRefreshAsync(
                                 refreshDepth, skipIfScanActive: true).ConfigureAwait(false);
                     }
+                    catch (OperationCanceledException) when (_lifetimeToken.IsCancellationRequested) { }
                     catch (Exception ex)
                     {
                         YouTubeChannel.LogPublic($"[YT] Post-upgrade refresh failed: {ex.Message}");
@@ -2523,7 +2532,7 @@ namespace Emby.YouTubePlugin
 
             ct.ThrowIfCancellationRequested();
             if (!YouTubeRootMigration.TryRequest("detected configuration change"))
-                await ChannelRefreshInvoker.TriggerRefreshAsync(ChannelRefreshInvoker.ContentRefreshDepth).ConfigureAwait(false);
+                await ChannelRefreshInvoker.TriggerRefreshAsync(ChannelRefreshInvoker.ContentRefreshDepth).WaitAsync(ct).ConfigureAwait(false);
         }
 
         private async Task PollWatchLaterPlaylists(
@@ -2563,45 +2572,31 @@ namespace Emby.YouTubePlugin
             if (playlists.Count == 0 || string.IsNullOrEmpty(apiKey))
                 return;
 
-            var anyChanged = false;
             foreach (var playlist in playlists)
             {
                 try
                 {
                     ct.ThrowIfCancellationRequested();
-                    // Hash five pages plus YouTube's total result count. This
-                    // catches appends/removals beyond item 250 without making
-                    // very large playlists exhaust the daily API allowance.
-                    var snapshot = await YouTubeApi.GetPlaylistSnapshotFreshAsync(
-                            apiKey, playlist, 250, ct)
+                    // The first page and the total number: a new, removed or
+                    // moved entry among the first 50, and any other that
+                    // changes the number, for one quota unit per poll.
+                    var snapshot = await YouTubeApi.GetPlaylistSnapshotFreshAsync(apiKey, playlist, 50, ct)
                         .ConfigureAwait(false);
-                    ct.ThrowIfCancellationRequested();
                     var current = ComputePlaylistFingerprint(snapshot.VideoIds, snapshot.TotalResults);
-
-                    bool hasPrevious;
                     string? previous;
-                    bool changed;
+                    lock (_playlistFingerprintLock)
+                        _lastPlaylistFingerprints.TryGetValue(playlist, out previous);
+                    if (string.Equals(current, previous, StringComparison.Ordinal)) continue;
+
+                    // The first look only notes what the channel scan shows
+                    // anyway. After that a change counts as seen when its
+                    // folder was read again, otherwise the next poll repeats it.
+                    if (previous != null && !await ShowPlaylistAsync(playlist, snapshot.TotalResults, ct).ConfigureAwait(false))
+                        continue;
                     lock (_playlistFingerprintLock)
                     {
-                        if (Volatile.Read(ref _disposed) != 0)
-                        {
-                            ct.ThrowIfCancellationRequested();
-                            return;
-                        }
-
-                        hasPrevious = _lastPlaylistFingerprints.TryGetValue(playlist, out previous);
-                        changed = !hasPrevious || !string.Equals(current, previous, StringComparison.Ordinal);
-                        if (changed)
-                        {
-                            _lastPlaylistFingerprints[playlist] = current;
-                            _playlistFingerprintsDirty = true;
-                        }
-                    }
-
-                    if (hasPrevious && changed)
-                    {
-                        YouTubeApi.InvalidateCacheContaining(playlist);
-                        anyChanged = true;
+                        _lastPlaylistFingerprints[playlist] = current;
+                        _playlistFingerprintsDirty = true;
                     }
                 }
                 catch (OperationCanceledException) when (ct.IsCancellationRequested)
@@ -2614,18 +2609,24 @@ namespace Emby.YouTubePlugin
                 }
             }
 
-            // Keeping the compact fingerprints across process restarts lets
-            // the first poll detect changes that happened while Emby was
-            // offline. On a first-ever run we establish a baseline without
-            // forcing an otherwise unnecessary deep channel refresh.
-            ct.ThrowIfCancellationRequested();
+            // The compact fingerprints survive a restart, so the first poll
+            // finds changes that happened while Emby was offline.
             SavePlaylistFingerprints();
+        }
 
-            if (anyChanged)
-            {
-                ct.ThrowIfCancellationRequested();
-                await ChannelRefreshInvoker.TriggerRefreshAsync(ChannelRefreshInvoker.ContentRefreshDepth).ConfigureAwait(false);
-            }
+        // Reads the folder of a changed playlist again. An empty playlist has
+        // none: the first level of the channel removes the folder and adds it
+        // when there is something in it. Without a folder even then, the change
+        // counts as seen, or every poll would read the first level again.
+        private static async Task<bool> ShowPlaylistAsync(string playlist, int entries, CancellationToken ct)
+        {
+            YouTubeApi.InvalidateCacheContaining(playlist);
+            if (entries > 0 && await YouTubeUploadWatcher.RefillPlaylistAsync(playlist, ct).ConfigureAwait(false) is { } filled)
+                return filled;
+            // For this method only: the folder it brings back is filled below.
+            ChannelRefreshInvoker.WatcherFill.Value = true;
+            await ChannelRefreshInvoker.TriggerRefreshAsync().WaitAsync(ct).ConfigureAwait(false);
+            return entries == 0 || await YouTubeUploadWatcher.RefillPlaylistAsync(playlist, ct).ConfigureAwait(false) != false;
         }
 
         private static string ComputePlaylistFingerprint(IEnumerable<string> videoIds, int totalResults)
@@ -2791,6 +2792,7 @@ namespace Emby.YouTubePlugin
             _resumeCheckpointSaveTimer?.Dispose();
             _sortNameRepairer.Dispose();
             SavePlaylistFingerprints();
+            YouTubeChannel.SaveShortsAnswers();
             SaveResumeCheckpoints();
             if (pollStopped)
                 _lifetimeCts.Dispose();
@@ -2846,10 +2848,10 @@ namespace Emby.YouTubePlugin
         private static readonly TimeSpan MaxScanWait = TimeSpan.FromMinutes(7);
         private static readonly TimeSpan ScanWaitPollDelay = TimeSpan.FromSeconds(3);
 
-        // Set around the upload watcher's own folder fills. They count as
-        // activity only while they run (_refreshActive), not for the quiet
-        // window, or the watcher would take its own fill for a scan and stop
-        // filling the next channel for two minutes.
+        // Set around the short fills of the upload watcher and the playlist
+        // poll. They count as activity only while they run (_refreshActive),
+        // not for the quiet window, or the next fill would take the last one
+        // for a scan and wait for two minutes.
         internal static readonly AsyncLocal<bool> WatcherFill = new();
 
         public static void NoteChannelScanActivity()

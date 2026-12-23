@@ -32,18 +32,18 @@ namespace Emby.YouTubePlugin
                 // A playlist the Data API does not hand out keeps what Emby
                 // stored and is asked again only after a pause. The probe is
                 // the first page the load below reads anyway (cached).
-                if (YouTubeMusicBrowse.RecentlyFailed(term)) throw new YouTubeMusicGenres.UnavailableException();
+                if (YouTubeMusicBrowse.RecentlyFailed(term)) throw YouTubeMusicGenres.Unavailable();
                 using var probe = await YouTubeApi.GetPlaylistVideosAsync(apiKey, term, null, ct, music: true).ConfigureAwait(false);
                 if (probe == null)
                 {
                     YouTubeMusicBrowse.NoteFailed(term);
-                    throw new YouTubeMusicGenres.UnavailableException();
+                    throw YouTubeMusicGenres.Unavailable();
                 }
             }
             var videos = await LoadMediaFolderAsync(apiKey, config, type, term, ct).ConfigureAwait(false);
-            if (type == YouTubeMusicGenres.PlaylistType)
+            if (type == YouTubeMusicGenres.PlaylistType && !YouTubeFolderRead.Failed)
             {
-                if (videos.Items?.Any(item => item.Type == ChannelItemType.Media) == true)
+                if (videos.Items.Any(item => item.Type == ChannelItemType.Media))
                     YouTubeMusicBrowse.NoteServed(term);
                 else
                     YouTubeMusicBrowse.NoteEmpty(term);
@@ -104,9 +104,18 @@ namespace Emby.YouTubePlugin
 
                 using var doc = await GetMediaPageAsync(apiKey, config, type, term, pageToken, ct)
                     .ConfigureAwait(false);
-                if (doc == null) break;
+                if (doc == null)
+                {
+                    // A channel that took all its videos offline has no list.
+                    if (pageToken != null || await CountAsync(apiKey, type, term, ct).ConfigureAwait(false) != 0)
+                        YouTubeFolderRead.FailIfStored("YouTube does not know a list right now that still has videos here.");
+                    break;
+                }
 
                 var batch = ExtractVideos(doc, IsPlaylistDocument(type));
+                if (batch.Count == 0 && pageToken == null)
+                    await DoubtEmptyListAsync(apiKey, type, term, TotalResults(doc), ct).ConfigureAwait(false);
+                if (IsPlaylistDocument(type) && !usesSearchEndpoint) DoubtGap(doc, pageToken, pageRequests);
                 pageToken = GetNextPageToken(doc);
                 hasMore = !string.IsNullOrEmpty(pageToken);
                 if (!hasMore)
@@ -150,7 +159,7 @@ namespace Emby.YouTubePlugin
                     && batch.Count == 0
                     && IsShortsProbeCircuitOpen())
                 {
-                    Log($"[YT] Stopping {type} pagination for {term}: Shorts classification is temporarily unavailable.");
+                    YouTubeFolderRead.Fail("YouTube does not answer which videos are Shorts.");
                     break;
                 }
             }
@@ -160,10 +169,41 @@ namespace Emby.YouTubePlugin
 
             UpdateChannelContentFlags(type, term, observedShorts, observedLive, reachedEnd);
 
-            if (items.Count == 0)
-                return Msg(items, "No results found.");
+            return items.Count == 0 ? Msg("No results found.") : ToResult(items);
+        }
 
-            return ToResult(items);
+        // YouTube now and then answers with an empty list that is none. Where
+        // Emby still has videos, its own count decides for a single unit.
+        private static async Task DoubtEmptyListAsync(string apiKey, string type, string term, int listed, CancellationToken ct)
+        {
+            if (YouTubeFolderRead.Current is not { Stored: not { Length: 0 } }) return;
+            if (type == "search")
+            {
+                YouTubeFolderRead.Fail("YouTube finds nothing for a search that still has videos here.");
+                return;
+            }
+            if (listed == 0 && YouTubeMusicGenres.HoldsVideos(type)) return;
+            var count = listed > 0 ? listed : await CountAsync(apiKey, type, term, ct).ConfigureAwait(false);
+            if (count > 0) YouTubeFolderRead.Fail("YouTube sent an empty list although it counts videos in it.");
+            else if (count == null) YouTubeFolderRead.Doubt("YouTube sent an empty list and no count for it.");
+        }
+
+        // How many videos YouTube counts in a list that has some here. Null when
+        // it does not say.
+        private static async Task<long?> CountAsync(string apiKey, string type, string term, CancellationToken ct) =>
+            IsPlaylistDocument(type) && !YouTubeMusicGenres.HoldsVideos(type) && !YouTubeFolderRead.Failed
+                && YouTubeFolderRead.Current is { Stored: not { Length: 0 } }
+                ? await YouTubeApi.GetVideoCountAsync(apiKey, term, ct).ConfigureAwait(false) : null;
+
+        // A later page without entries, or a full page that names no next one
+        // although YouTube counts more.
+        private static void DoubtGap(JsonDocument doc, string? pageToken, int pages)
+        {
+            var entries = doc.RootElement.TryGetProperty("items", out var items) && items.ValueKind == JsonValueKind.Array
+                ? items.GetArrayLength() : 0;
+            if (entries == 0 && pageToken != null
+                || entries >= 50 && string.IsNullOrEmpty(GetNextPageToken(doc)) && TotalResults(doc) > pages * 50)
+                YouTubeFolderRead.Doubt("YouTube sent a list with a gap.");
         }
 
         private static async Task<JsonDocument?> GetMediaPageAsync(
@@ -192,6 +232,10 @@ namespace Emby.YouTubePlugin
         private static bool IsPlaylistDocument(string type) =>
             type is "playlist" or "channelvideos" or "channelshorts" or "channellive"
                 or YouTubeMusicGenres.SectionType or YouTubeMusicGenres.PlaylistType;
+
+        private static int TotalResults(JsonDocument doc) =>
+            doc.RootElement.TryGetProperty("pageInfo", out var page) && page.ValueKind == JsonValueKind.Object
+                && page.TryGetProperty("totalResults", out var total) && total.TryGetInt32(out var count) ? count : 0;
 
         private static string? GetNextPageToken(JsonDocument doc)
         {
@@ -228,22 +272,13 @@ namespace Emby.YouTubePlugin
         {
             var liveProbe = await GetChannelLiveAndUpcomingIdsAsync(channelId, ct).ConfigureAwait(false);
             var liveIds = liveProbe.VideoIds;
-            if (liveIds.Count == 0)
-            {
-                if (liveProbe.LookupSucceeded)
-                {
-                    ChannelContentFlags.SetHasLive(channelId, false);
-                    return Msg(new List<ChannelItemInfo>(), "No live or upcoming streams found.");
-                }
-
-                return Msg(new List<ChannelItemInfo>(), "Live streams are temporarily unavailable.");
-            }
+            if (liveIds.Count == 0 && !liveProbe.LookupSucceeded)
+                return Unavailable("Live streams are temporarily unavailable.");
 
             var limit = ClampVideos(config.MaxChannelVideos);
             var result = new List<ChannelItemInfo>();
             var seenIds = new HashSet<string>(StringComparer.Ordinal);
             var orderedIds = liveIds.OrderBy(id => id, StringComparer.Ordinal).ToList();
-            var allDetailLookupsSucceeded = true;
             var effectiveRegion = await YouTubeApi.ResolveContentRegionAsync(
                 apiKey,
                 config.TrendingRegion,
@@ -256,11 +291,7 @@ namespace Emby.YouTubePlugin
                 var chunk = orderedIds.Skip(index).Take(50).ToList();
                 using var doc = await YouTubeApi.GetVideoDetailsBatchAsync(apiKey, chunk, ct)
                     .ConfigureAwait(false);
-                if (doc == null)
-                {
-                    allDetailLookupsSucceeded = false;
-                    continue;
-                }
+                if (doc == null) continue;
 
                 var playableIds = GetPlayableLiveVideoIds(doc, liveIds);
                 foreach (var item in ExtractTrendingVideos(doc, effectiveRegion))
@@ -269,14 +300,8 @@ namespace Emby.YouTubePlugin
                     if (!playableIds.Contains(rawId) || !seenIds.Add(rawId))
                         continue;
 
-                    var previousId = item.Id;
-                    item.Id = LivePrefix + rawId;
-                    item.Name = $"🔴 LIVE: {RemoveLivePrefix(item.Name)}";
-                    item.RunTimeTicks = null;
-                    item.MediaSources = MakeMediaSources(rawId, true);
-
-                    if (MetaCache.TryGetValue(previousId, out var meta)
-                        || MetaCache.TryGetValue(rawId, out meta))
+                    // ExtractTrendingVideos already gave it the live id and title.
+                    if (MetaCache.TryGetValue(item.Id, out var meta))
                     {
                         MetaCache[item.Id] = meta with
                         {
@@ -290,19 +315,8 @@ namespace Emby.YouTubePlugin
                 }
             }
 
-            if (result.Count == 0)
-            {
-                if (allDetailLookupsSucceeded)
-                {
-                    ChannelContentFlags.SetHasLive(channelId, false);
-                    return Msg(result, "No live or upcoming streams found.");
-                }
-
-                return Msg(result, "Live stream details are temporarily unavailable.");
-            }
-
-            ChannelContentFlags.SetHasLive(channelId, true);
-            return ToResult(result);
+            if (result.Count > 0 || !YouTubeFolderRead.Failed) ChannelContentFlags.SetHasLive(channelId, result.Count > 0);
+            return result.Count > 0 ? ToResult(result) : Msg("No live or upcoming streams found.");
         }
 
         private static HashSet<string> GetPlayableLiveVideoIds(
@@ -322,6 +336,7 @@ namespace Emby.YouTubePlugin
                     || !IsLiveOrUpcomingVideo(detail))
                     continue;
 
+                NoteBroadcast(id, detail);
                 if (detail.TryGetProperty("status", out var status)
                     && status.ValueKind == JsonValueKind.Object)
                 {
@@ -403,7 +418,7 @@ namespace Emby.YouTubePlugin
 
             if (observedShorts)
                 ChannelContentFlags.SetHasShorts(term, true);
-            else if (reachedEnd && (type == "channelvideos" || type == "channelshorts"))
+            else if (reachedEnd && !YouTubeFolderRead.Failed && (type == "channelvideos" || type == "channelshorts"))
                 ChannelContentFlags.SetHasShorts(term, false);
 
             if (observedLive)
@@ -413,95 +428,41 @@ namespace Emby.YouTubePlugin
         private static bool IsChannelId(string channelId) =>
             IsSupportedChannelId(channelId);
 
-        private static async Task<bool> ChannelHasShortsAsync(
-            string apiKey, string channelId, CancellationToken ct)
+        // Null when YouTube's page could not be read and nothing is known from
+        // an earlier one.
+        private static async Task<bool?> ChannelHasShortsAsync(string channelId, CancellationToken ct)
         {
-            if (!IsChannelId(channelId))
-                return false;
-
-            var cached = ChannelContentFlags.Get(channelId);
-
-            try
-            {
-                // The channel's /shorts page is by far the cheapest reliable
-                // signal: zero quota and it matches what YouTube itself calls
-                // a Short. We used to do heavy enrichment here, which burned
-                // quota on every root refresh.
-                var shortsProbe = await GetChannelShortVideoIdsAsync(channelId, ct).ConfigureAwait(false);
-                if (!shortsProbe.LookupSucceeded)
-                    return cached?.HasShorts ?? shortsProbe.VideoIds.Count > 0;
-
-                var hasShorts = shortsProbe.VideoIds.Count > 0;
-                ChannelContentFlags.SetHasShorts(channelId, hasShorts);
-                return hasShorts;
-            }
-            catch (OperationCanceledException) when (ct.IsCancellationRequested)
-            {
-                throw;
-            }
-            catch (Exception ex)
-            {
-                Log($"[YT] Shorts folder probe failed for {channelId}: {ex.Message}");
-                return cached?.HasShorts ?? false;
-            }
+            // The channel's /shorts page is by far the cheapest reliable
+            // signal: zero quota and it matches what YouTube itself calls
+            // a Short. We used to do heavy enrichment here, which burned
+            // quota on every root refresh.
+            var probe = await GetChannelShortVideoIdsAsync(channelId, ct).ConfigureAwait(false);
+            if (probe.LookupSucceeded) ChannelContentFlags.SetHasShorts(channelId, probe.VideoIds.Count > 0);
+            return ChannelContentFlags.Get(channelId)?.HasShorts;
         }
 
-        private static async Task<bool> ChannelHasLiveAsync(
-            string apiKey, string channelId, CancellationToken ct)
+        // Null like above, also when the candidates could not be checked.
+        private static async Task<bool?> ChannelHasLiveAsync(string apiKey, string channelId, CancellationToken ct)
         {
-            if (!IsChannelId(channelId))
-                return false;
-
-            var cached = ChannelContentFlags.Get(channelId);
-
-            try
+            if (!ShowsLiveFolders) return false;
+            // First scrape the channel's /streams page without API quota,
+            // then validate the small candidate set through videos.list so
+            // stale or misleading page badges cannot create an empty folder.
+            var probe = await GetChannelLiveAndUpcomingIdsAsync(channelId, ct).ConfigureAwait(false);
+            var answered = probe.LookupSucceeded || probe.VideoIds.Count > 0;
+            using var optional = YouTubeFolderRead.Optional();
+            foreach (var chunk in probe.VideoIds.Chunk(50))
             {
-                // First scrape the channel's /streams page without API quota,
-                // then validate the small candidate set through videos.list so
-                // stale or misleading page badges cannot create an empty folder.
-                var liveProbe = await GetChannelLiveAndUpcomingIdsAsync(channelId, ct)
-                    .ConfigureAwait(false);
-                var liveIds = liveProbe.VideoIds;
-                if (!liveProbe.LookupSucceeded && liveIds.Count == 0)
-                    return cached?.HasLive ?? false;
-
-                var hasLive = false;
-                var allDetailLookupsSucceeded = true;
-                foreach (var chunk in liveIds.Chunk(50))
+                using var details = await YouTubeApi.GetVideoDetailsBatchAsync(apiKey, chunk, ct).ConfigureAwait(false);
+                if (details == null) answered = false;
+                else if (GetPlayableLiveVideoIds(details, probe.VideoIds).Count > 0)
                 {
-                    using var details = await YouTubeApi.GetVideoDetailsBatchAsync(apiKey, chunk, ct)
-                        .ConfigureAwait(false);
-                    if (details == null)
-                    {
-                        allDetailLookupsSucceeded = false;
-                        continue;
-                    }
-
-                    if (GetPlayableLiveVideoIds(details, liveIds).Count > 0)
-                    {
-                        hasLive = true;
-                        break;
-                    }
+                    ChannelContentFlags.SetHasLive(channelId, true);
+                    return true;
                 }
-
-                if (!hasLive && !allDetailLookupsSucceeded)
-                {
-                    Log($"[YT] Live candidate validation temporarily unavailable for {channelId}; preserving cached folder state.");
-                    return cached?.HasLive ?? false;
-                }
-
-                ChannelContentFlags.SetHasLive(channelId, hasLive);
-                return hasLive;
             }
-            catch (OperationCanceledException) when (ct.IsCancellationRequested)
-            {
-                throw;
-            }
-            catch (Exception ex)
-            {
-                Log($"[YT] Live folder probe failed for {channelId}: {ex.Message}");
-                return cached?.HasLive ?? false;
-            }
+            if (answered) ChannelContentFlags.SetHasLive(channelId, false);
+            return ChannelContentFlags.Get(channelId)?.HasLive;
         }
     }
 }

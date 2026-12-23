@@ -26,8 +26,24 @@ namespace Emby.YouTubePlugin
 
         internal static bool TryGet(string videoId, out Snapshot metadata) => Cache.TryGet(videoId, out metadata);
 
-        internal static ChapterInfo[] GetChapters(string videoId) =>
-            TryGet(videoId, out var metadata) ? metadata.GetChapters() : Array.Empty<ChapterInfo>();
+        // The watch page delivers the chapters beside the player data and may
+        // arrive after it.
+        internal static ChapterInfo[] GetChapters(string videoId)
+        {
+            if (!TryGet(videoId, out var metadata)) return Array.Empty<ChapterInfo>();
+            var chapters = metadata.GetChapters();
+            return chapters.Length > 0 ? chapters
+                : ToNative(YouTubeWatchChapters.Get(videoId).Where(chapter => chapter.StartTicks < metadata.DurationTicks));
+        }
+
+        // Native DTOs are mutable. Never hand out the cache's backing data.
+        private static ChapterInfo[] ToNative(IEnumerable<Chapter> chapters) => chapters.Select((chapter, index) => new ChapterInfo
+        {
+            StartPositionTicks = chapter.StartTicks,
+            Name = chapter.Name,
+            ChapterIndex = index,
+            MarkerType = MarkerType.Chapter
+        }).ToArray();
 
         internal sealed class Snapshot
         {
@@ -56,14 +72,7 @@ namespace Emby.YouTubePlugin
             internal long? DurationTicks { get; }
             internal int SizeBytes { get; }
 
-            // Native DTOs are mutable. Never hand out the cache's backing data.
-            internal ChapterInfo[] GetChapters() => _chapters.Select((chapter, index) => new ChapterInfo
-            {
-                StartPositionTicks = chapter.StartTicks,
-                Name = chapter.Name,
-                ChapterIndex = index,
-                MarkerType = MarkerType.Chapter
-            }).ToArray();
+            internal ChapterInfo[] GetChapters() => ToNative(_chapters);
         }
 
         internal sealed class MetadataCache
@@ -206,7 +215,7 @@ namespace Emby.YouTubePlugin
                 .Select(group => group.First()).Take(MaximumChapters).ToArray();
         }
 
-        private static string LimitText(string value, int maximum)
+        internal static string LimitText(string value, int maximum)
         {
             int length = Math.Min(value.Length, maximum);
             if (length > 0 && char.IsHighSurrogate(value[length - 1])) length--;

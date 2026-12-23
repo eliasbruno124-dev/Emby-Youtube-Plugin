@@ -48,7 +48,10 @@ namespace Emby.YouTubePlugin
         private readonly MethodInfo? _deleteHomeSections;
         private readonly MethodInfo? _moveHomeSections;
         private readonly SemaphoreSlim _syncGate = new(1, 1);
+        private readonly HashSet<long> _removalLogged = new();
+        private readonly HashSet<long> _implicitLogged = new();
         private int _unsupportedLogged;
+        private static int _forgetPlacedRows;
 
         private sealed class AggregateBackup
         {
@@ -93,6 +96,14 @@ namespace Emby.YouTubePlugin
             && _updateHomeSection != null
             && _deleteHomeSections != null;
 
+        /// <summary>
+        /// Called when the option is switched off. The next sync may only see
+        /// it switched on again, but the rows that users have removed are
+        /// wanted back in that case too.
+        /// </summary>
+        internal static void ForgetPlacedRows() =>
+            Interlocked.Exchange(ref _forgetPlacedRows, 1);
+
         public async Task SyncAsync(CancellationToken cancellationToken)
         {
             if (!SupportsHomeSectionWrites)
@@ -117,6 +128,16 @@ namespace Emby.YouTubePlugin
                 var enabled = config.ShowRootFoldersAtTopLevel;
                 var hasConfiguredChannels = YouTubeChannel.HasConfiguredSavedChannels(config.SavedItems);
                 var users = _userManager.GetUserList(new UserQuery()) ?? Array.Empty<User>();
+                var placedRows = LoadPlacedRows();
+                if (placedRows == null)
+                    return;
+                if (Interlocked.Exchange(ref _forgetPlacedRows, 0) == 1 || !enabled)
+                {
+                    placedRows.Clear();
+                    SavePlacedRows(placedRows);
+                }
+                foreach (var deletedUser in placedRows.Keys.Except(users.Select(user => user.InternalId)).ToArray())
+                    placedRows.Remove(deletedUser);
 
                 foreach (var user in users)
                 {
@@ -129,6 +150,7 @@ namespace Emby.YouTubePlugin
                                 enabled,
                                 enabled && userEnabled,
                                 hasConfiguredChannels || YouTubePersonalCatalog.HasContentFor(config, user.Id),
+                                placedRows,
                                 cancellationToken)
                             .ConfigureAwait(false);
                     }
@@ -154,6 +176,7 @@ namespace Emby.YouTubePlugin
             bool globallyEnabled,
             bool enabled,
             bool hasConfiguredChannels,
+            Dictionary<long, HashSet<string>> placedRows,
             CancellationToken cancellationToken)
         {
             var homeSections = _userManager.GetHomeSections(user.InternalId, cancellationToken);
@@ -165,8 +188,9 @@ namespace Emby.YouTubePlugin
             // complete saved layout and make the legacy defaults disappear.
             if (current == null || current.Length == 0)
             {
-                YouTubeChannel.LogPublic(
-                    $"[YT] Home row sync skipped for user {user.Name}: HomeSections are still implicit/empty.");
+                if (_implicitLogged.Add(user.InternalId))
+                    YouTubeChannel.LogPublic(
+                        $"[YT] Home row sync skipped for user {user.Name}: HomeSections are still implicit/empty.");
                 return;
             }
 
@@ -199,9 +223,42 @@ namespace Emby.YouTubePlugin
                 .Where(IsManaged)
                 .GroupBy(section => section.Id, StringComparer.OrdinalIgnoreCase)
                 .ToArray();
+            var liveIds = managedGroups
+                .Select(group => group.Key)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            // A row that was placed before and is gone now was removed by the
+            // user. It is no longer desired, also not for the checks below.
+            if (!placedRows.TryGetValue(user.InternalId, out var placed))
+                placedRows[user.InternalId] = placed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var removedByUser = desired.Keys
+                .Where(id => placed.Contains(id) && !liveIds.Contains(id))
+                .ToArray();
+            foreach (var id in removedByUser)
+                desired.Remove(id);
+            if (removedByUser.Length > 0 && _removalLogged.Add(user.InternalId))
+            {
+                YouTubeChannel.LogPublic(
+                    $"[YT] Home rows for user {user.Name}: {removedByUser.Length} removed by the user, not added again. "
+                    + "Switching \"Show saved channels on Home\" off and on brings them back.");
+            }
+
             var duplicateDesiredGroups = managedGroups
                 .Where(group => group.Count() > 1 && desired.ContainsKey(group.Key))
                 .ToArray();
+            var duplicateDesiredIds = duplicateDesiredGroups
+                .Select(group => group.Key)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            // Rows the plugin deletes itself are forgotten first. After a crash
+            // in between they must not look like rows the user has removed, so
+            // nothing is deleted while that cannot be written down.
+            if (placed.RemoveWhere(id => liveIds.Contains(id)
+                    && (!desired.ContainsKey(id) || duplicateDesiredIds.Contains(id))) > 0
+                && !SavePlacedRows(placedRows))
+            {
+                return;
+            }
 
             // Emby treats section ids case-insensitively. If a damaged layout
             // already contains duplicate plugin-owned ids, Update cannot target
@@ -217,9 +274,6 @@ namespace Emby.YouTubePlugin
                     .ConfigureAwait(false);
             }
 
-            var duplicateDesiredIds = duplicateDesiredGroups
-                .Select(group => group.Key)
-                .ToHashSet(StringComparer.OrdinalIgnoreCase);
             var managed = managedGroups
                 .Where(group => !duplicateDesiredIds.Contains(group.Key))
                 .ToDictionary(
@@ -255,6 +309,11 @@ namespace Emby.YouTubePlugin
                     updated++;
                 }
             }
+
+            var placedBefore = placed.Count;
+            placed.UnionWith(desired.Keys);
+            if (placed.Count != placedBefore)
+                SavePlacedRows(placedRows);
 
             // Delete only ids carrying the plugin ownership prefix, and only
             // after every desired create/update succeeded. Manual rows remain
@@ -853,6 +912,59 @@ namespace Emby.YouTubePlugin
             }
 
             return restored;
+        }
+
+        // The rows this plugin has placed, by InternalId of the user.
+        private static string PlacedRowsPath =>
+            Path.Combine(Plugin.DataPath ?? Path.GetTempPath(), "youtube-home-rows.json");
+
+        private static Dictionary<long, HashSet<string>>? LoadPlacedRows()
+        {
+            try
+            {
+                if (!File.Exists(PlacedRowsPath))
+                    return new Dictionary<long, HashSet<string>>();
+                return JsonSerializer.Deserialize<Dictionary<long, string[]>>(File.ReadAllText(PlacedRowsPath))!
+                    .ToDictionary(
+                        pair => pair.Key,
+                        pair => pair.Value.ToHashSet(StringComparer.OrdinalIgnoreCase));
+            }
+            catch (JsonException)
+            {
+                // The next save repairs the file.
+                YouTubeChannel.LogPublic(
+                    "[YT] Home rows: the list of placed rows is damaged. Rows that users have removed come back once.");
+                return new Dictionary<long, HashSet<string>>();
+            }
+            catch (Exception ex)
+            {
+                YouTubeChannel.LogPublic(
+                    $"[YT] Home rows left unchanged: the list of placed rows could not be read ({ex.Message}).");
+                return null;
+            }
+        }
+
+        private static bool SavePlacedRows(Dictionary<long, HashSet<string>> placedRows)
+        {
+            var path = PlacedRowsPath;
+            try
+            {
+                if (placedRows.Values.All(rows => rows.Count == 0))
+                {
+                    File.Delete(path);
+                    return true;
+                }
+
+                File.WriteAllText(path + ".tmp", JsonSerializer.Serialize(placedRows, BackupJsonOptions));
+                File.Move(path + ".tmp", path, overwrite: true);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                YouTubeChannel.LogPublic(
+                    $"[YT] Home rows: the list of placed rows could not be saved ({ex.Message}).");
+                return false;
+            }
         }
 
         private static bool IsLatestMediaBlock(ContentSection section) =>

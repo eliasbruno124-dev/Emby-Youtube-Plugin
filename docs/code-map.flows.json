@@ -26,7 +26,7 @@
     {
       "id": "configuration",
       "title": "Settings and refresh",
-      "summary": "The AMD view serializes autosaves to the custom Admin endpoint; Plugin normalizes/persists settings and refreshes only content-affecting changes using shared configuration hashing. Saves/hash polls and profile eligibility changes signal the root coordinator synchronously. Legacy upgrade/surface notices share that coordinator; genuine playlist-content polling remains separate. Strict native refresh owns the shared gate/activity unit until true completion. For visibility-mode changes the admin endpoint waits outside its locks for current verified materialization before reporting success.",
+      "summary": "The AMD view saves finished and changed fields only and sends the state its lists started from, the custom Admin endpoint validates everything before the first write and merges list changes; Plugin normalizes/persists settings and refreshes only content-affecting changes using shared configuration hashing. Saves/hash polls and profile eligibility changes signal the root coordinator synchronously. Legacy upgrade/surface notices share that coordinator; genuine playlist-content polling remains separate. Strict native refresh owns the shared gate/activity unit until true completion. For visibility-mode changes the admin endpoint waits outside its locks for current verified materialization before reporting success.",
       "sources": [
         "Configuration/YouTubeConfiguration.html",
         "Configuration/YouTubeConfiguration.js",
@@ -43,7 +43,7 @@
     {
       "id": "browsing",
       "title": "Channel tree and media construction",
-      "summary": "The partial channel routes folder IDs, pages and enriches videos, classifies Shorts/live entries and persists stable watch-page identities. Direct mode replaces playback sources through a dynamic callback. Trending and live folders have distinct aggregate/probe paths. Item data sent to apps presents channel videos as Video instead of Episode, so the apps' episode-spoiler option does not hide their thumbnails; stored items stay Episodes. Optional music folders mirror YouTube Music's moods and genres page (read from its web API, cached); playlist folders get videos only after a user opens them or their section, detected by a prefix on Folder.GetItemsInternal that refreshes just that folder.",
+      "summary": "The partial channel routes folder IDs, pages and enriches videos, classifies Shorts/live entries and persists stable watch-page identities. Direct mode replaces playback sources through a dynamic callback. Trending and live folders have distinct aggregate/probe paths. Item data sent to apps presents channel videos as Video instead of Episode, so the apps' episode-spoiler option does not hide their thumbnails; stored items stay Episodes. Optional music folders mirror YouTube Music's moods and genres page (read from its web API, cached); playlist folders get videos only after a user opens them or their section, detected by a prefix on Folder.GetItemsInternal that refreshes just that folder. Emby treats every returned folder list as complete and deletes stored items missing in it, so each call runs inside a YouTubeFolderRead: a missing YouTube answer becomes an exception as soon as the folder has stored content, and an empty first page is checked against YouTube's own count. A channel keeps the layout it got first. Titles, folder names and runtimes of stored items follow YouTube unless they were edited in Emby. YouTubeChannelDeleteGuard refuses the deletion of the plugin's own channel, which Emby's channel task attempts after an interrupted run. Live entries are read from the streams page's JSON tree; direct mode shows no live folder because it cannot play one.",
       "sources": [
         "YouTubeChannel.cs",
         "YouTubeChannel.State.cs",
@@ -61,13 +61,15 @@
         "YouTubeVideoPresentation.cs",
         "YouTubeMusicGenres.cs",
         "YouTubeMusicCatalog.cs",
-        "YouTubeMusicBrowse.cs"
+        "YouTubeMusicBrowse.cs",
+        "YouTubeFolderRead.cs",
+        "YouTubeChannelDeleteGuard.cs"
       ]
     },
     {
       "id": "direct-playback",
       "title": "Native media, bounded quality, compatible audio/video and captions",
-      "summary": "Enabled direct mode resolves VOD media inside Emby through a pinned source-compiled managed adapter, bounded HTTP, shared flights and request backoff. The resolver extracts no executable and uses no subprocess or program updater. Harmony retains its approved temporary native helper exception; ordinary Emby cache/settings remain outside the DLL. Sources/output retain1080p compatibility bounds; client and global Emby bitrate limits are not overridden. A separately measured CDN budget selects startup HLS/HTTPS quality, not continuous ABR. A denied/invalid HLS master is not bypassed. Native Emby transcoding owns resume; late corrective seeks and watch-player fallback are disabled. Deterministic audio identities expose actual supported original/dub tracks and map only the selected audio input with the video timeline. Encoded output retains30fps compatibility safeguards. Each new native playback defaults subtitles Off; missing source identity is bound before Emby negotiates the actual URL. CurrentPlaySessionId preserves manual choices. Only unprepared metadata receives an Off projection; prepared selections are not disguised. The existing scoped native caption-rendering compatibility policy is retained; this repair does not remove the TV fallback or introduce browser-specific rules. Real resolver chapters or a strict description chapter block project onto native item DTOs without synchronous network access, preserving user edits/deletions and intro/credit markers. Exact runtime signatures, operating systems and physical client rendering require separate verification. Running HLS URLs are not automatically renewed on expiry. With the optional native trailer setting, YouTube trailer URLs from movie/series metadata become path-less owner-bound local trailer rows materialized on the LocalTrailers request; an exported media source provider serves them through the same direct source path without captions. Hooked HLS media playlists are read through the loopback proxy, which renames segments by media sequence and fetches them with bounded retries, because native ffmpeg silently skips a segment whose TLS connection fails.",
+      "summary": "Enabled direct mode resolves VOD media inside Emby through a pinned source-compiled managed adapter, bounded HTTP, shared flights and request backoff. The resolver extracts no executable and uses no subprocess or program updater. Harmony retains its approved temporary native helper exception; ordinary Emby cache/settings remain outside the DLL. Sources/output retain1080p compatibility bounds; client and global Emby bitrate limits are not overridden. A separately measured CDN budget selects startup HLS/HTTPS quality; afterwards the loopback proxy switches between the ladder's qualities per ffmpeg run once the output size is fixed. A denied/invalid HLS master is not bypassed. Native Emby transcoding owns resume; late corrective seeks and watch-player fallback are disabled. Deterministic audio identities expose actual supported original/dub tracks and map only the selected audio input with the video timeline. The provider's original track is the default. Encoded output stays at or below 30 fps (48, 50 and 60 are halved) and drops late pictures at once, which keeps picture and sound together. Each new native playback defaults subtitles Off; missing source identity is bound before Emby negotiates the actual URL. CurrentPlaySessionId preserves manual choices. Only unprepared metadata receives an Off projection; prepared selections are not disguised. The existing scoped native caption-rendering compatibility policy is retained; this repair does not remove the TV fallback or introduce browser-specific rules. Real chapters from the optional watch page (YouTubeWatchChapters, loaded beside the player request) or a strict description chapter block project onto native item DTOs without synchronous network access or database writes, preserving user edits/deletions and intro/credit markers. Exact runtime signatures, operating systems and physical client rendering require separate verification. YouTubeHlsRenewal asks the player once for new addresses when YouTube refuses all qualities of a running HLS playback or its addresses are past their end. With the optional native trailer setting, YouTube trailer URLs from movie/series metadata become path-less owner-bound local trailer rows materialized on the LocalTrailers request; an exported media source provider serves them through the same direct source path without captions. Hooked HLS media playlists are read through the loopback proxy, which renames segments by reader and media sequence and fetches them with patient retries, because native ffmpeg silently skips a segment it cannot open. YouTubeSegmentReadAhead buffers each segment in memory, so a throttled ffmpeg never holds up YouTube's transfer.",
       "sources": [
         "YouTubeChannel.DirectPlayback.cs",
         "YouTubeDirectManifest.cs",
@@ -102,7 +104,11 @@
         "ManagedResolver/Compatibility.cs",
         "ManagedResolver/License.txt",
         "YouTubeTrailers.cs",
-        "YouTubeAdaptiveOutput.cs"
+        "YouTubeAdaptiveOutput.cs",
+        "YouTubeDirectRangeProxy.Hls.cs",
+        "YouTubeSegmentReadAhead.cs",
+        "YouTubeHlsRenewal.cs",
+        "YouTubeWatchChapters.cs"
       ]
     },
     {
@@ -141,7 +147,7 @@
     {
       "id": "personal-settings",
       "title": "Optional per-user keys and channel subscriptions",
-      "summary": "Independent default-off admin switches enable authenticated, revision-checked personal profile writes. Bounded encrypted owner-only storage retains disabled values without using them. Scoped native channel folders preserve raw video identities; OwnUser isolates personal browsing and Shared adds channel union to the global catalog with its global key. Exact structural native query/view/DTO bindings gate new personal publication; unknown future runtime surfaces require revalidation. Explicit owner/revision request contexts isolate personal API memory/in-flight cache, disable disk/stale fallback, reject stale work and keep global quota separate. Keys travel in headers, never transport URLs. Local subscriptions do not sync Google account subscriptions. Separately, an optional default-off Google sign-in (OAuth device flow, youtube.readonly, admin-supplied TV client) stores a per-user refresh token in the same encrypted profile store and renews access tokens in memory only; a private owner-only acct_ root lists the account's subscriptions, playlists and liked videos through a bearer-token request context that replaces the API key header. Watch Later and history are unavailable from the API. Plugin.GetPages registers personal HTML with EnableInUserMenu=true and IsMainConfigPage=true to match Emby Web's PluginConfiguration query; users open avatar -> App settings -> My YouTube. The plugin card excludes user-menu pages, preserving the admin settings target; page classification grants no administration rights. Personal roots are separate from shared contribution profiles: OwnUser subscriptions become flat owner-scoped channel roots; Shared requires an enabled saved personal key. OwnUser folder descendants retain the mode and contribution token, so mode/subscription changes revoke stale materialized entries without refresh; root listing, authorization and requests share this rule; settings navigation is unchanged. Shared contribution folder IDs carry explicit provenance. Unmarked legacy roots require current positive proof: pairwise global admin handle identities persist without keys, bound only to normalized admin SavedItems. Early startup loads them and explicitly resolves missing aliases with a 30-second total wait budget; unproven entries remain denied. Shared legacy proof stays separate and ephemeral. A RAM admin-ID union is not an identity proof. Snapshot-bound publication rejects stale refreshes. User DTOs clear cached counts on request-local item copies. No initial-absence shortcut bypasses later legacy checks. Global DTO/view guards default to pass-through for unrelated native entity types and unmarked missing/cyclic ancestry. Unknown ancestry is denied only with an observed provider prefix; known foreign folder trees pass. Request copies and user-state resets apply only to positively verified YouTube channel ancestry. Root changes are coalesced by generation and persisted as a key-free hashed shape witness only after current observed IDs match all nonempty direct native ExternalIds. Stale/failed/msg/unresolved-channel output cannot stamp; filters remain active throughout. A bounded internal reconciliation covers identity discovery during a scan.",
+      "summary": "Independent default-off admin switches enable authenticated, revision-checked personal profile writes. Bounded encrypted owner-only storage retains disabled values without using them. Scoped native channel folders preserve raw video identities; OwnUser isolates personal browsing and Shared adds channel union to the global catalog with its global key. Exact structural native query/view/DTO bindings gate new personal publication, and stored personal folders stay while the remaining bindings still hide them; YouTubePersonalRequestGuard wraps Emby's auth service and answers 404 on routes that take a bare item id of a hidden item; unknown future runtime surfaces require revalidation. Explicit owner/revision request contexts isolate personal API memory/in-flight cache, disable disk/stale fallback, reject stale work and keep global quota separate. Keys travel in headers, never transport URLs. Local subscriptions do not sync Google account subscriptions. Separately, an optional default-off Google sign-in (OAuth device flow, youtube.readonly, admin-supplied TV client) stores a per-user refresh token in the same encrypted profile store and renews access tokens in memory only; a private owner-only acct_ root lists the account's subscriptions, playlists and liked videos through a bearer-token request context that replaces the API key header. Watch Later and history are unavailable from the API. Plugin.GetPages registers personal HTML with EnableInUserMenu=true and IsMainConfigPage=true to match Emby Web's PluginConfiguration query; users open avatar -> App settings -> My YouTube. The plugin card excludes user-menu pages, preserving the admin settings target; page classification grants no administration rights. Personal roots are separate from shared contribution profiles: OwnUser subscriptions become flat owner-scoped channel roots; Shared requires an enabled saved personal key. OwnUser folder descendants retain the mode and contribution token, so mode/subscription changes revoke stale materialized entries without refresh; root listing, authorization and requests share this rule; settings navigation is unchanged. Shared contribution folder IDs carry explicit provenance. Unmarked legacy roots require current positive proof: pairwise global admin handle identities persist without keys, valid as long as their handle is listed in the admin SavedItems. Early startup loads them and explicitly resolves missing aliases with a 30-second total wait budget; unproven entries remain denied. Shared legacy proof stays separate and ephemeral. A RAM admin-ID union is not an identity proof. Snapshot-bound publication rejects stale refreshes. User DTOs clear cached counts on request-local item copies. No initial-absence shortcut bypasses later legacy checks. Global DTO/view guards default to pass-through for unrelated native entity types and unmarked missing/cyclic ancestry. Unknown ancestry is denied only with an observed provider prefix; known foreign folder trees pass. Request copies and user-state resets apply only to positively verified YouTube channel ancestry. Root changes are coalesced by generation and persisted as a key-free hashed shape witness only after current observed IDs match all nonempty direct native ExternalIds. Stale/failed/msg/unresolved-channel output cannot stamp; filters remain active throughout. A bounded internal reconciliation covers identity discovery during a scan.",
       "sources": [
         "YouTubePersonalProfiles.cs",
         "YouTubePersonalService.cs",
@@ -166,13 +172,15 @@
         "YouTubeRootMigration.cs",
         "YouTubeRootMaterialization.cs",
         "YouTubeGoogleAuth.cs",
-        "YouTubeChannel.Account.cs"
+        "YouTubeChannel.Account.cs",
+        "YouTubePersonalRequestGuard.cs",
+        "YouTubeFolderRead.cs"
       ]
     },
     {
       "id": "api-cache",
       "title": "Requests, cache and quota accounting",
-      "summary": "Endpoint wrappers use bounded HTTP with header credentials, hashed memory/in-flight keys, shared disk cache and coalesced misses. Personal request contexts isolate owner/revision work and disable disk/stale fallback. Global quota counts only actual global-key attempts. Upload lists refresh after 55 minutes; other ordinary lists retain six hours. Global-memory and targeted-playlist invalidation have different disk behavior.",
+      "summary": "Endpoint wrappers use bounded HTTP with header credentials, hashed memory/in-flight keys, shared disk cache and coalesced misses. Personal request contexts isolate owner/revision work and disable disk/stale fallback. Three failures in a row with the same credential fail further requests at once for a minute, and a later page of a list is never older than its first. A plugin update clears only folders derived from the answers, not the answers. Global quota counts only actual global-key attempts. Upload lists refresh after 55 minutes; other ordinary lists retain six hours. Global-memory and targeted-playlist invalidation have different disk behavior.",
       "sources": [
         "YouTubeApi.cs",
         "YouTubeHttpClientFactory.cs",
@@ -184,13 +192,15 @@
     {
       "id": "polling",
       "title": "Playlist change detection",
-      "summary": "The poller fetches uncached playlist snapshots, persists compact fingerprints and requests a serialized deep refresh for a changed established snapshot; failed fetches are not valid empty snapshots. The upload watcher reads quota-free RSS feeds of every library channel and public playlist folder and refills only the folders of a list with a new video id.",
+      "summary": "The poller fetches the first uncached page and the total of each auto-refreshed playlist (one quota unit), persists compact fingerprints and refills only the folder of a changed playlist; the fingerprint is stored after the refill worked, and failed fetches are not valid empty snapshots. The upload watcher reads quota-free RSS feeds of every library channel and public playlist folder and refills only the folders of a list with a new video id, including a Shorts or live folder that is new; streams and premieres stay pending until their recording is listed.",
       "sources": [
         "PluginEntryPoint.cs",
         "YouTubeUploadWatcher.cs",
         "YouTubeApi.cs",
         "PluginConfiguration.cs",
-        "YouTubeChannel.State.cs"
+        "YouTubeChannel.State.cs",
+        "YouTubeChannel.Live.cs",
+        "YouTubeChannel.Shorts.cs"
       ]
     },
     {
@@ -222,7 +232,7 @@
     {
       "id": "home-sections",
       "title": "Managed Home sections",
-      "summary": "The Home manager derives per-user rows from visible saved channel roots, uses plugin-owned IDs and runtime-discovered mutation APIs, and persists reversible aggregate/filter migration state.",
+      "summary": "The Home manager derives per-user rows from visible saved channel roots, uses plugin-owned IDs and runtime-discovered mutation APIs, remembers per user which rows it created so that a row the user removed stays away, and persists reversible aggregate/filter migration state.",
       "sources": [
         "YouTubeHomeSectionManager.cs",
         "PluginEntryPoint.cs",

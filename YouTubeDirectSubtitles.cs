@@ -1,8 +1,12 @@
+using MediaBrowser.Controller.Configuration;
 using MediaBrowser.Controller.Session;
+using MediaBrowser.Model.Dto;
 using MediaBrowser.Model.Entities;
 using MediaBrowser.Model.Globalization;
 using MediaBrowser.Model.MediaInfo;
 using System.Buffers.Binary;
+using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -14,17 +18,24 @@ namespace Emby.YouTubePlugin
     // preference is changed here, and no upstream URL is returned to the client.
     internal static class YouTubeDirectSubtitles
     {
+        private const int FirstIndex = 2;
         private const int MaximumTracks = 32;
         private const int MaximumCaptionBytes = YouTubeCaptionNormalizer.MaximumPayloadBytes;
         private const int MaximumCacheFiles = 512;
         private const long MaximumCacheBytes = 128L * 1024 * 1024;
         private static readonly TimeSpan Retention = TimeSpan.FromHours(12);
-        private static readonly TimeSpan TotalBudget = TimeSpan.FromSeconds(20);
-        private static readonly TimeSpan TrackBudget = TimeSpan.FromSeconds(8);
-        private static readonly SemaphoreSlim InvocationGate = new(4, 4);
-        private static readonly SemaphoreSlim FetchGate = new(3, 3);
+        // A player that was opened moments ago is in no session yet.
+        private static readonly TimeSpan RecentUse = TimeSpan.FromMinutes(10);
+        // Counted from the resolved video. Files that are there by then are
+        // checked before they are offered, the others follow in the background.
+        private static readonly TimeSpan StartBudget = TimeSpan.FromSeconds(2.5);
+        private static readonly TimeSpan SelectionBudget = TimeSpan.FromSeconds(8);
+        private static readonly TimeSpan TrackBudget = TimeSpan.FromSeconds(15);
+        // Two of the four request slots stay free for masters and playlists.
+        private static readonly SemaphoreSlim FetchGate = new(2, 2);
         private static readonly SemaphoreSlim CacheGate = new(1, 1);
         private static readonly Dictionary<string, CacheEntry> Cache = new(StringComparer.Ordinal);
+        private static readonly ConcurrentDictionary<string, CaptionLoad> Loads = new(StringComparer.Ordinal);
         private static readonly UTF8Encoding StrictUtf8 = new(false, true);
 
         internal sealed record CaptionCandidate(
@@ -32,59 +43,166 @@ namespace Emby.YouTubePlugin
             Uri? Url, string? Data, Dictionary<string, string> Headers);
         private sealed record CacheEntry(string Path, DateTime CachedUtc, DateTime LastUseUtc);
 
-        public static async Task<List<MediaStream>> GetStreamsAsync(
-            YouTubeResolvedVideo resolved, int firstIndex, CancellationToken cancellationToken)
+        // Starts loading the captions of a resolved video. The caller goes on
+        // with the media source and adds the tracks to it at the end.
+        internal static CaptionLoad Load(YouTubeResolvedVideo resolved)
         {
-            if (firstIndex < 0)
-                throw new ArgumentOutOfRangeException(nameof(firstIndex));
-            if (!IsVideoId(resolved.VideoId) || string.IsNullOrEmpty(Plugin.CachePath))
-                return new List<MediaStream>();
-            cancellationToken.ThrowIfCancellationRequested();
-            if (!await InvocationGate.WaitAsync(0, cancellationToken).ConfigureAwait(false))
-            {
-                YouTubeChannel.LogPublic("[YT] Direct subtitles omitted: caption request capacity is in use.");
-                return new List<MediaStream>();
-            }
-
+            var tracks = Array.Empty<CaptionTrack>();
             try
             {
-                var candidates = SelectCandidates(resolved.Metadata, out var translated, out var truncated);
-                if (translated > 0 || truncated > 0)
-                    YouTubeChannel.LogPublic($"[YT] Direct subtitles: {translated} translated track(s) excluded; {truncated} original track(s) omitted by the {MaximumTracks}-track limit.");
-                if (candidates.Count == 0)
-                    return new List<MediaStream>();
-                var indexedCandidates = AssignIndices(candidates, firstIndex, out var collisions);
-                if (collisions > 0)
-                    YouTubeChannel.LogPublic($"[YT] Direct subtitles: {collisions} track(s) omitted due to an index identity collision; no track was renumbered.");
-
-                using var budget = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                budget.CancelAfter(TotalBudget);
-                // The index depends only on the stable track key, never its
-                // position in a changing language inventory. Conflicts are
-                // removed before fetch, not resolved by renumbering a track.
-                var pending = indexedCandidates.Select(entry =>
-                    GetStreamAsync(resolved.VideoId, entry.Candidate, entry.Index, budget.Token)).ToArray();
-                var streams = await Task.WhenAll(pending).ConfigureAwait(false);
-                cancellationToken.ThrowIfCancellationRequested();
-                var result = streams.Where(stream => stream != null).Cast<MediaStream>().ToList();
-                if (result.Count != candidates.Count)
-                    YouTubeChannel.LogPublic($"[YT] Direct subtitles: {result.Count}/{candidates.Count} original track(s) verified; unavailable tracks omitted without blocking video.");
-                return result;
-            }
-            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-            {
-                throw;
+                if (IsVideoId(resolved.VideoId) && !string.IsNullOrEmpty(Plugin.CachePath))
+                {
+                    var candidates = SelectCandidates(resolved.Metadata, out var translated, out var truncated);
+                    if (translated > 0 || truncated > 0)
+                        YouTubeChannel.LogPublic($"[YT] Direct subtitles: {translated} translated track(s) excluded; {truncated} original track(s) omitted by the {MaximumTracks}-track limit.");
+                    // The index depends only on the stable track key, never its
+                    // position in a changing language inventory. Conflicts are
+                    // removed before fetch, not resolved by renumbering a track.
+                    var indexed = AssignIndices(candidates, FirstIndex, out var collisions);
+                    if (collisions > 0)
+                        YouTubeChannel.LogPublic($"[YT] Direct subtitles: {collisions} track(s) omitted due to an index identity collision; no track was renumbered.");
+                    tracks = indexed.Select(entry => new CaptionTrack(resolved.VideoId, entry.Candidate, entry.Index)).ToArray();
+                }
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 // Exception messages from upstream/file APIs can contain private
                 // signed URLs or filesystem paths. Report only a bounded category.
                 YouTubeChannel.LogPublic($"[YT] Direct subtitles unavailable ({ex.GetType().Name}); video playback continues.");
-                return new List<MediaStream>();
             }
-            finally
+            var created = new CaptionLoad(resolved.VideoId, tracks);
+            var load = tracks.Length == 0 ? created : Loads.GetOrAdd(resolved.VideoId, created);
+            if (load == created)
+                _ = load.RunAsync();
+            return load;
+        }
+
+        // The encoder reads a caption file once, when it starts. A viewer who
+        // picks a track that is still loading therefore waits for that track.
+        internal static async Task WaitForSelectionAsync(string videoId, int? index)
+        {
+            if (index is not > 0 || !Loads.TryGetValue(videoId, out var load)
+                || load.Tracks.FirstOrDefault(entry => entry.Index == index) is not CaptionTrack track)
+                return;
+            track.Start();
+            await Task.WhenAny(track.File, Task.Delay(SelectionBudget)).ConfigureAwait(false);
+        }
+
+        internal sealed class CaptionTrack
+        {
+            private readonly string _videoId;
+            private readonly CaptionCandidate _candidate;
+            private readonly TaskCompletionSource<string?> _file = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            private int _started;
+
+            internal CaptionTrack(string videoId, CaptionCandidate candidate, int index)
             {
-                InvocationGate.Release();
+                _videoId = videoId;
+                _candidate = candidate;
+                Index = index;
+            }
+
+            internal int Index { get; }
+            // Null when this track cannot be had.
+            internal Task<string?> File => _file.Task;
+
+            internal void Start()
+            {
+                if (Interlocked.Exchange(ref _started, 1) != 0) return;
+                _ = Task.Run(async () =>
+                {
+                    string? path = null;
+                    try { path = await LoadFileAsync(_videoId, _candidate).ConfigureAwait(false); }
+                    finally { _file.TrySetResult(path); }
+                });
+            }
+
+            internal MediaStream Stream(string path) => new()
+            {
+                Type = MediaStreamType.Subtitle,
+                Index = Index,
+                Codec = "vtt",
+                Language = _candidate.Language,
+                Title = _candidate.Title,
+                DisplayTitle = _candidate.Title,
+                IsExternal = true,
+                IsDefault = false,
+                IsForced = false,
+                SupportsExternalStream = true,
+                Protocol = MediaProtocol.File,
+                Path = path
+            };
+        }
+
+        internal sealed class CaptionLoad
+        {
+            private readonly string _videoId;
+            private readonly Stopwatch _clock = Stopwatch.StartNew();
+            private readonly TaskCompletionSource _completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+            internal CaptionLoad(string videoId, CaptionTrack[] tracks)
+            {
+                _videoId = videoId;
+                Tracks = tracks;
+            }
+
+            internal CaptionTrack[] Tracks { get; }
+
+            internal async Task RunAsync()
+            {
+                // Each video asks for its next file only when one is done, so
+                // several viewers share the gate evenly.
+                var next = -1;
+                async Task WorkAsync()
+                {
+                    for (int index; (index = Interlocked.Increment(ref next)) < Tracks.Length;)
+                    {
+                        Tracks[index].Start();
+                        await Tracks[index].File.ConfigureAwait(false);
+                    }
+                }
+                await Task.WhenAll(WorkAsync(), WorkAsync()).ConfigureAwait(false);
+                Loads.TryRemove(new KeyValuePair<string, CaptionLoad>(_videoId, this));
+                _completion.TrySetResult();
+                var verified = Tracks.Count(track => track.File.Result != null);
+                if (verified < Tracks.Length)
+                    YouTubeChannel.LogPublic($"[YT] Direct subtitles: {verified}/{Tracks.Length} original track(s) verified; unavailable tracks omitted without blocking video.");
+            }
+
+            internal async Task AddToAsync(MediaSourceInfo source, CancellationToken cancellationToken)
+            {
+                if (Tracks.Length == 0) return;
+                var remaining = StartBudget - _clock.Elapsed;
+                if (remaining > TimeSpan.Zero)
+                    await Task.WhenAny(_completion.Task, Task.Delay(remaining, cancellationToken)).ConfigureAwait(false);
+                cancellationToken.ThrowIfCancellationRequested();
+                // An empty caption file stands in for each one that is still on
+                // its way: Emby and ffmpeg need a file that exists.
+                var loaded = Tracks.Select(track => track.File.IsCompleted).ToArray();
+                var placeholder = loaded.All(done => done) ? null : await StorePlaceholderAsync(_videoId).ConfigureAwait(false);
+                var occupied = source.MediaStreams.Select(stream => stream.Index).ToHashSet();
+                var late = new List<(CaptionTrack Track, MediaStream Stream)>();
+                for (var index = 0; index < Tracks.Length; index++)
+                {
+                    var path = loaded[index] ? Tracks[index].File.Result : placeholder;
+                    if (path == null || !occupied.Add(Tracks[index].Index)) continue;
+                    var stream = Tracks[index].Stream(path);
+                    source.MediaStreams.Add(stream);
+                    if (!loaded[index]) late.Add((Tracks[index], stream));
+                }
+                if (late.Count == 0) return;
+                YouTubeChannel.LogPublic($"[YT] Direct subtitles: {late.Count}/{Tracks.Length} track(s) still loading at the start; they follow in the background.");
+                foreach (var (track, stream) in late)
+                    _ = SettleAsync(source, track, stream);
+            }
+
+            // Emby keeps this very source object for five minutes and in the
+            // running play session: a later selection or jump sees the change.
+            private async Task SettleAsync(MediaSourceInfo source, CaptionTrack track, MediaStream stream)
+            {
+                var path = await track.File.ConfigureAwait(false);
+                if (path != null) stream.Path = path;
+                else lock (_clock) source.MediaStreams = source.MediaStreams.Where(entry => entry != stream).ToList();
             }
         }
 
@@ -119,6 +237,7 @@ namespace Emby.YouTubePlugin
             if (metadata.ValueKind != JsonValueKind.Object)
                 return new List<CaptionCandidate>();
             var commonHeaders = YouTubeDirectHttp.ReadHeaders(Property(metadata, "http_headers"));
+            var german = GermanServer;
             foreach (var (property, automatic) in new[] { ("subtitles", false), ("automatic_captions", true) })
             {
                 var dictionary = Property(metadata, property);
@@ -168,10 +287,14 @@ namespace Emby.YouTubePlugin
                             foreach (var header in YouTubeDirectHttp.ReadHeaders(Property(format, "http_headers")))
                                 headers[header.Key] = header.Value;
                             var display = CleanTitle(Text(format, "name") ?? sourceLanguage);
+                            // YouTube marks automatic tracks itself, in English.
+                            const string mark = " (auto-generated)";
+                            if (automatic && display.EndsWith(mark, StringComparison.OrdinalIgnoreCase))
+                                display = display[..^mark.Length];
+                            display += automatic ? german ? " (automatisch)" : mark : german ? " (manuell)" : " (manual)";
                             // yt-dlp's Original alias is preferred without changing
                             // its identity or merging manual and ASR of one language.
-                            candidate = new CaptionCandidate(key, CanonicalLanguage(sourceLanguage),
-                                display + (automatic ? " (automatisch)" : " (manuell)"), automatic, uri, data, headers);
+                            candidate = new CaptionCandidate(key, CanonicalLanguage(sourceLanguage), display, automatic, uri, data, headers);
                             break;
                         }
                         catch (Exception ex) when (ex is ArgumentException or InvalidDataException or FormatException or InvalidOperationException)
@@ -185,77 +308,97 @@ namespace Emby.YouTubePlugin
                         translated++;
                 }
             }
-            var ordered = selected.Values.OrderBy(c => c.Language, StringComparer.Ordinal)
-                .ThenBy(c => c.Automatic).ThenBy(c => c.Key, StringComparer.Ordinal).ToArray();
+            // This order decides which tracks survive the limit, which are
+            // fetched first and how they are listed.
+            var preferred = PreferredLanguages(metadata);
+            int Rank(CaptionCandidate candidate) =>
+                preferred.IndexOf(candidate.Language) is >= 0 and var rank ? rank : preferred.Count;
+            var ordered = selected.Values.OrderBy(Rank).ThenBy(c => c.Automatic)
+                .ThenBy(c => c.Language, StringComparer.Ordinal).ThenBy(c => c.Key, StringComparer.Ordinal).ToArray();
             truncated = Math.Max(0, ordered.Length - MaximumTracks);
             return ordered.Take(MaximumTracks).ToList();
         }
 
-        private static async Task<MediaStream?> GetStreamAsync(
-            string videoId, CaptionCandidate candidate, int index, CancellationToken cancellationToken)
+        // Spoken language first, then the languages of the server, then English.
+        private static List<string> PreferredLanguages(JsonElement metadata)
+        {
+            var languages = new List<string>();
+            var formats = Property(metadata, "formats");
+            if (formats.ValueKind == JsonValueKind.Array)
+                foreach (var mark in new[] { "audio_is_original", "audio_is_default" })
+                    languages.AddRange(formats.EnumerateArray().Where(format => Property(format, mark).ValueKind == JsonValueKind.True)
+                        .Select(format => Text(format, "language") ?? string.Empty));
+            // A video with a single audio track does not name its language,
+            // but YouTube transcribes it in the language that is spoken.
+            var automatic = Property(metadata, "automatic_captions");
+            if (languages.Count == 0 && automatic.ValueKind == JsonValueKind.Object)
+                languages.AddRange(automatic.EnumerateObject().Where(entry => entry.Name.EndsWith("-orig", StringComparison.Ordinal))
+                    .Select(entry => entry.Name[..^5]).Take(1));
+            var server = ServerLanguages();
+            languages.Add(server.Interface);
+            languages.Add(server.Metadata);
+            languages.Add("en");
+            return languages.Where(language => language.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase)
+                .Select(CanonicalLanguage).Distinct(StringComparer.Ordinal).ToList();
+        }
+
+        private static (string Interface, string Metadata) ServerLanguages()
+        {
+            try
+            {
+                var configuration = Plugin.ResolveService<IServerConfigurationManager>()?.Configuration;
+                return (configuration?.UICulture ?? string.Empty, configuration?.PreferredMetadataLanguage ?? string.Empty);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { return (string.Empty, string.Empty); }
+        }
+
+        // Names Emby's apps show: German on a server whose interface is German.
+        internal static bool GermanServer =>
+            ServerLanguages().Interface.Split('-', '_')[0].Equals("de", StringComparison.OrdinalIgnoreCase);
+
+        private static async Task<string?> LoadFileAsync(string videoId, CaptionCandidate candidate)
         {
             try
             {
                 // Format revisions invalidate payload cache entries, never the
                 // stable manual/ASR key used for native subtitle track identity.
                 var cacheKey = videoId + "|" + candidate.Key + "|" + YouTubeCaptionNormalizer.CacheRevision;
-                var path = await FindCachedAsync(cacheKey, cancellationToken).ConfigureAwait(false);
-                if (path == null)
+                if (await FindCachedAsync(cacheKey, CancellationToken.None).ConfigureAwait(false) is string cached)
+                    return cached;
+                await FetchGate.WaitAsync().ConfigureAwait(false);
+                try
                 {
-                    await FetchGate.WaitAsync(cancellationToken).ConfigureAwait(false);
-                    try
-                    {
-                        // Another request for this video may have completed while
-                        // this request was waiting for the global fetch permit.
-                        path = await FindCachedAsync(cacheKey, cancellationToken).ConfigureAwait(false);
-                        if (path == null)
-                        {
-                            using var track = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                            track.CancelAfter(TrackBudget);
-                            byte[] payload;
-                            if (candidate.Data != null)
-                            {
-                                if (StrictUtf8.GetByteCount(candidate.Data) > MaximumCaptionBytes)
-                                    return null;
-                                payload = StrictUtf8.GetBytes(candidate.Data);
-                            }
-                            else if (candidate.Url != null)
-                                payload = await YouTubeDirectHttp.GetBytesAsync(candidate.Url, candidate.Headers,
-                                    MaximumCaptionBytes, track.Token).ConfigureAwait(false);
-                            else
-                                return null;
-                            if (!YouTubeCaptionNormalizer.TryNormalize(payload, out var normalized))
-                                return null;
-                            path = await StoreAsync(videoId, cacheKey, normalized, track.Token).ConfigureAwait(false);
-                        }
-                    }
-                    finally
-                    {
-                        FetchGate.Release();
-                    }
+                    using var limit = new CancellationTokenSource(TrackBudget);
+                    byte[] payload;
+                    if (candidate.Data != null)
+                        payload = Encoding.UTF8.GetBytes(candidate.Data);
+                    else if (candidate.Url != null)
+                        payload = await YouTubeDirectHttp.GetBytesAsync(candidate.Url, candidate.Headers,
+                            YouTubeCaptionNormalizer.MaximumSourceBytes, limit.Token).ConfigureAwait(false);
+                    else
+                        return null;
+                    return YouTubeCaptionNormalizer.TryNormalize(payload, out var normalized)
+                        ? await StoreAsync(videoId, cacheKey, normalized, limit.Token).ConfigureAwait(false) : null;
                 }
-                return path == null ? null : new MediaStream
+                finally
                 {
-                    Type = MediaStreamType.Subtitle,
-                    Index = index,
-                    Codec = "vtt",
-                    Language = candidate.Language,
-                    Title = candidate.Title,
-                    DisplayTitle = candidate.Title,
-                    IsExternal = true,
-                    IsDefault = false,
-                    IsForced = false,
-                    SupportsExternalStream = true,
-                    Protocol = MediaProtocol.File,
-                    Path = path
-                };
+                    FetchGate.Release();
+                }
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
-                // Includes per-track timeout and caller cancellation; the caller
-                // rethrows its own cancellation only after all bounded work ends.
-                return null;
+                return null; // Includes the time limit of one track.
             }
+        }
+
+        private static async Task<string?> StorePlaceholderAsync(string videoId)
+        {
+            try
+            {
+                using var limit = new CancellationTokenSource(StartBudget);
+                return await StoreAsync(videoId, videoId + "|placeholder", StrictUtf8.GetBytes("WEBVTT\n\n"), limit.Token).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { return null; }
         }
 
         private static async Task<string?> FindCachedAsync(string key, CancellationToken cancellationToken)
@@ -268,7 +411,7 @@ namespace Emby.YouTubePlugin
                     return null;
                 var info = new FileInfo(entry.Path);
                 if (!info.Exists || IsLink(info) || info.Length > MaximumCaptionBytes
-                    || !YouTubeCaptionNormalizer.IsCanonical(await File.ReadAllBytesAsync(entry.Path, cancellationToken).ConfigureAwait(false)))
+                    || !entry.Path.EndsWith("-" + Hash(await File.ReadAllBytesAsync(entry.Path, cancellationToken).ConfigureAwait(false)) + ".vtt", StringComparison.Ordinal))
                 {
                     Cache.Remove(key);
                     return null;
@@ -300,18 +443,16 @@ namespace Emby.YouTubePlugin
                 var keyHash = Hash(StrictUtf8.GetBytes(key));
                 var contentHash = Hash(payload);
                 var path = Path.Combine(directory, $"ytcap-{videoId}-{keyHash}-{contentHash}.vtt");
-                if (File.Exists(path))
+                var existing = new FileInfo(path);
+                if (existing.Exists && IsLink(existing))
+                    return null;
+                // A file of this name with other content was cut off by a crash.
+                if (!existing.Exists || existing.Length != payload.Length
+                    || Hash(await File.ReadAllBytesAsync(path, cancellationToken).ConfigureAwait(false)) != contentHash)
                 {
-                    var existing = new FileInfo(path);
-                    if (IsLink(existing) || existing.Length != payload.Length
-                        || Hash(await File.ReadAllBytesAsync(path, cancellationToken).ConfigureAwait(false)) != contentHash)
-                        return null; // Never overwrite a path potentially used by playback.
-                }
-                else
-                {
-                    if (!HasCapacity(directory, payload.Length, now))
+                    if (!MakeRoom(directory, payload.Length, now))
                     {
-                        YouTubeChannel.LogPublic("[YT] Direct subtitle cache full or active-state unknown; no active caption file was evicted.");
+                        YouTubeChannel.LogPublic("[YT] Direct subtitle cache is full of files in use; a caption track was not stored.");
                         return null;
                     }
                     temporaryPath = path + "." + Guid.NewGuid().ToString("N") + ".part";
@@ -321,7 +462,7 @@ namespace Emby.YouTubePlugin
                         await output.WriteAsync(payload.AsMemory(), cancellationToken).ConfigureAwait(false);
                         await output.FlushAsync(cancellationToken).ConfigureAwait(false);
                     }
-                    File.Move(temporaryPath, path, overwrite: false);
+                    File.Move(temporaryPath, path, overwrite: true);
                     temporaryPath = null;
                 }
                 File.SetLastWriteTimeUtc(path, now);
@@ -345,36 +486,33 @@ namespace Emby.YouTubePlugin
             }
         }
 
-        private static bool HasCapacity(string directory, int incomingBytes, DateTime now)
+        // Expired files go first, then the ones unused for the longest time. A
+        // file is in use while its video is in a session or was just opened.
+        private static bool MakeRoom(string directory, int incomingBytes, DateTime now)
         {
-            // Exact dedicated directory, no recursion and no removal of unknown
-            // files. Inability to account for it fails closed for new captions.
-            var files = new DirectoryInfo(directory).EnumerateFiles().Take(MaximumCacheFiles + 1).ToArray();
-            if (files.Length > MaximumCacheFiles)
-                return false;
             var activeVideos = TryGetActiveVideos();
-            long bytes = 0;
-            var count = 0;
+            var unused = now - (activeVideos == null ? Retention : RecentUse);
+            // Exact dedicated directory, no recursion and no removal of unknown files.
+            var files = new DirectoryInfo(directory).EnumerateFiles().Where(file => !IsLink(file))
+                .OrderBy(file => file.LastWriteTimeUtc).ToArray();
+            var count = files.Length;
+            var bytes = files.Sum(file => file.Length) + incomingBytes;
             foreach (var file in files)
             {
-                if (IsLink(file))
-                    return false;
+                if (count < MaximumCacheFiles && bytes <= MaximumCacheBytes && now - file.LastWriteTimeUtc < Retention) break;
                 var videoId = OwnedFileVideoId(file.Name);
-                if (videoId != null && activeVideos != null && !activeVideos.Contains(videoId)
-                    && now - file.LastWriteTimeUtc >= Retention)
+                if (videoId == null || file.LastWriteTimeUtc > unused || activeVideos?.Contains(videoId) == true) continue;
+                try
                 {
-                    try
-                    {
-                        file.Delete();
-                        continue;
-                    }
-                    catch (IOException) { }
-                    catch (UnauthorizedAccessException) { }
+                    var length = file.Length;
+                    file.Delete();
+                    count--;
+                    bytes -= length;
                 }
-                bytes = checked(bytes + file.Length);
-                count++;
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
             }
-            return count < MaximumCacheFiles && bytes + incomingBytes <= MaximumCacheBytes;
+            return count < MaximumCacheFiles && bytes <= MaximumCacheBytes;
         }
 
         private static HashSet<string>? TryGetActiveVideos()
@@ -383,17 +521,15 @@ namespace Emby.YouTubePlugin
             {
                 var manager = Plugin.ResolveService<ISessionManager>();
                 if (manager == null)
-                    return null; // Unknown means no deletion, not no playback.
+                    return null; // Unknown: only expired files may go.
                 var result = new HashSet<string>(StringComparer.Ordinal);
                 foreach (var session in manager.Sessions)
                 {
+                    // Emby leaves this empty only for something outside the
+                    // library, which is never one of these videos.
                     var item = session.FullNowPlayingItem;
                     if (item == null)
-                    {
-                        if (session.NowPlayingItem != null)
-                            return null;
                         continue;
-                    }
                     var id = YouTubeImageProvider.TryGetVideoId(item);
                     if (!string.IsNullOrEmpty(id))
                         result.Add(id);
@@ -406,22 +542,23 @@ namespace Emby.YouTubePlugin
             }
         }
 
-        internal static bool IsValidVtt(byte[] payload) => YouTubeCaptionNormalizer.TryNormalize(payload, out _);
-
         private static string CanonicalLanguage(string language)
         {
             if (string.IsNullOrWhiteSpace(language) || language.Length > 100)
                 return "und";
+            // Named tracks can carry an id of their own: "en-nP7-2PuUl7o".
+            var primary = language.Split('-', '_')[0];
             try
             {
-                var known = Plugin.ResolveService<ILocalizationManager>()?.FindLanguageInfo(language);
+                var localization = Plugin.ResolveService<ILocalizationManager>();
+                var known = localization?.FindLanguageInfo(language) ?? localization?.FindLanguageInfo(primary);
                 if (!string.IsNullOrEmpty(known?.ThreeLetterISOLanguageName))
                     return known.ThreeLetterISOLanguageName.ToLowerInvariant();
             }
             catch (Exception ex) when (ex is not OutOfMemoryException) { }
             try
             {
-                var culture = CultureInfo.GetCultureInfo(language);
+                var culture = CultureInfo.GetCultureInfo(primary);
                 var iso = culture.ThreeLetterISOLanguageName;
                 return iso.Length == 3 && iso != "ivl" ? iso.ToLowerInvariant() : "und";
             }
@@ -454,6 +591,9 @@ namespace Emby.YouTubePlugin
         private static string? OwnedFileVideoId(string name)
         {
             const int expectedLength = 6 + 11 + 1 + 64 + 1 + 64 + 4;
+            // Also the temporary file of a write that a crash interrupted.
+            if (name.Length > expectedLength && name.EndsWith(".part", StringComparison.Ordinal))
+                name = name[..expectedLength];
             if (name.Length != expectedLength || !name.StartsWith("ytcap-", StringComparison.Ordinal)
                 || !name.EndsWith(".vtt", StringComparison.Ordinal) || name[17] != '-' || name[82] != '-')
                 return null;

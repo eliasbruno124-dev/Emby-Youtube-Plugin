@@ -4,6 +4,7 @@ using MediaBrowser.Controller.Session;
 using MediaBrowser.Model.Dlna;
 using MediaBrowser.Model.Dto;
 using MediaBrowser.Model.Entities;
+using MediaBrowser.Model.MediaInfo;
 using MediaBrowser.Model.Services;
 using System;
 using System.Collections;
@@ -125,40 +126,24 @@ namespace Emby.YouTubePlugin
                     if (YouTubeMusicBrowse.Install(harmony, harmonyMethodType) > 0)
                         YouTubeChannel.LogPublic("[YT] YouTube Music playlists load when opened.");
 
-                    if (mediaInfoServiceType == null)
-                    {
-                        YouTubeChannel.LogPublic("[YT] Playback intent interceptor disabled; MediaInfoService not found.");
-                        return;
-                    }
-
                     // Clients may use GET or POST PlaybackInfo depending on app
                     // and Emby version. Patch both shapes when they exist.
                     // Emby 4.11.0.20 renamed the request DTOs: GET takes
                     // GetPlaybackInfoLegacy, POST takes GetPlaybackInfo.
-                    if (PatchPublicMethod(harmony, prefix, postfix, mediaInfoServiceType, "Get",
-                            "Emby.Server.MediaEncoding.Api.GetPlaybackInfo")
-                        || PatchPublicMethod(harmony, prefix, postfix, mediaInfoServiceType, "Get",
-                            "Emby.Server.MediaEncoding.Api.GetPlaybackInfoLegacy"))
+                    // One that cannot be patched must not take chapters,
+                    // trailers and captions below with it.
+                    void PatchPlaybackInfo(string method, params string[] requests)
                     {
-                        patched++;
+                        try
+                        {
+                            if (mediaInfoServiceType != null && PatchPublicMethod(harmony, prefix, postfix, mediaInfoServiceType, method,
+                                    requests.Select(request => "Emby.Server.MediaEncoding.Api." + request).ToArray())) patched++;
+                        }
+                        catch (Exception ex) { YouTubeChannel.LogPublic("[YT] Playback intent patch failed for " + method + ": " + NativeLibC.Describe(ex)); }
                     }
+                    PatchPlaybackInfo("Get", "GetPlaybackInfo", "GetPlaybackInfoLegacy");
+                    PatchPlaybackInfo("Post", "GetPostedPlaybackInfo", "GetPlaybackInfo");
 
-                    if (PatchPublicMethod(harmony, prefix, postfix, mediaInfoServiceType, "Post",
-                            "Emby.Server.MediaEncoding.Api.GetPostedPlaybackInfo")
-                        || PatchPublicMethod(harmony, prefix, postfix, mediaInfoServiceType, "Post",
-                            "Emby.Server.MediaEncoding.Api.GetPlaybackInfo"))
-                    {
-                        patched++;
-                    }
-
-                    if (patched == 0)
-                    {
-                        YouTubeChannel.LogPublic("[YT] Playback intent interceptor disabled; no PlaybackInfo methods matched.");
-                        return;
-                    }
-
-                    _harmony = harmony;
-                    _harmonyType = harmonyType;
                     YouTubeChapterDtoInterceptor.Install(harmony, harmonyMethodType);
                     YouTubeTrailers.Install(harmony, harmonyMethodType);
                     var subtitlePatches = YouTubeSubtitleDelivery.Install(harmony, harmonyMethodType);
@@ -169,7 +154,9 @@ namespace Emby.YouTubePlugin
                     YouTubeChannel.LogPublic(subtitlePatches > 0
                         ? "[YT] Native subtitle rendering installed (" + subtitlePatches + " patches)."
                         : "[YT] Native subtitle rendering unavailable; external subtitle delivery retained.");
-                    YouTubeChannel.LogPublic($"[YT] Playback intent interceptor installed ({patched} patches).");
+                    YouTubeChannel.LogPublic(patched > 0
+                        ? $"[YT] Playback intent interceptor installed ({patched} patches)."
+                        : "[YT] Playback intent interceptor disabled; no PlaybackInfo methods matched.");
                 }
                 catch (Exception ex)
                 {
@@ -312,31 +299,27 @@ namespace Emby.YouTubePlugin
             object postfix,
             Type serviceType,
             string methodName,
-            string requestTypeName)
+            params string[] requestTypeNames)
         {
-            var requestType = serviceType.Assembly.GetType(requestTypeName, throwOnError: false);
-            if (requestType == null)
+            foreach (var requestTypeName in requestTypeNames)
             {
-                // Expected on unsupported older/newer Emby builds.
-                YouTubeChannel.LogPublic($"[YT] Playback intent patch target missing: {requestTypeName}");
-                return false;
+                var requestType = serviceType.Assembly.GetType(requestTypeName, throwOnError: false);
+                var method = requestType == null ? null : serviceType.GetMethod(
+                    methodName,
+                    BindingFlags.Public | BindingFlags.Instance,
+                    binder: null,
+                    types: new[] { requestType },
+                    modifiers: null);
+                if (method == null)
+                    continue;
+
+                InvokeHarmonyPatch(harmony, method, prefix, postfix);
+                return true;
             }
 
-            var method = serviceType.GetMethod(
-                methodName,
-                BindingFlags.Public | BindingFlags.Instance,
-                binder: null,
-                types: new[] { requestType },
-                modifiers: null);
-
-            if (method == null)
-            {
-                YouTubeChannel.LogPublic($"[YT] Playback intent patch method missing: {serviceType.FullName}.{methodName}({requestType.Name})");
-                return false;
-            }
-
-            InvokeHarmonyPatch(harmony, method, prefix, postfix);
-            return true;
+            // Only now: a name that one Emby version lacks is normal while another one matches.
+            YouTubeChannel.LogPublic($"[YT] Playback intent patch missing: no known request type for {serviceType.FullName}.{methodName}.");
+            return false;
         }
 
         private static void InvokeHarmonyPatch(object harmony, MethodInfo original, object prefix, object postfix)
@@ -664,7 +647,10 @@ namespace Emby.YouTubePlugin
                     var videoId = TryResolveYouTubeVideoId(itemId);
                     if (!string.IsNullOrEmpty(videoId) && __result != null)
                         __result = RequireDirectPlaybackInfoAsync(__result, videoId, itemId,
-                            IsNewNativePlayback(__0, GetServiceRequest(__instance)));
+                            IsNewNativePlayback(__0, GetServiceRequest(__instance)),
+                            TryReadIntProperty(__0, "SubtitleStreamIndex")
+                                ?? TryReadInt(GetServiceRequest(__instance)?.QueryString["SubtitleStreamIndex"]),
+                            MayEncodeVideo(ResolveRequestUserId(GetServiceRequest(__instance), __0)));
                     return;
                 }
                 var context = CapturePlaybackInfo(__instance, __0);
@@ -677,14 +663,29 @@ namespace Emby.YouTubePlugin
             }
         }
 
-        private static async Task<object> RequireDirectPlaybackInfoAsync(Task<object> responseTask, string videoId, string? itemId, bool defaultSubtitlesOff)
+        private static bool MayEncodeVideo(string userId) => userId.Length == 0
+            || Plugin.ResolveService<IUserManager>()?.GetUserById(userId)?.Policy.EnableVideoPlaybackTranscoding != false;
+
+        private static async Task<object> RequireDirectPlaybackInfoAsync(Task<object> responseTask, string videoId, string? itemId, bool defaultSubtitlesOff,
+            int? subtitleIndex, bool mayEncode)
         {
             var response = await responseTask.ConfigureAwait(false);
+            await YouTubeDirectSubtitles.WaitForSelectionAsync(videoId, subtitleIndex).ConfigureAwait(false);
             var verified = YouTubeDirectPlayback.RequireDirectPlaybackInfo(response, videoId);
+            // Picture and sound are separate inputs, so the video is always
+            // encoded. Emby offers the address also to a user who may not
+            // convert video, and answered the first segment with HTTP 500.
+            if (!mayEncode && verified is PlaybackInfoResponse { MediaSources: { Length: > 0 } sources } denied
+                && sources.All(source => source.MediaStreams.Any(stream => stream.Type == MediaStreamType.Audio && stream.IsExternal)))
+            {
+                YouTubeChannel.LogPublic("[YT] Playback of " + videoId + " refused: this user may not convert video (Emby user settings).");
+                denied.MediaSources = Array.Empty<MediaSourceInfo>();
+                denied.ErrorCode = PlaybackErrorCode.NotAllowed;
+                return denied;
+            }
             if (defaultSubtitlesOff)
                 DefaultInitialNativeSubtitlesOff(verified);
-            YouTubeChapterSync.Synchronize(itemId, videoId);
-            YouTubeChapterSync.ApplyPreferredChapters(verified, itemId, videoId);
+            await YouTubeChapterSync.ApplyPlaybackInfoAsync(verified, itemId, videoId).ConfigureAwait(false);
             return verified;
         }
 

@@ -102,7 +102,7 @@ internal sealed class YouTubeRootMaterialization : IDisposable
     {
         var current = _capture();
         var ids = expectedIds.Distinct(StringComparer.Ordinal).OrderBy(id => id, StringComparer.Ordinal).ToArray();
-        if (ids.Any(id => string.IsNullOrEmpty(id) || id == "msg")) return;
+        if (ids.Any(id => string.IsNullOrEmpty(id) || id == YouTubeChannel.MessageId)) return;
         lock (_sync)
         {
             if (!_disposed && !_token.IsCancellationRequested && current?.Epoch == attempt.Layout.Epoch
@@ -125,7 +125,7 @@ internal sealed class YouTubeRootMaterialization : IDisposable
                 _pending = false;
                 layout = _requested; generation = _generation;
                 force = _force; _force = false;
-                if (_attempted == generation) continue;
+                if (_attempted == generation && !force) continue;
                 _attempted = generation;
             }
             try { await ApplyAsync(layout, generation, force).ConfigureAwait(false); }

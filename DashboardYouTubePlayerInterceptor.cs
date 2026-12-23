@@ -1,7 +1,9 @@
 using MediaBrowser.Controller.Net;
 using MediaBrowser.Model.Services;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -22,6 +24,7 @@ namespace Emby.YouTubePlugin
         private static Type? _harmonyType;
         private static int _patchedResponseLogsRemaining = 24;
         private static int _optionalPatchLogsRemaining = 12;
+        private static readonly ConcurrentDictionary<string, byte> MissingPatterns = new();
 
         internal static void Install()
         {
@@ -171,7 +174,7 @@ namespace Emby.YouTubePlugin
                 {
                     _patchedResponseLogsRemaining--;
                     YouTubeChannel.LogPublic(
-                        $"[YT] Dashboard YouTube player response patched for {NormalizeResourceName(resourceName)} ({DescribeRequest(request)}).");
+                        $"[YT] Dashboard YouTube player response patched for {LogText(NormalizeResourceName(resourceName), 120)} ({DescribeRequest(request)}).");
                 }
 
                 return false;
@@ -198,13 +201,17 @@ namespace Emby.YouTubePlugin
 
             try
             {
-                if (_diagLogsRemaining > 0)
+                // Without the sign-in check anyone who reaches the server could fill the log.
+                var request = GetProperty(service, "Request") as IRequest;
+                if (_diagLogsRemaining <= 0
+                    || request == null
+                    || Plugin.ResolveService<IAuthorizationContext>()?.GetAuthorizationInfo(request)?.User == null)
                 {
-                    _diagLogsRemaining--;
-                    var request = GetProperty(service, "Request") as IRequest;
-                    var msg = request?.QueryString["m"];
-                    YouTubeChannel.LogPublic($"[YT][DIAG] {msg ?? "?"} ({DescribeRequest(request)})");
+                    return;
                 }
+
+                _diagLogsRemaining--;
+                YouTubeChannel.LogPublic($"[YT][DIAG] {LogText(request.QueryString["m"], 64)} ({DescribeRequest(request)})");
             }
             catch
             {
@@ -225,14 +232,13 @@ namespace Emby.YouTubePlugin
             if (request == null)
                 return "client=?, device=?, ip=?, ua=?";
 
-            var client = RequestValue(request, "X-Emby-Client") ?? "?";
-            var device = RequestValue(request, "X-Emby-Device-Name") ?? "?";
-            var ip = request.XRealIp
-                     ?? request.XForwardedFor
-                     ?? request.RemoteIp?.ToString()
-                     ?? "?";
-            var userAgent = request.UserAgent ?? request.Headers["User-Agent"] ?? "?";
-            return $"client={client}, device={device}, ip={ip}, ua={Shorten(userAgent, 140)}";
+            var client = LogText(RequestValue(request, "X-Emby-Client"), 60);
+            var device = LogText(RequestValue(request, "X-Emby-Device-Name"), 60);
+            var ip = LogText(request.XRealIp
+                             ?? request.XForwardedFor
+                             ?? request.RemoteIp?.ToString(), 60);
+            var userAgent = LogText(request.UserAgent ?? request.Headers["User-Agent"], 140);
+            return $"client={client}, device={device}, ip={ip}, ua={userAgent}";
         }
 
         private static string? RequestValue(IRequest request, string name)
@@ -240,12 +246,18 @@ namespace Emby.YouTubePlugin
             return request.QueryString[name] ?? request.Headers[name];
         }
 
-        private static string Shorten(string value, int maxLength)
+        // Request values are the caller's text. A line break in one of them would
+        // start a forged log line, so every control or format character is blanked.
+        private static string LogText(string? value, int maxLength)
         {
-            if (value.Length <= maxLength)
-                return value;
+            if (string.IsNullOrWhiteSpace(value))
+                return "?";
 
-            return value.Substring(0, maxLength) + "...";
+            var text = value.Length <= maxLength ? value : value.Substring(0, maxLength) + "...";
+            return string.Concat(text.Select(c => char.GetUnicodeCategory(c) is UnicodeCategory.Control
+                or UnicodeCategory.Format
+                or UnicodeCategory.LineSeparator
+                or UnicodeCategory.ParagraphSeparator ? ' ' : c));
         }
 
         private static bool TryReadAndPatchResource(object service, string resourceName, out byte[] patchedBytes)
@@ -316,7 +328,7 @@ namespace Emby.YouTubePlugin
             // YouTube-player registration site so browser-engine Theater/Xbox
             // clients load Emby's normal YouTube player instead of falling
             // through to a native/raw playback path.
-            if (normalizedResourceName.EndsWith("app.js", StringComparison.OrdinalIgnoreCase))
+            if (IsAppResource(normalizedResourceName))
                 return PatchAppJs(source);
 
             if (IsVideoOsdResource(normalizedResourceName))
@@ -337,10 +349,11 @@ namespace Emby.YouTubePlugin
                 return source;
 
             // Treat only a navigation away from the OSD as an exit; dialogs and OSD-to-OSD transitions stay untouched.
+            // Only the function head: Emby moved the base call behind it into an if.
             const string pauseStartBefore =
-                "VideoOsd.prototype.onPause=function(options){_baseview.default.prototype.onPause.apply(this,arguments),";
+                "VideoOsd.prototype.onPause=function(options){";
             const string pauseStartAfter =
-                "VideoOsd.prototype.onPause=function(options){var ytPluginCapturedPlayer=this.currentPlayer,ytPluginIsYoutube=null!=ytPluginCapturedPlayer&&\"youtubeplayer\"===ytPluginCapturedPlayer.id,ytPluginGeneration=null==ytPluginCapturedPlayer?void 0:ytPluginCapturedPlayer.ytGeneration20260908,ytPluginNext=null==options?null:options.newViewInfo,ytPluginPath=(null==ytPluginNext?\"\":ytPluginNext.path||ytPluginNext.contextPath||\"\").split(\"?\")[0].toLowerCase().replace(/^\\/+|\\/+$/g,\"\"),ytPluginGenuineExit=!!ytPluginPath&&!(null!=ytPluginNext.params&&\"true\"===ytPluginNext.params.asDialog)&&\"videoosd/videoosd.html\"!==ytPluginPath;_baseview.default.prototype.onPause.apply(this,arguments),";
+                "VideoOsd.prototype.onPause=function(options){var ytPluginCapturedPlayer=this.currentPlayer,ytPluginIsYoutube=null!=ytPluginCapturedPlayer&&\"youtubeplayer\"===ytPluginCapturedPlayer.id,ytPluginGeneration=null==ytPluginCapturedPlayer?void 0:ytPluginCapturedPlayer.ytGeneration20260908,ytPluginNext=null==options?null:options.newViewInfo,ytPluginPath=(null==ytPluginNext?\"\":ytPluginNext.path||ytPluginNext.contextPath||\"\").split(\"?\")[0].toLowerCase().replace(/^\\/+|\\/+$/g,\"\"),ytPluginGenuineExit=!!ytPluginPath&&!(null!=ytPluginNext.params&&\"true\"===ytPluginNext.params.asDialog)&&\"videoosd/videoosd.html\"!==ytPluginPath;";
             const string exitGateBefore =
                 "this.enableBackOnStop=!1,this.enableStopOnBack&&\"true\"!==(null==options||null==(statsOverlay=options.newViewInfo)||null==(statsOverlay=statsOverlay.params)?void 0:statsOverlay.asDialog)?";
             const string exitGateAfter =
@@ -428,22 +441,10 @@ namespace Emby.YouTubePlugin
                     StringComparison.Ordinal);
             }
 
-            // The playback manager normally stops before it calls a local
-            // player's subtitle setter when no Emby MediaStream exists. Route
-            // only this server-served YouTube player module through a new URL
-            // so a fresh web session cannot reuse the pre-fix module cache.
-            if (!patched.Contains($"playbackmanager.js{token}", StringComparison.Ordinal))
-            {
-                if (!ReplaceRequired(
-                        ref patched,
-                        "getDynamicImport(\"./modules/common/playback/playbackmanager.js\")()",
-                        $"getDynamicImport(\"./modules/common/playback/playbackmanager.js{token}\")()",
-                        "app.js playback-manager cache token"))
-                {
-                    return source;
-                }
-            }
-
+            // playbackmanager.js must keep its plain URL. The loader keys modules by
+            // URL, so a token here started a second PlaybackManager on the same players:
+            // it answered "stopped" in place of the real one, and closing the tab
+            // reported no position at all.
             return patched;
         }
 
@@ -636,6 +637,9 @@ namespace Emby.YouTubePlugin
         {
             // Apply as a unit. An unfamiliar client resource keeps its existing
             // compatibility patches rather than receiving half a lifecycle fix.
+            // The abort handler only cancels a pending start (resolve is still set):
+            // Emby aborts the signal before every stop as well, and tearing down there
+            // without "stopped" left Emby counting the position of a closed video.
             var patched = source;
             var replacements = new (string Before, string After)[]
             {
@@ -646,9 +650,9 @@ namespace Emby.YouTubePlugin
                 ("YoutubePlayer.prototype.destroy=function(){ytPluginStopCaptionGuard20260822(this);var dlg=this.videoDialog;dlg&&(this.videoDialog=null,dlg.parentNode.removeChild(dlg))}",
                  "YoutubePlayer.prototype.destroy=function(){ytPluginDisposePlayback20260908(this,!1)}"),
                 ("function setCurrentSrc(instance,elem,options,signal){return",
-                 "function setCurrentSrc(instance,elem,options,signal){var ytGeneration=(instance.ytGeneration20260908||0)+1;instance.ytGeneration20260908=ytGeneration;instance.ytApiCreated20260908=0;instance.ytReadyHandled20260908=0;return"),
+                 "function setCurrentSrc(instance,elem,options,signal){var ytGeneration=(instance.ytGeneration20260908||0)+1;instance.ytGeneration20260908=ytGeneration;instance.ytApiCreated20260908=0;instance.ytReadyHandled20260908=0;instance.ytFinalTime20261223=null;instance.ytStartSeconds20261223=ytPluginStartSeconds20260606(new URLSearchParams(options.url.split(\"?\")[1]));return"),
                 ("new Promise(function(resolve,reject){try{null!=signal&&signal.throwIfAborted()}",
-                 "new Promise(function(resolve,reject){instance.ytStartReject20260908=function(){if(reject){var fn=reject;reject=null;resolve=null;var err=new Error(\"YouTube playback stopped\");err.name=\"AbortError\";fn(err)}};instance.ytAbortSignal20260908=signal;instance.ytAbortHandler20260908=function(){instance.ytGeneration20260908===ytGeneration&&ytPluginDisposePlayback20260908(instance,!1)};signal&&signal.addEventListener&&signal.addEventListener(\"abort\",instance.ytAbortHandler20260908,{once:!0});try{null!=signal&&signal.throwIfAborted()}"),
+                 "new Promise(function(resolve,reject){instance.ytStartReject20260908=function(){if(reject){var fn=reject;reject=null;resolve=null;var err=new Error(\"YouTube playback stopped\");err.name=\"AbortError\";fn(err)}};instance.ytAbortSignal20260908=signal;instance.ytAbortHandler20260908=function(){resolve&&instance.ytGeneration20260908===ytGeneration&&ytPluginDisposePlayback20260908(instance,!1)};signal&&signal.addEventListener&&signal.addEventListener(\"abort\",instance.ytAbortHandler20260908,{once:!0});try{null!=signal&&signal.throwIfAborted()}"),
                 ("window.onYouTubeIframeAPIReady=function(){try{",
                  "window.onYouTubeIframeAPIReady=function(){if(instance.ytGeneration20260908!==ytGeneration||!instance.videoDialog||instance.ytApiCreated20260908===ytGeneration)return;instance.ytApiCreated20260908=ytGeneration;try{"),
                 ("onReady:function(event){if(signal.aborted)",
@@ -658,7 +662,9 @@ namespace Emby.YouTubePlugin
                 ("onApiChange:function(event){ytPluginForceCaptionsOff20260822(event.target)}",
                  "onApiChange:function(event){instance.ytGeneration20260908===ytGeneration&&ytPluginForceCaptionsOff20260822(event.target)}"),
                 ("onError:function(event){ytPluginStopCaptionGuard20260822(instance);",
-                 "onError:function(event){if(instance.ytGeneration20260908!==ytGeneration)return;ytPluginStopCaptionGuard20260822(instance);")
+                 "onError:function(event){if(instance.ytGeneration20260908!==ytGeneration)return;ytPluginStopCaptionGuard20260822(instance);"),
+                ("YoutubePlayer.prototype.currentTime=function(val){var currentYoutubePlayer=this.currentYoutubePlayer;if(",
+                 "YoutubePlayer.prototype.currentTime=function(val){var currentYoutubePlayer=this.currentYoutubePlayer;if(null==val&&!currentYoutubePlayer)return this.ytFinalTime20261223;if(")
             };
             foreach (var replacement in replacements)
             {
@@ -674,7 +680,11 @@ function ytPluginDisposePlayback20260908(instance,triggerStopped){
     var player=instance.currentYoutubePlayer,dlg=instance.videoDialog,
         timer=instance.timeUpdateInterval,resize=instance.resizeListener,
         signal=instance.ytAbortSignal20260908,abort=instance.ytAbortHandler20260908,
-        reject=instance.ytStartReject20260908,active=!!(player||dlg||reject);
+        reject=instance.ytStartReject20260908,active=!!(player||dlg||reject),time=0;
+    try{time=player&&player.getCurrentTime&&player.getCurrentTime()}catch(e){}
+    // Emby asks for the position after this teardown. While YouTube loads or shows an
+    // advertisement it reports 0, which would erase the resume point: keep the start then.
+    if(active)instance.ytFinalTime20261223=1e3*(time||instance.ytStartSeconds20261223||0);
     instance.ytGeneration20260908=(instance.ytGeneration20260908||0)+1;
     instance.currentYoutubePlayer=null;instance.videoDialog=null;
     instance.timeUpdateInterval=null;instance.resizeListener=null;
@@ -732,7 +742,9 @@ function ytPluginDisposePlayback20260908(instance,triggerStopped){
 
             if (!ReplaceRequired(ref patched,
                     "instance.playerData=null,triggerStopped&&_events.default.trigger(instance,\"stopped\",[{}])}",
-                    "instance.playerData=null,instance.destroy(),triggerStopped&&_events.default.trigger(instance,\"stopped\",[{}])}",
+                    // Emby reads the position for its stop report inside "stopped". Before
+                    // the first status message that is the requested start, never 0.
+                    "instance.ytFinalTime20261223=1e3*(instance.playerData&&instance.playerData.currentTime||instance.ytStartSeconds20261223||0),instance.playerData=null,instance.destroy(),triggerStopped&&_events.default.trigger(instance,\"stopped\",[{}])}",
                     "webview deterministic teardown on end"))
             {
                 return source;
@@ -779,8 +791,9 @@ function ytPluginDisposePlayback20260908(instance,triggerStopped){
             }
 
             if (!ReplaceRequired(ref patched,
-                    "YoutubePlayer.prototype.currentTime=function(val){var playerData;if(null==val)return null!=(null==(playerData=this.playerData)?void 0:playerData.currentTime)?1e3*playerData.currentTime:null;(playerData=null==(playerData=this.videoDialog)?void 0:playerData.querySelector(\"iframe\"))&&sendMessage(playerData,\"seekTo\",[val/1e3,!0])},",
-                    "YoutubePlayer.prototype.currentTime=function(val){var playerData;if(null==val)return null!=(null==(playerData=this.playerData)?void 0:playerData.currentTime)?1e3*playerData.currentTime:null;this.playerData&&(this.playerData.startTime=0),(playerData=null==(playerData=this.videoDialog)?void 0:playerData.querySelector(\"iframe\"))&&sendMessage(playerData,\"seekTo\",[val/1e3,!0])},",
+                    // Without the tail: builds differ in what follows the seekTo message.
+                    "YoutubePlayer.prototype.currentTime=function(val){var playerData;if(null==val)return null!=(null==(playerData=this.playerData)?void 0:playerData.currentTime)?1e3*playerData.currentTime:null;",
+                    "YoutubePlayer.prototype.currentTime=function(val){var playerData;if(null==val)return null!=(null==(playerData=this.playerData)?void 0:playerData.currentTime)?1e3*playerData.currentTime:this.playerData?null:this.ytFinalTime20261223;this.playerData&&(this.playerData.startTime=0);",
                     "webview cancel start on explicit seek"))
             {
                 return source;
@@ -799,7 +812,7 @@ function ytPluginDisposePlayback20260908(instance,triggerStopped){
 
                 if (!ReplaceRequired(ref patched,
                         "else instance.playerData={resolve:resolve,reject:reject,signal:signal},function(instance,options){",
-                        "else params=new URLSearchParams(options.url.split(\"?\")[1]),instance.playerData={resolve:resolve,reject:reject,signal:signal,startTime:ytPluginStartSeconds20260606(params)},function(instance,options,params){",
+                        "else params=new URLSearchParams(options.url.split(\"?\")[1]),instance.playerData={resolve:resolve,reject:reject,signal:signal,startTime:instance.ytStartSeconds20261223=ytPluginStartSeconds20260606(params)},function(instance,options,params){",
                         "webview 4.10 parse start"))
                 {
                     return source;
@@ -825,7 +838,7 @@ function ytPluginDisposePlayback20260908(instance,triggerStopped){
 
                 if (!ReplaceRequired(ref patched,
                         "signal.aborted?reject(getSignalRejectReason(signal)):(instance.playerData={resolve:resolve,reject:reject,signal:signal},function(instance,options){var dlg=document.querySelector(\".youtubePlayerContainer\"),instance=(dlg||((dlg=document.createElement(\"div\")).classList.add(\"youtubePlayerContainer\"),document.body.insertBefore(dlg,document.body.firstChild),instance.videoDialog=dlg),window.removeEventListener(\"message\",instance.boundOnWindowMessage),window.addEventListener(\"message\",instance.boundOnWindowMessage),new URLSearchParams(options.url.split(\"?\")[1]).get(\"v\"));",
-                        "signal.aborted?reject(getSignalRejectReason(signal)):(params=new URLSearchParams(options.url.split(\"?\")[1]),instance.playerData={resolve:resolve,reject:reject,signal:signal,startTime:ytPluginStartSeconds20260606(params)},function(instance,options,params){var dlg=document.querySelector(\".youtubePlayerContainer\"),instance=(dlg||((dlg=document.createElement(\"div\")).classList.add(\"youtubePlayerContainer\"),document.body.insertBefore(dlg,document.body.firstChild),instance.videoDialog=dlg),window.removeEventListener(\"message\",instance.boundOnWindowMessage),window.addEventListener(\"message\",instance.boundOnWindowMessage),params.get(\"v\"));",
+                        "signal.aborted?reject(getSignalRejectReason(signal)):(params=new URLSearchParams(options.url.split(\"?\")[1]),instance.playerData={resolve:resolve,reject:reject,signal:signal,startTime:instance.ytStartSeconds20261223=ytPluginStartSeconds20260606(params)},function(instance,options,params){var dlg=document.querySelector(\".youtubePlayerContainer\"),instance=(dlg||((dlg=document.createElement(\"div\")).classList.add(\"youtubePlayerContainer\"),document.body.insertBefore(dlg,document.body.firstChild),instance.videoDialog=dlg),window.removeEventListener(\"message\",instance.boundOnWindowMessage),window.addEventListener(\"message\",instance.boundOnWindowMessage),params.get(\"v\"));",
                         "webview legacy parse start"))
                 {
                     return source;
@@ -1011,7 +1024,9 @@ function ytPluginDisposePlayback20260908(instance,triggerStopped){
         {
             if (!source.Contains(oldValue, StringComparison.Ordinal))
             {
-                YouTubeChannel.LogPublic($"[YT] Dashboard YouTube player patch pattern missing: {label}.");
+                // Once per pattern: every page load of every client requests these files again.
+                if (MissingPatterns.TryAdd(label, 0))
+                    YouTubeChannel.LogPublic($"[YT] Dashboard YouTube player patch pattern missing: {label}.");
                 return false;
             }
 
@@ -1025,13 +1040,18 @@ function ytPluginDisposePlayback20260908(instance,triggerStopped){
             // player-registration block. index.html and apploader.js stay under
             // Emby's original generation path.
             var normalized = NormalizeResourceName(resourceName);
-            return normalized.EndsWith("app.js", StringComparison.OrdinalIgnoreCase)
+            return IsAppResource(normalized)
                    || normalized.EndsWith("modules/youtubeplayer/plugin.js", StringComparison.OrdinalIgnoreCase)
                    || normalized.EndsWith("modules/youtubeplayer/plugin_webview.js", StringComparison.OrdinalIgnoreCase)
                    || IsPlaybackManagerResource(normalized)
                    || IsVideoOsdResource(normalized)
                    || IsEmbedResource(normalized);
         }
+
+        // Whole file name: serviceworker-app.js ends with "app.js" too and registers no player.
+        private static bool IsAppResource(string? resourceName) =>
+            ("/" + NormalizeResourceName(resourceName))
+                .EndsWith("/app.js", StringComparison.OrdinalIgnoreCase);
 
         private static bool IsVideoOsdResource(string? resourceName) =>
             NormalizeResourceName(resourceName)
@@ -1077,7 +1097,7 @@ function ytPluginDisposePlayback20260908(instance,triggerStopped){
         private static string PluginVersion =>
             typeof(DashboardYouTubePlayerInterceptor).Assembly.GetName().Version?.ToString() ?? "0.0.0.0";
 
-        private const string DashboardPatchRevision = "20261026-youtube-web-caption-route-v16";
+        private const string DashboardPatchRevision = "20261223-youtube-web-single-manager-v17";
 
         private static string PluginCacheQueryPart =>
             $"ytplugin={PluginVersion}&ytpatch={DashboardPatchRevision}";
@@ -1092,7 +1112,8 @@ function ytPluginDisposePlayback20260908(instance,triggerStopped){
             + "function ytPluginStartCaptionGuard20260822(instance,player){try{if(!instance||!instance.videoDialog||!player)return;ytPluginStopCaptionGuard20260822(instance);instance.ytCaptionOffPlayer=player;var keep=function(){instance.videoDialog&&instance.ytCaptionOffPlayer===player&&instance.currentYoutubePlayer===player&&ytPluginForceCaptionsOff20260822(player)};keep();instance.ytCaptionOffTimers=[100,500,1500,4000].map(function(delay){return setTimeout(keep,delay)});instance.ytCaptionOffInterval=setInterval(keep,2000)}catch(e){}}"
             // Diagnostic beacon: pings the server so the in-webview playback flow is
             // visible in the plugin log as [YT][DIAG] lines (client console is unreachable).
-            + "function ytPluginDiag20260606(m){try{new Image().src=\"modules/youtubeplayer/ytdiag.js?m=\"+encodeURIComponent(m)+\"&t=\"+Date.now()}catch(e){}}"
+            // The server logs signed-in users only; the token travels in a header, never in the URL.
+            + "function ytPluginDiag20260606(m){try{var api=globalThis.ApiClient,token=api&&api.accessToken&&api.accessToken();token&&globalThis.fetch&&fetch(\"modules/youtubeplayer/ytdiag.js?m=\"+encodeURIComponent(m)+\"&t=\"+Date.now(),{headers:{\"X-Emby-Token\":token}}).catch(function(){})}catch(e){}}"
             + "function ytPluginHostOptions20260617(){try{var ua=(globalThis.navigator&&navigator.userAgent)||\"\";if(!/AFT|Fire[ \\/-]?TV|Android[ \\/-]?TV/i.test(ua)&&/Android|SamsungBrowser/i.test(ua)){ytPluginDiag20260606(\"if-host-nocookie\");return{host:\"https://www.youtube-nocookie.com\"}}}catch(e){}return{}}";
 
         private static object? GetProperty(object source, string name)

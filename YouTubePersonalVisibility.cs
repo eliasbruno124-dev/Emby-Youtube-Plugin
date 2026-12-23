@@ -8,6 +8,7 @@ using MediaBrowser.Model.Dto;
 using MediaBrowser.Model.Entities;
 using MediaBrowser.Model.Library;
 using MediaBrowser.Model.Querying;
+using System.Globalization;
 using System.Reflection;
 using System.Reflection.Emit;
 
@@ -27,6 +28,11 @@ namespace Emby.YouTubePlugin
 
         internal static bool IsReady => _ready;
 
+        // Emby's answers leave out what a user may not see. True with only a
+        // part of the hooks too, when no new personal folder is created.
+        internal static bool HidesItems => _state != null && _hidesItems;
+        private static volatile bool _hidesItems;
+
         // Must be called before the provider returns any personal root. Only a
         // negative initial scan is cached; positive lineage and authorization
         // are never cached, so added folders and permission changes cannot leak.
@@ -42,7 +48,7 @@ namespace Emby.YouTubePlugin
         {
             lock (Sync)
             {
-                _ready = false;
+                _ready = _hidesItems = false;
                 _installed = false;
                 _state = null;
                 InstalledTargets.Clear();
@@ -60,7 +66,7 @@ namespace Emby.YouTubePlugin
             ArgumentNullException.ThrowIfNull(views);
             ArgumentNullException.ThrowIfNull(dto);
             Configure(library.GetType(), views.GetType(), dto.GetType(),
-                (query, context, cancellation) => library.GetItemList(query, context!, cancellation),
+                (query, context, cancellation) => library.GetInternalItemIds(query, context!, cancellation),
                 (id, context) => context == null ? library.GetItemById(id) : library.GetItemById(id, context),
                 channelId, authorize);
             return IsReady;
@@ -69,7 +75,7 @@ namespace Emby.YouTubePlugin
         // Delegates keep native reads explicit and let isolated tests exercise
         // the production adapter against the installed server's real types.
         internal static void Configure(Type libraryType, Type viewsType, Type dtoType,
-            Func<InternalItemsQuery, IDataContext?, CancellationToken, BaseItem[]> read,
+            Func<InternalItemsQuery, IDataContext?, CancellationToken, long[]> read,
             Func<long, IDataContext?, BaseItem?> lookup, Func<long> channelId, Func<string, long, bool> authorize)
         {
             ArgumentNullException.ThrowIfNull(read);
@@ -102,7 +108,15 @@ namespace Emby.YouTubePlugin
                             && method.GetParameters().Any(parameter => parameter.Name == "prefix")
                             && method.GetParameters().Any(parameter => parameter.Name == "postfix"));
                     if (patch == null) return 0;
-                    try { EmbyPatchSafety.RequirePatchable(targets); } catch (InvalidOperationException) { return 0; }
+                    // Each hook hides something of its own, so a protected one
+                    // must not take the others with it.
+                    for (int i = 1; i < targets.Length; i++)
+                        try { EmbyPatchSafety.RequirePatchable(new[] { targets[i] }); }
+                        catch (InvalidOperationException)
+                        {
+                            targets[i] = null;
+                            complete = false;
+                        }
                     void Apply(MethodInfo target, string handlerName, bool postfix)
                     {
                         if (InstalledTargets.Contains(target)) return;
@@ -118,15 +132,22 @@ namespace Emby.YouTubePlugin
                         InstalledTargets.Add(target);
                     }
                     string[] handlers = { nameof(QueryPostfix), nameof(ViewsPostfix), nameof(OneDtoPrefix), nameof(ManyDtoPrefix) };
-                    for (int i = 0; i < targets.Length; i++)
+                    // The query hook last: it fails first on a new Emby build,
+                    // and the others hide the items without it.
+                    for (int i = targets.Length - 1; i >= 0; i--)
                     {
+                        if (i == 1) _hidesItems = targets[2] != null && targets[3] != null;
                         if (targets[i] == null || i == 0 && !complete) continue;
                         if (i > 0)
                         {
                             Apply(targets[i]!, handlers[i], i < 2);
                             continue;
                         }
-                        try { Apply(targets[0]!, handlers[0], true); }
+                        try
+                        {
+                            EmbyPatchSafety.RequirePatchable(new[] { targets[0] });
+                            Apply(targets[0]!, handlers[0], true);
+                        }
                         catch (Exception error) when (error is not OutOfMemoryException)
                         {
                             // Emby 4.11.0.24: no LibraryManager method can be
@@ -139,9 +160,27 @@ namespace Emby.YouTubePlugin
                             YouTubeChannel.LogPublic("[YT] Personal catalog visibility uses the snapshot fallback (" + error.GetType().Name + " on the library hook).");
                         }
                     }
+                    int bindings = InstalledTargets.Count;
+                    // Optional ones: without them a long exclusion is only slower,
+                    // and a hidden folder fails the home page instead of its row.
+                    void Optional(MethodInfo? target, string handlerName, bool postfix)
+                    {
+                        if (target == null) return;
+                        try
+                        {
+                            EmbyPatchSafety.RequirePatchable(new[] { target });
+                            Apply(target, handlerName, postfix);
+                        }
+                        catch (Exception error) when (error is not OutOfMemoryException) { }
+                    }
+                    if (complete)
+                    {
+                        Optional(ExclusionList(state.LibraryType.Assembly), nameof(ExclusionListPrefix), false);
+                        Optional(HomeRows(), nameof(HomeRowsPostfix), true);
+                    }
                     _installed = complete;
                     _ready = complete;
-                    return InstalledTargets.Count;
+                    return bindings;
                 }
                 catch (Exception error) when (error is not OutOfMemoryException)
                 {
@@ -230,23 +269,82 @@ namespace Emby.YouTubePlugin
             catch (Exception error) when (error is not OutOfMemoryException) { return null; }
         }
 
-        // SqliteItemRepository.GetWhereClauses(query, parameters, prefix, flag):
-        // by name where readable, otherwise the single method of that exact
-        // signature on the server's IItemRepository implementation.
+        private static readonly Type[] WhereShape = { typeof(InternalItemsQuery), typeof(List<KeyValuePair<string, string>>), typeof(string), typeof(bool) };
+
+        // SqliteItemRepository.GetWhereClauses(query, parameters, prefix, flag, ...):
+        // by name where readable, otherwise the single method of that shape on
+        // the server's IItemRepository implementation. Emby 4.11.0.26 appended
+        // two optional flags and 4.11.0.27 two more, so only the leading
+        // parameters are fixed; the calls checked in FindTargets stay the proof.
         private static MethodInfo? WhereClauses(Assembly server)
         {
-            var shape = new[] { typeof(InternalItemsQuery), typeof(List<KeyValuePair<string, string>>), typeof(string), typeof(bool) };
+            static bool Matches(MethodInfo method)
+            {
+                if (method.ReturnType != typeof(List<string>) || method.IsAbstract || method.IsGenericMethod
+                    || method.GetMethodBody() == null) return false;
+                var parameters = method.GetParameters().Select(parameter => parameter.ParameterType).ToArray();
+                return parameters.Take(WhereShape.Length).SequenceEqual(WhereShape)
+                    && parameters.Skip(WhereShape.Length).All(type => type == typeof(bool) || type == typeof(bool?));
+            }
+            const BindingFlags declared = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly;
             var named = server.GetType("Emby.Server.Implementations.Data.SqliteItemRepository");
-            if (named != null) return Exact(named, "GetWhereClauses", typeof(List<string>), shape);
-            Type[] types;
-            try { types = server.GetTypes(); }
-            catch (ReflectionTypeLoadException error) { types = error.Types.Where(type => type != null).ToArray()!; }
-            var matches = types.Where(type => type.IsClass && !type.IsAbstract && typeof(IItemRepository).IsAssignableFrom(type))
-                .SelectMany(type => type.GetMethods(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly))
-                .Where(method => method.ReturnType == typeof(List<string>)
-                    && method.GetParameters().Select(parameter => parameter.ParameterType).SequenceEqual(shape))
-                .ToArray();
-            return matches.Length == 1 ? Exact(matches[0].DeclaringType!, matches[0].Name, typeof(List<string>), shape) : null;
+            MethodInfo[] matches;
+            if (named != null)
+                matches = named.GetMethods(declared).Where(method => method.Name == "GetWhereClauses" && Matches(method)).ToArray();
+            else
+            {
+                Type[] types;
+                try { types = server.GetTypes(); }
+                catch (ReflectionTypeLoadException error) { types = error.Types.Where(type => type != null).ToArray()!; }
+                matches = types.Where(type => type.IsClass && !type.IsAbstract && typeof(IItemRepository).IsAssignableFrom(type))
+                    .SelectMany(type => type.GetMethods(declared)).Where(Matches).ToArray();
+            }
+            return matches.Length == 1 ? matches[0] : null;
+        }
+
+        // The helper that turns ExcludeItemIds and ExcludeParentIds into SQL.
+        private static MethodInfo? ExclusionList(Assembly server) => WhereClauses(server) is { } where
+            ? Calls(where).OfType<MethodInfo>().FirstOrDefault(method => method.Name == "GetParameterizedNotInOrEquals"
+                && method.ReturnType == typeof(string) && method.GetParameters().Select(parameter => parameter.ParameterType)
+                    .SequenceEqual(new[] { typeof(string), typeof(string), typeof(long[]), typeof(List<KeyValuePair<string, string>>) })) : null;
+
+        // Emby grows this text by += and then finds each parameter by its name,
+        // both quadratic: 190 ms per query for 6000 folders. Its GetInOrEquals
+        // writes numbers straight into the statement; a long list does so here.
+        private static bool ExclusionListPrefix(string __0, long[] __2, ref string __result)
+        {
+            if (__2 == null || __2.Length < 100) return true;
+            __result = __0 + " not in (" + string.Join(",", __2.Select(id => id.ToString(CultureInfo.InvariantCulture))) + ")";
+            return false;
+        }
+
+        // ContentService.GetHomeSections(user, saved rows, edit mode, display
+        // mode, data context): the saved rows of a user with their folders.
+        private static MethodInfo? HomeRows()
+        {
+            var service = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(assembly => assembly.GetName().Name == "Emby.Api")
+                ?.GetType("Emby.Api.UserLibrary.ContentService");
+            var matches = service?.GetMethods(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly)
+                .Where(method => method.ReturnType == typeof(List<Tuple<ContentSection, BaseItem>>)
+                    && method.GetParameters().Select(parameter => parameter.ParameterType)
+                        .SequenceEqual(new[] { typeof(User), typeof(MediaBrowser.Model.Users.HomeSections), typeof(bool), typeof(string), typeof(IDataContext) })).ToArray();
+            return matches?.Length == 1 ? matches[0] : null;
+        }
+
+        // Emby then describes the folder of every row in one answer, so a single
+        // hidden folder turned the whole home page into a 404. The row goes; for
+        // editing it stays without its folder, like the row of a deleted one, so
+        // that the user can remove it. With a data context Emby asks for the
+        // items of one row, and that query excludes them already.
+        private static void HomeRowsPostfix(User __0, bool __2, IDataContext? __4, List<Tuple<ContentSection, BaseItem>> __result)
+        {
+            if (__4 != null || __result == null || !(__0?.InternalId > 0)) return;
+            for (int i = __result.Count - 1; i >= 0; i--)
+            {
+                if (CanSee(__result[i].Item2, __0.InternalId)) continue;
+                if (__2) __result[i] = Tuple.Create(__result[i].Item1, (BaseItem)null!);
+                else __result.RemoveAt(i);
+            }
         }
 
         private static bool NormalizesBeforeRead(MethodInfo method, MethodInfo normalize)
@@ -310,55 +408,101 @@ namespace Emby.YouTubePlugin
             if (state == null || userId <= 0) return;
             long channel = state.ChannelId();
             if (channel <= 0) return;
-            var folders = ReadFolders(state, channel, context, cancellation);
-            Exclude(query, Denied(state, folders, channel, userId, cancellation));
+            // The library root contains the channel, and Emby leaves the live TV
+            // view out of its SQL. Only a folder with a parent narrows the query.
+            var scope = Scope(query);
+            bool all = scope.Length == 0 || scope.Any(id => id == channel
+                || state.Lookup(id, context) is not { ParentId: > 0 } or UserView);
+            var roots = all ? ReadRoots(state, channel, context, cancellation)
+                : scope.Select(id => RootOf(state, channel, id, context)).Where(root => root != null && IsGuarded(root, channel)).ToArray()!;
+            var denied = Denied(state, roots!, userId, cancellation);
+            if (denied.Length == 0) return;
+            // The channel's own page lists roots only.
+            bool page = query.ParentIds is { Length: > 0 } parents && parents.All(id => id == channel);
+            Exclude(query, denied, page ? Array.Empty<long>() : ReadFolders(state, denied, context, cancellation));
         }
 
-        private static BaseItem[] ReadFolders(State state, long channel, IDataContext? context, CancellationToken cancellation)
+        // Emby has already turned the request into the folders it reads below.
+        // Personal folders anywhere else cannot appear in that result, so other
+        // libraries and an opened folder do not pay for them.
+        private static long[] Scope(InternalItemsQuery query) =>
+            query.ParentIds is { Length: > 0 } parents ? parents : query.AncestorIds ?? Array.Empty<long>();
+
+        private static BaseItem? RootOf(State state, long channel, long id, IDataContext? context)
         {
-            var folders = state.Read(new InternalItemsQuery
-            {
-                AncestorIds = new[] { channel }, IsFolder = true, Recursive = true,
-                GroupByPresentationUniqueKey = false, EnableTotalRecordCount = false,
-                ForceOriginalFolders = true
-            }, context, cancellation);
-            if (folders.Any(folder => IsGuarded(folder, channel))) Interlocked.Exchange(ref state.Presence, 2);
-            else Interlocked.CompareExchange(ref state.Presence, 1, 0);
-            return folders;
+            var seen = new HashSet<long>();
+            var item = state.Lookup(id, context);
+            while (item != null && item.ParentId != channel && item.ParentId > 0 && seen.Add(item.InternalId))
+                item = state.Lookup(item.ParentId, context);
+            return item?.ParentId == channel ? item : null;
         }
 
-        private static HashSet<long> Denied(State state, BaseItem[] folders, long channel, long userId, CancellationToken cancellation)
+        private static InternalItemsQuery Folders() => new()
         {
-            var byId = folders.Where(item => item.InternalId > 0)
-                .GroupBy(item => item.InternalId).ToDictionary(group => group.Key, group => group.First());
-            var denied = new HashSet<long>();
-            foreach (var folder in folders)
+            IsFolder = true, GroupByPresentationUniqueKey = false, EnableTotalRecordCount = false,
+            ForceOriginalFolders = true, SkipAncestorNormalization = true
+        };
+
+        // Every guarded tree hangs directly below the channel and has one answer
+        // for all of its folders. IDs only: Emby keeps folder objects in its item
+        // cache, which Lookup asks before it reads anything.
+        private static BaseItem[] ReadRoots(State state, long channel, IDataContext? context, CancellationToken cancellation)
+        {
+            var query = Folders();
+            query.ParentIds = new[] { channel };
+            return state.Read(query, context, cancellation).Select(id => state.Lookup(id, context))
+                .Where(item => item != null && IsGuarded(item, channel)).ToArray()!;
+        }
+
+        private static long[] ReadFolders(State state, long[] roots, IDataContext? context, CancellationToken cancellation)
+        {
+            var query = Folders();
+            query.AncestorIds = roots;
+            query.Recursive = true;
+            return state.Read(query, context, cancellation);
+        }
+
+        private static long[] Denied(State state, BaseItem[] roots, long userId, CancellationToken cancellation)
+        {
+            // Each question reads the user's policy file and hashes channel names,
+            // which took 57 of 70 ms with 1200 personal folders.
+            var answers = new Dictionary<string, bool>(StringComparer.Ordinal);
+            var denied = new List<long>();
+            foreach (var root in roots)
             {
                 cancellation.ThrowIfCancellationRequested();
-                if (IsGuarded(folder, channel) && !Allowed(state, folder.ExternalId, userId)) denied.Add(folder.InternalId);
+                var question = Question(root.ExternalId);
+                if (!answers.TryGetValue(question, out var allowed))
+                    answers[question] = allowed = Allowed(state, root.ExternalId, userId);
+                if (!allowed) denied.Add(root.InternalId);
             }
-            // Also cover a legacy/unwrapped intermediate folder. Every video is
-            // excluded by its direct parent; video IDs and source data stay intact.
-            foreach (var folder in folders)
-            {
-                var cursor = folder;
-                var seen = new HashSet<long>();
-                while (cursor.ParentId > 0 && seen.Add(cursor.InternalId))
-                {
-                    if (denied.Contains(cursor.ParentId)) { denied.Add(folder.InternalId); break; }
-                    if (!byId.TryGetValue(cursor.ParentId, out cursor!)) break;
-                }
-            }
-            return denied;
+            return denied.ToArray();
         }
 
-        private static void Exclude(InternalItemsQuery query, ICollection<long> denied)
+        // A channel token only decides through the profiles that still list the
+        // channel, so roots which agree on that share the answer. The scope stays
+        // part of the question: nothing of one user can be answered by another's.
+        private static string Question(string externalId)
         {
-            if (denied.Count == 0) return;
-            // These are native WHERE predicates, not page-size-changing result
-            // filters. Existing caller exclusions, sort and paging are retained.
-            query.ExcludeItemIds = (query.ExcludeItemIds ?? Array.Empty<long>()).Concat(denied).Distinct().ToArray();
-            query.ExcludeParentIds = (query.ExcludeParentIds ?? Array.Empty<long>()).Concat(denied).Distinct().ToArray();
+            if (YouTubeChannelProvenance.TryParse(externalId, out var token, out _))
+                return "shared " + YouTubePersonalProfiles.ListedBy(token);
+            return YouTubePersonalCatalog.TryParse(externalId, out var scope, out var inner)
+                && YouTubePersonalCatalog.TryParseOwn(inner, out token, out _)
+                ? scope + " " + YouTubePersonalProfiles.ListedBy(token) : externalId;
+        }
+
+        private static long[] Join(long[]? ids, IEnumerable<long> more) =>
+            (ids ?? Array.Empty<long>()).Concat(more).Distinct().ToArray();
+
+        // These are native WHERE predicates, not page-size-changing result
+        // filters. Existing caller exclusions, sort and paging are retained.
+        // They name no more than needed: below a denied root every item has a
+        // denied parent, and ParentIds only returns children of those folders.
+        private static void Exclude(InternalItemsQuery query, long[] roots, long[] folders)
+        {
+            var parents = roots.Concat(folders);
+            query.ExcludeItemIds = Join(query.ExcludeItemIds, roots);
+            query.ExcludeParentIds = Join(query.ExcludeParentIds, query.ParentIds is { Length: > 0 } scope ? parents.Intersect(scope) : parents);
         }
 
         // Emby 4.11.0.24 fallback. Harmony cannot copy any method of that
@@ -374,7 +518,7 @@ namespace Emby.YouTubePlugin
         // Folders and every known user's exclusions are computed together by the
         // timer, outside any query, and swapped in one step: the WHERE prefix
         // neither reads the library nor asks the user manager.
-        private sealed record Snapshot(long Channel, IReadOnlyDictionary<long, long[]> Denied);
+        private sealed record Snapshot(long Channel, IReadOnlyDictionary<long, (long[] Roots, long[] Folders)> Denied);
         private static volatile Snapshot? _snapshot;
         private static readonly System.Collections.Concurrent.ConcurrentDictionary<long, byte> KnownUsers = new();
         private static Timer? _snapshotTimer;
@@ -390,7 +534,8 @@ namespace Emby.YouTubePlugin
             if (snapshot != null && snapshot.Channel > 0 && snapshot.Channel == state.ChannelId()
                 && snapshot.Denied.TryGetValue(userId, out var denied))
             {
-                Exclude(__0!, denied);
+                // For every folder: which of them narrow the query needs a lookup.
+                if (denied.Roots.Length > 0) Exclude(__0!, denied.Roots, denied.Folders);
                 return;
             }
             // Unknown user or stale channel: schedule an immediate snapshot. Until
@@ -406,9 +551,12 @@ namespace Emby.YouTubePlugin
             try
             {
                 long channel = state.ChannelId();
-                var folders = channel > 0 ? ReadFolders(state, channel, null, CancellationToken.None) : Array.Empty<BaseItem>();
-                var denied = KnownUsers.Keys.ToDictionary(user => user,
-                    user => Denied(state, folders, channel, user, CancellationToken.None).ToArray());
+                var roots = channel > 0 ? ReadRoots(state, channel, null, CancellationToken.None) : Array.Empty<BaseItem>();
+                var denied = KnownUsers.Keys.ToDictionary(user => user, user =>
+                {
+                    var hidden = Denied(state, roots, user, CancellationToken.None);
+                    return (hidden, hidden.Length > 0 ? ReadFolders(state, hidden, null, CancellationToken.None) : hidden);
+                });
                 // A plugin shutdown during the read must not publish into the
                 // next lifetime.
                 if (ReferenceEquals(_state, state)) _snapshot = new Snapshot(channel, denied);
@@ -466,6 +614,9 @@ namespace Emby.YouTubePlugin
             // Ownership is meaningful only inside this provider's verified tree.
             while (cursor != null && (channel <= 0 || cursor.InternalId != channel) && seen.Add(cursor.InternalId))
             {
+                // Emby loads the external id only for some queries.
+                if (cursor.ExternalId == null && channel > 0 && cursor.ParentId == channel)
+                    cursor = state.Lookup(cursor.InternalId, context) ?? cursor;
                 providerHint |= LooksGuarded(cursor.ExternalId);
                 if (IsGuarded(cursor, channel)) guarded.Add(cursor.ExternalId);
                 // Parentless persons/genres/studios and incomplete unrelated
@@ -584,13 +735,15 @@ namespace Emby.YouTubePlugin
 
         private static bool Allowed(State state, string externalId, long userId)
         {
-            if (!IsReady) return false;
+            // Without all hooks only the administrator's channels are shown,
+            // which are the same for everyone.
+            if (!IsReady && !externalId.StartsWith("channel_x_", StringComparison.Ordinal)) return false;
             try { return state.Authorize(externalId, userId); }
             catch (Exception error) when (error is not OutOfMemoryException) { return false; }
         }
 
         private sealed record State(Type LibraryType, Type ViewsType, Type DtoType,
-            Func<InternalItemsQuery, IDataContext?, CancellationToken, BaseItem[]> Read,
+            Func<InternalItemsQuery, IDataContext?, CancellationToken, long[]> Read,
             Func<long, IDataContext?, BaseItem?> Lookup, Func<long> ChannelId, Func<string, long, bool> Authorize)
         {
             // 0 unknown, 1 initially absent, 2 observed/emission scheduled (sticky).

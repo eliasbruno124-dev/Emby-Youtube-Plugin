@@ -28,6 +28,10 @@ namespace Emby.YouTubePlugin
     public class SaveYouTubeConfigurationResult
     {
         public bool Saved { get; set; }
+
+        // The lists as stored now: another tab may have added entries.
+        public string SavedItems { get; set; } = string.Empty;
+        public string WatchLaterPlaylist { get; set; } = string.Empty;
     }
 
     [Route("/YouTubePlugin/Regions", "GET", Summary = "Returns content regions currently supported by YouTube.")]
@@ -131,15 +135,24 @@ namespace Emby.YouTubePlugin
             if (dto == null)
                 throw new ArgumentException("Empty or invalid YouTube configuration payload.");
 
+            // Every check comes before the first assignment: the live
+            // configuration must never keep half of a rejected payload.
+            if (dto.PersonalChannelVisibility != null
+                && dto.PersonalChannelVisibility is not ("OwnUser" or "Shared"))
+                throw new ArgumentException("Invalid personal channel visibility.");
+            if (dto.ApiKey != null && !UsableApiKey(dto.ApiKey.Trim()))
+                throw new ArgumentException("Invalid YouTube API key.");
+            if (dto.GoogleOAuthClientId != null && !YouTubeGoogleAuth.ValidClientId(dto.GoogleOAuthClientId.Trim()))
+                throw new ArgumentException("Invalid Google OAuth client ID.");
+            if (dto.GoogleOAuthClientSecret != null && !YouTubeGoogleAuth.ValidClientSecret(dto.GoogleOAuthClientSecret.Trim()))
+                throw new ArgumentException("Invalid Google OAuth client secret.");
+
             bool visibilityChanged;
+            var result = new SaveYouTubeConfigurationResult { Saved = true };
             lock (SaveLock)
             lock (YouTubePersonalProfiles.SyncRoot)
             {
                 var config = plugin.Options;
-                if (dto.PersonalChannelVisibility != null
-                    && dto.PersonalChannelVisibility is not ("OwnUser" or "Shared"))
-                    throw new ArgumentException("Invalid personal channel visibility.");
-
                 visibilityChanged = dto.PersonalChannelVisibility != null
                     && dto.PersonalChannelVisibility != config.PersonalChannelVisibility;
 
@@ -149,19 +162,18 @@ namespace Emby.YouTubePlugin
                 if (dto.EnablePersonalApiKeys.HasValue) config.EnablePersonalApiKeys = dto.EnablePersonalApiKeys.Value;
                 if (dto.EnablePersonalSubscriptions.HasValue) config.EnablePersonalSubscriptions = dto.EnablePersonalSubscriptions.Value;
                 if (dto.PersonalChannelVisibility != null) config.PersonalChannelVisibility = dto.PersonalChannelVisibility;
-                if (dto.GoogleOAuthClientId != null && !YouTubeGoogleAuth.ValidClientId(dto.GoogleOAuthClientId.Trim()))
-                    throw new ArgumentException("Invalid Google OAuth client ID.");
-                if (dto.GoogleOAuthClientSecret != null && !YouTubeGoogleAuth.ValidClientSecret(dto.GoogleOAuthClientSecret.Trim()))
-                    throw new ArgumentException("Invalid Google OAuth client secret.");
                 if (dto.EnableGoogleSignIn.HasValue) config.EnableGoogleSignIn = dto.EnableGoogleSignIn.Value;
                 if (dto.GoogleOAuthClientId != null) config.GoogleOAuthClientId = dto.GoogleOAuthClientId.Trim();
                 if (dto.GoogleOAuthClientSecret != null) config.GoogleOAuthClientSecret = dto.GoogleOAuthClientSecret.Trim();
-                if (dto.SavedItems != null) config.SavedItems = dto.SavedItems;
-                if (dto.WatchLaterPlaylist != null) config.WatchLaterPlaylist = dto.WatchLaterPlaylist;
+                if (dto.SavedItems != null)
+                    config.SavedItems = MergeEntries(dto.SavedItemsBase, dto.SavedItems, config.SavedItems);
+                if (dto.WatchLaterPlaylist != null)
+                    config.WatchLaterPlaylist = MergeEntries(dto.WatchLaterPlaylistBase, dto.WatchLaterPlaylist, config.WatchLaterPlaylist);
                 if (dto.ShowTrending.HasValue) config.ShowTrending = dto.ShowTrending.Value;
                 if (dto.ShowCategories.HasValue) config.ShowCategories = dto.ShowCategories.Value;
                 if (dto.ShowMusicGenres.HasValue) config.ShowMusicGenres = dto.ShowMusicGenres.Value;
                 if (dto.ShowRootFoldersAtTopLevel.HasValue) config.ShowRootFoldersAtTopLevel = dto.ShowRootFoldersAtTopLevel.Value;
+                if (dto.ShowRootFoldersAtTopLevel == false) YouTubeHomeSectionManager.ForgetPlacedRows();
                 if (dto.ShowShorts.HasValue) config.ShowShorts = dto.ShowShorts.Value;
                 if (dto.HideShorts.HasValue) config.HideShorts = dto.HideShorts.Value;
                 if (dto.TrendingRegion != null) config.TrendingRegion = dto.TrendingRegion;
@@ -185,6 +197,8 @@ namespace Emby.YouTubePlugin
                 // persists to disk, and — only when a content field actually
                 // changed — invalidates caches and kicks a channel refresh.
                 plugin.SaveConfiguration();
+                result.SavedItems = config.SavedItems;
+                result.WatchLaterPlaylist = config.WatchLaterPlaylist;
             }
 
             // Do not acknowledge a mode switch while the next library request
@@ -193,7 +207,27 @@ namespace Emby.YouTubePlugin
                 throw new InvalidOperationException("YouTube settings were saved, but the new channel layout could not be verified. Check the plugin log before reloading the channel.");
 
             YouTubeChannel.LogPublic("[YT] Configuration saved via plugin endpoint (Emby 4.10 PluginService 500 bypass).");
-            return new SaveYouTubeConfigurationResult { Saved = true };
+            return result;
+        }
+
+        // Google may change the format of its keys, so only text that cannot
+        // be a key is refused: spaces, control characters, a link.
+        private static bool UsableApiKey(string value) =>
+            value.Length <= 256 && value.All(c => c > 32 && c < 127 && c is not ('/' or ':'));
+
+        // The page also sends the list it started from. Only what was added or
+        // removed there is applied, so an older tab cannot drop a channel (and
+        // its watched marks) that was saved elsewhere in the meantime.
+        private static string MergeEntries(string? start, string edited, string? stored)
+        {
+            if (start == null) return edited;
+            var before = YouTubeChannel.ConfiguredTerms(start).ToHashSet(StringComparer.Ordinal);
+            var after = YouTubeChannel.ConfiguredTerms(edited).ToList();
+            var removed = before.Except(after, StringComparer.Ordinal).ToHashSet(StringComparer.Ordinal);
+            return string.Join(", ", YouTubeChannel.ConfiguredTerms(stored)
+                .Where(term => !removed.Contains(term))
+                .Concat(after.Where(term => !before.Contains(term)))
+                .Distinct(StringComparer.Ordinal));
         }
 
         private static async Task<ConfigDto?> ReadDtoAsync(SaveYouTubeConfiguration request)
@@ -233,7 +267,9 @@ namespace Emby.YouTubePlugin
             public string? GoogleOAuthClientId { get; set; }
             public string? GoogleOAuthClientSecret { get; set; }
             public string? SavedItems { get; set; }
+            public string? SavedItemsBase { get; set; }
             public string? WatchLaterPlaylist { get; set; }
+            public string? WatchLaterPlaylistBase { get; set; }
             public bool? ShowTrending { get; set; }
             public bool? ShowCategories { get; set; }
             public bool? ShowMusicGenres { get; set; }

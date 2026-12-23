@@ -3,6 +3,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Text;
@@ -78,10 +79,19 @@ namespace Emby.YouTubePlugin
             return client;
         }
 
-        private static readonly ConcurrentDictionary<string, (bool IsShort, DateTime CachedAt)> ShortsUrlProbeCache =
-            new(StringComparer.Ordinal);
-        private static readonly TimeSpan ShortsUrlProbeTtl = TimeSpan.FromDays(1);
-        private const int ShortsUrlProbeCacheMaxEntries = 5000;
+        // Longer videos are never Shorts, whatever their text says.
+        private const long MaxShortTicks = 240 * TimeSpan.TicksPerSecond;
+
+        // YouTube's answer whether a video is a Short. A video does not change
+        // its kind, so an answer that a second one confirmed is only asked for
+        // again after three months.
+        private sealed record ShortsAnswer(bool IsShort, DateTime AskedAt, bool Confirmed)
+        {
+            internal bool IsFresh => DateTime.UtcNow - AskedAt < (Confirmed ? TimeSpan.FromDays(90) : TimeSpan.FromDays(1));
+        }
+
+        private static readonly ConcurrentDictionary<string, ShortsAnswer> ShortsAnswers = new(StringComparer.Ordinal);
+        private const int MaxShortsAnswers = 50_000;
         private const int ShortsProbeDocumentPrefixBytes = 80 * 1024;
         private static readonly byte[] ShortsWatchBootstrapMarker =
             Encoding.UTF8.GetBytes("\"WEB_PLAYER_CONTEXT_CONFIGS\"");
@@ -94,7 +104,9 @@ namespace Emby.YouTubePlugin
         private static DateTime _shortsProbeCooldownUntilUtc = DateTime.MinValue;
         private static int _shortsProbeAmbiguousCount;
         private static int _probeCacheLoaded;
-        private static long _probeCacheLastWriteTicks;
+        private static readonly TimeSpan ShortsAnswersSaveDelay = TimeSpan.FromSeconds(30);
+        private static readonly Timer ShortsAnswersTimer = new(_ => SaveShortsAnswers());
+        private static int _shortsAnswersDirty;
 
         private static string ShortsProbeCachePath =>
             System.IO.Path.Combine(
@@ -114,16 +126,14 @@ namespace Emby.YouTubePlugin
                 using var doc = System.Text.Json.JsonDocument.Parse(json);
                 if (doc.RootElement.ValueKind != System.Text.Json.JsonValueKind.Object) return;
 
-                var cutoff = DateTime.UtcNow - ShortsUrlProbeTtl;
                 foreach (var prop in doc.RootElement.EnumerateObject())
                 {
                     if (prop.Value.ValueKind != System.Text.Json.JsonValueKind.Object) continue;
                     if (!prop.Value.TryGetProperty("isShort", out var isShortEl)) continue;
                     if (!prop.Value.TryGetProperty("cachedAt", out var cachedAtEl)) continue;
                     if (!cachedAtEl.TryGetInt64(out var ts)) continue;
-                    var cachedAt = new DateTime(ts, DateTimeKind.Utc);
-                    if (cachedAt < cutoff) continue;
-                    ShortsUrlProbeCache[prop.Name] = (isShortEl.GetBoolean(), cachedAt);
+                    var confirmed = prop.Value.TryGetProperty("confirmed", out var confirmedEl) && confirmedEl.GetBoolean();
+                    ShortsAnswers[prop.Name] = new ShortsAnswer(isShortEl.GetBoolean(), new DateTime(ts, DateTimeKind.Utc), confirmed);
                 }
             }
             catch (Exception ex)
@@ -132,15 +142,24 @@ namespace Emby.YouTubePlugin
             }
         }
 
-        // Throttled to once a minute so a busy refresh doesn't keep rewriting
-        // the file.
-        internal static void PersistShortsProbeCache()
+        private static ShortsClassification RememberShortsAnswer(string videoId, bool isShort)
         {
-            var now = Environment.TickCount64;
-            var last = Interlocked.Read(ref _probeCacheLastWriteTicks);
-            if (now - last < 60_000) return;
-            if (Interlocked.CompareExchange(ref _probeCacheLastWriteTicks, now, last) != last) return;
+            ShortsAnswers.AddOrUpdate(videoId, _ => new ShortsAnswer(isShort, DateTime.UtcNow, false),
+                (_, last) => last.IsFresh && last.IsShort == isShort ? last
+                    : new ShortsAnswer(isShort, DateTime.UtcNow, last.IsShort == isShort));
+            if (ShortsAnswers.Count > MaxShortsAnswers)
+                foreach (var old in ShortsAnswers.ToArray().OrderBy(pair => pair.Value.AskedAt).Take(MaxShortsAnswers / 10))
+                    ShortsAnswers.TryRemove(old.Key, out _);
+            // One write for the answers of the next half minute.
+            if (Interlocked.Exchange(ref _shortsAnswersDirty, 1) == 0)
+                ShortsAnswersTimer.Change(ShortsAnswersSaveDelay, Timeout.InfiniteTimeSpan);
+            return isShort ? ShortsClassification.Short : ShortsClassification.Regular;
+        }
 
+        // Also called at shutdown.
+        internal static void SaveShortsAnswers()
+        {
+            if (Interlocked.Exchange(ref _shortsAnswersDirty, 0) == 0) return;
             try
             {
                 var path = ShortsProbeCachePath;
@@ -148,25 +167,40 @@ namespace Emby.YouTubePlugin
                 if (!string.IsNullOrEmpty(dir))
                     System.IO.Directory.CreateDirectory(dir);
 
-                using var ms = new System.IO.MemoryStream();
-                using (var writer = new System.Text.Json.Utf8JsonWriter(ms))
+                using (var file = System.IO.File.Create(path + ".tmp"))
+                using (var writer = new System.Text.Json.Utf8JsonWriter(file))
                 {
                     writer.WriteStartObject();
-                    foreach (var kvp in ShortsUrlProbeCache)
+                    foreach (var kvp in ShortsAnswers)
                     {
                         writer.WriteStartObject(kvp.Key);
                         writer.WriteBoolean("isShort", kvp.Value.IsShort);
-                        writer.WriteNumber("cachedAt", kvp.Value.CachedAt.Ticks);
+                        writer.WriteNumber("cachedAt", kvp.Value.AskedAt.Ticks);
+                        if (kvp.Value.Confirmed) writer.WriteBoolean("confirmed", true);
                         writer.WriteEndObject();
                     }
                     writer.WriteEndObject();
                 }
-                System.IO.File.WriteAllBytes(path, ms.ToArray());
+                System.IO.File.Move(path + ".tmp", path, overwrite: true);
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"[YouTubeChannel] PersistShortsProbeCache failed: {ex.Message}");
+                Debug.WriteLine($"[YouTubeChannel] SaveShortsAnswers failed: {ex.Message}");
             }
+        }
+
+        // YouTube gives no clear answer: the last one counts however old it is,
+        // then what the video is in the folder that is being read. Another
+        // guess would change its id, and Emby would replace it.
+        private static ShortsClassification LastKnownKind(string videoId)
+        {
+            if (ShortsAnswers.TryGetValue(videoId, out var last))
+                return last.IsShort ? ShortsClassification.Short : ShortsClassification.Regular;
+            var read = YouTubeFolderRead.Current;
+            return read?.Stored == null ? ShortsClassification.Unknown
+                : read.Holds(ReelPrefix + videoId) ? ShortsClassification.Short
+                : read.Holds(videoId) ? ShortsClassification.Regular
+                : ShortsClassification.Unknown;
         }
 
         // Only the /shorts/<id> endpoint is authoritative. A successful response
@@ -178,32 +212,17 @@ namespace Emby.YouTubePlugin
             string videoId,
             CancellationToken ct)
         {
-            if (ShortsUrlProbeCache.TryGetValue(videoId, out var entry)
-                && (DateTime.UtcNow - entry.CachedAt) < ShortsUrlProbeTtl)
-            {
-                return entry.IsShort
-                    ? ShortsClassification.Short
-                    : ShortsClassification.Regular;
-            }
-
-            if (IsShortsProbeCircuitOpen())
-                return ShortsClassification.Unknown;
+            ShortsClassification? Fresh() => ShortsAnswers.TryGetValue(videoId, out var answer) && answer.IsFresh
+                ? answer.IsShort ? ShortsClassification.Short : ShortsClassification.Regular
+                : IsShortsProbeCircuitOpen() ? LastKnownKind(videoId) : null;
+            if (Fresh() is { } known) return known;
 
             await ShortsUrlProbeConcurrency.WaitAsync(ct).ConfigureAwait(false);
             try
             {
-                // A concurrent request may have populated the cache while this
+                // A concurrent request may have brought the answer while this
                 // call waited for the global probe slot.
-                if (ShortsUrlProbeCache.TryGetValue(videoId, out entry)
-                    && (DateTime.UtcNow - entry.CachedAt) < ShortsUrlProbeTtl)
-                {
-                    return entry.IsShort
-                        ? ShortsClassification.Short
-                        : ShortsClassification.Regular;
-                }
-
-                if (IsShortsProbeCircuitOpen())
-                    return ShortsClassification.Unknown;
+                if (Fresh() is { } meanwhile) return meanwhile;
 
                 var url = $"https://www.youtube.com/shorts/{videoId}";
                 var headProbe = await ProbeShortsRedirectAsync(url, HttpMethod.Head, ct)
@@ -224,14 +243,11 @@ namespace Emby.YouTubePlugin
                 {
                     RegisterAmbiguousShortsProbe();
                     Log($"[YT] Shorts URL probe for {videoId}: ambiguous response, not cached");
-                    return ShortsClassification.Unknown;
+                    return LastKnownKind(videoId);
                 }
 
-                var isShort = result == ShortsClassification.Short;
-                ShortsUrlProbeCache[videoId] = (isShort, DateTime.UtcNow);
                 Log($"[YT] Shorts URL probe for {videoId}: classification={result}");
-                EvictShortsUrlProbeCache();
-                return result;
+                return RememberShortsAnswer(videoId, result == ShortsClassification.Short);
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
@@ -241,7 +257,7 @@ namespace Emby.YouTubePlugin
             {
                 RegisterAmbiguousShortsProbe();
                 Log($"[YT] Shorts URL probe failed for {videoId}: {ex.Message}");
-                return ShortsClassification.Unknown;
+                return LastKnownKind(videoId);
             }
             finally
             {
@@ -392,30 +408,6 @@ namespace Emby.YouTubePlugin
         private static bool ContainsBytes(byte[] buffer, int count, byte[] marker) =>
             buffer.AsSpan(0, count).IndexOf(marker) >= 0;
 
-        private static void EvictShortsUrlProbeCache()
-        {
-            if (ShortsUrlProbeCache.Count <= ShortsUrlProbeCacheMaxEntries)
-                return;
-
-            var now = DateTime.UtcNow;
-            foreach (var kvp in ShortsUrlProbeCache)
-            {
-                if ((now - kvp.Value.CachedAt) > ShortsUrlProbeTtl)
-                    ShortsUrlProbeCache.TryRemove(kvp.Key, out _);
-            }
-
-            if (ShortsUrlProbeCache.Count > ShortsUrlProbeCacheMaxEntries)
-            {
-                var oldest = ShortsUrlProbeCache
-                    .OrderBy(kvp => kvp.Value.CachedAt)
-                    .Take(ShortsUrlProbeCache.Count - ShortsUrlProbeCacheMaxEntries)
-                    .Select(kvp => kvp.Key)
-                    .ToList();
-                foreach (var key in oldest)
-                    ShortsUrlProbeCache.TryRemove(key, out _);
-            }
-        }
-
         private static async Task<ChannelPageProbeResult> GetChannelShortVideoIdsAsync(
             string channelId,
             CancellationToken cancellationToken)
@@ -484,6 +476,16 @@ namespace Emby.YouTubePlugin
             }
         }
 
+        // The channel has something new: the next look at its Shorts and live
+        // page is a fresh one. The last answer stays as the fallback.
+        internal static void ExpireChannelPages(string channelId)
+        {
+            if (ShortsPageCache.TryGetValue(channelId, out var shorts))
+                ShortsPageCache[channelId] = shorts with { CachedAt = DateTime.UtcNow - ShortsPageCacheTtl };
+            if (LiveStreamsPageCache.TryGetValue(channelId, out var live) && DateTime.UtcNow - live.CachedAt < LiveStreamsPageCacheTtl)
+                LiveStreamsPageCache[channelId] = live with { CachedAt = DateTime.UtcNow - LiveStreamsPageCacheTtl };
+        }
+
         private static bool IsUsableShortsPage(string? html)
         {
             if (string.IsNullOrWhiteSpace(html) || html.Length < 512)
@@ -540,7 +542,7 @@ namespace Emby.YouTubePlugin
                     continue;
 
                 var rawId = StripPrefix(item.Id);
-                if (!shortsVideoIds.Contains(rawId))
+                if (!shortsVideoIds.Contains(rawId) || item.RunTimeTicks > MaxShortTicks)
                     continue;
 
                 item.Id = ReelPrefix + rawId;

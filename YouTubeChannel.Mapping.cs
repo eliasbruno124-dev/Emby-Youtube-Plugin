@@ -173,26 +173,21 @@ namespace Emby.YouTubePlugin
 
                 string? apiOverview = BuildVideoOverview(null, desc, viewCount, likeCount, commentCount);
 
-                // Flag currently-live videos early so folder filters see them.
-                bool isLive = false;
-                if (el.TryGetProperty("liveStreamingDetails", out var lsd))
-                {
-                    var concurrentViewers = YouTubeApi.GetString(lsd, "concurrentViewers");
-                    if (!string.IsNullOrEmpty(concurrentViewers))
-                        isLive = true;
-                }
+                // Flag live videos early so folder filters see them. The charts
+                // are requested without liveStreamingDetails.
+                bool isLive = IsLiveOrUpcomingVideo(el);
                 string? overview = BuildVideoOverview(isLive ? null : videoId, desc, viewCount, likeCount, commentCount);
                 long? runtimeTicks = ts?.Ticks;
                 if (!isLive && YouTubeDirectMetadata.TryGet(videoId, out var direct))
                     runtimeTicks = direct.DurationTicks ?? runtimeTicks;
 
                 // Same Shorts signals we use during enrichment.
-                bool isReel = !isLive && HasShortsTagOrHashtag(el);
+                bool isReel = !isLive && !(runtimeTicks > MaxShortTicks) && HasShortsTagOrHashtag(el);
 
                 string itemId = isLive ? LivePrefix + videoId
                     : isReel ? ReelPrefix + videoId
                     : videoId;
-                string displayTitle = isLive ? $"🔴 LIVE: {title}"
+                string displayTitle = isLive ? BroadcastTitle(el, title)
                     : isReel ? $"▶ Short: {title}"
                     : title;
 
@@ -281,7 +276,7 @@ namespace Emby.YouTubePlugin
                 string? overview = BuildVideoOverview(isLive ? null : videoId, desc, null, null, null);
 
                 string itemId = isLive ? LivePrefix + videoId : videoId;
-                string displayTitle = isLive ? $"🔴 LIVE: {title}" : title;
+                string displayTitle = isLive ? BroadcastTitle(el, title) : title;
 
                 var info = new ChannelItemInfo
                 {

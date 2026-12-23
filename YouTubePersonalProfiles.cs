@@ -1,5 +1,6 @@
 using Microsoft.Win32.SafeHandles;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -29,8 +30,14 @@ internal sealed class YouTubePersonalProfiles
     private readonly string _keyPath;
     private readonly string _dataPath;
     private Dictionary<Guid, Snapshot> _profiles = new();
+    private volatile Dictionary<string, string> _listedBy = new();
     private byte[] _key = Array.Empty<byte>();
-    private bool _writeFailed;
+    // Memory and disk may differ: a write failed, and with it perhaps only the
+    // directory sync after the rename, or the files could not be read. The next
+    // access that finds them in order reads them again.
+    private bool _stale;
+    private bool _changed; // and not announced yet
+    private static string? _root;
 
     // Do not use a record: its generated ToString would expose the API key.
     internal sealed class Snapshot
@@ -81,8 +88,46 @@ internal sealed class YouTubePersonalProfiles
 
     internal static Exception? InitializationError { get; private set; }
 
+    /// <summary>
+    /// True while stored profiles exist that cannot be read: rights or an owner
+    /// this process may not correct, a missing key, damaged data. It never means
+    /// "no profiles". A catalog that lists no personal folders in this state
+    /// makes Emby delete them together with their watched marks. Looks at the
+    /// files each time; once they are readable again, <see cref="Changed"/> has
+    /// been raised before this returns false.
+    /// </summary>
+    internal static bool Unavailable
+    {
+        get
+        {
+            lock (SyncRoot)
+            {
+                if (_root == null) return false;
+                try { Initialize(_root); }
+                catch (Exception error) when (error is not OutOfMemoryException) { return HasStoredProfiles(_root); }
+            }
+            try { Current!.Access(() => true); return false; }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            { return Current!._profiles.Count > 0 || HasStoredProfiles(_root); }
+        }
+    }
+
+    // Where nothing was ever stored there is nothing to lose, for example on a
+    // file system without Unix rights, where this store has never worked.
+    private static bool HasStoredProfiles(string dataPath)
+    {
+        var directory = Path.Combine(dataPath, "youtube-personal");
+        try
+        {
+            return Directory.Exists(directory) && Directory.EnumerateFiles(directory)
+                .Any(path => Path.GetFileName(path) is var name && (name == "profiles.dat" || name.StartsWith(".write-", StringComparison.Ordinal)));
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return true; }
+    }
+
     internal static bool TryInitialize(string dataPath)
     {
+        _root = dataPath;
         try { Initialize(dataPath); InitializationError = null; return true; }
         catch (Exception error) when (error is not OutOfMemoryException)
         { InitializationError = error; return false; }
@@ -131,29 +176,50 @@ internal sealed class YouTubePersonalProfiles
                 try { PrivateFiles.WriteNew(_keyPath, key); _key = key; }
                 catch { CryptographicOperations.ZeroMemory(key); throw; }
             }
-            if (haveData) _profiles = Load();
+            if (haveData) Publish(Load());
         }
+    }
+
+    private void Publish(Dictionary<Guid, Snapshot> profiles)
+    {
+        _profiles = profiles;
+        _changed = true;
+        _listedBy = profiles.Values.SelectMany(profile => profile.Channels.Select(term => (Token: YouTubeChannelProvenance.Token(term), profile.ScopeId)))
+            .GroupBy(entry => entry.Token, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => string.Join(",", group.Select(entry => entry.ScopeId).Distinct()), StringComparer.Ordinal);
+    }
+
+    // The scopes of the profiles that list a channel, by its folder token. The
+    // library guard asks on every query, so this must not touch the storage.
+    internal static string ListedBy(string token) =>
+        Current is { } profiles && profiles._listedBy.TryGetValue(token, out var scopes) ? scopes : "";
+
+    private T Access<T>(Func<T> access)
+    {
+        T result;
+        bool changed;
+        lock (SyncRoot)
+        {
+            ValidateFiles();
+            result = access();
+            changed = _changed;
+            _changed = false;
+        }
+        // An observer cannot turn a committed write into a reported failure.
+        if (changed && Changed is { } observers)
+            foreach (Action observer in observers.GetInvocationList())
+                try { observer(); } catch { /* Refresh is best-effort; never log private state. */ }
+        return result;
     }
 
     internal Snapshot Get(Guid userId)
     {
         RequireUser(userId);
-        lock (SyncRoot)
-        {
-            ValidateFiles();
-            return _profiles.TryGetValue(userId, out var profile)
-                ? profile.Copy() : new Snapshot { UserId = userId };
-        }
+        return Access(() => _profiles.TryGetValue(userId, out var profile)
+            ? profile.Copy() : new Snapshot { UserId = userId });
     }
 
-    internal Snapshot[] List()
-    {
-        lock (SyncRoot)
-        {
-            ValidateFiles();
-            return _profiles.Values.Select(value => value.Copy()).ToArray();
-        }
-    }
+    internal Snapshot[] List() => Access(() => _profiles.Values.Select(value => value.Copy()).ToArray());
 
     internal Snapshot Update(Guid userId, long expectedRevision, string[]? channels,
         string? apiKey, bool clearApiKey, bool enablePersonalApiKeys, bool enablePersonalSubscriptions)
@@ -169,16 +235,16 @@ internal sealed class YouTubePersonalProfiles
         }
         if (apiKey != null && !ValidKey(apiKey) || clearApiKey && apiKey != null)
             throw new ArgumentException("Invalid API key update.");
-        Snapshot result;
-        var changed = false;
-        lock (SyncRoot)
+        return Access(() =>
         {
-            ValidateFiles();
             _profiles.TryGetValue(userId, out var old);
             if ((old?.Revision ?? 0) != expectedRevision)
                 throw new InvalidOperationException("Personal profile revision changed.");
-            if (channels == null && apiKey == null && !clearApiKey)
-                return old?.Copy() ?? new Snapshot { UserId = userId };
+            // Saving the stored values again is no change. Every change makes
+            // the catalog refresh, so it must not get there.
+            if (old != null && (channels ?? old.Channels).SequenceEqual(old.Channels, StringComparer.Ordinal)
+                && (clearApiKey ? null : apiKey ?? old.ApiKey) == old.ApiKey) return old.Copy();
+            if (channels == null && apiKey == null && !clearApiKey) return new Snapshot { UserId = userId };
             if (old == null && _profiles.Count >= MaxProfiles) throw StorageError();
             var updated = old?.Copy() ?? new Snapshot
             {
@@ -187,27 +253,9 @@ internal sealed class YouTubePersonalProfiles
             updated.Revision = checked(updated.Revision + 1);
             if (channels != null) updated.Channels = channels.ToArray();
             if (apiKey != null || clearApiKey) updated.ApiKey = clearApiKey ? null : apiKey;
-            var next = new Dictionary<Guid, Snapshot>(_profiles) { [userId] = updated };
-            try { Persist(next); }
-            catch
-            {
-                // A failure after rename (for example directory fsync failure)
-                // has uncertain durability. Do not serve a stale in-memory view
-                // or overwrite that potentially committed revision on a retry.
-                _writeFailed = true;
-                throw;
-            }
-            _profiles = next; // Publish only after durable atomic replacement succeeded.
-            result = updated.Copy();
-            changed = true;
-        }
-        if (changed)
-        {
-            // An observer cannot turn a committed write into a reported failure.
-            foreach (var handler in Changed?.GetInvocationList() ?? Array.Empty<Delegate>())
-                try { ((Action)handler)(); } catch { /* Refresh is best-effort; never log private state. */ }
-        }
-        return result;
+            Store(new Dictionary<Guid, Snapshot>(_profiles) { [userId] = updated });
+            return updated.Copy();
+        });
     }
 
     /// <summary>Stores or (with a null token) removes the user's Google sign-in.</summary>
@@ -216,10 +264,8 @@ internal sealed class YouTubePersonalProfiles
         RequireUser(userId);
         if (refreshToken != null && !ValidGoogleAccount(refreshToken, accountName, channelId))
             throw new ArgumentException("Invalid Google account update.");
-        Snapshot result;
-        lock (SyncRoot)
+        return Access(() =>
         {
-            ValidateFiles();
             _profiles.TryGetValue(userId, out var old);
             if (refreshToken == null && old?.GoogleRefreshToken == null)
                 return old?.Copy() ?? new Snapshot { UserId = userId };
@@ -232,15 +278,25 @@ internal sealed class YouTubePersonalProfiles
             updated.GoogleRefreshToken = refreshToken;
             updated.GoogleAccountName = refreshToken == null ? null : accountName;
             updated.GoogleChannelId = refreshToken == null ? null : channelId;
-            var next = new Dictionary<Guid, Snapshot>(_profiles) { [userId] = updated };
-            try { Persist(next); }
-            catch { _writeFailed = true; throw; } // see Update
-            _profiles = next;
-            result = updated.Copy();
-        }
-        foreach (var handler in Changed?.GetInvocationList() ?? Array.Empty<Delegate>())
-            try { ((Action)handler)(); } catch { /* Refresh is best-effort; never log private state. */ }
-        return result;
+            Store(new Dictionary<Guid, Snapshot>(_profiles) { [userId] = updated });
+            return updated.Copy();
+        });
+    }
+
+    // The key is written once, together with the store.
+    internal DateTimeOffset Created => File.GetLastWriteTimeUtc(_keyPath);
+
+    /// <summary>Deletes everything stored for a user.</summary>
+    internal void Remove(Guid userId)
+    {
+        RequireUser(userId);
+        Access(() =>
+        {
+            var next = new Dictionary<Guid, Snapshot>(_profiles);
+            if (!next.Remove(userId)) return false;
+            Store(next);
+            return true;
+        });
     }
 
     private static bool ValidGoogleAccount(string token, string? name, string? channelId) =>
@@ -267,7 +323,11 @@ internal sealed class YouTubePersonalProfiles
     {
         if (userId == Guid.Empty) throw new ArgumentException("An authenticated user is required.");
     }
-    private static InvalidDataException StorageError() => new("Personal profile storage is unavailable.");
+    private static InvalidDataException StorageError(string? detail = null) =>
+        new("Personal profile storage is unavailable" + (detail == null ? "." : ": " + detail + "."));
+
+    // Lines from before the server log exists; YouTubePersonalStartup writes them.
+    internal static readonly ConcurrentQueue<string> EarlyLog = new();
 
     private bool ValidateLayout()
     {
@@ -291,7 +351,8 @@ internal sealed class YouTubePersonalProfiles
 
     private void ValidateFiles()
     {
-        if (_writeFailed) throw StorageError();
+        var stale = _stale;
+        _stale = true; // until every check below has passed
         PrivateFiles.ValidateDirectory(_directory);
         var diskKey = PrivateFiles.Read(_keyPath, 32);
         try
@@ -299,8 +360,13 @@ internal sealed class YouTubePersonalProfiles
             if (!CryptographicOperations.FixedTimeEquals(_key, diskKey)) throw StorageError();
         }
         finally { CryptographicOperations.ZeroMemory(diskKey); }
-        if (PrivateFiles.Exists(_dataPath)) PrivateFiles.ValidateFile(_dataPath);
+        if (PrivateFiles.Exists(_dataPath))
+        {
+            if (stale) Publish(Load());
+            else PrivateFiles.ValidateFile(_dataPath);
+        }
         else if (_profiles.Count != 0) throw StorageError();
+        _stale = false;
     }
 
     private Dictionary<Guid, Snapshot> Load()
@@ -337,6 +403,12 @@ internal sealed class YouTubePersonalProfiles
         finally { CryptographicOperations.ZeroMemory(plain); }
     }
 
+    private void Store(Dictionary<Guid, Snapshot> profiles)
+    {
+        Persist(profiles);
+        Publish(profiles); // Only after durable atomic replacement succeeded.
+    }
+
     private void Persist(Dictionary<Guid, Snapshot> profiles)
     {
         var plain = JsonSerializer.SerializeToUtf8Bytes(new Document { Version = 1, Profiles = profiles.Values.ToArray() });
@@ -349,7 +421,9 @@ internal sealed class YouTubePersonalProfiles
             using var aes = new AesGcm(_key);
             aes.Encrypt(encrypted.AsSpan(Header.Length, 12), plain, encrypted.AsSpan(Header.Length + 28),
                 encrypted.AsSpan(Header.Length + 12, 16), Header);
+            _stale = true; // a failure below leaves the old or the new file
             PrivateFiles.Replace(_dataPath, encrypted);
+            _stale = false;
         }
         finally { CryptographicOperations.ZeroMemory(plain); }
     }
@@ -405,7 +479,6 @@ internal sealed class YouTubePersonalProfiles
             else
             {
                 using var handle = OpenUnix(path, directory: true, create: false);
-                ValidateUnix(handle, true);
             }
         }
 
@@ -492,18 +565,35 @@ internal sealed class YouTubePersonalProfiles
             if (create) flags |= Mac ? 1 | 0x200 | 0x800 : 1 | 0x40 | 0x80; // WRONLY | CREAT | EXCL
             else if (!directory) flags |= Mac ? 4 : 0x800; // NONBLOCK: reject FIFO without hanging.
             var fd = UnixOpen(path, flags, 384); // 0600
-            if (fd < 0) throw StorageError();
+            if (fd < 0) throw StorageError(Path.GetFileName(path) + " cannot be opened (error " + Marshal.GetLastWin32Error() + ")");
             var handle = new SafeFileHandle(new IntPtr(fd), ownsHandle: true);
-            try { ValidateUnix(handle, directory); return handle; }
+            try { ValidateUnix(fd, directory, Path.GetFileName(path)); return handle; }
             catch { handle.Dispose(); throw; }
         }
 
-        private static void ValidateUnix(SafeFileHandle handle, bool directory)
+        private static void ValidateUnix(int fd, bool directory, string name)
+        {
+            var (mode, owner, links) = Stat(fd);
+            if ((mode & 0xf000) != (directory ? 0x4000 : 0x8000) || !directory && links != 1) throw StorageError();
+            uint wanted = directory ? 448u : 384u, self = GetEuid();
+            if ((mode & 0x1ff) == wanted && owner == self) return;
+            // A restored backup brings the right files with the rights of the
+            // tool that wrote them. Correct what this process may correct: the
+            // rights as owner, the owner as root.
+            var found = "belonged to user " + owner + " with rights " + Convert.ToString(mode & 0x1ff, 8);
+            if (owner != self && Fchown(fd, self, uint.MaxValue) != 0 || Fchmod(fd, wanted) != 0
+                || Stat(fd) is var now && ((now.Mode & 0x1ff) != wanted || now.Owner != self))
+                throw StorageError(name + " " + found + " and Emby, running as user " + self + ", may not correct that");
+            var line = "[YT] Personal profile storage: " + name + " " + found + "; corrected.";
+            if (Plugin.ServerLogger == null) EarlyLog.Enqueue(line);
+            else YouTubeChannel.LogPublic(line);
+        }
+
+        private static (uint Mode, uint Owner, ulong Links) Stat(int fd)
         {
             var stat = Marshal.AllocHGlobal(256);
             try
             {
-                var fd = handle.DangerousGetHandle().ToInt32();
                 // Intel Darwin retains the legacy unsuffixed fstat ABI. Apple
                 // silicon uses the 64-bit inode layout without a suffix.
                 var status = Mac && RuntimeInformation.ProcessArchitecture == Architecture.X64
@@ -526,8 +616,7 @@ internal sealed class YouTubePersonalProfiles
                     owner = (uint)Marshal.ReadInt32(stat, 24);
                 }
                 else throw new PlatformNotSupportedException("Private profile storage requires a supported 64-bit Unix ABI.");
-                if ((mode & 0xf000) != (directory ? 0x4000 : 0x8000) || (mode & 0x1ff) != (directory ? 448u : 384u)
-                    || owner != GetEuid() || !directory && links != 1) throw StorageError();
+                return (mode, owner, links);
             }
             finally { Marshal.FreeHGlobal(stat); }
         }
@@ -570,6 +659,8 @@ internal sealed class YouTubePersonalProfiles
         [DllImport("libc", EntryPoint = "fstat$INODE64", SetLastError = true)] private static extern int FstatDarwin64(int fd, IntPtr stat);
         [DllImport("libc", EntryPoint = "geteuid")] private static extern uint GetEuid();
         [DllImport("libc", EntryPoint = "fsync", SetLastError = true)] private static extern int Fsync(int fd);
+        [DllImport("libc", EntryPoint = "fchmod", SetLastError = true)] private static extern int Fchmod(int fd, uint mode);
+        [DllImport("libc", EntryPoint = "fchown", SetLastError = true)] private static extern int Fchown(int fd, uint owner, uint group);
         [DllImport("kernel32.dll", EntryPoint = "CreateFileW", CharSet = CharSet.Unicode, SetLastError = true)]
         private static extern SafeFileHandle CreateFile(string path, uint access, uint share, IntPtr attributes, uint creation, uint flags, IntPtr template);
         [DllImport("kernel32.dll", SetLastError = true)] private static extern bool GetFileInformationByHandle(SafeFileHandle handle, out FileInformation information);

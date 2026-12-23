@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Net.Http;
-using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -20,49 +19,29 @@ namespace Emby.YouTubePlugin
         internal const string Revision = "managed-6.6.3-snapshot-v1";
         internal const int MaximumOutputBytes = 8 * 1024 * 1024;
         private const int MaximumFormats = 1000;
+        private const int MaximumCaptionTracks = 512;
         private const double MaximumDuration = 31 * 24 * 60 * 60;
+        // Watch pages hold tens of thousands of values; their size is limited
+        // before they are read (YouTubeManagedHttp).
+        private const int MaximumJsonValues = 400_000;
+        private const int MaximumJsonDepth = 128;
         private static readonly Regex LanguagePattern = new("\\A[A-Za-z0-9][A-Za-z0-9_-]{0,79}\\z", RegexOptions.CultureInvariant);
         private static readonly Regex IdentityPattern = new("\\A[A-Za-z0-9_.-]{1,60}\\z", RegexOptions.CultureInvariant);
-        private static readonly Regex InitialDataPattern = new(@"(?:(?:var\s+)?\bytInitialData|\bwindow\s*\[\s*(?:""ytInitialData""|'ytInitialData')\s*\])\s*=\s*", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
+        // var ytInitialData = {…} or window["ytInitialData"] = {…}
+        private const string InitialDataName = "ytInitialData";
+        private static readonly Regex InitialDataAssignment = new(@"\G\bytInitialData(?:[""']\s*\])?\s*=\s*", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
         private static Func<HttpClient> _transportFactory = YouTubeDirectHttp.CreateResolverClient;
 
         internal static async Task<byte[]> ResolveAsync(string videoId, CancellationToken cancellationToken)
         {
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             deadline.CancelAfter(TimeSpan.FromSeconds(60));
-            using var guarded = new YouTubeManagedHttp(videoId, _transportFactory());
+            using var guarded = new YouTubeManagedHttp(videoId, _transportFactory()) { Launched = () => YouTubeWatchChapters.Load(videoId) };
             using var http = new HttpClient(guarded) { Timeout = Timeout.InfiniteTimeSpan };
             var controller = new VideoController(http);
             var response = await controller.GetPlayerResponseAsync(videoId, cancellationToken: deadline.Token).ConfigureAwait(false);
-            var result = ConvertSnapshot(videoId, response.Snapshot);
-            var duration = result.TryGetValue("duration", out var durationValue) && durationValue is double seconds ? seconds : (double?)null;
-            var chapters = ReadChapters(response.Snapshot, duration);
-            if (chapters.Count == 0 && duration.HasValue && !guarded.Terminal)
-            {
-                // At most one optional metadata request, bounded independently.
-                // Description timecodes alone are not proof of YouTube chapters.
-                using var optional = CancellationTokenSource.CreateLinkedTokenSource(deadline.Token);
-                optional.CancelAfter(TimeSpan.FromSeconds(4));
-                try
-                {
-                    using var request = new HttpRequestMessage(HttpMethod.Get, "https://www.youtube.com/watch?v=" + videoId);
-                    request.Headers.TryAddWithoutValidation("Accept", "text/html");
-                    request.Headers.TryAddWithoutValidation("User-Agent", "Mozilla/5.0");
-                    using var watch = await http.SendAsync(request, optional.Token).ConfigureAwait(false);
-                    string html = new UTF8Encoding(false, true).GetString(await watch.Content.ReadAsByteArrayAsync(optional.Token).ConfigureAwait(false));
-                    var initial = ParseInitialData(html);
-                    if (initial.HasValue) chapters = ReadChapters(initial.Value, duration);
-                }
-                catch (Exception error) when (error is not OutOfMemoryException)
-                {
-                    if (guarded.Terminal) throw new YouTubeManagedResolutionException(YouTubeManagedFailureKind.HTTP_DENIED);
-                    deadline.Token.ThrowIfCancellationRequested();
-                    // Missing/timeout optional chapter data is not deletion.
-                }
-            }
-            if (chapters.Count > 0) result["chapters"] = chapters;
+            byte[] json = JsonSerializer.SerializeToUtf8Bytes(ConvertSnapshot(videoId, response.Snapshot));
             deadline.Token.ThrowIfCancellationRequested();
-            byte[] json = JsonSerializer.SerializeToUtf8Bytes(result);
             if (json.Length > MaximumOutputBytes) throw Failure();
             return json;
         }
@@ -215,35 +194,53 @@ namespace Emby.YouTubePlugin
         private static void AddCaptions(JsonElement root, Dictionary<string, object?> target)
         {
             var tracks = Property(Property(Property(root, "captions"), "playerCaptionsTracklistRenderer"), "captionTracks");
-            if (tracks.ValueKind is JsonValueKind.Undefined or JsonValueKind.Null) return;
-            if (tracks.ValueKind != JsonValueKind.Array || tracks.GetArrayLength() > 512) throw Failure();
-            int accepted = 0;
-            foreach (var track in tracks.EnumerateArray())
+            if (tracks.ValueKind != JsonValueKind.Array) return;
+            foreach (var track in tracks.EnumerateArray().Take(MaximumCaptionTracks))
             {
-                if (track.ValueKind != JsonValueKind.Object || ++accepted > 512) throw Failure();
-                var data = new PlayerResponse.ClosedCaptionTrackData(track);
-                string? language = data.LanguageCode;
-                if (language == null || !LanguagePattern.IsMatch(language) || string.IsNullOrEmpty(data.Url)) continue;
-                var uri = YouTubeDirectHttp.ValidateCaptionUri(data.Url);
-                if (uri.AbsolutePath != "/api/timedtext") continue;
-                var query = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-                bool duplicate = false;
-                foreach (string pair in uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
+                if (track.ValueKind != JsonValueKind.Object) continue;
+                try { AddCaption(track, target); }
+                catch (Exception error) when (error is not OutOfMemoryException)
                 {
-                    var parts = pair.Split('=', 2);
-                    if (!query.TryAdd(Uri.UnescapeDataString(parts[0]), parts.Length == 2 ? Uri.UnescapeDataString(parts[1]) : "")) duplicate = true;
+                    // An unusable caption track never costs the video.
                 }
-                if (duplicate || query.ContainsKey("tlang") || query.TryGetValue("lang", out var actualLanguage)
-                    && !actualLanguage.Equals(language, StringComparison.OrdinalIgnoreCase)) continue;
-                if (!data.IsAutoGenerated && query.TryGetValue("kind", out var kind) && kind == "asr") continue;
-                string url = YoutubeExplode.Utils.UrlEx.SetQueryParameter(uri.OriginalString, "fmt", "vtt");
-                YouTubeDirectHttp.ValidateCaptionUri(url);
-                var group = (Dictionary<string, object?>)target[data.IsAutoGenerated ? "automatic_captions" : "subtitles"]!;
-                string key = language + (data.IsAutoGenerated ? "-orig" : "");
-                if (!group.ContainsKey(key)) group[key] = new[] { new Dictionary<string, object?>
-                { ["ext"] = "vtt", ["url"] = url, ["name"] = Limit(data.LanguageName ?? language, 256) } };
             }
         }
+
+        private static void AddCaption(JsonElement track, Dictionary<string, object?> target)
+        {
+            var data = new PlayerResponse.ClosedCaptionTrackData(track);
+            string? language = data.LanguageCode;
+            if (language == null || !LanguagePattern.IsMatch(language) || string.IsNullOrEmpty(data.Url)) return;
+            var uri = YouTubeDirectHttp.ValidateCaptionUri(data.Url);
+            if (uri.AbsolutePath != "/api/timedtext") return;
+            var query = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            bool duplicate = false;
+            foreach (string pair in uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
+            {
+                var parts = pair.Split('=', 2);
+                if (!query.TryAdd(Uri.UnescapeDataString(parts[0]), parts.Length == 2 ? Uri.UnescapeDataString(parts[1]) : "")) duplicate = true;
+            }
+            if (duplicate || query.ContainsKey("tlang") || query.TryGetValue("lang", out var actualLanguage)
+                && !actualLanguage.Equals(language, StringComparison.OrdinalIgnoreCase)) return;
+            if (!data.IsAutoGenerated && query.TryGetValue("kind", out var kind) && kind == "asr") return;
+            string url = YoutubeExplode.Utils.UrlEx.SetQueryParameter(uri.OriginalString, "fmt", "vtt");
+            YouTubeDirectHttp.ValidateCaptionUri(url);
+            var group = (Dictionary<string, object?>)target[data.IsAutoGenerated ? "automatic_captions" : "subtitles"]!;
+            // A second track of one language ("English (UK)", a commentary) has
+            // an id of its own: vssId ".en.<id>" and the name in its address.
+            string marker = "." + language + ".";
+            string vssId = Text(track, "vssId") ?? "";
+            int at = vssId.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
+            string own = at is 0 or 1 ? vssId[(at + marker.Length)..] : query.TryGetValue("name", out var name) ? name.Trim() : "";
+            string key = language + (own.Length > 0 ? "." + Limit(own, 94 - language.Length) : "") + (data.IsAutoGenerated ? "-orig" : "");
+            group.TryAdd(key, new[] { new Dictionary<string, object?>
+                { ["ext"] = "vtt", ["url"] = url, ["name"] = Limit(data.LanguageName ?? language, 256) } });
+        }
+
+        // The page does not know the duration; readers drop later chapters.
+        internal static YouTubeDirectMetadata.Chapter[] ReadWatchChapters(string html) =>
+            ReadChapters(ParseInitialData(html) ?? throw Failure(), MaximumDuration).Select(chapter => new YouTubeDirectMetadata.Chapter(
+                (long)Math.Round((double)chapter["start_time"]! * 1000) * TimeSpan.TicksPerMillisecond, (string)chapter["title"]!)).ToArray();
 
         internal static List<Dictionary<string, object?>> ReadChapters(JsonElement root, double? duration)
         {
@@ -254,7 +251,7 @@ namespace Emby.YouTubePlugin
             bool exceeded = false;
             void Visit(JsonElement value, int depth, bool chapterPanel)
             {
-                if (++nodes > 20000 || depth > 40) { exceeded = true; return; }
+                if (++nodes > MaximumJsonValues || depth > MaximumJsonDepth) { exceeded = true; return; }
                 if (value.ValueKind == JsonValueKind.Array)
                 { foreach (var item in value.EnumerateArray()) Visit(item, depth + 1, chapterPanel); return; }
                 if (value.ValueKind != JsonValueKind.Object) return;
@@ -290,8 +287,17 @@ namespace Emby.YouTubePlugin
         internal static JsonElement? ParseInitialData(string html)
         {
             if (html.Length > YouTubeManagedHttp.MaximumResponseBytes) return null;
-            var match = InitialDataPattern.Match(html);
-            if (!match.Success) return null;
+            // The name as plain text first: a page has up to two million
+            // characters, too many for a pattern with a time limit on a busy
+            // server (23.12.).
+            int at = -1;
+            Match match;
+            do
+            {
+                at = html.IndexOf(InitialDataName, at + 1, StringComparison.Ordinal);
+                if (at < 0) return null;
+                match = InitialDataAssignment.Match(html, at);
+            } while (!match.Success);
             int start = match.Index + match.Length;
             if (start >= html.Length || html[start] != '{') return null;
             int depth = 0; bool quoted = false, escaped = false;
@@ -306,10 +312,10 @@ namespace Emby.YouTubePlugin
                     continue;
                 }
                 if (ch == '"') { quoted = true; continue; }
-                if (ch == '{') { if (++depth > 48) return null; }
+                if (ch == '{') { if (++depth > MaximumJsonDepth) return null; }
                 else if (ch == '}' && --depth == 0)
                 {
-                    using var document = JsonDocument.Parse(html.AsMemory(start, i - start + 1), new JsonDocumentOptions { MaxDepth = 48 });
+                    using var document = JsonDocument.Parse(html.AsMemory(start, i - start + 1), new JsonDocumentOptions { MaxDepth = MaximumJsonDepth });
                     return document.RootElement.Clone();
                 }
             }

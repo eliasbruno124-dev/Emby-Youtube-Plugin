@@ -345,6 +345,15 @@
             color: #ffb74d;
             opacity: 0.95;
         }
+
+        #youtubeConfigurationRoot .fieldHint:not(:empty) {
+            color: #e5534b;
+            opacity: 1;
+        }
+
+        #youtubeConfigurationRoot .fieldHint:empty {
+            display: none;
+        }
     </style>
 
     <div
@@ -425,7 +434,10 @@
                         <h2 style="margin-top: 0;">API</h2>
                         <div class="inputContainer">
                             <label class="inputLabel inputLabelUnfocused" for="txtApiKey">YouTube Data API Key</label>
-                            <input is="emby-input" id="txtApiKey" type="password" autocomplete="off" />
+                            <!-- "new-password" and the data attributes keep password managers from filling
+                                these fields; browsers ignore "off" for passwords. -->
+                            <input is="emby-input" id="txtApiKey" type="password" autocomplete="new-password"
+                                data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" />
                             <div class="fieldDescription">
                                 Required. Create a key using the <strong>Setup Guide</strong>.
                             </div>
@@ -474,11 +486,13 @@
                         </div>
                         <div class="inputContainer">
                             <label class="inputLabel inputLabelUnfocused" for="txtGoogleOAuthClientId">OAuth Client ID</label>
-                            <input is="emby-input" id="txtGoogleOAuthClientId" type="text" autocomplete="off" spellcheck="false" maxlength="220" />
+                            <input is="emby-input" id="txtGoogleOAuthClientId" type="text" autocomplete="off" spellcheck="false" maxlength="220"
+                                data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" />
                         </div>
                         <div class="inputContainer">
                             <label class="inputLabel inputLabelUnfocused" for="txtGoogleOAuthClientSecret">OAuth Client Secret</label>
-                            <input is="emby-input" id="txtGoogleOAuthClientSecret" type="password" autocomplete="off" spellcheck="false" maxlength="200" />
+                            <input is="emby-input" id="txtGoogleOAuthClientSecret" type="password" autocomplete="new-password" spellcheck="false" maxlength="200"
+                                data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" />
                             <div class="fieldDescription">
                                 In the same Google Cloud project as your API key: create an OAuth client of type <strong>TV and Limited Input devices</strong>,
                                 add the scope <code>youtube.readonly</code> to the consent screen and set its publishing status to <strong>In production</strong>.
@@ -496,7 +510,7 @@
                                 <input id="txtSavedItems" class="hiddenConfigField" type="hidden" />
                                 <div class="entryInputRow">
                                     <input is="emby-input" id="txtSavedItemEntry" type="text" autocomplete="off"
-                                        placeholder="@handle, channel ID, playlist ID, or search text" />
+                                        placeholder="@handle, link, channel ID, playlist ID, or search text" />
                                     <button is="emby-button" type="button" id="btnAddSavedItem"
                                         class="raised button-submit">
                                         <span>Add</span>
@@ -504,7 +518,7 @@
                                 </div>
                                 <div class="fieldDescription">
                                     Use <code>@handles</code>, <code>UC...</code> channel IDs, public/unlisted
-                                    <code>PL...</code>/<code>UU...</code>/<code>OL...</code> playlists, or search text.<br>
+                                    <code>PL...</code>/<code>UU...</code>/<code>OL...</code> playlists, links to them, or search text.<br>
                                     Separate entries with commas or newlines. Enter adds; <strong>×</strong> removes.
                                     Searches use extra quota.
                                 </div>
@@ -517,7 +531,7 @@
                                 <input id="txtWatchLaterPlaylist" class="hiddenConfigField" type="hidden" />
                                 <div class="entryInputRow">
                                     <input is="emby-input" id="txtWatchLaterEntry" type="text" autocomplete="off"
-                                        placeholder="Public or unlisted playlist ID: PL..., UU... or OL..." />
+                                        placeholder="Public or unlisted playlist: link or ID (PL..., UU... or OL...)" />
                                     <button is="emby-button" type="button" id="btnAddWatchLaterItem"
                                         class="raised button-submit">
                                         <span>Add</span>
@@ -550,6 +564,7 @@
                         </label>
                         <div class="fieldDescription">
                             Native playback up to 1080p, or up to 4K below. The quality adapts to the connection during playback and follows your Emby settings.
+                            Running live streams need the YouTube player: they play, and channels get a Live folder, only with this option off.
                             Reopen the app after changing this option.
                         </div>
                         <div class="selectContainer" style="margin-top: 1.25em;">
@@ -562,8 +577,8 @@
                                 <option value="480">480p</option>
                             </select>
                             <div class="fieldDescription">
-                                Upper limit for the Emby player. Above 1080p needs Emby 4.11 or newer, a server that decodes on the GPU
-                                and enough encoder headroom; otherwise playback stalls.
+                                Upper limit for the Emby player. Above 1080p needs Emby 4.11 or newer and a server that decodes on the GPU;
+                                otherwise playback stays at 1080p. A GPU that is too slow for the higher quality makes playback stall.
                                 Applies to videos opened after saving.
                             </div>
                         </div>
@@ -598,8 +613,9 @@
                                     <span>Show saved channels on Home</span>
                                 </label>
                                 <div class="fieldDescription" id="homeRowsDescription">
-                                    One latest-videos row per channel on Emby 4.10+. Also shows root folders at the top
-                                    level; Emby 4.9 supports folders only.
+                                    One latest-videos row per channel on Emby 4.10+, for users who have edited their
+                                    home screen before. A row that a user removes stays away until you turn this off
+                                    and on. Also shows root folders at the top level; Emby 4.9 supports folders only.
                                 </div>
                             </div>
                             <div>
@@ -609,7 +625,7 @@
                                     <span>Show Trending</span>
                                 </label>
                                 <div class="fieldDescription" id="trendingDescription">
-                                    Popular videos for your selected region. Refreshes every six hours.
+                                    Popular videos for your selected region. Updated by Emby's channel refresh, at most every six hours.
                                 </div>
                             </div>
                             <div>
@@ -639,7 +655,7 @@
                                     <span>Show Shorts</span>
                                 </label>
                                 <div class="fieldDescription" id="shortsDescription">
-                                    Turn off to hide detected Shorts.
+                                    Turn off to leave out detected Shorts. They are deleted from Emby, including their watched marks.
                                 </div>
                             </div>
                         </div>
@@ -687,7 +703,8 @@
                                     <option value="relevance">Relevance</option>
                                 </select>
                                 <div class="fieldDescription">
-                                    <strong>Date</strong>: newest first, lowest quota use. Other orders use YouTube search
+                                    Decides which videos are loaded up to the limit below; Emby itself sorts them in the folder.
+                                    <strong>Date</strong> takes the newest and uses the least quota. The others use YouTube search
                                     and count toward its separate daily limit.
                                 </div>
                             </div>
@@ -717,7 +734,8 @@
                                 <input is="emby-input" id="numMaxChannelVideos" type="number" min="1" max="150" step="1"
                                     value="50" />
                                 <div class="fieldDescription">
-                                    Videos per channel or playlist: 1–150. Default: 50.
+                                    Videos per folder: 1–150. Default: 50. The Videos and Shorts folders of a channel
+                                    count separately.
                                 </div>
                             </div>
                             <div class="inputContainer">
@@ -749,7 +767,7 @@
                     </div>
 
                     <p class="fieldDescription" style="margin-top: 1.5em;">
-                        Changes save automatically.
+                        Changes save automatically, text and number fields when you leave them or press Enter.
                     </p>
 
                     <p id="youtubeConfigurationStatus" class="fieldDescription"></p>
@@ -940,8 +958,8 @@
                         <strong>5. Enter the client in the plugin</strong>
                         <div class="fieldDescription">
                             Google now shows the <strong>Client ID</strong> and <strong>Client secret</strong>. Copy both
-                            into the <strong>Google Sign-In</strong> card on the <strong>Settings</strong> tab, tick
-                            <strong>Allow users to sign in with Google</strong> and save. Copy the secret before you close
+                            into the <strong>Google Sign-In</strong> card on the <strong>Settings</strong> tab and tick
+                            <strong>Allow users to sign in with Google</strong>. Copy the secret before you close
                             the dialog, Google never shows it again. If it is lost, open the client under
                             <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener noreferrer">Clients</a> and click <strong>Add
                                 secret</strong>.

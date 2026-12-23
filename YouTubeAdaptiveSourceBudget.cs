@@ -41,7 +41,7 @@ namespace Emby.YouTubePlugin
         private static Func<Uri, IReadOnlyDictionary<string, string>, long, int, long, CancellationToken, Task<byte[]>> _fetchRange =
             YouTubeDirectHttp.GetRangeBytesAsync;
 
-        private sealed record Input(JsonElement Format, Uri Uri, long Length, int Height, string VideoCodec,
+        private sealed record Input(JsonElement Format, Uri Uri, long Length, int Quality, string VideoCodec,
             string AudioCodec, double? Bitrate, Dictionary<string, string> Headers);
         private sealed record Choice(Input Video, Input? Audio, double? Bitrate);
         private sealed record ProbeInput(Uri Uri, long Length, IReadOnlyDictionary<string, string> Headers);
@@ -87,7 +87,7 @@ namespace Emby.YouTubePlugin
             // call an unknown audio cost zero.
             double? audioCost = audioTracks.Length == 0 || audioTracks.Any(input => !input.Bitrate.HasValue)
                 ? null : audioTracks.Max(input => input.Bitrate!.Value);
-            var choices = inputs.Where(input => input.Height > 0 && input.Height <= maximumHeight
+            var choices = inputs.Where(input => input.Quality > 0 && input.Quality <= maximumHeight
                     && input.VideoCodec.Length > 0 && (input.AudioCodec == "aac" || input.AudioCodec.Length == 0 && audio != null))
                 .Select(input => new Choice(input, audio,
                     audio != null ? input.Bitrate + audioCost : input.Bitrate)).ToArray();
@@ -96,15 +96,15 @@ namespace Emby.YouTubePlugin
             // AV1 representation advertises a higher resolution or frame rate.
             int codec = choices.Min(choice => CodecPreference(choice.Video.VideoCodec));
             var eligible = choices.Where(choice => CodecPreference(choice.Video.VideoCodec) == codec)
-                .OrderByDescending(choice => choice.Video.Height)
+                .OrderByDescending(choice => choice.Video.Quality)
                 .ThenByDescending(choice => Number(choice.Video.Format, "fps") is > 0 and <= YouTubeDirectQualityPolicy.MaximumFrameRate)
                 .ThenByDescending(choice => Number(choice.Video.Format, "fps") ?? 0)
                 .ThenBy(choice => choice.Audio != null && choice.Video.AudioCodec.Length > 0)
                 .ThenBy(choice => choice.Bitrate ?? double.MaxValue)
                 .ThenBy(choice => Text(choice.Video.Format, "format_id"), StringComparer.Ordinal).ToArray();
-            var lowest = eligible.OrderBy(choice => choice.Video.Height)
+            var lowest = eligible.OrderBy(choice => choice.Video.Quality)
                 .ThenBy(choice => choice.Bitrate ?? double.MaxValue).First();
-            var fallback = eligible.FirstOrDefault(choice => choice.Video.Height <= Math.Min(maximumHeight, FallbackMaximumHeight)) ?? lowest;
+            var fallback = eligible.FirstOrDefault(choice => choice.Video.Quality <= Math.Min(maximumHeight, FallbackMaximumHeight)) ?? lowest;
             // Unknown representation costs cannot justify a high source. Exact
             // length/duration is a real average, never a promised peak bitrate.
             var preferred = eligible[0];
@@ -115,12 +115,12 @@ namespace Emby.YouTubePlugin
                 ? eligible.FirstOrDefault(choice => choice.Bitrate is > 0
                         && choice.Bitrate <= budget)
                     ?? eligible.Where(choice => choice.Bitrate is > 0).OrderBy(choice => choice.Bitrate)
-                        .ThenBy(choice => choice.Video.Height).FirstOrDefault() ?? fallback
+                        .ThenBy(choice => choice.Video.Quality).FirstOrDefault() ?? fallback
                 : fallback;
             var selected = Choose(observation);
             // Same rule as the HLS route: one immediate second probe before a
             // single slow sample fixes the whole video below 720p.
-            if (YouTubeSourceBudget.ShouldRetry(selected.Video.Height, preferred.Video.Height, observation.Retried, "measured"))
+            if (YouTubeSourceBudget.ShouldRetry(selected.Video.Quality, preferred.Video.Quality, observation.Retried, "measured"))
             {
                 var first = observation;
                 var second = await Remeasure(preferred.Video, first).WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -135,8 +135,8 @@ namespace Emby.YouTubePlugin
                 }
                 catch (Exception) { }
             }
-            YouTubeSourceBudget.LogSelection("adaptive", selected.Video.Height, Number(selected.Video.Format, "fps"),
-                selected.Bitrate, preferred.Video.Height, observation.Bitrate, "probe-unavailable");
+            YouTubeSourceBudget.LogSelection("adaptive", selected.Video.Quality, Number(selected.Video.Format, "fps"),
+                selected.Bitrate, preferred.Video.Quality, observation.Bitrate, "probe-unavailable");
             // Do not register an object that expired while its shared sample was
             // queued, even if the route's short observation remains useful.
             if (resolved.ExpiresUtc <= DateTime.UtcNow.AddSeconds(5)
@@ -203,7 +203,7 @@ namespace Emby.YouTubePlugin
             double? bitrate = Number(format, "tbr");
             bitrate = bitrate is > 0 and < 2147483 ? bitrate * 1000 : null;
             if (duration.HasValue) bitrate = Math.Max(bitrate ?? 0, length * 8.0 / duration.Value);
-            return new Input(format, uri, length, height ?? 0, videoCodec, audioCodec, bitrate, safeHeaders);
+            return new Input(format, uri, length, YouTubeDirectQualityPolicy.Quality(width ?? 0, height ?? 0), videoCodec, audioCodec, bitrate, safeHeaders);
         }
 
         private static string Key(Input input)

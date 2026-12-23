@@ -12,7 +12,16 @@ public partial class YouTubeChannel
 {
     private static async Task AddPersonalRootsAsync(List<ChannelItemInfo> items, PluginConfiguration config, CancellationToken ct)
     {
-        if (YouTubePersonalRequestContext.Current != null || !YouTubePersonalVisibility.IsReady) return;
+        if (YouTubePersonalRequestContext.Current != null) return;
+        if (!YouTubePersonalVisibility.IsReady || YouTubePersonalProfiles.Unavailable)
+        {
+            // Whose folders these are cannot be told right now. They stay as
+            // long as Emby's answers still leave them out for everyone.
+            if (!YouTubePersonalVisibility.HidesItems) return;
+            KeepStored(items, YouTubePersonalCatalog.Prefix);
+            KeepStored(items, YouTubeChannelProvenance.Prefix);
+            return;
+        }
         var hash = PluginEntryPoint.ComputeConfigHash(config);
         var revision = Interlocked.Read(ref YouTubePersonalCatalog.Revision);
         var snapshot = YouTubeChannelProvenance.Copy(config);
@@ -20,6 +29,8 @@ public partial class YouTubeChannel
             throw new OperationCanceledException("YouTube configuration changed during snapshot capture.");
         var profiles = YouTubePersonalCatalog.ActiveProfiles(snapshot);
         YouTubeChannelProvenance.EnsureCurrent(hash, revision);
+        void KeepOwn(YouTubePersonalProfiles.Snapshot profile, string term) =>
+            KeepStored(items, YouTubePersonalCatalog.WrapOwn(profile.ScopeId, YouTubeChannelProvenance.Token(term), ""));
         foreach (var profile in profiles)
         {
             ct.ThrowIfCancellationRequested();
@@ -33,14 +44,18 @@ public partial class YouTubeChannel
             if (!snapshot.EnablePersonalSubscriptions || profile.Channels.Length == 0) continue;
             var personalKey = snapshot.EnablePersonalApiKeys && !string.IsNullOrWhiteSpace(profile.ApiKey);
             var key = personalKey ? profile.ApiKey! : snapshot.ApiKey;
-            if (string.IsNullOrWhiteSpace(key)) continue;
+            if (string.IsNullOrWhiteSpace(key))
+            {
+                foreach (var term in profile.Channels) KeepOwn(profile, term);
+                continue;
+            }
             using var context = new YouTubePersonalRequestContext(profile.UserId, profile.Revision, key, personalKey,
                 () => YouTubePersonalCatalog.IsCurrent(profile, hash, revision));
             var existing = items.Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
             foreach (var term in profile.Channels.Distinct(StringComparer.Ordinal))
             {
                 var own = new List<ChannelItemInfo>();
-                await AddConfiguredTermsAsync(own, key, new[] { term }, ct).ConfigureAwait(false);
+                if (!await AddConfiguredTermsAsync(own, key, new[] { term }, ct).ConfigureAwait(false)) KeepOwn(profile, term);
                 context.EnsureCurrent();
                 foreach (var item in own)
                 {
@@ -55,33 +70,43 @@ public partial class YouTubeChannel
             }
         }
         AddAccountRoots(items, snapshot);
+        // A disabled user may be enabled again. Their folders stay, hidden
+        // from everyone, and nothing is asked from YouTube for them.
+        foreach (var profile in YouTubePersonalCatalog.ActiveProfiles(snapshot, disabledUsers: true))
+            if (snapshot.PersonalChannelVisibility == "Shared")
+                KeepStored(items, YouTubePersonalCatalog.Wrap(profile.ScopeId, "root"));
+            else if (snapshot.EnablePersonalSubscriptions)
+                foreach (var term in profile.Channels) KeepOwn(profile, term);
+        foreach (var profile in YouTubePersonalCatalog.AccountProfiles(snapshot, disabledUsers: true))
+            KeepStored(items, YouTubePersonalCatalog.Wrap(profile.ScopeId, AccountMarker + "root"));
         YouTubeChannelProvenance.EnsureCurrent(hash, revision);
     }
 
+    // The root scan decides whether a personal or shared folder still belongs
+    // here and removes it with everything in it. Until then its content stays.
+    private const string NoPersonalFolder = "This personal folder is not available right now.";
+
     private async Task<ChannelItemResult> GetPersonalItemsAsync(string id, PluginConfiguration config, CancellationToken ct)
     {
-        if (YouTubePersonalCatalog.TryParse(id, out var accountScope, out var accountInner)
-            && accountInner.StartsWith(AccountMarker, StringComparison.Ordinal))
-            return YouTubePersonalVisibility.IsReady
-                ? await GetAccountItemsAsync(accountScope, accountInner.Substring(AccountMarker.Length), config, ct).ConfigureAwait(false)
-                : new ChannelItemResult { Items = new List<ChannelItemInfo>() };
-        if (!YouTubePersonalCatalog.TryParse(id, out var scope, out var inner)
-            || !YouTubePersonalVisibility.IsReady
-            || (config.PersonalChannelVisibility == "OwnUser") != inner.StartsWith("own_", StringComparison.Ordinal))
-            return new ChannelItemResult { Items = new List<ChannelItemInfo>() };
+        if (!YouTubePersonalVisibility.IsReady || YouTubePersonalProfiles.Unavailable
+            || !YouTubePersonalCatalog.TryParse(id, out var scope, out var inner))
+            return Unavailable(NoPersonalFolder);
+        if (inner.StartsWith(AccountMarker, StringComparison.Ordinal))
+            return await GetAccountItemsAsync(scope, inner.Substring(AccountMarker.Length), config, ct).ConfigureAwait(false);
         var ownRoot = inner.StartsWith("own_", StringComparison.Ordinal);
         var contribution = "";
-        if (ownRoot && !YouTubePersonalCatalog.TryParseOwn(inner, out contribution, out inner))
-            return new ChannelItemResult { Items = new List<ChannelItemInfo>() };
+        if ((config.PersonalChannelVisibility == "OwnUser") != ownRoot
+            || ownRoot && !YouTubePersonalCatalog.TryParseOwn(inner, out contribution, out inner))
+            return Unavailable(NoPersonalFolder);
         var profile = YouTubePersonalCatalog.ActiveProfiles(config).SingleOrDefault(p => p.ScopeId == scope
             && YouTubePersonalCatalog.HasPersonalRoot(p, config));
         if (profile == null || ownRoot && (!config.EnablePersonalSubscriptions
             || !profile.Channels.Any(term => YouTubeChannelProvenance.Token(term) == contribution)))
-            return new ChannelItemResult { Items = new List<ChannelItemInfo>() };
+            return Unavailable(NoPersonalFolder);
         var usePersonalKey = config.EnablePersonalApiKeys && !string.IsNullOrWhiteSpace(profile.ApiKey);
         var key = usePersonalKey ? profile.ApiKey! : config.ApiKey;
         if (string.IsNullOrWhiteSpace(key))
-            return Msg(new List<ChannelItemInfo>(), "Add an API key in My YouTube or ask your administrator.");
+            return Unavailable("Add an API key in My YouTube or ask your administrator.");
         var configurationHash = PluginEntryPoint.ComputeConfigHash(config);
         var catalogRevision = Interlocked.Read(ref YouTubePersonalCatalog.Revision);
         using var context = new YouTubePersonalRequestContext(profile.UserId, profile.Revision, key, usePersonalKey,
@@ -108,11 +133,10 @@ public partial class YouTubeChannel
                 : await GetStandardFolderAsync(inner, key, local, ct).ConfigureAwait(false);
             context.EnsureCurrent();
         }
-        catch (OperationCanceledException) { throw; }
-        catch (Exception error) when (error is not OutOfMemoryException)
+        catch (Exception error) when (error is not (OperationCanceledException or YouTubeUnavailableException or OutOfMemoryException))
         {
             LogPublic("[YT] Personal channel refresh failed (" + error.GetType().Name + ").");
-            return Msg(new List<ChannelItemInfo>(), "YouTube is temporarily unavailable. Check My YouTube settings.");
+            return Unavailable("YouTube is temporarily unavailable. Check My YouTube settings.");
         }
         foreach (var item in result.Items)
         {
@@ -132,7 +156,7 @@ public partial class YouTubeChannel
     {
         if (!YouTubePersonalVisibility.IsReady || !YouTubeChannelProvenance.TryParse(id, out var token, out var inner)
             || !YouTubeChannelProvenance.SharedAllowed(token, config))
-            return new ChannelItemResult { Items = new List<ChannelItemInfo>() };
+            return Unavailable(NoPersonalFolder);
         var hash = PluginEntryPoint.ComputeConfigHash(config);
         var revision = Interlocked.Read(ref YouTubePersonalCatalog.Revision);
         var snapshot = YouTubeChannelProvenance.Copy(config);
@@ -154,7 +178,7 @@ public partial class YouTubeChannel
         string apiKey, PluginConfiguration config, CancellationToken ct)
     {
         var separator = folderId.IndexOf(FolderSeparator, StringComparison.Ordinal);
-        if (separator < 1) return new ChannelItemResult { Items = new List<ChannelItemInfo>() };
+        if (separator < 1) return ToResult(new List<ChannelItemInfo>());
         var type = folderId.Substring(0, separator);
         var term = folderId.Substring(separator + FolderSeparator.Length);
         if (type == "channel") return await BuildChannelSubfoldersAsync(apiKey, config, term, ct).ConfigureAwait(false);
@@ -176,6 +200,9 @@ internal static class YouTubePersonalCatalog
     private static YouTubePersonalProfiles.Snapshot[] _profiles = Array.Empty<YouTubePersonalProfiles.Snapshot>();
     private static object? _harmony;
     private static long _channelId;
+    // Zero until the channel exists. Read inside Emby's own database calls.
+    internal static long ChannelId => Interlocked.Read(ref _channelId);
+    internal static bool Stopped { get; private set; }
     private static int _refreshQueued;
     private static CancellationTokenSource? _lifetime;
     internal static long Revision;
@@ -206,7 +233,7 @@ internal static class YouTubePersonalCatalog
 
     private static bool TryResolveChannelId(ILibraryManager library)
     {
-        if (Interlocked.Read(ref _channelId) > 0) return true;
+        if (ChannelId > 0) return true;
         try
         {
             var manager = Plugin.ResolveService<IChannelManager>();
@@ -257,11 +284,11 @@ internal static class YouTubePersonalCatalog
             {
                 await Task.Delay(TimeSpan.FromSeconds(30), token).ConfigureAwait(false);
                 var started = DateTime.UtcNow;
-                while ((Interlocked.Read(ref _channelId) <= 0 || ChannelRefreshInvoker.IsRefreshInProgress)
+                while ((ChannelId <= 0 || ChannelRefreshInvoker.IsRefreshInProgress)
                     && DateTime.UtcNow - started < TimeSpan.FromHours(2))
                     await Task.Delay(TimeSpan.FromSeconds(15), token).ConfigureAwait(false);
                 if (!YouTubePersonalVisibility.IsReady) return;
-                YouTubePersonalVisibility.RepairPersonalStudios(library, Interlocked.Read(ref _channelId), token);
+                YouTubePersonalVisibility.RepairPersonalStudios(library, ChannelId, token);
             }
             catch (OperationCanceledException) { }
             catch (Exception error) when (error is not OutOfMemoryException)
@@ -274,6 +301,7 @@ internal static class YouTubePersonalCatalog
     internal static void Start(ILibraryManager library, IUserManager users, IUserViewManager views)
     {
         YouTubeChannelProvenance.Reset();
+        Stopped = false;
         _lifetime = new CancellationTokenSource();
         _channelId = 0;
         _refreshQueued = 0;
@@ -296,9 +324,10 @@ internal static class YouTubePersonalCatalog
             // continue and every library request hung until a restart. The
             // hooks therefore only read the cached id; it is resolved here and,
             // while the channel does not exist yet, by a background poll.
-            YouTubePersonalVisibility.Initialize(library, views, dto, () => Interlocked.Read(ref _channelId), MayView);
+            YouTubePersonalVisibility.Initialize(library, views, dto, () => ChannelId, MayView);
             if (!TryResolveChannelId(library))
                 PollChannelId(library, _lifetime.Token);
+            YouTubeChannelDeleteGuard.Install(harmonyType, methodType);
             RepairStudiosLater(library, _lifetime.Token);
             var count = YouTubePersonalVisibility.Install(_harmony, methodType);
             YouTubeChannel.LogPublic("[YT] Personal catalog visibility " + (YouTubePersonalVisibility.IsReady
@@ -310,27 +339,24 @@ internal static class YouTubePersonalCatalog
         }
     }
 
-    internal static YouTubePersonalProfiles.Snapshot[] ActiveProfiles(PluginConfiguration config)
+    // The profiles of the enabled users, or on request only of the disabled ones.
+    private static IEnumerable<YouTubePersonalProfiles.Snapshot> Profiles(bool disabledUsers)
     {
-        if (!config.EnablePersonalApiKeys && !config.EnablePersonalSubscriptions) return Array.Empty<YouTubePersonalProfiles.Snapshot>();
-        var users = _users?.GetUserList(new UserQuery()) ?? Array.Empty<User>();
-        var enabled = users.Where(user => !_users!.GetUserPolicy(user).IsDisabled).Select(user => user.Id).ToHashSet();
-        return Volatile.Read(ref _profiles).Where(profile => enabled.Contains(profile.UserId)
-            && (config.EnablePersonalApiKeys && !string.IsNullOrWhiteSpace(profile.ApiKey)
-                || config.EnablePersonalSubscriptions && profile.Channels.Length > 0)).ToArray();
+        var users = (_users?.GetUserList(new UserQuery()) ?? Array.Empty<User>())
+            .Where(user => user.Policy.IsDisabled == disabledUsers).Select(user => user.Id).ToHashSet();
+        return Volatile.Read(ref _profiles).Where(profile => users.Contains(profile.UserId));
     }
+
+    internal static YouTubePersonalProfiles.Snapshot[] ActiveProfiles(PluginConfiguration config, bool disabledUsers = false) =>
+        !config.EnablePersonalApiKeys && !config.EnablePersonalSubscriptions ? Array.Empty<YouTubePersonalProfiles.Snapshot>()
+            : Profiles(disabledUsers).Where(profile => IsEnabled(profile, config)).ToArray();
 
     // Profiles of enabled users signed in with Google. Kept apart from
     // ActiveProfiles: account folders are always private to their owner and
     // take no part in the Shared/OwnUser channel layout.
-    internal static YouTubePersonalProfiles.Snapshot[] AccountProfiles(PluginConfiguration config)
-    {
-        if (!YouTubeGoogleAuth.IsConfigured(config)) return Array.Empty<YouTubePersonalProfiles.Snapshot>();
-        var users = _users?.GetUserList(new UserQuery()) ?? Array.Empty<User>();
-        var enabled = users.Where(user => !_users!.GetUserPolicy(user).IsDisabled).Select(user => user.Id).ToHashSet();
-        return Volatile.Read(ref _profiles).Where(profile => enabled.Contains(profile.UserId)
-            && YouTubeGoogleAuth.HasAccount(profile, config)).ToArray();
-    }
+    internal static YouTubePersonalProfiles.Snapshot[] AccountProfiles(PluginConfiguration config, bool disabledUsers = false) =>
+        !YouTubeGoogleAuth.IsConfigured(config) ? Array.Empty<YouTubePersonalProfiles.Snapshot>()
+            : Profiles(disabledUsers).Where(profile => YouTubeGoogleAuth.HasAccount(profile, config)).ToArray();
 
     internal static bool IsAccountCurrent(YouTubePersonalProfiles.Snapshot original, string configurationHash, long catalogRevision)
     {
@@ -339,7 +365,7 @@ internal static class YouTubePersonalCatalog
         var config = Plugin.Instance?.Options;
         if (config == null || PluginEntryPoint.ComputeConfigHash(config) != configurationHash) return false;
         var user = _users?.GetUserList(new UserQuery()).FirstOrDefault(candidate => candidate.Id == original.UserId);
-        if (user == null || _users!.GetUserPolicy(user).IsDisabled) return false;
+        if (user == null || user.Policy.IsDisabled) return false;
         return Volatile.Read(ref _profiles).Any(profile => profile.UserId == original.UserId
             && profile.ScopeId == original.ScopeId && profile.Revision == original.Revision
             && YouTubeGoogleAuth.HasAccount(profile, config));
@@ -361,7 +387,7 @@ internal static class YouTubePersonalCatalog
         if (userId <= 0) return false;
         var config = Plugin.Instance?.Options;
         var user = _users?.GetUserById(userId);
-        if (config == null || user == null || _users!.GetUserPolicy(user).IsDisabled) return false;
+        if (config == null || user == null || user.Policy.IsDisabled) return false;
         if (YouTubeChannelProvenance.TryParse(externalId, out var sharedToken, out _))
             return YouTubeChannelProvenance.SharedAllowed(sharedToken, config);
         if (externalId.StartsWith("channel_x_", StringComparison.Ordinal))
@@ -386,7 +412,7 @@ internal static class YouTubePersonalCatalog
         var config = Plugin.Instance?.Options;
         if (config == null || PluginEntryPoint.ComputeConfigHash(config) != configurationHash) return false;
         var user = _users?.GetUserList(new UserQuery()).FirstOrDefault(candidate => candidate.Id == original.UserId);
-        if (user == null || _users!.GetUserPolicy(user).IsDisabled) return false;
+        if (user == null || user.Policy.IsDisabled) return false;
         return Volatile.Read(ref _profiles).Any(profile => profile.UserId == original.UserId
             && profile.ScopeId == original.ScopeId && profile.Revision == original.Revision && HasPersonalRoot(profile, config));
     }
@@ -404,12 +430,14 @@ internal static class YouTubePersonalCatalog
 
     private static void ReloadProfiles()
     {
-        try { Volatile.Write(ref _profiles, YouTubePersonalProfiles.Current?.List() ?? Array.Empty<YouTubePersonalProfiles.Snapshot>()); }
-        catch (Exception error) when (error is not OutOfMemoryException)
+        // Unreadable is not empty: what is known stays until the files are in order.
+        try
         {
-            Volatile.Write(ref _profiles, Array.Empty<YouTubePersonalProfiles.Snapshot>());
-            YouTubeChannel.LogPublic("[YT] Personal profiles unavailable (" + error.GetType().Name + ").");
+            if (YouTubePersonalProfiles.Unavailable) YouTubeChannel.LogPublic("[YT] Personal profiles cannot be read; the folders stay as they are.");
+            else Volatile.Write(ref _profiles, YouTubePersonalProfiles.Current?.List() ?? Array.Empty<YouTubePersonalProfiles.Snapshot>());
         }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        { YouTubeChannel.LogPublic("[YT] Personal profiles unavailable (" + error.GetType().Name + ")."); }
         Interlocked.Increment(ref Revision);
     }
 
@@ -445,6 +473,7 @@ internal static class YouTubePersonalCatalog
 
     internal static void Stop()
     {
+        Stopped = true;
         YouTubeChannelProvenance.Reset();
         YouTubePersonalProfiles.Changed -= ProfilesChanged;
         YouTubeGoogleAuth.Shutdown();

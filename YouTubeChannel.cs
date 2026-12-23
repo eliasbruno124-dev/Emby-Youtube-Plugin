@@ -89,7 +89,21 @@ namespace Emby.YouTubePlugin
         public async Task<ChannelItemResult> GetChannelItems(
             InternalChannelItemQuery query, CancellationToken cancellationToken)
         {
-            var result = await GetChannelItemsCore(query, cancellationToken).ConfigureAwait(false);
+            ChannelRefreshInvoker.NoteChannelScanActivity();
+            // An entry that only shows a message has nothing in it.
+            if (YouTubeFolderRead.IsMessage(query.FolderId)) return ToResult(new List<ChannelItemInfo>());
+
+            using var read = new YouTubeFolderRead(query.FolderId);
+            var root = string.IsNullOrEmpty(query.FolderId);
+            var rootAttempt = root ? YouTubeRootMigration.BeginRoot() : null;
+            var result = read.Complete(await GetChannelItemsCore(query, cancellationToken).ConfigureAwait(false));
+            // While the server stops, the guards of the personal folders are
+            // already gone, and a list built without them misses these folders.
+            if (YouTubePersonalCatalog.Stopped) throw new OperationCanceledException("The YouTube plugin is stopping.");
+            if (root && !read.RootIncomplete) YouTubeRootMigration.ObserveRoot(rootAttempt, result);
+            // About 6,000 YouTube Music folders whose names never change.
+            if (root || !YouTubeFolderRead.Plain(query.FolderId!).StartsWith("ytm", StringComparison.Ordinal))
+                read.MarkChanged(result);
             YouTubeLazyImage.LogHandover(query.FolderId, result);
             // Thumbnails are fetched by the plugin (IPv4-first), not by Emby.
             YouTubeLazyImage.Apply(result);
@@ -99,16 +113,9 @@ namespace Emby.YouTubePlugin
         private async Task<ChannelItemResult> GetChannelItemsCore(
             InternalChannelItemQuery query, CancellationToken cancellationToken)
         {
-            var items = new List<ChannelItemInfo>();
-            var plugin = Plugin.Instance;
-            if (plugin == null)
-                return Msg(items, "ERROR: Plugin not initialized.");
-
-            var config = plugin.Options;
-            var rootAttempt = string.IsNullOrEmpty(query.FolderId) ? YouTubeRootMigration.BeginRoot() : null;
+            var config = Plugin.Instance?.Options ?? throw new YouTubeUnavailableException("The plugin is not ready yet.");
             var apiKey = (config.ApiKey ?? "").Trim();
 
-            ChannelRefreshInvoker.NoteChannelScanActivity();
             if (query.FolderId?.StartsWith(YouTubePersonalCatalog.Prefix, StringComparison.Ordinal) == true)
                 return await GetPersonalItemsAsync(query.FolderId, config, cancellationToken).ConfigureAwait(false);
 
@@ -119,106 +126,21 @@ namespace Emby.YouTubePlugin
             // every channel scan; one line each would flood the log.
             if (query.FolderId?.StartsWith(YouTubeMusicGenres.SectionType + FolderSeparator, StringComparison.Ordinal) != true
                 && query.FolderId?.StartsWith(YouTubeMusicGenres.PlaylistType + FolderSeparator, StringComparison.Ordinal) != true)
-                Log($"[YT] GetChannelItems called. FolderId={query.FolderId ?? "(root)"}, ApiKey={!string.IsNullOrEmpty(apiKey)}, SavedItems={config.SavedItems ?? "(empty)"}");
-
-            // Mark the channel pipeline as active so the sort-name / image repair
-            // queues pause their library.db writes. Covers refreshes started by
-            // Emby's own scheduled task as well as plugin-triggered ones.
-            if (string.IsNullOrWhiteSpace(apiKey))
-            {
-                if (string.IsNullOrEmpty(query.FolderId))
-                {
-                    await AddPersonalRootsAsync(items, config, cancellationToken).ConfigureAwait(false);
-                    if (items.Count > 0)
-                    {
-                        var personalOnly = ToResult(items);
-                        YouTubeRootMigration.ObserveRoot(rootAttempt, personalOnly);
-                        return personalOnly;
-                    }
-                }
-                return Msg(items, "ERROR: Please configure a YouTube API Key in the plugin settings.");
-            }
+                Log($"[YT] GetChannelItems called. FolderId={query.FolderId ?? "(root)"}, ApiKey={!string.IsNullOrEmpty(apiKey)}, SavedItems={SplitConfiguredItems(config.SavedItems).Count()}");
 
             try
             {
                 // Root: build the visible folders.
                 if (string.IsNullOrEmpty(query.FolderId))
-                {
-                    var root = await BuildRootItemsAsync(apiKey, config, cancellationToken).ConfigureAwait(false);
-                    YouTubeRootMigration.ObserveRoot(rootAttempt, root);
-                    return root;
-                }
+                    return await BuildRootItemsAsync(apiKey, config, cancellationToken).ConfigureAwait(false);
 
-                // Subfolder: load videos or drop one more level.
-                if (query.FolderId.Contains(FolderSeparator))
-                {
-                    var sepIdx = query.FolderId.IndexOf(FolderSeparator, StringComparison.Ordinal);
-                    if (sepIdx < 0) return new ChannelItemResult { Items = items };
-                    string type = query.FolderId.Substring(0, sepIdx);
-                    string term = query.FolderId.Substring(sepIdx + FolderSeparator.Length);
-
-                    // Channel folders open into Videos / Shorts / Live.
-                    if (type == "channel")
-                    {
-                        return await BuildChannelSubfoldersAsync(apiKey, config, term, cancellationToken)
-                            .ConfigureAwait(false);
-                    }
-
-                    if (type == "trending")
-                    {
-                        return await LoadTrending(apiKey, cancellationToken,
-                            (config.TrendingRegion ?? "").Trim(),
-                            (config.TrendingCategory ?? "").Trim())
-                            .ConfigureAwait(false);
-                    }
-
-                    // YouTube Music folders (own Music folder or inside Categories > Music).
-                    if (YouTubeMusicGenres.IsMusicFolder(type, term))
-                        return await LoadMusicFolderAsync(apiKey, config, type, term, cancellationToken)
-                            .ConfigureAwait(false);
-
-                    // Root of the categories browser.
-                    if (type == "categories" && term == "root")
-                    {
-                        return await LoadCategoryRootAsync(apiKey, config, cancellationToken)
-                            .ConfigureAwait(false);
-                    }
-
-                    // A single category just hits the trending endpoint with a category filter.
-                    if (type == "category")
-                    {
-                        var region = string.IsNullOrWhiteSpace(config.TrendingRegion) ? "US" : config.TrendingRegion.Trim();
-                        return await YouTubeMusicGenres.AddGenreFoldersAsync(term,
-                            await LoadTrending(apiKey, cancellationToken, region, term).ConfigureAwait(false), config,
-                            cancellationToken).ConfigureAwait(false);
-                    }
-
-                    return await LoadMediaFolderAsync(apiKey, config, type, term, cancellationToken)
-                        .ConfigureAwait(false);
-                }
-
-                return new ChannelItemResult { Items = items };
+                return apiKey.Length == 0 ? Unavailable(NoApiKey)
+                    : await GetStandardFolderAsync(query.FolderId, apiKey, config, cancellationToken).ConfigureAwait(false);
             }
-            catch (OperationCanceledException)
-            {
-                throw;
-            }
-            catch (YouTubeMusicGenres.UnavailableException)
-            {
-                // Same reason: keep the stored music folders until YouTube
-                // Music answers again.
-                throw;
-            }
-            catch (ChannelIdentityUnavailableException)
-            {
-                // Preserve existing roots: a message folder would be a valid
-                // replacement list to the native materialization algorithm.
-                throw;
-            }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not (OperationCanceledException or YouTubeUnavailableException))
             {
                 Log($"[YT] GetChannelItems error: {ex}");
-                return Msg(items, $"ERROR: {ex.Message}");
+                return Unavailable("This folder could not be loaded (" + ex.GetType().Name + ").");
             }
         }
 
@@ -247,19 +169,25 @@ namespace Emby.YouTubePlugin
             return Task.FromResult(response);
         }
 
-        private static ChannelItemResult Msg(List<ChannelItemInfo> items, string msg)
+        internal const string MessageId = "msg";
+        private const string NoApiKey = "Please configure a YouTube API key in the plugin settings.";
+
+        private static ChannelItemInfo Message(string text) => new()
         {
-            items.Add(new ChannelItemInfo
-            {
-                Name = msg,
-                Id = "msg",
-                Type = ChannelItemType.Folder
-            });
-            return new ChannelItemResult
-            {
-                Items = items,
-                TotalRecordCount = items.Count
-            };
+            Name = text,
+            Id = MessageId,
+            Type = ChannelItemType.Folder
+        };
+
+        // YouTube's answer is that there is nothing.
+        internal static ChannelItemResult Msg(string text) => ToResult(new List<ChannelItemInfo> { Message(text) });
+
+        // There is no answer: Emby keeps what the folder has, and only one
+        // without content shows the message.
+        private static ChannelItemResult Unavailable(string text)
+        {
+            YouTubeFolderRead.Fail(text);
+            return Msg(text);
         }
 
         private static ChannelItemResult ToResult(List<ChannelItemInfo> items) =>

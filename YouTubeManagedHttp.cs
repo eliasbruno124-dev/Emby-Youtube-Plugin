@@ -45,7 +45,9 @@ namespace Emby.YouTubePlugin
         internal YouTubeManagedHttp(string videoId, HttpClient transport, int maximumRequests = MaximumRequests)
         { _videoId = videoId; _transport = transport; _maximumRequests = maximumRequests; }
 
-        internal bool Terminal => _terminal;
+        // Runs once this resolution was admitted, so work beside it keeps the
+        // same spacing between videos.
+        internal Action? Launched { get; init; }
         internal int RequestCount => _requests;
         internal long ResponseBytes => _responseBytes;
 
@@ -59,7 +61,7 @@ namespace Emby.YouTubePlugin
                 if (++_requests > _maximumRequests || !_usedEndpoints.Add(endpoint))
                     throw Failure(YouTubeManagedFailureKind.REQUEST_BUDGET);
                 using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                deadline.CancelAfter(TimeSpan.FromSeconds(endpoint == "watch" ? 4 : 15));
+                deadline.CancelAfter(TimeSpan.FromSeconds(15));
                 using var forwarded = new HttpRequestMessage(request.Method, request.RequestUri) { Version = HttpVersion.Version11 };
                 foreach (var header in request.Headers)
                 {
@@ -67,7 +69,8 @@ namespace Emby.YouTubePlugin
                         || header.Key.Equals("Accept", StringComparison.OrdinalIgnoreCase))
                         forwarded.Headers.TryAddWithoutValidation(header.Key, header.Value);
                 }
-                forwarded.Headers.TryAddWithoutValidation("Accept-Encoding", "identity");
+                // The watch page comes packed (YouTubeDirectHttp.CreatePageClient).
+                if (endpoint != "watch") forwarded.Headers.TryAddWithoutValidation("Accept-Encoding", "identity");
                 forwarded.Headers.TryAddWithoutValidation("Origin", "https://www.youtube.com");
                 if (request.Content != null)
                 {
@@ -79,7 +82,7 @@ namespace Emby.YouTubePlugin
                 }
                 Task<HttpResponseMessage>? sent = null;
                 _stage = endpoint.ToUpperInvariant() + "_SEND";
-                if (!_admitted)
+                if (!_admitted && endpoint != "watch")
                 {
                     await YouTubeRequestBackoff.StartAsync(() =>
                     {
@@ -87,6 +90,7 @@ namespace Emby.YouTubePlugin
                         _admitted = true;
                         return true;
                     }, deadline.Token).ConfigureAwait(false);
+                    Launched?.Invoke();
                 }
                 else
                 {
@@ -96,9 +100,15 @@ namespace Emby.YouTubePlugin
                 using var response = await sent!.ConfigureAwait(false);
                 _stage = endpoint.ToUpperInvariant() + "_HEADERS";
                 if (response.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests)
+                {
+                    // Only chapters need the watch page: YouTubeWatchChapters
+                    // pauses it alone, playback goes on.
+                    if (endpoint == "watch") throw Failure(YouTubeManagedFailureKind.HTTP_DENIED);
                     Deny(verification: false);
+                }
                 if (!response.IsSuccessStatusCode) throw Failure(YouTubeManagedFailureKind.HTTP_FAILED);
-                // No redirect following, encoded responses or silently expanded bodies.
+                // No redirect following and no encoding the transport did not
+                // undo itself; the size limit below counts the unpacked bytes.
                 if (response.Content.Headers.ContentEncoding.Any(value => !value.Equals("identity", StringComparison.OrdinalIgnoreCase)))
                     throw Failure(YouTubeManagedFailureKind.INVALID_RESPONSE);
                 string? mediaType = response.Content.Headers.ContentType?.MediaType;

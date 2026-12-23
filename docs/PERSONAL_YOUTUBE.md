@@ -31,6 +31,12 @@ Personal keys are not returned by the settings API. Encrypted profile storage
 and its private key remain in Emby's data directory, like other plugin settings;
 removing the DLL does not erase those files.
 
+Personal folders and their watched marks stay when YouTube does not answer, the
+quota is used up, a Google sign-in expires, the profile file cannot be read or an
+administrator disables the user. They are hidden or simply not updated until the
+cause is gone. Signing out of Google, removing a channel, switching the option off
+or deleting the user removes the folders in question together with their marks.
+
 Historical unmarked channel roots require positive proof from the current admin
 configuration. Verified administrator `@handle` mappings are stored without keys
 and restored before browsing is available. Startup resolves missing mappings from
