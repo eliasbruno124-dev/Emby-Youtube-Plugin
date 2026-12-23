@@ -155,7 +155,7 @@ namespace Emby.YouTubePlugin
                         source = new MediaSourceInfo
                         {
                             Id = SourceId(videoId), Path = playlist, Protocol = MediaProtocol.Http,
-                            Container = "hls", Name = "YouTube Auto (bis " + selected.Quality.ToString(CultureInfo.InvariantCulture) + "p)",
+                            Container = "hls", Name = SourceName(selected.Quality, false),
                             Bitrate = selected.Bitrate, RequiredHttpHeaders = new Dictionary<string, string>(headers, StringComparer.OrdinalIgnoreCase),
                             MediaStreams = new List<MediaStream>
                             {
@@ -185,9 +185,7 @@ namespace Emby.YouTubePlugin
                     source = new MediaSourceInfo
                     {
                         Id = SourceId(videoId), Path = manifestPath, Protocol = MediaProtocol.File,
-                        Container = "hls", Name = adaptive != null
-                            ? "YouTube Auto (adaptiv bis " + reported.Quality.ToString(CultureInfo.InvariantCulture) + "p)"
-                            : "YouTube Auto (bis " + selected.Quality.ToString(CultureInfo.InvariantCulture) + "p)",
+                        Container = "hls", Name = SourceName(adaptive != null ? reported.Quality : selected.Quality, adaptive != null),
                         Bitrate = reported.Bitrate, MediaStreams = new List<MediaStream>
                         {
                             new() { Type = MediaStreamType.Video, Index = 0, Codec = selected.VideoCodec,
@@ -261,7 +259,7 @@ namespace Emby.YouTubePlugin
                     {
                         Id = SourceId(videoId), Path = RequireOwnedMediaUri(videoPath),
                         Protocol = MediaProtocol.Http, Container = Text(video, "ext"),
-                        Name = "YouTube Auto (bis " + YouTubeDirectQualityPolicy.Quality(Integer(video, "width"), Integer(video, "height")).ToString(CultureInfo.InvariantCulture) + "p)",
+                        Name = SourceName(YouTubeDirectQualityPolicy.Quality(Integer(video, "width"), Integer(video, "height")), false),
                         Bitrate = BitsPerSecond(Number(video, "tbr") + (audio.HasValue ? Number(audio.Value, "tbr") : 0)),
                         MediaStreams = new List<MediaStream>
                         {
@@ -373,6 +371,14 @@ namespace Emby.YouTubePlugin
         }
 
         internal static string SourceId(string videoId) => "youtube-direct-" + videoId;
+
+        private static string SourceName(int quality, bool adaptive)
+        {
+            var range = YouTubeDirectSubtitles.GermanServer ? adaptive ? "adaptiv bis" : "bis"
+                : adaptive ? "adaptive up to" : "up to";
+            return $"YouTube Auto ({range} {quality.ToString(CultureInfo.InvariantCulture)}p)";
+        }
+
         internal static string RequireOwnedMediaUri(string value)
         {
             // Host/port checks alone cannot prove ownership of a loopback URL.

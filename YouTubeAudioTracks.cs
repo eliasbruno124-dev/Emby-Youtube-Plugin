@@ -50,7 +50,7 @@ namespace Emby.YouTubePlugin
             // Default does not prove original. Language/id suffixes likewise do
             // not establish that a translation was AI-generated.
             if (Flag(format, "audio_is_original") == true && !HasExplicitOriginalLabel(name)) name += " (Original)";
-            if (Flag(format, "audio_is_auto_dubbed") == true) name += " (automatisch synchronisiert)";
+            if (Flag(format, "audio_is_auto_dubbed") == true) name += YouTubeDirectSubtitles.GermanServer ? " (automatisch synchronisiert)" : " (auto-dubbed)";
             return name;
         }
 

@@ -323,7 +323,7 @@ Problem:
 Entscheidung:
 - Vorn stehen die gesprochene Sprache (Originalton, sonst die Sprache der automatischen Transkription), die Oberflächen- und die Metadatensprache des Servers und Englisch, je Sprache manuell vor automatisch. Dann folgen die übrigen nach Alphabet. Die Reihenfolge gilt für die Grenze von 32, für das Laden und für die Liste.
 - Eine zweite Spur trägt bei YouTube eine eigene Kennung (`vssId` „.en.<id>“) und ihren Namen in der Adresse. Sie gehört jetzt zum Schlüssel. Die Spur ohne Kennung behält Schlüssel und Index.
-- Die Zusätze sind deutsch, wenn die Oberfläche des Servers deutsch ist, sonst „(manual)“ und „(auto-generated)“. Kein Code prüft auf diese Texte.
+- Die Zusätze sind deutsch, wenn die Oberfläche des Servers deutsch ist, sonst „(manual)“ und „(auto-generated)“. Kein Code prüft auf diese Texte. Dasselbe gilt für den Namen der Quelle („YouTube Auto (adaptive up to 1080p)“) und für „(auto-dubbed)“ an Tonspuren, beide waren überall deutsch.
 - Ist der Zwischenspeicher voll, gehen zuerst abgelaufene, dann die am längsten unbenutzten Dateien. Geschützt sind Videos in einer Sitzung und Dateien, die in den letzten 10 Minuten benutzt wurden. Sind die Sitzungen nicht lesbar, gehen nur abgelaufene Dateien. Fremde Dateien bleiben liegen.
 - Eine unbrauchbare Spur in der Player-Antwort wird übersprungen. Vorher scheiterte das ganze Video.
 

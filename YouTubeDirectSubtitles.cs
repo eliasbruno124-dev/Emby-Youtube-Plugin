@@ -352,7 +352,8 @@ namespace Emby.YouTubePlugin
             catch (Exception ex) when (ex is not OutOfMemoryException) { return (string.Empty, string.Empty); }
         }
 
-        private static bool GermanServer =>
+        // Names Emby's apps show: German on a server whose interface is German.
+        internal static bool GermanServer =>
             ServerLanguages().Interface.Split('-', '_')[0].Equals("de", StringComparison.OrdinalIgnoreCase);
 
         private static async Task<string?> LoadFileAsync(string videoId, CaptionCandidate candidate)
