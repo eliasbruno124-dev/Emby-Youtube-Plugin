@@ -91,7 +91,7 @@ define([
     }
 
     // Text and number fields are saved when the user leaves them. Emptying one
-    // with a removal text deletes content in Emby, so that needs a confirmation.
+    // with a removal text costs content or a function, so that needs a confirmation.
     const textFields = {
         txtApiKey: {
             key: 'ApiKey',
@@ -101,7 +101,7 @@ define([
                 ? ''
                 : 'An API key has no spaces or special letters and is not a link.',
             removal: 'Without an API key the plugin cannot read anything from YouTube. '
-                + 'All YouTube folders and videos are deleted from Emby, including watched marks and resume positions.'
+                + 'The folders and videos in Emby stay as they are and get nothing new.'
         },
         txtGoogleOAuthClientId: {
             key: 'GoogleOAuthClientId',

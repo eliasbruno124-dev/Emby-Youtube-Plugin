@@ -196,7 +196,7 @@ internal sealed class YouTubeFolderRead : IDisposable
             if (_unnamed.Contains(item)) item.Name = old.Name;
             if (old.IsLocked) continue;
             var locked = old.LockedFields ?? Array.Empty<MetadataFields>();
-            var renamed = item.Name != old.Name && !locked.Contains(MetadataFields.Name);
+            var renamed = !string.IsNullOrEmpty(item.Name) && item.Name != old.Name && !locked.Contains(MetadataFields.Name);
             if (item.Type == ChannelItemType.Folder)
             {
                 if (renamed) item.DateModified = DateTimeOffset.UtcNow;

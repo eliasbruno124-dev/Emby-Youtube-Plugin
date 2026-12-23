@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Text.RegularExpressions;
+using System.Globalization;
+using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -9,20 +11,71 @@ namespace Emby.YouTubePlugin
 {
     public partial class YouTubeChannel
     {
-        // Pulls video IDs with a LIVE or UPCOMING badge off the channel's
-        // /streams page. No API calls — same idea as the Shorts page scraper.
-        //
-        // Past streams also live on this page but use a DEFAULT/UPCOMING style,
-        // so we only keep LIVE+UPCOMING. The videoId and the style marker can
-        // appear in either order in the JSON, so we run two regexes within a
-        // ~3000 char window to handle YouTube shuffling things around.
-        private static readonly Regex LiveBadgeForwardRegex = new(
-            "\\\\?[\"']videoId\\\\?[\"']\\s*:\\s*\\\\?[\"']([A-Za-z0-9_-]{11})\\\\?[\"'][\\s\\S]{0,3000}?\\\\?[\"']style\\\\?[\"']\\s*:\\s*\\\\?[\"'](LIVE|UPCOMING)\\\\?[\"']",
-            RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        // Direct playback refuses running and announced streams, so a folder
+        // of them would hold nothing that plays.
+        internal static bool ShowsLiveFolders => Plugin.Instance?.Options.DirectPlaybackEnabled != true;
 
-        private static readonly Regex LiveBadgeReverseRegex = new(
-            "\\\\?[\"']style\\\\?[\"']\\s*:\\s*\\\\?[\"'](LIVE|UPCOMING)\\\\?[\"'][\\s\\S]{0,3000}?\\\\?[\"']videoId\\\\?[\"']\\s*:\\s*\\\\?[\"']([A-Za-z0-9_-]{11})\\\\?[\"']",
-            RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        // Ids of the entries with a live or upcoming badge on the channel's
+        // /streams page. No API calls, same idea as the Shorts page scraper.
+        // Ended streams are on this page too. A badge belongs to the entry
+        // around it, so the page data is read as a tree: which id stands next
+        // to a badge in the text differs between entries and page versions.
+        private static HashSet<string>? ReadLiveIds(string html)
+        {
+            if (YouTubeManagedResolver.ParseInitialData(html) is not JsonElement page) return null;
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            void Visit(JsonElement value, string? video)
+            {
+                if (value.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (var item in value.EnumerateArray()) Visit(item, video);
+                    return;
+                }
+                if (value.ValueKind != JsonValueKind.Object) return;
+                video = VideoIdOf(value, "contentId") ?? VideoIdOf(value, "videoId") ?? video;
+                if (video != null && IsLiveBadge(value)) ids.Add(video);
+                foreach (var property in value.EnumerateObject()) Visit(property.Value, video);
+            }
+            Visit(page, null);
+            return ids;
+        }
+
+        private static string? VideoIdOf(JsonElement value, string name) =>
+            YouTubeApi.GetString(value, name) is { Length: 11 } id && id.All(YouTubeDirectPlayback.IsVideoIdCharacter) ? id : null;
+
+        // Today's badge is a thumbnailBadgeViewModel (seen in December 2026),
+        // earlier pages had a thumbnailOverlayTimeStatusRenderer. The new one
+        // has no style of its own for an announced stream, only a word where
+        // others have their length. A wrong candidate is harmless, because
+        // videos.list decides.
+        private static bool IsLiveBadge(JsonElement value)
+        {
+            if (YouTubeApi.GetString(value, "style") is "LIVE" or "UPCOMING") return true;
+            var badge = YouTubeApi.GetString(value, "badgeStyle");
+            return badge != null && badge.StartsWith("THUMBNAIL_OVERLAY_BADGE_STYLE_", StringComparison.Ordinal)
+                && (badge.EndsWith("_LIVE", StringComparison.Ordinal)
+                    || YouTubeApi.GetString(value, "text") is { Length: > 0 } text && !text.Any(char.IsDigit));
+        }
+
+        // Running and announced streams the video lists have shown, with the
+        // time from which the recording may be there.
+        private static readonly ConcurrentDictionary<string, DateTime> Broadcasts = new(StringComparer.Ordinal);
+        private static readonly TimeSpan BroadcastCheck = TimeSpan.FromMinutes(30);
+        // Rooms for a chat are announced years ahead.
+        private static readonly TimeSpan MaxBroadcastWait = TimeSpan.FromDays(7);
+
+        private static void NoteBroadcast(string videoId, JsonElement detail)
+        {
+            var now = DateTime.UtcNow;
+            var wait = DateTime.TryParse(YouTubeApi.GetNestedString(detail, "liveStreamingDetails", "scheduledStartTime"),
+                CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var start)
+                && start > now ? start - now : TimeSpan.Zero;
+            Broadcasts[videoId] = now + (wait < MaxBroadcastWait ? wait : MaxBroadcastWait) + BroadcastCheck;
+        }
+
+        // Null when the video is no stream or its stream is over.
+        internal static DateTime? NextBroadcastCheck(string videoId) =>
+            Broadcasts.TryGetValue(videoId, out var next) ? next : null;
 
         private static readonly ConcurrentDictionary<string, ShortsPageCacheEntry> LiveStreamsPageCache =
             new(StringComparer.Ordinal);
@@ -58,16 +111,13 @@ namespace Emby.YouTubePlugin
                         new HashSet<string>(cached.VideoIds, StringComparer.Ordinal),
                         true);
 
-                var ids = new HashSet<string>(StringComparer.Ordinal);
                 try
                 {
                     var url = $"https://www.youtube.com/channel/{channelId}/streams";
                     var html = await GetShortsPageHtmlAsync(url, cancellationToken).ConfigureAwait(false);
-                    if (!IsUsableStreamsPage(html))
+                    var ids = IsUsableStreamsPage(html) ? ReadLiveIds(html) : null;
+                    if (ids == null)
                         throw new InvalidOperationException("YouTube returned a consent, block, or incomplete streams page.");
-
-                    ExtractIds(html!, LiveBadgeForwardRegex, idGroup: 1, ids);
-                    ExtractIds(html!, LiveBadgeReverseRegex, idGroup: 2, ids);
 
                     LiveStreamsPageCache[channelId] = new ShortsPageCacheEntry(ids, DateTime.UtcNow);
                     Log($"[YT] Live streams page probe for {channelId}: {ids.Count} live/upcoming ids");
@@ -87,22 +137,12 @@ namespace Emby.YouTubePlugin
                             new HashSet<string>(stale.VideoIds, StringComparer.Ordinal),
                             false);
                     }
-                    return new ChannelPageProbeResult(ids, false);
+                    return new ChannelPageProbeResult(new HashSet<string>(StringComparer.Ordinal), false);
                 }
             }
             finally
             {
                 probeLock.Release();
-            }
-        }
-
-        private static void ExtractIds(string html, Regex regex, int idGroup, HashSet<string> ids)
-        {
-            if (string.IsNullOrEmpty(html)) return;
-            foreach (Match match in regex.Matches(html))
-            {
-                var value = match.Groups[idGroup].Value;
-                if (!string.IsNullOrEmpty(value)) ids.Add(value);
             }
         }
 

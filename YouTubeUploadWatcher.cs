@@ -32,7 +32,9 @@ namespace Emby.YouTubePlugin
     // active channels). A failed feed changes nothing; the scheduled scan
     // still applies. Requests are spread over the round, at most one every two
     // seconds (the round grows beyond a minute above 30 feeds), and pause for
-    // half an hour when YouTube answers 429.
+    // half an hour when YouTube answers 429. The 503 answers of the mornings in
+    // December 2026 hit single requests at random, whatever the feed or the
+    // client, so the next round is the retry.
     internal static class YouTubeUploadWatcher
     {
         private static readonly TimeSpan MinRound = TimeSpan.FromMinutes(1);
@@ -51,6 +53,10 @@ namespace Emby.YouTubePlugin
         // dropped instead of refilled.
         private const int MaxAttempts = 6;
         private const int MaxAttemptsUnanswered = 50;
+        // A stream or premiere has no place among the videos before it is
+        // over. Every 30 minutes, for a day of running time at most, a fill
+        // looks whether the recording is there.
+        private const int MaxBroadcastLooks = 48;
         private static readonly TimeSpan ScanRetry = TimeSpan.FromMinutes(2);
         private const int MaxFillsPerRound = 30;
         private const string FeedUrl = "https://www.youtube.com/feeds/videos.xml?";
@@ -86,6 +92,7 @@ namespace Emby.YouTubePlugin
         private sealed class PendingVideo
         {
             public int Attempts { get; set; }
+            public int BroadcastLooks { get; set; }
             public DateTime NextTry { get; set; }
         }
 
@@ -228,8 +235,9 @@ namespace Emby.YouTubePlugin
                     Resolve(pair.Key, visible, refill.Busy ? null : missing, answered: refill.Failed == 0);
                     if (refill.Busy) Postpone(pair.Key, missing);
                     var source = Label(pair.Key, pair.Value);
+                    var streams = missing.Count(id => YouTubeChannel.NextBroadcastCheck(id) != null);
                     YouTubeChannel.LogPublic(!refill.Busy
-                        ? $"[YT] Upload watch: {pending.Count} new video(s) on {source}, {refill.Filled} folder(s) refilled, {visible.Count} now in the library."
+                        ? $"[YT] Upload watch: {pending.Count} new video(s) on {source}, {refill.Filled} folder(s) refilled, {visible.Count} now in the library{(streams > 0 ? $", {streams} still live or announced" : "")}."
                         : $"[YT] Upload watch: {pending.Count} new video(s) on {source}, cache dropped; a channel scan is running.");
                 }
 
@@ -412,10 +420,16 @@ namespace Emby.YouTubePlugin
                 foreach (var id in attempted)
                 {
                     if (!state.Pending.TryGetValue(id, out var entry)) continue;
+                    _dirty = true;
+                    if (answered && YouTubeChannel.NextBroadcastCheck(id) is DateTime look && entry.BroadcastLooks < MaxBroadcastLooks)
+                    {
+                        entry.BroadcastLooks++;
+                        entry.NextTry = look;
+                        continue;
+                    }
                     entry.Attempts++;
                     if (entry.Attempts >= (answered ? MaxAttempts : MaxAttemptsUnanswered)) state.Pending.Remove(id);
                     else entry.NextTry = now + TimeSpan.FromMinutes(1 << Math.Min(entry.Attempts, MaxAttempts - 1));
-                    _dirty = true;
                 }
             }
         }
@@ -461,8 +475,10 @@ namespace Emby.YouTubePlugin
         }
 
         // Pending ids that already have a video item directly below one of
-        // the channel's folders (video ids may carry a LIVE_/REEL_ prefix).
-        private static HashSet<string> Visible(ILibraryManager library, List<WatchedFolder> folders, List<string> pending, CancellationToken token)
+        // the channel's folders (a Short's id has a REEL_ prefix). A stream
+        // (LIVE_) counts only when asked for, its recording is still to come.
+        private static HashSet<string> Visible(ILibraryManager library, List<WatchedFolder> folders, List<string> pending,
+            CancellationToken token, bool streams = false)
         {
             var found = new HashSet<string>(StringComparer.Ordinal);
             var items = library.GetItemList(new InternalItemsQuery
@@ -478,7 +494,8 @@ namespace Emby.YouTubePlugin
                 var externalId = item.ExternalId;
                 if (string.IsNullOrEmpty(externalId)) continue;
                 foreach (var id in pending)
-                    if (externalId.EndsWith(id, StringComparison.Ordinal)) found.Add(id);
+                    if (externalId.EndsWith(id, StringComparison.Ordinal)
+                        && (streams || !externalId.EndsWith("LIVE_" + id, StringComparison.Ordinal))) found.Add(id);
             }
             return found;
         }
@@ -521,14 +538,18 @@ namespace Emby.YouTubePlugin
                 folders.Any(folder => folder.Kind == kind && folder.Item.ParentId == channel.Item.InternalId);
             // A channel with a Videos folder lists only its subfolders.
             var lists = folders.Where(folder => folder.Kind == "channel" && Has(folder, "channelvideos")).ToList();
-            foreach (var folder in folders.Except(lists).ToList()) await Fill(folder.Item).ConfigureAwait(false);
+            // The channel last: its list may end the Live folder.
+            foreach (var folder in folders.Except(lists).OrderBy(folder => folder.Kind == "channel").ToList())
+                await Fill(folder.Item).ConfigureAwait(false);
 
             // The first Short or live stream of a channel needs a folder it does
-            // not have yet. The channel's own list brings it, empty.
-            if (lists.Count > 0 && Visible(library, folders, pending, token).Count < pending.Count)
-                foreach (var channel in lists)
-                    if (!Has(channel, "channellive") || Plugin.Instance?.Options.ShortsEnabled == true && !Has(channel, "channelshorts"))
-                        await Fill(channel.Item).ConfigureAwait(false);
+            // not have yet. The channel's own list brings it, empty. It also
+            // ends the Live folder after the last stream.
+            var missing = lists.Count > 0 && Visible(library, folders, pending, token, streams: true).Count < pending.Count;
+            foreach (var channel in lists)
+                if (Has(channel, "channellive") || missing && (YouTubeChannel.ShowsLiveFolders
+                    || Plugin.Instance?.Options.ShortsEnabled == true && !Has(channel, "channelshorts")))
+                    await Fill(channel.Item).ConfigureAwait(false);
             foreach (var channel in folders.Where(folder => folder.Kind == "channel").ToList())
                 foreach (var item in library.GetItemList(new InternalItemsQuery
                     { ParentIds = new[] { channel.Item.InternalId }, IsFolder = true, GroupByPresentationUniqueKey = false,

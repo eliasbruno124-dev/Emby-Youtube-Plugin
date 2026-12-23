@@ -393,6 +393,8 @@ namespace Emby.YouTubePlugin
                             // video details. This also removes a stale LIVE_ prefix
                             // after a broadcast has ended.
                             var isLiveOrUpcoming = IsLiveOrUpcomingVideo(detail);
+                            if (isLiveOrUpcoming) NoteBroadcast(rawId, detail);
+                            else Broadcasts.TryRemove(rawId, out _);
                             if (isLiveOrUpcoming)
                             {
                                 if (!batchItem.Id.StartsWith(LivePrefix, StringComparison.Ordinal))

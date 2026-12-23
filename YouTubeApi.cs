@@ -1159,6 +1159,25 @@ namespace Emby.YouTubePlugin
         }
 
         /// <summary>
+        /// How many videos YouTube counts in a channel (UC…) or playlist. Null
+        /// when it does not say.
+        /// </summary>
+        internal static async Task<long?> GetVideoCountAsync(string apiKey, string listId, CancellationToken ct)
+        {
+            bool uploads = listId.StartsWith("UU", StringComparison.Ordinal);
+            bool channel = uploads || listId.StartsWith("UC", StringComparison.Ordinal);
+            var id = Uri.EscapeDataString(uploads ? "UC" + listId.Substring(2) : listId);
+            var url = $"{ApiBase}/{(channel ? "channels?part=statistics" : "playlists?part=contentDetails")}&id={id}&key={Uri.EscapeDataString(apiKey)}";
+            using var doc = await TryGetCachedJsonAsync(url, ct, VideoDetailTtlMs).ConfigureAwait(false);
+            if (doc == null || !doc.RootElement.TryGetProperty("items", out var items)
+                || items.ValueKind != JsonValueKind.Array || items.GetArrayLength() == 0) return null;
+            return items[0].TryGetProperty(channel ? "statistics" : "contentDetails", out var details)
+                && details.ValueKind == JsonValueKind.Object
+                && details.TryGetProperty(channel ? "videoCount" : "itemCount", out var value)
+                && long.TryParse(value.ToString(), out var count) ? count : null;
+        }
+
+        /// <summary>
         /// Reads the first up-to-N video IDs from a playlist while bypassing
         /// every cache. Used by the watch-later poll so we always see the live
         /// state of the playlist, not the cached six-hour snapshot.

@@ -2177,7 +2177,7 @@ namespace Emby.YouTubePlugin
                 if (string.Equals(previous, current, StringComparison.Ordinal))
                     return false;
 
-                YouTubeChannel.LogPublic($"[YT] Plugin version changed ({previous ?? "<none>"} -> {current}); wiping caches.");
+                YouTubeChannel.LogPublic($"[YT] Plugin version changed ({previous ?? "<none>"} -> {current}); clearing what it derived from YouTube's answers.");
 
                 // The folders hold what the plugin made of YouTube's answers.
                 // The files next to them stay: the answers themselves, which
@@ -2622,6 +2622,8 @@ namespace Emby.YouTubePlugin
             YouTubeApi.InvalidateCacheContaining(playlist);
             if (entries > 0 && await YouTubeUploadWatcher.RefillPlaylistAsync(playlist, ct).ConfigureAwait(false) is { } filled)
                 return filled;
+            // For this method only: the folder it brings back is filled below.
+            ChannelRefreshInvoker.WatcherFill.Value = true;
             await ChannelRefreshInvoker.TriggerRefreshAsync().WaitAsync(ct).ConfigureAwait(false);
             return entries == 0 || await YouTubeUploadWatcher.RefillPlaylistAsync(playlist, ct).ConfigureAwait(false) == true;
         }
@@ -2845,10 +2847,10 @@ namespace Emby.YouTubePlugin
         private static readonly TimeSpan MaxScanWait = TimeSpan.FromMinutes(7);
         private static readonly TimeSpan ScanWaitPollDelay = TimeSpan.FromSeconds(3);
 
-        // Set around the upload watcher's own folder fills. They count as
-        // activity only while they run (_refreshActive), not for the quiet
-        // window, or the watcher would take its own fill for a scan and stop
-        // filling the next channel for two minutes.
+        // Set around the short fills of the upload watcher and the playlist
+        // poll. They count as activity only while they run (_refreshActive),
+        // not for the quiet window, or the next fill would take the last one
+        // for a scan and wait for two minutes.
         internal static readonly AsyncLocal<bool> WatcherFill = new();
 
         public static void NoteChannelScanActivity()

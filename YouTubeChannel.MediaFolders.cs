@@ -111,8 +111,8 @@ namespace Emby.YouTubePlugin
                 }
 
                 var batch = ExtractVideos(doc, IsPlaylistDocument(type));
-                if (batch.Count == 0 && pageToken == null && TotalResults(doc) > 0)
-                    YouTubeFolderRead.FailIfStored("YouTube sent an empty list although it counts videos in it.");
+                if (batch.Count == 0 && pageToken == null)
+                    await DoubtEmptyListAsync(apiKey, type, term, TotalResults(doc), ct).ConfigureAwait(false);
                 pageToken = GetNextPageToken(doc);
                 hasMore = !string.IsNullOrEmpty(pageToken);
                 if (!hasMore)
@@ -167,6 +167,18 @@ namespace Emby.YouTubePlugin
             UpdateChannelContentFlags(type, term, observedShorts, observedLive, reachedEnd);
 
             return items.Count == 0 ? Msg("No results found.") : ToResult(items);
+        }
+
+        // YouTube now and then answers with an empty list that is none. Where
+        // Emby still has videos, its own count decides for a single unit.
+        private static async Task DoubtEmptyListAsync(string apiKey, string type, string term, int listed, CancellationToken ct)
+        {
+            if (YouTubeFolderRead.Current is not { Stored: not { Length: 0 } }) return;
+            if (type == "search")
+                YouTubeFolderRead.Fail("YouTube finds nothing for a search that still has videos here.");
+            else if (listed > 0 || IsPlaylistDocument(type) && !YouTubeMusicGenres.HoldsVideos(type)
+                && await YouTubeApi.GetVideoCountAsync(apiKey, term, ct).ConfigureAwait(false) > 0)
+                YouTubeFolderRead.Fail("YouTube sent an empty list although it counts videos in it.");
         }
 
         private static async Task<JsonDocument?> GetMediaPageAsync(
@@ -412,6 +424,7 @@ namespace Emby.YouTubePlugin
         // Null like above, also when the candidates could not be checked.
         private static async Task<bool?> ChannelHasLiveAsync(string apiKey, string channelId, CancellationToken ct)
         {
+            if (!ShowsLiveFolders) return false;
             // First scrape the channel's /streams page without API quota,
             // then validate the small candidate set through videos.list so
             // stale or misleading page badges cannot create an empty folder.
