@@ -576,8 +576,8 @@
                                 <option value="480">480p</option>
                             </select>
                             <div class="fieldDescription">
-                                Upper limit for the Emby player. Above 1080p needs Emby 4.11 or newer, a server that decodes on the GPU
-                                and enough encoder headroom; otherwise playback stalls.
+                                Upper limit for the Emby player. Above 1080p needs Emby 4.11 or newer and a server that decodes on the GPU;
+                                otherwise playback stays at 1080p. A GPU that is too slow for the higher quality makes playback stall.
                                 Applies to videos opened after saving.
                             </div>
                         </div>
@@ -623,7 +623,7 @@
                                     <span>Show Trending</span>
                                 </label>
                                 <div class="fieldDescription" id="trendingDescription">
-                                    Popular videos for your selected region. Refreshes every six hours.
+                                    Popular videos for your selected region. Updated by Emby's channel refresh, at most every six hours.
                                 </div>
                             </div>
                             <div>
@@ -653,7 +653,7 @@
                                     <span>Show Shorts</span>
                                 </label>
                                 <div class="fieldDescription" id="shortsDescription">
-                                    Turn off to hide detected Shorts.
+                                    Turn off to leave out detected Shorts. They are deleted from Emby, including their watched marks.
                                 </div>
                             </div>
                         </div>
@@ -701,7 +701,8 @@
                                     <option value="relevance">Relevance</option>
                                 </select>
                                 <div class="fieldDescription">
-                                    <strong>Date</strong>: newest first, lowest quota use. Other orders use YouTube search
+                                    Decides which videos are loaded up to the limit below; Emby itself sorts them in the folder.
+                                    <strong>Date</strong> takes the newest and uses the least quota. The others use YouTube search
                                     and count toward its separate daily limit.
                                 </div>
                             </div>
@@ -731,7 +732,8 @@
                                 <input is="emby-input" id="numMaxChannelVideos" type="number" min="1" max="150" step="1"
                                     value="50" />
                                 <div class="fieldDescription">
-                                    Videos per channel or playlist: 1–150. Default: 50.
+                                    Videos per folder: 1–150. Default: 50. The Videos, Shorts and Live folders of a channel
+                                    count separately.
                                 </div>
                             </div>
                             <div class="inputContainer">
@@ -954,8 +956,8 @@
                         <strong>5. Enter the client in the plugin</strong>
                         <div class="fieldDescription">
                             Google now shows the <strong>Client ID</strong> and <strong>Client secret</strong>. Copy both
-                            into the <strong>Google Sign-In</strong> card on the <strong>Settings</strong> tab, tick
-                            <strong>Allow users to sign in with Google</strong> and save. Copy the secret before you close
+                            into the <strong>Google Sign-In</strong> card on the <strong>Settings</strong> tab and tick
+                            <strong>Allow users to sign in with Google</strong>. Copy the secret before you close
                             the dialog, Google never shows it again. If it is lost, open the client under
                             <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener noreferrer">Clients</a> and click <strong>Add
                                 secret</strong>.
