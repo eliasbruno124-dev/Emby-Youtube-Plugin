@@ -157,7 +157,8 @@ public sealed class YouTubePersonalService : IService, IRequiresRequest
         }
     });
 
-    private static YouTubePersonalProfiles Store() => YouTubePersonalProfiles.Current
+    // Unavailable opens a store that could not be read at startup and is in order now.
+    private static YouTubePersonalProfiles Store() => (YouTubePersonalProfiles.Unavailable ? null : YouTubePersonalProfiles.Current)
         ?? throw new Failure(HttpStatusCode.ServiceUnavailable, "SettingsUnavailable", "Personal settings are unavailable.");
     private static PluginConfiguration Configuration() => Plugin.Instance?.Options
         ?? throw new Failure(HttpStatusCode.ServiceUnavailable, "SettingsUnavailable", "Personal settings are unavailable.");

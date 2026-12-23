@@ -28,6 +28,7 @@ public sealed class YouTubePersonalStartup : IServerEntryPoint, IRunBeforeStartu
             YouTubeChannel.LogPublic("[YT] Personal settings unavailable ("
                 + error?.GetType().Name + ": " + error?.Message + ").");
         }
+        while (YouTubePersonalProfiles.EarlyLog.TryDequeue(out var line)) YouTubeChannel.LogPublic(line);
         YouTubePersonalCatalog.Start(_library, _users, _views);
         YouTubePersonalRequestGuard.Install(_library, _users);
         // Complete identity loading/bootstrap before Emby opens HTTP. This is
