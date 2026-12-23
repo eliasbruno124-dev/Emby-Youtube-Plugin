@@ -112,11 +112,12 @@ namespace Emby.YouTubePlugin
             {
                 try
                 {
-                    if (!TryApplySortName(item, out var desiredSortName))
+                    if (!TryApplySortName(item, out _))
                         return false;
 
                     item.UpdateToRepository(ItemUpdateType.MetadataEdit);
-                    YouTubeChannel.LogPublic($"[YT] SortName repair updated item {item.InternalId} to '{desiredSortName}'.");
+                    // Without the name: it ends with the title, also in personal folders.
+                    YouTubeChannel.LogPublic($"[YT] SortName repair updated item {item.InternalId}.");
                     return true;
                 }
                 catch (Exception ex)

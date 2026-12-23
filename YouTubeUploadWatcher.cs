@@ -229,9 +229,10 @@ namespace Emby.YouTubePlugin
                     }
                     Resolve(pair.Key, visible, filled >= 0 ? pending : null);
                     if (filled < 0) Postpone(pair.Key, pending.Where(id => !visible.Contains(id)).ToList());
+                    var source = Label(pair.Key, pair.Value);
                     YouTubeChannel.LogPublic(filled >= 0
-                        ? $"[YT] Upload watch: {pending.Count} new video(s) on {pair.Key}, {filled} folder(s) refilled, {visible.Count} now in the library."
-                        : $"[YT] Upload watch: {pending.Count} new video(s) on {pair.Key}, cache dropped; a channel scan is running.");
+                        ? $"[YT] Upload watch: {pending.Count} new video(s) on {source}, {filled} folder(s) refilled, {visible.Count} now in the library."
+                        : $"[YT] Upload watch: {pending.Count} new video(s) on {source}, cache dropped; a channel scan is running.");
                 }
 
                 await Task.Delay(spacing, token).ConfigureAwait(false);
@@ -260,6 +261,12 @@ namespace Emby.YouTubePlugin
                 : " (" + string.Join(", ", reasons.OrderByDescending(entry => entry.Value).Select(entry => $"{entry.Value}x {entry.Key}")) + ")";
             YouTubeChannel.LogPublic($"[YT] Upload watch: {feeds} feeds, {read} read, {failed} failed{why}, {baseline} new baselines, round {round.TotalSeconds:0} s.");
         }
+
+        // The id of a channel or playlist that only personal folders show would
+        // tell what a user follows, so the log names those folders by item id.
+        private static string Label(string key, List<WatchedFolder> folders) =>
+            folders.All(folder => folder.Item.ExternalId?.StartsWith(YouTubePersonalCatalog.Prefix, StringComparison.Ordinal) == true)
+                ? "personal folder " + string.Join(", ", folders.Select(folder => folder.Item.InternalId)) : key;
 
         private static bool SkipFeed(string key)
         {
@@ -439,7 +446,7 @@ namespace Emby.YouTubePlugin
                     foreach (var id in shorts)
                         if (state.Pending.Remove(id)) _dirty = true;
             }
-            YouTubeChannel.LogPublic($"[YT] Upload watch: {shorts.Count} new Short(s) on {channelId} not filled ({reason}).");
+            YouTubeChannel.LogPublic($"[YT] Upload watch: {shorts.Count} new Short(s) not filled ({reason}).");
             return rest;
         }
 
@@ -507,7 +514,7 @@ namespace Emby.YouTubePlugin
                 catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
                 catch (Exception error) when (error is not OutOfMemoryException)
                 {
-                    YouTubeChannel.LogPublic($"[YT] Upload watch: refilling a folder of {channelId} failed ({error.GetBaseException().GetType().Name}: {error.GetBaseException().Message}).");
+                    YouTubeChannel.LogPublic($"[YT] Upload watch: refilling folder {folder.Item.InternalId} failed ({error.GetBaseException().GetType().Name}: {error.GetBaseException().Message}).");
                 }
             }
             return filled;
@@ -534,7 +541,7 @@ namespace Emby.YouTubePlugin
             foreach (var item in extra)
                 library.DeleteItem(item, new DeleteOptions { DeleteFileLocation = false, DeleteFromExternalProvider = false }, folder, false);
             if (extra.Count > 0)
-                YouTubeChannel.LogPublic($"[YT] Upload watch: removed {extra.Count} duplicate videos from {folder.ExternalId}.");
+                YouTubeChannel.LogPublic($"[YT] Upload watch: removed {extra.Count} duplicate videos from folder {folder.InternalId}.");
         }
 
         private static void Load()
