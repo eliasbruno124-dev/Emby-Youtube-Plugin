@@ -2,6 +2,19 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
+## 2026-12-23: Upload-Wächter pausiert, solange der Feed-Server 503 antwortet (2.1.1.8)
+
+Problem: Seit 2.1.1.7 ist belegt, warum die RSS-Feeds morgens scheitern: Am 23.12. antwortete der „YouTube RSS Feeds server“ von 04:00 bis 07:24 UTC auf jeden gescheiterten Abruf mit HTTP 503, achtmal für alle 15 Feeds zugleich, dazwischen für einen Teil. Der Wächter fragte trotzdem jede Minute alle Feeds ab. Elias vermutet, dass YouTube genau deshalb weiter sperrt, und will seltener abfragen.
+
+Entscheidung: Drei 5xx-Antworten hintereinander beenden die Runde. Danach pausiert der Wächter 5 Minuten, bei jeder weiteren solchen Runde doppelt so lange, höchstens 30 Minuten. Die erste Runde, die wieder einen Feed liest, setzt die Pause zurück. Eine Logzeile nennt Pause und Gründe, eine zweite das Ende. Einzelne 503 zwischen erfolgreichen Abrufen lösen nichts aus.
+
+Folge: Ein Video aus dem Ausfallfenster erscheint höchstens bis zu 30 Minuten später als bisher; der Kanalscan bleibt der Rückfall.
+
+Verworfen:
+- Feste 30 Minuten wie bei 429: verschenkt bei kurzen Aussetzern unnötig Zeit; 503 kommt hier in Blöcken mit Lücken.
+- Nur den betroffenen Feed pausieren: die 503 treffen alle Feeds zugleich, der Server ist als Ganzes überlastet oder sperrt die IP.
+- Morgens fest pausieren: das Fenster stammt von einem Server und kann sich verschieben, andere Installationen haben andere Zeiten.
+
 ## 2026-12-22: Upload-Wächter schreibt den Grund gescheiterter Feeds ins Log (2.1.1.7)
 
 Problem: Auf Elias' Server scheitern an 7 Tagen seit dem 12.12. morgens zwischen etwa 06 und 09 Uhr Berliner Zeit alle RSS-Feeds („15 feeds, 0 read, 15 failed“), in mehreren Blöcken. Ein Abruf aus dem Emby-Container zu anderer Zeit liefert 200 in 0,5 s, der Container hat nur IPv4, nächtliche Dienste am Host waren unauffällig, eine 429-Zeile fehlt. Den Grund konnte niemand belegen, weil der Wächter HTTP-Fehler, leere Feeds, Umleitungen und Netzfehler gleich als „failed“ zählt und nichts davon loggt. Außerdem schrieb er die Sammelzeile bei Totalausfall jede Minute und bei Teilausfall nie.
