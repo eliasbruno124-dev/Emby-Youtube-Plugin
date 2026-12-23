@@ -16,11 +16,14 @@ namespace Emby.YouTubePlugin
         private static volatile bool _installed;
         private static InputBinding? _input;
         private static RenderBinding? _render;
+        private static PatternBinding? _pattern;
         private sealed record InputBinding(PropertyInfo Inputs, PropertyInfo Input0, PropertyInfo Url,
             PropertyInfo Subtitles0, PropertyInfo IsExternal, PropertyInfo SubtitlePath);
         private sealed record RenderBinding(MethodInfo EnsureSoftware, MethodInfo Legacy,
             PropertyInfo Steps, PropertyInfo Demand, PropertyInfo InHardware,
             PropertyInfo? ForceStyle, PropertyInfo? FontFolder);
+        private sealed record PatternBinding(MethodInfo Setup, FieldInfo Item, PropertyInfo Config, PropertyInfo Pattern,
+            object Software, Type Demand);
 
         // The caller must already have established an owned direct YouTube
         // request. This changes delivery, never the user's selected index/Off.
@@ -142,8 +145,9 @@ namespace Emby.YouTubePlugin
                     Find("Emby.Server.MediaEncoding.Codecs.Common.Types.ConfiguredVideoDecoder"),
                     Find("Emby.Server.MediaEncoding.Codecs.Common.Types.ConfiguredVideoEncoder"), tracking };
                 // Every concrete video pipeline (Software, VAAPI, NVIDIA,
-                // QuickSync, MediaCodec, ...): their type names are obfuscated
-                // from 4.11.0.18 on, the override of the abstract method is not.
+                // QuickSync, MediaCodec, ...). From 4.11.0.18 on only the
+                // software one is found, the others override the method under
+                // an obfuscated name; there the GPU setting decides (Pattern).
                 Type[] builderTypes;
                 try { builderTypes = pipeline.Assembly.GetTypes(); }
                 catch (ReflectionTypeLoadException error) { builderTypes = error.Types.Where(type => type != null).ToArray()!; }
@@ -152,7 +156,9 @@ namespace Emby.YouTubePlugin
                     .Where(method => method != null && method.ReturnType == typeof(void)).Select(method => method!).ToArray();
                 if (pipelines.Length == 0 || pipelines.Any(method => method.IsAbstract)
                     || !pipelines.Any(method => method.DeclaringType!.Name == "PipelineBuilderSoftware")) throw new InvalidOperationException();
-                EmbyPatchSafety.RequirePatchable(new MethodBase[] { nativeSource, software, target }.Concat(pipelines));
+                _pattern = Pattern(assemblies, pipeline, demands, command, demand);
+                EmbyPatchSafety.RequirePatchable(new MethodBase[] { nativeSource, software, target }.Concat(pipelines)
+                    .Concat(_pattern == null ? Array.Empty<MethodBase>() : new MethodBase[] { _pattern.Setup }));
                 void Add(MethodInfo original, string? prefix, string? postfix)
                 {
                     var parameters = patch.GetParameters();
@@ -169,15 +175,34 @@ namespace Emby.YouTubePlugin
                 Add(nativeSource, nameof(NativeSourcePrefix), nameof(NativeSourcePostfix));
                 Add(software, nameof(NativeRenderPrefix), null);
                 foreach (var method in pipelines) Add(method, nameof(NativePlanPrefix), null);
+                if (_pattern != null) Add(_pattern.Setup, nameof(NativePatternPrefix), null);
                 Add(target, nameof(NativeSubtitlePrefix), null);
                 _installed = true;
-                return 3 + pipelines.Length;
+                return 3 + pipelines.Length + (_pattern == null ? 0 : 1);
             }
             catch (Exception error) when (error is not OutOfMemoryException)
             {
                 YouTubeChannel.LogPublic("[YT] Native subtitle delivery interceptor unavailable (" + error.GetType().Name + ").");
                 return 0;
             }
+        }
+
+        // Emby 4.11: the hardware pipelines burn captions in the way the GPU's
+        // settings say (TextSubtitlePattern) and do not ask the plan. Null on
+        // 4.10, where the plan decides.
+        private static PatternBinding? Pattern(Assembly[] assemblies, Type pipeline, Type demands, Type command, Type demand)
+        {
+            const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
+            var item = assemblies.Select(assembly => assembly.GetType("Emby.MediaEncoding.Hwa.Eval.HwaConfigResultItem", false))
+                .FirstOrDefault(type => type != null);
+            var setup = pipeline.GetMethod("SetupVideoPipeline", all, null, new[] { demands, command }, null);
+            var fields = pipeline.GetFields(all | BindingFlags.DeclaredOnly).Where(field => field.FieldType == item).ToArray();
+            var config = item?.GetProperty("GpuConfig", BindingFlags.Public | BindingFlags.Instance);
+            var pattern = config?.PropertyType.GetProperty("TextSubtitlePattern", BindingFlags.Public | BindingFlags.Instance);
+            if (setup?.ReturnType != typeof(void) || fields.Length != 1 || config?.CanRead != true || !config.CanWrite
+                || pattern?.CanWrite != true || !pattern.PropertyType.IsEnum || !typeof(IDictionary).IsAssignableFrom(demands)
+                || !Enum.TryParse(pattern.PropertyType, "SoftwareClassic", out var software)) return null;
+            return new PatternBinding(setup, fields[0], config, pattern, software!, demand);
         }
 
         private static void NativeSubtitlePrefix(MediaSourceInfo __0, ref SubtitleProfile[] __3, PlayMethod __4, EncodingContext __5)
@@ -236,6 +261,29 @@ namespace Emby.YouTubePlugin
                 if (demand != null && IsOwnedCaptionCommand(__2, demand))
                     binding.InHardware.SetValue(step, false);
             }
+        }
+
+        // The pipeline belongs to this one command, its configuration to all of
+        // them, so it gets a copy that burns captions in on the CPU. On the GPU
+        // they come in as a stream of their own: after a seek the first 9 to 18
+        // captions are missing, and with Emby's default for AMD the video also
+        // ends early (shortest=1). The driver of a Radeon 680M cannot overlay at
+        // all, there ffmpeg stops at once.
+        private static void NativePatternPrefix(object __instance, object __0, object __1)
+        {
+            var binding = _pattern;
+            if (!_installed || binding == null) return;
+            try
+            {
+                if (((IDictionary)__0)[binding.Demand] is not object demand || !IsOwnedCaptionCommand(__1, demand)
+                    || binding.Item.GetValue(__instance) is not object item || binding.Config.GetValue(item) is not object config) return;
+                config = Clone.Invoke(config, null)!;
+                binding.Pattern.SetValue(config, binding.Software);
+                item = Clone.Invoke(item, null)!;
+                binding.Config.SetValue(item, config);
+                binding.Item.SetValue(__instance, item);
+            }
+            catch (Exception error) when (error is not OutOfMemoryException) { }
         }
 
         private static bool NativeRenderPrefix(object __instance, object __0, object __1, object __2)

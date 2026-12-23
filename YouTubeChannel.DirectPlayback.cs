@@ -889,7 +889,7 @@ namespace Emby.YouTubePlugin
 
         private static void MapStreamsPostfix(object __0, object __1) => Apply(__0, __1, true);
         private static void SetupInputPostfix(object __0, object __1) => Apply(__1, __0, false);
-        private static void CodecResolutionPostfix(object __0, object __3) => ApplyOutputLimit(__0, __3);
+        private static void CodecResolutionPostfix(object __0, int? __1, int? __2, object __3) => ApplyOutputLimit(__0, __1, __2, __3);
         private static void FrameRatePostfix(object __instance, string __0, bool __1, ref float? __result)
         {
             // Existing native sessions retain their budget after direct mode is
@@ -1133,7 +1133,7 @@ namespace Emby.YouTubePlugin
             && source.Id.Length == SourcePrefix.Length + 11
             && source.Id.Substring(SourcePrefix.Length).All(YouTubeDirectPlayback.IsVideoIdCharacter);
 
-        private static void ApplyOutputLimit(object state, object resolution)
+        private static void ApplyOutputLimit(object state, int? sourceWidth, int? sourceHeight, object resolution)
         {
             var binding = _binding;
             if (!YouTubeDirectPlayback.PipelineEnabled || binding == null) return;
@@ -1154,6 +1154,17 @@ namespace Emby.YouTubePlugin
                 var maximumWidth = (int)Math.Ceiling(maximumHeight * (16d / 9d));
                 var previousWidth = (int?)binding.ResolutionWidth.GetValue(resolution);
                 var previousHeight = (int?)binding.ResolutionHeight.GetValue(resolution);
+                // Leave Emby's own limits alone while the picture stays below ours.
+                // Emby computes them more than once for a request. On 4.10.3.0 and
+                // 4.11.0.20 a height that equals the source's then drops the width
+                // too (ResolutionNormalizer) that was chosen for the client's
+                // bitrate: at 1.5 Mbit/s a client got 1080p instead of 404p.
+                if (sourceWidth > 0 && sourceHeight > 0)
+                {
+                    double factor = Math.Min(1, Math.Min(previousWidth > 0 ? (double)previousWidth.Value / sourceWidth.Value : 1,
+                        previousHeight > 0 ? (double)previousHeight.Value / sourceHeight.Value : 1));
+                    if (sourceWidth.Value * factor <= maximumWidth && sourceHeight.Value * factor <= maximumHeight) return;
+                }
                 // These are bounding dimensions, not forced output dimensions.
                 // Native output-size calculation still preserves aspect ratio.
                 // Native Resize treats zero as no bound, not a zero-size cap.

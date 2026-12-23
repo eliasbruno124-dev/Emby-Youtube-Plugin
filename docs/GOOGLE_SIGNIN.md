@@ -14,6 +14,11 @@ Watch Later and watch history are **not** available. YouTube's Data API has
 returned empty lists for them since 2016. To show Watch Later anyway, copy it
 into a normal playlist and add that playlist to the plugin's Watch Later setting.
 
+Channels subscribed to in a third-party YouTube app can be missing under
+**Subscriptions**. They show up on youtube.com, but YouTube's Data API does not
+always report them. Unsubscribing and subscribing again on youtube.com or in the
+official app brings them in.
+
 Access is read-only (`youtube.readonly`). The plugin cannot like, subscribe,
 or change anything in the account.
 
