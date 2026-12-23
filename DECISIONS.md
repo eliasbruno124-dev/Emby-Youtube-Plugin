@@ -29,8 +29,9 @@ Belege:
 - Dieselben Ketten liefen in Software mit dem ffmpeg beider Versionen, zehn Minuten Video, alle vier Sekunden eine Zeile. Vorher fehlten nach einem Sprung auf 1:00 oder 5:00 mit der AMD-Kette 12 bis 18 Zeilen, mit der von NVIDIA und Intel 9 oder 10, mit dem Overlay von NVIDIA 11 am Anfang und weitere im Verlauf. Standen Untertitel nur in den ersten 100 s, endete die AMD-Ausgabe nach 35 s. Reichten sie bis zum Ende, kamen 546 von 600 s. Nachher sind alle Zeilen da, das Video ist vollständig, und Bild und Ton liegen so nah beieinander wie vorher.
 - Die Kopie von Elias' Wrapper und Leiter liefert mit dem neuen Befehl drei Stufen, mit dem alten nur eine.
 - Der Text kostet wenig: 3840x2160 mit 60 Bildern je Sekunde läuft auf vier Kernen mit 2,1 GHz mit 732 Bildern je Sekunde durch diesen Teil.
+- Auf Elias' Radeon 680M (Nacht zum 24.12., ffmpeg aus Emby 4.11.0.20, eigener Container neben dem Live-Server) lief der neue Befehl mit einem Testvideo, das ständig zwischen 1080p, 720p und 360p wechselt: H.264 und VP9, ab 0:00 und nach einem Sprung auf 1:00, mit dem Wrapper des Servers und ohne. Alle Zeilen sind da, die Ausgabe behält ihre Größe, Bild und Ton liegen höchstens 58 ms auseinander. Ein Video läuft mit 2,9- bis 3,4-facher Echtzeit, ohne Untertitel mit 3,5-facher. Vier zugleich schaffen je 1,7- bis 1,8-fache Echtzeit, die Leiter des Servers setzt dabei zwei davon nach ihrer Sparregel auf 720p. Der alte Befehl bricht beim ersten Größenwechsel ab, ohne Wrapper schon beim Start.
 
-Offen: Eine echte Grafikkarte hat den neuen Befehl noch nicht ausgeführt. Für Intel und NVIDIA gibt es keine Hardware zum Testen.
+Offen: Für Intel und NVIDIA gibt es keine Hardware zum Testen.
 
 Verworfen:
 - Die Einstellung der Grafikkarte dauerhaft umstellen: Sie gehört dem Nutzer und gilt auch für seine Filme.
