@@ -141,16 +141,23 @@ namespace Emby.YouTubePlugin
                         }
                     }
                     int bindings = InstalledTargets.Count;
-                    try
+                    // Optional ones: without them a long exclusion is only slower,
+                    // and a hidden folder fails the home page instead of its row.
+                    void Optional(MethodInfo? target, string handlerName, bool postfix)
                     {
-                        // Optional: without it a long exclusion is only slower.
-                        if (complete && ExclusionList(state.LibraryType.Assembly) is { } list)
+                        if (target == null) return;
+                        try
                         {
-                            EmbyPatchSafety.RequirePatchable(new[] { list });
-                            Apply(list, nameof(ExclusionListPrefix), false);
+                            EmbyPatchSafety.RequirePatchable(new[] { target });
+                            Apply(target, handlerName, postfix);
                         }
+                        catch (Exception error) when (error is not OutOfMemoryException) { }
                     }
-                    catch (Exception error) when (error is not OutOfMemoryException) { }
+                    if (complete)
+                    {
+                        Optional(ExclusionList(state.LibraryType.Assembly), nameof(ExclusionListPrefix), false);
+                        Optional(HomeRows(), nameof(HomeRowsPostfix), true);
+                    }
                     _installed = complete;
                     _ready = complete;
                     return bindings;
@@ -289,6 +296,35 @@ namespace Emby.YouTubePlugin
             if (__2 == null || __2.Length < 100) return true;
             __result = __0 + " not in (" + string.Join(",", __2.Select(id => id.ToString(CultureInfo.InvariantCulture))) + ")";
             return false;
+        }
+
+        // ContentService.GetHomeSections(user, saved rows, edit mode, display
+        // mode, data context): the saved rows of a user with their folders.
+        private static MethodInfo? HomeRows()
+        {
+            var service = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(assembly => assembly.GetName().Name == "Emby.Api")
+                ?.GetType("Emby.Api.UserLibrary.ContentService");
+            var matches = service?.GetMethods(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly)
+                .Where(method => method.ReturnType == typeof(List<Tuple<ContentSection, BaseItem>>)
+                    && method.GetParameters().Select(parameter => parameter.ParameterType)
+                        .SequenceEqual(new[] { typeof(User), typeof(MediaBrowser.Model.Users.HomeSections), typeof(bool), typeof(string), typeof(IDataContext) })).ToArray();
+            return matches?.Length == 1 ? matches[0] : null;
+        }
+
+        // Emby then describes the folder of every row in one answer, so a single
+        // hidden folder turned the whole home page into a 404. The row goes; for
+        // editing it stays without its folder, like the row of a deleted one, so
+        // that the user can remove it. With a data context Emby asks for the
+        // items of one row, and that query excludes them already.
+        private static void HomeRowsPostfix(User __0, bool __2, IDataContext? __4, List<Tuple<ContentSection, BaseItem>> __result)
+        {
+            if (__4 != null || __result == null || !(__0?.InternalId > 0)) return;
+            for (int i = __result.Count - 1; i >= 0; i--)
+            {
+                if (CanSee(__result[i].Item2, __0.InternalId)) continue;
+                if (__2) __result[i] = Tuple.Create(__result[i].Item1, (BaseItem)null!);
+                else __result.RemoveAt(i);
+            }
         }
 
         private static bool NormalizesBeforeRead(MethodInfo method, MethodInfo normalize)
