@@ -397,11 +397,8 @@ namespace Emby.YouTubePlugin
                             else Broadcasts.TryRemove(rawId, out _);
                             if (isLiveOrUpcoming)
                             {
-                                if (!batchItem.Id.StartsWith(LivePrefix, StringComparison.Ordinal))
-                                {
-                                    batchItem.Name = $"🔴 LIVE: {RemoveLivePrefix(batchItem.Name)}";
-                                    batchItem.Id = LivePrefix + rawId;
-                                }
+                                batchItem.Name = BroadcastTitle(detail, batchItem.Name);
+                                batchItem.Id = LivePrefix + rawId;
                                 batchItem.RunTimeTicks = null;
                                 batchItem.MediaSources = MakeMediaSources(rawId, true);
                             }
@@ -493,12 +490,29 @@ namespace Emby.YouTubePlugin
                 || !string.IsNullOrEmpty(YouTubeApi.GetString(liveDetails, "actualStartTime"));
         }
 
+        private const string LiveTitlePrefix = "🔴 LIVE: ";
+        private const string UpcomingTitlePrefix = "🕒 UPCOMING: ";
+
+        // The upload watcher fills the folder again after the announced start,
+        // that changes the title.
+        private static string BroadcastTitle(JsonElement video, string title) =>
+            (IsUpcoming(video) ? UpcomingTitlePrefix : LiveTitlePrefix) + RemoveLivePrefix(title);
+
+        // Only for a video that is live or announced.
+        private static bool IsUpcoming(JsonElement video)
+        {
+            var state = YouTubeApi.GetNestedString(video, "snippet", "liveBroadcastContent");
+            if (!string.IsNullOrEmpty(state)) return string.Equals(state, "upcoming", StringComparison.OrdinalIgnoreCase);
+            return string.IsNullOrEmpty(YouTubeApi.GetNestedString(video, "liveStreamingDetails", "actualStartTime"))
+                && string.IsNullOrEmpty(YouTubeApi.GetNestedString(video, "liveStreamingDetails", "concurrentViewers"));
+        }
+
         private static string RemoveLivePrefix(string value)
         {
-            const string prefix = "🔴 LIVE: ";
-            return value.StartsWith(prefix, StringComparison.Ordinal)
-                ? value.Substring(prefix.Length)
-                : value;
+            foreach (var prefix in new[] { LiveTitlePrefix, UpcomingTitlePrefix })
+                if (value.StartsWith(prefix, StringComparison.Ordinal))
+                    return value.Substring(prefix.Length);
+            return value;
         }
 
         private static void ApplyCachedMeta(List<ChannelItemInfo> batch)

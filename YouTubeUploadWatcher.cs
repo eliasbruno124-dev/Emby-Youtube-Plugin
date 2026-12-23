@@ -209,6 +209,8 @@ namespace Emby.YouTubePlugin
                     if (Remember(pair.Key, ids)) baseline++;
                 }
 
+                // A stream announced before the watcher first read this feed.
+                Follow(pair.Key, YouTubeChannel.TakeStartedBroadcasts(pair.Key));
                 var pending = PendingOf(pair.Key, dueOnly: false);
                 if (pending.Count > 0)
                 {
@@ -397,6 +399,16 @@ namespace Emby.YouTubePlugin
             }
         }
 
+        private static void Follow(string channelId, List<string> ids)
+        {
+            lock (StateLock)
+            {
+                if (!_state.TryGetValue(channelId, out var state)) return;
+                foreach (var id in ids)
+                    if (state.Pending.TryAdd(id, new PendingVideo())) _dirty = true;
+            }
+        }
+
         private static List<string> PendingOf(string channelId, bool dueOnly)
         {
             var now = DateTime.UtcNow;
@@ -421,7 +433,8 @@ namespace Emby.YouTubePlugin
                 {
                     if (!state.Pending.TryGetValue(id, out var entry)) continue;
                     _dirty = true;
-                    if (answered && YouTubeChannel.NextBroadcastCheck(id) is DateTime look && entry.BroadcastLooks < MaxBroadcastLooks)
+                    // A time in the past: the fill no longer found the stream, it was called off.
+                    if (answered && YouTubeChannel.NextBroadcastCheck(id) is DateTime look && look > now && entry.BroadcastLooks < MaxBroadcastLooks)
                     {
                         entry.BroadcastLooks++;
                         entry.NextTry = look;

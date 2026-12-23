@@ -187,7 +187,7 @@ namespace Emby.YouTubePlugin
                 string itemId = isLive ? LivePrefix + videoId
                     : isReel ? ReelPrefix + videoId
                     : videoId;
-                string displayTitle = isLive ? $"🔴 LIVE: {title}"
+                string displayTitle = isLive ? BroadcastTitle(el, title)
                     : isReel ? $"▶ Short: {title}"
                     : title;
 
@@ -276,7 +276,7 @@ namespace Emby.YouTubePlugin
                 string? overview = BuildVideoOverview(isLive ? null : videoId, desc, null, null, null);
 
                 string itemId = isLive ? LivePrefix + videoId : videoId;
-                string displayTitle = isLive ? $"🔴 LIVE: {title}" : title;
+                string displayTitle = isLive ? BroadcastTitle(el, title) : title;
 
                 var info = new ChannelItemInfo
                 {

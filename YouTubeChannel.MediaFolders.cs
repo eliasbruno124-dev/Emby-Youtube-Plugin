@@ -275,14 +275,8 @@ namespace Emby.YouTubePlugin
                     if (!playableIds.Contains(rawId) || !seenIds.Add(rawId))
                         continue;
 
-                    var previousId = item.Id;
-                    item.Id = LivePrefix + rawId;
-                    item.Name = $"🔴 LIVE: {RemoveLivePrefix(item.Name)}";
-                    item.RunTimeTicks = null;
-                    item.MediaSources = MakeMediaSources(rawId, true);
-
-                    if (MetaCache.TryGetValue(previousId, out var meta)
-                        || MetaCache.TryGetValue(rawId, out meta))
+                    // ExtractTrendingVideos already gave it the live id and title.
+                    if (MetaCache.TryGetValue(item.Id, out var meta))
                     {
                         MetaCache[item.Id] = meta with
                         {
@@ -317,6 +311,7 @@ namespace Emby.YouTubePlugin
                     || !IsLiveOrUpcomingVideo(detail))
                     continue;
 
+                NoteBroadcast(id, detail);
                 if (detail.TryGetProperty("status", out var status)
                     && status.ValueKind == JsonValueKind.Object)
                 {

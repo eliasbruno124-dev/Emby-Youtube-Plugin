@@ -58,9 +58,14 @@ namespace Emby.YouTubePlugin
         }
 
         // Running and announced streams the video lists have shown, with the
-        // time from which the recording may be there.
-        private static readonly ConcurrentDictionary<string, DateTime> Broadcasts = new(StringComparer.Ordinal);
+        // time from which a look at them pays off. Channel: where one was
+        // announced. Followed: the upload watcher has taken it over.
+        private sealed record Broadcast(DateTime NextLook, string? Channel, bool Followed);
+
+        private static readonly ConcurrentDictionary<string, Broadcast> Broadcasts = new(StringComparer.Ordinal);
         private static readonly TimeSpan BroadcastCheck = TimeSpan.FromMinutes(30);
+        // The Live folder shows soon that an announced stream has begun.
+        private static readonly TimeSpan BroadcastStartCheck = TimeSpan.FromMinutes(5);
         // Rooms for a chat are announced years ahead.
         private static readonly TimeSpan MaxBroadcastWait = TimeSpan.FromDays(7);
 
@@ -70,12 +75,30 @@ namespace Emby.YouTubePlugin
             var wait = DateTime.TryParse(YouTubeApi.GetNestedString(detail, "liveStreamingDetails", "scheduledStartTime"),
                 CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var start)
                 && start > now ? start - now : TimeSpan.Zero;
-            Broadcasts[videoId] = now + (wait < MaxBroadcastWait ? wait : MaxBroadcastWait) + BroadcastCheck;
+            var next = now + (wait < MaxBroadcastWait ? wait : MaxBroadcastWait)
+                + (wait > TimeSpan.Zero && ShowsLiveFolders ? BroadcastStartCheck : BroadcastCheck);
+            Broadcasts.TryGetValue(videoId, out var before);
+            Broadcasts[videoId] = new Broadcast(next,
+                before?.Channel ?? (IsUpcoming(detail) ? YouTubeApi.GetNestedString(detail, "snippet", "channelId") : null),
+                before?.Followed == true);
         }
 
         // Null when the video is no stream or its stream is over.
         internal static DateTime? NextBroadcastCheck(string videoId) =>
-            Broadcasts.TryGetValue(videoId, out var next) ? next : null;
+            Broadcasts.TryGetValue(videoId, out var broadcast) ? broadcast.NextLook : null;
+
+        // Streams announced on a channel whose start has come, each once. A
+        // stream that runs around the clock was never announced and costs nothing.
+        internal static List<string> TakeStartedBroadcasts(string channelId)
+        {
+            var now = DateTime.UtcNow;
+            var started = new List<string>();
+            foreach (var (videoId, broadcast) in Broadcasts)
+                if (!broadcast.Followed && broadcast.Channel == channelId && broadcast.NextLook <= now
+                    && Broadcasts.TryUpdate(videoId, broadcast with { Followed = true }, broadcast))
+                    started.Add(videoId);
+            return started;
+        }
 
         private static readonly ConcurrentDictionary<string, ShortsPageCacheEntry> LiveStreamsPageCache =
             new(StringComparer.Ordinal);

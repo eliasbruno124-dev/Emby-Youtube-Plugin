@@ -105,8 +105,9 @@ Entscheidung:
 - Eine Seite ohne lesbare Daten ist eine fehlende Antwort, der Live-Ordner bleibt dann stehen.
 - Mit dem Emby-Player (`DirectPlaybackEnabled`) gibt es keinen Live-Ordner. Diese Wiedergabe lehnt laufende und angekündigte Streams ab, jeder Eintrag darin endete mit einer Fehlermeldung. Die Einstellungsseite nennt das.
 - Laufende Streams in „Trending“ und den Kategorien tragen das Live-Zeichen, auch wenn die Liste keine Stream-Details mitliefert.
+- Angekündigte Streams und Premieren heißen „🕒 UPCOMING: …“, bisher stand auch dort „🔴 LIVE: …“.
 
-Belege: Aufbau der Seite am 23.12. an @LofiGirl und @NASA vom Server aus gelesen (22 und 2 laufende Streams, altes Muster 0). Im Nachbau mit beiden Seitenformen auf 4.11.0.27: Der Ordner erscheint, enthält genau die laufenden Streams, übersteht eine gesperrte Seite und verschwindet nach dem Ende. Offen: ein echter angekündigter Stream, davon war keiner zu finden.
+Belege: Mit echtem YouTube am 23.12. in einem Wegwerf-Emby 4.11.0.27: @LofiGirl 22 laufende Streams, @NASA 2, @NASASpaceflight 3 laufende und 1 angekündigter. Der Live-Ordner enthält jeweils genau die IDs der Seite, kein normales Video ist als live markiert, das alte Muster fand 0. Im Nachbau mit beiden Seitenformen auf 4.11.0.27: Der Ordner erscheint, übersteht eine gesperrte Seite und verschwindet nach dem Ende.
 
 Verworfen:
 - Das Textmuster nur auf die neuen Namen umstellen: Welche ID im Text neben einem Abzeichen steht, wechselt je Eintrag.
@@ -119,7 +120,8 @@ Problem: Der erste Short eines Kanals und der erste Livestream brauchten einen O
 
 Entscheidung:
 - Der Wächter füllt alle Ordner eines Kanals, die Kanalliste zuletzt, weil sie den Live-Ordner beenden kann. Findet er danach einen neuen Unterordner, füllt er auch den.
-- Ein Stream oder eine Premiere bleibt vorgemerkt. Geprüft wird 30 Minuten nach dem angekündigten Beginn und dann alle 30 Minuten, höchstens 48-mal.
+- Ein Stream oder eine Premiere bleibt vorgemerkt, auch wenn die Ankündigung älter ist als die erste Feed-Runde. Geprüft wird 30 Minuten nach dem angekündigten Beginn und dann alle 30 Minuten, höchstens 48-mal. Gibt es Live-Ordner, kommt die erste Prüfung schon fünf Minuten nach dem Beginn, damit dort „LIVE“ steht. Fehlt ein Stream in den Listen, wurde er abgesagt, dann gelten die gewöhnlichen sechs Versuche.
+- Streams, die rund um die Uhr laufen, verfolgt der Wächter nicht. Alle 30 Minuten nachzusehen kostet bei einem Kanal wie @LofiGirl rechnerisch rund 200 Einheiten am Tag, und eine Aufzeichnung kommt dort so gut wie nie.
 - Antwortet YouTube beim Füllen nicht, versucht er es alle 32 Minuten weiter, bis zu 50-mal.
 - Die erste Runde beginnt drei Minuten nach dem Start.
 
