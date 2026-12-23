@@ -401,11 +401,14 @@ define([
         });
     }
 
-    function askConfirmation(text, title, primaryText) {
+    // deletes: Cancel comes first and the other button is not highlighted.
+    function askConfirmation(text, title, primaryText, deletes) {
         return new Promise(resolve => {
             try {
                 require(['confirm'], confirm => {
-                    Promise.resolve(confirm({ text: text, title: title, confirmText: primaryText }))
+                    const options = { text: text, title: title, confirmText: primaryText };
+                    if (deletes) options.primary = 'cancel';
+                    Promise.resolve(confirm(options))
                         .then(() => resolve(true), () => resolve(false));
                 }, () => resolve(window.confirm(text)));
             } catch (e) {
@@ -698,10 +701,20 @@ define([
                 remove.setAttribute('aria-label', 'Remove ' + item);
                 remove.textContent = '×';
                 remove.addEventListener('click', () => {
-                    setItems(getItems().filter(existing => existing !== item));
-                    this.renderEntryList(view, listId, getItems, setItems, classify);
-                    this.syncEntryFields(view);
-                    this.scheduleAutoSave(view);
+                    askConfirmation(
+                        'Remove "' + item + '"? Its folder and videos are deleted from Emby. '
+                            + 'Watched marks and resume positions are lost, even if you add it again.',
+                        'Remove entry',
+                        'Remove',
+                        true).then(ok => {
+                        if (!ok) {
+                            return;
+                        }
+                        setItems(getItems().filter(existing => existing !== item));
+                        this.renderEntryList(view, listId, getItems, setItems, classify);
+                        this.syncEntryFields(view);
+                        this.scheduleAutoSave(view);
+                    });
                 });
                 chip.appendChild(remove);
 
