@@ -57,6 +57,22 @@ define([
         return Math.min(Math.max(parsed, min), max);
     }
 
+    // Message right below a field, for a value that was not saved.
+    function setHint(control, text) {
+        const anchor = control.closest('.entryInputRow') || control;
+        let hint = anchor.nextElementSibling;
+        if (!hint || !hint.classList.contains('fieldHint')) {
+            if (!text) {
+                return;
+            }
+            hint = document.createElement('div');
+            hint.className = 'fieldDescription fieldHint';
+            hint.setAttribute('role', 'alert');
+            anchor.after(hint);
+        }
+        hint.textContent = text || '';
+    }
+
     function setStatus(view, text) {
         setText(view, 'youtubeConfigurationStatus', text);
     }
@@ -87,6 +103,12 @@ define([
         });
 
         return result;
+    }
+
+    // YouTube ignores upper and lower case in handles, but not in IDs.
+    function hasEntry(entries, item) {
+        return entries.some(entry => entry === item
+            || item.charAt(0) === '@' && entry.toLowerCase() === item.toLowerCase());
     }
 
     function setConfigurationControlsDisabled(view, disabled) {
@@ -159,34 +181,78 @@ define([
         }
     }
 
-    function isSupportedPlaylistId(item) {
-        return /^(PL|UU|OL)[A-Za-z0-9_-]+$/.test(item);
-    }
-
+    // Same rules as YouTubeChannel.State.cs. Only the shape of a whole ID counts:
+    // "WLAN", "OLED TV" and "PLC" start like an ID but are search words.
     function classifySavedItem(item) {
-        if (item.indexOf('@') === 0) {
+        const looksLikeId = /^[A-Za-z0-9_-]{18,}$/.test(item);
+        if (item.charAt(0) === '@') {
             return item.length > 1 && !/\s/.test(item) ? 'Handle' : 'Invalid ID';
         }
-        if (item.indexOf('UC') === 0) {
-            return /^UC[A-Za-z0-9_-]{22}$/.test(item) ? 'Channel' : 'Invalid ID';
+        if (looksLikeId && item.indexOf('UC') === 0) {
+            return item.length === 24 ? 'Channel' : 'Invalid ID';
         }
-        if (item.indexOf('WL') === 0) {
+        if (item === 'WL' || looksLikeId && item.indexOf('WL') === 0) {
             return 'Private / unsupported';
         }
-        if (item.indexOf('PL') === 0 || item.indexOf('UU') === 0 || item.indexOf('OL') === 0) {
-            return isSupportedPlaylistId(item) ? 'Playlist' : 'Invalid ID';
-        }
-        return 'Search';
+        return looksLikeId && /^(PL|UU|OL)/.test(item) ? 'Playlist' : 'Search';
     }
 
     function classifyAutoPlaylistItem(item) {
-        if (item.indexOf('WL') === 0) {
-            return 'Private / unsupported';
+        const kind = classifySavedItem(item);
+        return kind === 'Playlist' || kind === 'Private / unsupported' ? kind : 'Invalid ID';
+    }
+
+    // Turns a pasted link into the @handle or ID in it. As it is, a link would
+    // become a search for its own text, which costs 100 units a page.
+    function readEntry(text) {
+        const link = /^(https?:\/\/|([a-z0-9-]+\.)*(youtube\.com|youtu\.be)(\/|$))/i.test(text);
+        if (!link) {
+            // "@name/videos" or "PL…&index=2" copied out of a link.
+            return { item: text.replace(/^(@[^\s/?#&]+|(?:PL|UU|OL|UC)[A-Za-z0-9_-]{16,})[/?#&].*$/, '$1') };
         }
-        if (isSupportedPlaylistId(item)) {
-            return 'Playlist';
+
+        let url, path;
+        try {
+            url = new URL(/^https?:/i.test(text) ? text : 'https://' + text);
+            path = decodeURIComponent(url.pathname).split('/').filter(part => part);
+        } catch (e) {
+            return { problem: 'This link is not complete.' };
         }
-        return 'Invalid ID';
+        if (!/(^|\.)(youtube\.com|youtu\.be)$/i.test(url.hostname)) {
+            return { problem: 'This is not a YouTube link.' };
+        }
+
+        const list = url.searchParams.get('list');
+        if (list) {
+            return classifySavedItem(list) === 'Playlist'
+                ? { item: list }
+                : { problem: 'YouTube shares only public and unlisted playlists with the plugin. Mixes, liked videos and Watch later do not work.' };
+        }
+        if (path.length && path[0].charAt(0) === '@') {
+            return { item: path[0] };
+        }
+        if (path[0] === 'channel' && path[1] && classifySavedItem(path[1]) === 'Channel') {
+            return { item: path[1] };
+        }
+        if (path[0] === 'c' || path[0] === 'user') {
+            return { problem: 'This old kind of channel link contains no handle. Open the channel in YouTube and copy its @handle.' };
+        }
+        return { problem: 'This link leads to no channel or playlist. Use an @handle, a channel link or a playlist link.' };
+    }
+
+    function checkSavedItem(text) {
+        const entry = readEntry(text);
+        const kind = entry.problem ? '' : classifySavedItem(entry.item);
+        return kind === 'Invalid ID' || kind === 'Private / unsupported'
+            ? { problem: 'Private or malformed YouTube IDs were not added.' }
+            : entry;
+    }
+
+    function checkAutoPlaylistItem(text) {
+        const entry = readEntry(text);
+        return entry.problem || classifyAutoPlaylistItem(entry.item) === 'Playlist'
+            ? entry
+            : { problem: 'Only public or unlisted PL, UU or OL playlist IDs can be auto-refreshed.' };
     }
 
     function setDonateButton(view) {
@@ -508,6 +574,7 @@ define([
                     // in them must not schedule a save.
                     const id = e.target && e.target.id;
                     if (id === 'txtSavedItemEntry' || id === 'txtWatchLaterEntry') {
+                        setHint(e.target, '');
                         return;
                     }
                     this.scheduleAutoSave(view);
@@ -522,11 +589,7 @@ define([
                 () => this.savedItems,
                 value => { this.savedItems = value; },
                 item => classifySavedItem(item),
-                item => {
-                    const kind = classifySavedItem(item);
-                    return kind !== 'Invalid ID' && kind !== 'Private / unsupported';
-                },
-                'Private or malformed YouTube IDs were not added.');
+                checkSavedItem);
 
             this.bindEntryControls(
                 view,
@@ -536,11 +599,10 @@ define([
                 () => this.watchLaterItems,
                 value => { this.watchLaterItems = value; },
                 item => classifyAutoPlaylistItem(item),
-                item => classifyAutoPlaylistItem(item) === 'Playlist',
-                'Only public or unlisted PL, UU or OL playlist IDs can be auto-refreshed.');
+                checkAutoPlaylistItem);
         }
 
-        bindEntryControls(view, inputId, buttonId, listId, getItems, setItems, classify, validate, invalidMessage) {
+        bindEntryControls(view, inputId, buttonId, listId, getItems, setItems, classify, check) {
             const input = field(view, inputId);
             const button = field(view, buttonId);
             const add = () => {
@@ -549,17 +611,21 @@ define([
                     return;
                 }
 
-                const acceptedItems = validate ? newItems.filter(validate) : newItems;
-                if (acceptedItems.length !== newItems.length) {
-                    setStatus(view, invalidMessage || 'Some entries were not valid.');
-                    showToast('error', invalidMessage || 'Some entries were not valid');
-                }
-                if (acceptedItems.length === 0) {
-                    return;
-                }
-
-                setItems(uniqueEntries(getItems().concat(acceptedItems)));
-                setValue(view, inputId, '');
+                const items = getItems().slice();
+                const refused = [];
+                let problem = '';
+                newItems.forEach(text => {
+                    const entry = check(text);
+                    if (entry.problem) {
+                        refused.push(text);
+                        problem = entry.problem;
+                    } else if (!hasEntry(items, entry.item)) {
+                        items.push(entry.item);
+                    }
+                });
+                setItems(items);
+                setValue(view, inputId, refused.join(', '));
+                setHint(input, problem);
                 this.renderEntryList(view, listId, getItems, setItems, classify);
                 this.syncEntryFields(view);
                 this.scheduleAutoSave(view);
@@ -574,6 +640,14 @@ define([
                     if (e.key === 'Enter') {
                         e.preventDefault();
                         add();
+                    }
+                });
+                // A single-line field turns pasted line breaks into spaces.
+                input.addEventListener('paste', e => {
+                    const text = e.clipboardData ? e.clipboardData.getData('text/plain').trim() : '';
+                    if (/[\n\r]/.test(text)) {
+                        e.preventDefault();
+                        input.setRangeText(splitEntries(text).join(', '), input.selectionStart, input.selectionEnd, 'end');
                     }
                 });
             }

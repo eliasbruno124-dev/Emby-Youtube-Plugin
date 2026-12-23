@@ -345,6 +345,15 @@
             color: #ffb74d;
             opacity: 0.95;
         }
+
+        #youtubeConfigurationRoot .fieldHint:not(:empty) {
+            color: #e5534b;
+            opacity: 1;
+        }
+
+        #youtubeConfigurationRoot .fieldHint:empty {
+            display: none;
+        }
     </style>
 
     <div
@@ -496,7 +505,7 @@
                                 <input id="txtSavedItems" class="hiddenConfigField" type="hidden" />
                                 <div class="entryInputRow">
                                     <input is="emby-input" id="txtSavedItemEntry" type="text" autocomplete="off"
-                                        placeholder="@handle, channel ID, playlist ID, or search text" />
+                                        placeholder="@handle, link, channel ID, playlist ID, or search text" />
                                     <button is="emby-button" type="button" id="btnAddSavedItem"
                                         class="raised button-submit">
                                         <span>Add</span>
@@ -504,7 +513,7 @@
                                 </div>
                                 <div class="fieldDescription">
                                     Use <code>@handles</code>, <code>UC...</code> channel IDs, public/unlisted
-                                    <code>PL...</code>/<code>UU...</code>/<code>OL...</code> playlists, or search text.<br>
+                                    <code>PL...</code>/<code>UU...</code>/<code>OL...</code> playlists, links to them, or search text.<br>
                                     Separate entries with commas or newlines. Enter adds; <strong>×</strong> removes.
                                     Searches use extra quota.
                                 </div>
@@ -517,7 +526,7 @@
                                 <input id="txtWatchLaterPlaylist" class="hiddenConfigField" type="hidden" />
                                 <div class="entryInputRow">
                                     <input is="emby-input" id="txtWatchLaterEntry" type="text" autocomplete="off"
-                                        placeholder="Public or unlisted playlist ID: PL..., UU... or OL..." />
+                                        placeholder="Public or unlisted playlist: link or ID (PL..., UU... or OL...)" />
                                     <button is="emby-button" type="button" id="btnAddWatchLaterItem"
                                         class="raised button-submit">
                                         <span>Add</span>
