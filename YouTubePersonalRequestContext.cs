@@ -10,7 +10,12 @@ internal sealed class YouTubePersonalRequestContext : IDisposable
     private readonly YouTubePersonalRequestContext? _previous;
     private readonly Func<bool> _isCurrent;
     internal static YouTubePersonalRequestContext? Current => Slot.Value;
+    // Owner and credential decide what Google answers. The profile revision is
+    // no part of it: with it, adding one channel paid quota for all the others.
     internal string CacheNamespace { get; }
+    // A request in flight ends with the settings it was started under, so only
+    // callers of the same revision may share it.
+    internal long Revision { get; }
     internal bool UsesPersonalKey { get; }
     // Google sign-in: requests carry this OAuth access token instead of an
     // API key. The cache namespace stays bound to the stored refresh token, so
@@ -29,8 +34,9 @@ internal sealed class YouTubePersonalRequestContext : IDisposable
         _isCurrent = isCurrent;
         UsesPersonalKey = usesPersonalKey;
         BearerToken = bearerToken;
+        Revision = revision;
         CacheNamespace = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(
-            owner.ToString("N") + "|" + revision + "|" + credential)));
+            owner.ToString("N") + "|" + credential)));
         _previous = Slot.Value;
         Slot.Value = this;
     }

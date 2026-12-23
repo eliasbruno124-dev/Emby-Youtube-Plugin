@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -19,19 +20,45 @@ namespace Emby.YouTubePlugin
         private const string ApiBase = "https://www.googleapis.com/youtube/v3";
 
         // Hold onto recent API responses so we don't ask YouTube for the same
-        // data more often than needed.
+        // data more often than needed. Kept deflated: a page of 50 videos is
+        // half a megabyte as text and about a tenth of that packed.
         private record CachedResponse(
-            string Json,
+            byte[] Packed,
             long CachedAtMs,
             long ExpiresAtMs,
-            string? CacheTag);
+            string? CacheTag)
+        {
+            public CachedResponse(string json, long cachedAtMs, long expiresAtMs, string? cacheTag)
+                : this(Pack(json), cachedAtMs, expiresAtMs, cacheTag) { }
+
+            public string Json
+            {
+                get
+                {
+                    using var reader = new StreamReader(new DeflateStream(new MemoryStream(Packed), CompressionMode.Decompress));
+                    return reader.ReadToEnd();
+                }
+            }
+
+            private static byte[] Pack(string json)
+            {
+                using var packed = new MemoryStream();
+                using (var deflate = new DeflateStream(packed, CompressionLevel.Fastest))
+                    deflate.Write(Encoding.UTF8.GetBytes(json));
+                return packed.ToArray();
+            }
+        }
         private record DiskCacheHit(string Json, long AgeMs);
         private static readonly ConcurrentDictionary<string, CachedResponse> ResponseCache = new();
         private static readonly ConcurrentDictionary<string, SharedInFlightRequest> InFlightRequests = new();
         private static readonly object CacheMutationLock = new();
         private static HashSet<string>? _supportedContentRegions;
         private static long _cacheGeneration;
-        private const int MaxCacheEntries = 200;
+        // Room for about 700 channels. A refresh reads several responses per
+        // channel, and personal pages are cached nowhere else: with a limit of
+        // 200 entries, two users with many channels evicted each other and
+        // every refresh paid quota for all of them again.
+        private const long MaxCacheBytes = 64L * 1024 * 1024;
 
         // Memory cache lifetimes. Disk uses the same value per request,
         // capped by the global limit below.
@@ -548,7 +575,7 @@ namespace Emby.YouTubePlugin
             long ttlMs,
             string? cacheTag,
             long cacheGeneration) =>
-            $"{cacheGeneration}|{ttlMs}|{cacheTag ?? string.Empty}|{CacheIdentity(url)}";
+            $"{cacheGeneration}|{ttlMs}|{cacheTag ?? string.Empty}|{CacheIdentity(url)}|{YouTubePersonalRequestContext.Current?.Revision}";
 
         private static bool RemoveInFlightRequest(
             string inFlightKey,
@@ -747,28 +774,18 @@ namespace Emby.YouTubePlugin
 
         private static void EvictCacheIfNeeded()
         {
-            if (ResponseCache.Count <= MaxCacheEntries) return;
+            long used = 0;
+            foreach (var kvp in ResponseCache) used += kvp.Value.Packed.Length;
+            if (used <= MaxCacheBytes) return;
+
+            // Expired entries first, then the oldest, down to nine tenths so
+            // that a full cache does not sort itself for every response.
             var now = Environment.TickCount64;
-
-            // First pass: drop expired entries.
-            foreach (var kvp in ResponseCache)
+            foreach (var kvp in ResponseCache.ToArray()
+                .OrderBy(kvp => now >= kvp.Value.ExpiresAtMs ? long.MinValue : kvp.Value.CachedAtMs))
             {
-                if (now >= kvp.Value.ExpiresAtMs)
-                    ResponseCache.TryRemove(kvp.Key, out _);
-            }
-
-            // Still over the cap (everything fresh): drop the oldest by
-            // CachedAtMs so memory doesn't grow forever.
-            if (ResponseCache.Count > MaxCacheEntries)
-            {
-                var overflow = ResponseCache.Count - MaxCacheEntries;
-                var oldest = ResponseCache
-                    .OrderBy(kvp => kvp.Value.CachedAtMs)
-                    .Take(overflow)
-                    .Select(kvp => kvp.Key)
-                    .ToList();
-                foreach (var key in oldest)
-                    ResponseCache.TryRemove(key, out _);
+                if (used <= MaxCacheBytes / 10 * 9) break;
+                if (ResponseCache.TryRemove(kvp.Key, out var removed)) used -= removed.Packed.Length;
             }
         }
 

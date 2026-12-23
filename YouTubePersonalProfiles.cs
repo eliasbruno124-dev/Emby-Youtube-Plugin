@@ -191,8 +191,11 @@ internal sealed class YouTubePersonalProfiles
             _profiles.TryGetValue(userId, out var old);
             if ((old?.Revision ?? 0) != expectedRevision)
                 throw new InvalidOperationException("Personal profile revision changed.");
-            if (channels == null && apiKey == null && !clearApiKey)
-                return old?.Copy() ?? new Snapshot { UserId = userId };
+            // Saving the stored values again is no change. Every change makes
+            // the catalog refresh, so it must not get there.
+            if (old != null && (channels ?? old.Channels).SequenceEqual(old.Channels, StringComparer.Ordinal)
+                && (clearApiKey ? null : apiKey ?? old.ApiKey) == old.ApiKey) return old.Copy();
+            if (channels == null && apiKey == null && !clearApiKey) return new Snapshot { UserId = userId };
             if (old == null && _profiles.Count >= MaxProfiles) throw StorageError();
             var updated = old?.Copy() ?? new Snapshot
             {
