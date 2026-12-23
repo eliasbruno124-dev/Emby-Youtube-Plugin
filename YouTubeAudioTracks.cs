@@ -32,12 +32,16 @@ namespace Emby.YouTubePlugin
             ?? (format.TryGetProperty("language_preference", out var value) && value.ValueKind == JsonValueKind.Number
                 && value.TryGetDouble(out var preference) && double.IsFinite(preference) && preference > 0);
 
-        // Only an explicit provider label is evidence; words embedded in a
-        // language, identifier or arbitrary longer title are not classifiers.
-        internal static bool HasExplicitOriginalLabel(string value) =>
-            string.Equals(value, "Original", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(value, "(Original)", StringComparison.OrdinalIgnoreCase)
-            || value.EndsWith(" (Original)", StringComparison.OrdinalIgnoreCase);
+        // Only an explicit provider label is evidence, and it is the last word:
+        // "English - original" (HLS master), "English original" (player answer),
+        // "English (Original)". Words elsewhere in a name are not classifiers.
+        internal static bool HasExplicitOriginalLabel(string value)
+        {
+            const string label = "original";
+            var name = value.TrimEnd(' ', ')');
+            return name.EndsWith(label, StringComparison.OrdinalIgnoreCase)
+                && (name.Length == label.Length || !char.IsLetterOrDigit(name[^(label.Length + 1)]));
+        }
 
         internal static bool IsOriginal(JsonElement format) => Flag(format, "audio_is_original")
             ?? Flag(format, "audio_has_original_label") ?? HasExplicitOriginalLabel(Text(format, "audio_track_name"));
@@ -51,6 +55,18 @@ namespace Emby.YouTubePlugin
             // not establish that a translation was AI-generated.
             if (Flag(format, "audio_is_original") == true && !HasExplicitOriginalLabel(name)) name += " (Original)";
             if (Flag(format, "audio_is_auto_dubbed") == true) name += YouTubeDirectSubtitles.GermanServer ? " (automatisch synchronisiert)" : " (auto-dubbed)";
+            return name;
+        }
+
+        // The HLS master ends a name with the kind of the track, in English for
+        // every language: "Deutsch - dubbed-auto". Unknown kinds stay as they are.
+        internal static string HlsTitle(string name)
+        {
+            var german = YouTubeDirectSubtitles.GermanServer;
+            foreach (var (kind, title) in new[] { ("original", "Original"), ("dubbed-auto", german ? "automatisch synchronisiert" : "auto-dubbed"),
+                ("dubbed", german ? "synchronisiert" : "dubbed") })
+                if (name.EndsWith(" - " + kind, StringComparison.OrdinalIgnoreCase))
+                    return name[..^(kind.Length + 3)] + " (" + title + ")";
             return name;
         }
 

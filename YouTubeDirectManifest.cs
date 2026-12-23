@@ -140,6 +140,13 @@ namespace Emby.YouTubePlugin
             return ladder;
         }
 
+        // YouTube sets DEFAULT=NO on every track of a dubbed video, the original
+        // included (23.12.). It marks the original by name and by the track id
+        // it also uses in the player answer ("en.4"; dubs end with 3 or 10).
+        private static bool IsOriginal(Dictionary<string, string> rendition) =>
+            YouTubeAudioTracks.HasExplicitOriginalLabel(Value(rendition, "NAME"))
+            || Value(rendition, "YT-EXT-AUDIO-CONTENT-ID").EndsWith(".4", StringComparison.Ordinal);
+
         private static YouTubeHlsSelection BuildSelection(
             (Dictionary<string, string> Attributes, Uri Uri, int Width, int Height, int Bitrate, int Quality) selected,
             List<Dictionary<string, string>> audio, Uri masterUri, Func<string, Uri> validateUri)
@@ -157,7 +164,7 @@ namespace Emby.YouTubePlugin
             if (group.Length > 0)
             {
                 rendition = audio.Where(a => Value(a, "GROUP-ID") == group)
-                    .OrderByDescending(a => YouTubeAudioTracks.HasExplicitOriginalLabel(Value(a, "NAME")))
+                    .OrderByDescending(IsOriginal)
                     .ThenByDescending(a => Value(a, "DEFAULT") == "YES")
                     .ThenByDescending(a => Value(a, "AUTOSELECT") == "YES")
                     .ThenBy(a => Value(a, "NAME"), StringComparer.Ordinal).FirstOrDefault();
@@ -201,7 +208,7 @@ namespace Emby.YouTubePlugin
             if (rendition != null)
             {
                 var groupTracks = audio.Where(a => Value(a, "GROUP-ID") == group)
-                    .OrderByDescending(a => YouTubeAudioTracks.HasExplicitOriginalLabel(Value(a, "NAME")))
+                    .OrderByDescending(IsOriginal)
                     .ThenByDescending(a => Value(a, "DEFAULT") == "YES")
                     .ThenByDescending(a => Value(a, "AUTOSELECT") == "YES")
                     .ThenBy(a => Value(a, "LANGUAGE"), StringComparer.Ordinal)

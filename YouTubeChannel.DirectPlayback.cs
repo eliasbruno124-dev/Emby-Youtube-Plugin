@@ -209,7 +209,7 @@ namespace Emby.YouTubePlugin
                             Path = await StoreManifestAsync(LoopbackMediaPlaylist(track.Content, headers, renewal,
                                 SameTrack(reported.Quality, family, track.Key), track.IsDefault), cancellationToken).ConfigureAwait(false),
                             Channels = track.Channels, Language = track.Language, IsDefault = track.IsDefault,
-                            Title = track.Name, DisplayTitle = track.Name
+                            Title = YouTubeAudioTracks.HlsTitle(track.Name), DisplayTitle = YouTubeAudioTracks.HlsTitle(track.Name)
                         });
                     if (selected.AudioTracks.Count == 0)
                         source.MediaStreams.Add(new MediaStream { Type = MediaStreamType.Audio, Index = 1,

@@ -569,6 +569,22 @@ Belege (Nachbau, Emby 4.11.0.27): Short 1080x1920 wird gemeldet und für einen W
 
 Verworfen: Immer die beste Stufe laden und verkleinern. Das Bild ist etwas schärfer, kostet aber ein Mehrfaches an Leitung und Entpackzeit, und der GPU-Weg macht es seit 2.1.1.0 schon anders.
 
+## 2026-12-23: Mehrsprachige Videos starten mit dem Originalton (2.1.1.8)
+
+Problem: Ein englisches Video mit 22 Tonspuren startete auf Arabisch, ein anderes mit 8 Spuren auf Deutsch. Betroffen war jeder Nutzer, der in Emby die Standardspur abspielen lässt.
+
+Ursache: Im HLS-Master steht bei allen Spuren `DEFAULT=NO`, auch beim Original. Das Original heißt dort „English - original“, erkannt wurden nur „Original“ und „(Original)“. Danach entschied das Alphabet der Sprachkürzel. Der HTTPS-Weg wählte richtig, weil dort `audioIsDefault` nur am Original steht.
+
+Entscheidung:
+- Original ist die Spur, deren Name mit dem Wort „original“ endet („English - original“, „English original“, „English (Original)“) oder deren Kennung `YT-EXT-AUDIO-CONTENT-ID` auf `.4` endet. Dieselbe Kennung steht in der Player-Antwort (`en.4`), synchronisierte Spuren enden dort auf `.3` und `.10`.
+- In Emby heißen die Spuren wie im HTTPS-Weg „English (Original)“ und „Deutsch (automatisch synchronisiert)“ statt „Deutsch - dubbed-auto“. Der Schlüssel einer Spur bleibt YouTubes Name, damit eine gemerkte Auswahl weiter passt.
+
+Belege: Master und Player-Antwort zweier echter Videos vom 23.12. Im Nachbau mit denselben Angaben startete 2.1.1.7 mit der deutschen Spur, jetzt spielt auf allen drei Versionen die englische (am Ton gemessen). Die deutsche Spur läuft, wenn man sie wählt, und wer in Emby Deutsch bevorzugt und die Standardspur abgeschaltet hat, bekommt sie von selbst. Emby merkt sich die Spur je Video. Eine unter 2.1.1.7 gemerkte falsche Spur gilt nicht mehr, weil sich die Schlüssel der Spuren in 2.1.1.8 geändert haben.
+
+Verworfen:
+- Die Reihenfolge im Master nehmen: Das Original stand in beiden Videos zuletzt, zugesichert ist das nirgends.
+- Die Sprache aus der Data API nehmen (`defaultAudioLanguage`): Sie fehlt bei vielen Videos.
+
 ## 2026-12-23: Transport laufender Wiedergaben: ffmpeg bremst YouTube nicht mehr, Adressen werden erneuert, jeder Zuschauer regelt für sich (2.1.1.8)
 
 Löst aus dem Eintrag vom 20.12. (2.1.1.6) zwei Punkte ab: die verworfene Idee, bei verweigerten Segmenten neue Adressen zu holen, und die hingenommene Sperre aller Stufen nach einem Netzausfall. Ergänzt die Einträge vom 16.12. (2.1.1.4, ruhigeres Umschalten) und vom 29.11. (2.1.0.4, Segmente über den Loopback-Server).
