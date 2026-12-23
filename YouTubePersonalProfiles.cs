@@ -29,6 +29,7 @@ internal sealed class YouTubePersonalProfiles
     private readonly string _keyPath;
     private readonly string _dataPath;
     private Dictionary<Guid, Snapshot> _profiles = new();
+    private volatile Dictionary<string, string> _listedBy = new();
     private byte[] _key = Array.Empty<byte>();
     private bool _writeFailed;
 
@@ -131,9 +132,22 @@ internal sealed class YouTubePersonalProfiles
                 try { PrivateFiles.WriteNew(_keyPath, key); _key = key; }
                 catch { CryptographicOperations.ZeroMemory(key); throw; }
             }
-            if (haveData) _profiles = Load();
+            if (haveData) Publish(Load());
         }
     }
+
+    private void Publish(Dictionary<Guid, Snapshot> profiles)
+    {
+        _profiles = profiles;
+        _listedBy = profiles.Values.SelectMany(profile => profile.Channels.Select(term => (Token: YouTubeChannelProvenance.Token(term), profile.ScopeId)))
+            .GroupBy(entry => entry.Token, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => string.Join(",", group.Select(entry => entry.ScopeId).Distinct()), StringComparer.Ordinal);
+    }
+
+    // The scopes of the profiles that list a channel, by its folder token. The
+    // library guard asks on every query, so this must not touch the storage.
+    internal static string ListedBy(string token) =>
+        Current is { } profiles && profiles._listedBy.TryGetValue(token, out var scopes) ? scopes : "";
 
     internal Snapshot Get(Guid userId)
     {
@@ -197,7 +211,7 @@ internal sealed class YouTubePersonalProfiles
                 _writeFailed = true;
                 throw;
             }
-            _profiles = next; // Publish only after durable atomic replacement succeeded.
+            Publish(next); // Only after durable atomic replacement succeeded.
             result = updated.Copy();
             changed = true;
         }
@@ -235,7 +249,7 @@ internal sealed class YouTubePersonalProfiles
             var next = new Dictionary<Guid, Snapshot>(_profiles) { [userId] = updated };
             try { Persist(next); }
             catch { _writeFailed = true; throw; } // see Update
-            _profiles = next;
+            Publish(next);
             result = updated.Copy();
         }
         foreach (var handler in Changed?.GetInvocationList() ?? Array.Empty<Delegate>())
