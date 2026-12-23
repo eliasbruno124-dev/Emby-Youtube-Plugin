@@ -19,9 +19,9 @@ namespace Emby.YouTubePlugin
     //   -reinit_filter 0 on that input (frames of any size enter one graph).
     //   Where Emby scales down for the client, that is the size, and nothing
     //   better is loaded for it;
-    // - no filter chain, software encoder: -s:v:0 (ffmpeg scales at the end).
-    // Any other shape (hardware decoding, other encoders) keeps the ladder on
-    // its start variant.
+    // - no filter chain, software encoder: -s:v:0 (ffmpeg scales at the end);
+    // - pictures that stay on the GPU after decoding: HardwareDecoded.
+    // Any other shape keeps the ladder on its start variant.
     internal static class YouTubeAdaptiveOutput
     {
         private sealed record Registration(string Token, int Width, int Height, long Added);
@@ -57,8 +57,10 @@ namespace Emby.YouTubePlugin
                 var adjusted = Adjust(__result, url, registration.Width, registration.Height, out var mode, out var target);
                 // Command first, then switching: never switch on an unadjusted command.
                 if (adjusted != null) __result = adjusted;
-                YouTubeDirectRangeProxy.ConfigureAdaptive(registration.Token, adjusted != null, target);
-                if (Logged.TryAdd(registration.Token + mode, true))
+                // The output comes last, and Emby names it after the play session.
+                string viewer = __result.Substring(Math.Max(0, __result.LastIndexOf(" \"", StringComparison.Ordinal)));
+                YouTubeDirectRangeProxy.ConfigureAdaptive(registration.Token, viewer, adjusted != null, target);
+                if (Logged.TryAdd(registration.Token + mode + target.ToString(CultureInfo.InvariantCulture), true))
                     YouTubeChannel.LogPublic(adjusted != null
                         ? "[YT] Adaptive output fixed at " + target.ToString(CultureInfo.InvariantCulture) + "p (" + mode + ")."
                         : "[YT] Adaptive output not fixable (" + mode + "); staying at the start quality.");
@@ -119,7 +121,13 @@ namespace Emby.YouTubePlugin
             string head = command.Substring(Math.Max(0, previous), input - Math.Max(0, previous));
             long.TryParse(Argument(command, "-b:v:0 ", input), NumberStyles.None, CultureInfo.InvariantCulture, out var bitrate);
             Limit(BitrateMaximumHeight(bitrate));
-            if (head.Contains("-hwaccel", StringComparison.Ordinal))
+            // "-hwaccel" without "-hwaccel_output_format": decoded on the GPU, but
+            // the pictures come back to main memory, because the captions are drawn
+            // there. From then on it is the software path. QSV is not in the list:
+            // its decoders hand out GPU pictures without naming the format.
+            string memory = !head.Contains("-hwaccel_output_format", StringComparison.Ordinal)
+                && Argument(head, "-hwaccel:v:0 ", 0) is "vaapi" or "cuda" or "nvdec" ? ", decoded on the GPU" : "";
+            if (memory.Length == 0 && head.Contains("-hwaccel", StringComparison.Ordinal))
                 return HardwareDecoded(command, head, input, width, height, out mode, out target);
             Limit(SoftwareMaximumHeight);
             // Only Emby's software decoder for this input (tested); a hardware
@@ -149,6 +157,7 @@ namespace Emby.YouTubePlugin
                 mode = encoder.EndsWith("_vaapi", StringComparison.Ordinal) ? "vaapi"
                     : encoder.EndsWith("_qsv", StringComparison.Ordinal) ? "qsv (untested)"
                     : encoder.EndsWith("_nvenc", StringComparison.Ordinal) ? "nvenc (untested)" : "software";
+                mode += memory;
                 int chainEnd = command.IndexOf('[', filters + chain.Length);
                 if (OwnScale.Match(command, filters + chain.Length - 1, Math.Max(0, chainEnd - filters - chain.Length + 1)) is { Success: true } own)
                 {
@@ -162,7 +171,7 @@ namespace Emby.YouTubePlugin
                 return scaled.Replace(quotedInput, "-reinit_filter 0 " + quotedInput, StringComparison.Ordinal);
             }
             if (encoder is not ("libx264" or "libx265")) { mode = "encoder " + encoder; return null; }
-            mode = "software";
+            mode = "software" + memory;
             target = YouTubeDirectQualityPolicy.Quality(width, height);
             string codec = "-c:v:0 " + encoder;
             int at = command.IndexOf(codec, input, StringComparison.Ordinal);
@@ -175,37 +184,45 @@ namespace Emby.YouTubePlugin
         private static string? HardwareDecoded(string command, string head, int input, int width, int height, out string mode, out int target)
         {
             target = YouTubeDirectQualityPolicy.Quality(width, height);
-            mode = "hardware decoding";
-            // VAAPI tested on AMD (scale_vaapi). QSV (scale_qsv/vpp_qsv) and
-            // CUDA (scale_cuda) take the same w/h options in Emby's ffmpeg
-            // (checked with "ffmpeg -h filter=…"), untested on real hardware.
+            // VAAPI tested on AMD (scale_vaapi). CUDA (scale_cuda) takes the same
+            // w/h options in Emby's ffmpeg (checked with "ffmpeg -h filter=…"),
+            // untested on real hardware. Not QSV: at a size change ffmpeg builds
+            // the chain anew, and Intel's encoder refuses its pictures if the pool
+            // it was opened with has a fixed size (ff_qsv_find_surface_idx): always
+            // in Emby 4.10's ffmpeg, in 4.11's with an Intel runtime before 2.9 or
+            // with captions. The first switch would end the transcode, and again
+            // after every restart.
             string? api = null;
-            foreach (var candidate in new[] { "vaapi", "qsv", "cuda" })
+            foreach (var candidate in new[] { "vaapi", "cuda" })
                 if ((head.Contains("-hwaccel:v:0 " + candidate, StringComparison.Ordinal) || head.Contains("-hwaccel " + candidate, StringComparison.Ordinal))
                     && (head.Contains("-hwaccel_output_format:v:0 " + candidate, StringComparison.Ordinal) || head.Contains("-hwaccel_output_format " + candidate, StringComparison.Ordinal)))
                     api = candidate;
-            string encoder = Argument(command, "-c:v:0 ", input);
-            string[] scalers = api switch { "vaapi" => new[] { "scale_vaapi" }, "qsv" => new[] { "scale_qsv", "vpp_qsv" }, "cuda" => new[] { "scale_cuda" }, _ => Array.Empty<string>() };
+            string encoder = Argument(command, "-c:v:0 ", input), decoder = Argument(head, "-c:v:0 ", 0);
+            // NVIDIA's cuvid decoders (Emby takes vp9_cuvid for VP9) keep the pool
+            // of the first size and give up at a bigger one ("AVHWFramesContext is
+            // already initialized"). "h264 -hwaccel cuda" opens a new pool.
+            if (decoder.EndsWith("_cuvid", StringComparison.Ordinal)) { mode = "decoder " + decoder; return null; }
+            mode = (Argument(head, "-hwaccel:v:0 ", 0) is { Length: > 0 } accel ? accel : "hardware") + " decoding, " + encoder;
             bool encoderMatches = api switch
             {
                 "vaapi" => encoder is "h264_vaapi" or "hevc_vaapi",
-                "qsv" => encoder is "h264_qsv" or "hevc_qsv",
                 "cuda" => encoder is "h264_nvenc" or "hevc_nvenc",
                 _ => false
             };
             if (api == null || !encoderMatches) return null;
+            string scaler = "scale_" + api;
             int filters = command.IndexOf("-filter_complex \"", StringComparison.Ordinal);
             if (filters < 0)
-                return HardwareChain(command, api, scalers[0], encoder, input, width, height, out mode, out target);
-            string? scaler = filters < 0 ? null : scalers.FirstOrDefault(sc => string.CompareOrdinal(command, filters, Prefix + sc, 0, Prefix.Length + sc.Length) == 0
-                && filters + Prefix.Length + sc.Length < command.Length && command[filters + Prefix.Length + sc.Length] is '@' or '=' or ',' or '[' or '"');
-            if (scaler == null) { mode = api + " decoding, filter chain"; return null; }
+                return HardwareChain(command, api, scaler, encoder, input, width, height, out mode, out target);
             int name = filters + Prefix.Length + scaler.Length;
+            if (string.CompareOrdinal(command, filters, Prefix + scaler, 0, Prefix.Length + scaler.Length) != 0
+                || name >= command.Length || command[name] is not ('@' or '=' or ',' or '[' or '"'))
+            { mode = api + " decoding, filter chain"; return null; }
             // Optional instance label (scale_vaapi@f3), then optional parameters.
             int at = name;
             if (at < command.Length && command[at] == '@') while (at < command.Length && (char.IsLetterOrDigit(command[at]) || command[at] == '@')) at++;
             int end = command.IndexOfAny(new[] { ',', '[', ';', '"' }, at);
-            if (end < 0) { mode = "vaapi decoding, filter chain"; return null; }
+            if (end < 0) { mode = api + " decoding, filter chain"; return null; }
             string parameters = at < end && command[at] == '=' ? command.Substring(at + 1, end - at - 1) : "";
             var items = parameters.Split(':', StringSplitOptions.RemoveEmptyEntries);
             mode = api == "vaapi" ? "vaapi decoding" : api + " decoding (untested)";

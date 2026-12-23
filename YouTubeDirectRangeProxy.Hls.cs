@@ -44,6 +44,9 @@ namespace Emby.YouTubePlugin
         // How long a quality is left out after YouTube refused its segments.
         private static readonly TimeSpan FailedQuality = TimeSpan.FromMinutes(2);
 
+        // From Emby's command to its ffmpeg's first request, also on a slow server.
+        private static readonly TimeSpan SameMoment = TimeSpan.FromSeconds(3);
+
         // Seconds ffmpeg is ahead of the viewer. From SafeLead on one slow
         // segment cannot empty the player's buffer.
         private const double SafeLead = 20, PausedLead = 60, MaximumLead = 180;
@@ -82,9 +85,10 @@ namespace Emby.YouTubePlugin
 
         // Called from the encoder command hook: switching is allowed only
         // while that command forces one output size, up to the quality of it.
-        internal static void ConfigureAdaptive(string token, bool enabled, int output)
+        // viewer: the same for all commands of one play session.
+        internal static void ConfigureAdaptive(string token, string viewer, bool enabled, int output)
         {
-            lock (Gate) _server?.ConfigureAdaptive(token, enabled, output);
+            lock (Gate) _server?.ConfigureAdaptive(token, viewer, enabled, output);
         }
 
         // One segment of a list. YouTube's segment addresses repeat about a
@@ -196,8 +200,10 @@ namespace Emby.YouTubePlugin
             internal int[] Bandwidths { get; }
             internal int Start { get; }
             internal object Sync { get; } = new();
+            // For the ffmpeg run that reads the list next, from the latest commands.
             internal int Ceiling;
             internal bool Enabled;
+            internal List<(string Viewer, DateTime Utc, bool Enabled, int Ceiling)> Commands { get; } = new();
             // Same segments as the start quality; null until its list was compared.
             internal bool?[] Aligned { get; }
             internal Task? Comparing;
@@ -310,19 +316,34 @@ namespace Emby.YouTubePlugin
                     foreach (var list in media.Group?.Variants ?? new[] { media }) list.Forget();
             }
 
-            internal void ConfigureAdaptive(string token, bool enabled, int output)
+            internal void ConfigureAdaptive(string token, string viewer, bool enabled, int output)
             {
                 AdaptiveGroup? group;
                 lock (_gate) group = _mediaPlaylists.TryGetValue(token ?? "", out var media) ? media.Group : null;
                 if (group == null) return;
                 lock (group.Sync)
                 {
-                    // The cheapest quality that fills the output.
+                    // The cheapest quality that fills the output. Current stays:
+                    // the ceiling is this viewer's (AddReader), and another one
+                    // of the same video may show more.
                     int ceiling = Array.FindIndex(group.Heights, height => height >= output);
-                    group.Ceiling = ceiling < 0 ? group.Heights.Length - 1 : ceiling;
-                    if (group.Current > group.Ceiling) group.Current = group.Ceiling;
+                    if (ceiling < 0) ceiling = group.Heights.Length - 1;
+                    // Viewers can start a video in the same moment (Emby's
+                    // parties), and whose ffmpeg reads the list first is open. So
+                    // the settings must suit all of them: switching only if every
+                    // command takes it, and the highest ceiling; where they differ,
+                    // no more than a CPU decodes in time. A viewer's next command
+                    // (a seek, Emby's second try without the GPU) replaces the last.
+                    var now = DateTime.UtcNow;
+                    group.Commands.RemoveAll(command => command.Viewer == viewer || now - command.Utc >= SameMoment);
+                    group.Commands.Add((viewer, now, enabled, ceiling));
+                    enabled = group.Commands.All(command => command.Enabled);
+                    if (group.Commands.Any(command => command.Ceiling != ceiling))
+                        ceiling = Math.Min(group.Commands.Max(command => command.Ceiling),
+                            Math.Max(0, Array.FindLastIndex(group.Heights, height => height <= YouTubeAdaptiveOutput.SoftwareMaximumHeight)));
+                    group.Ceiling = ceiling;
                     if (enabled && !group.Enabled)
-                        YouTubeChannel.LogPublic("[YT] Adaptive: switching enabled from " + group.Name(group.Current)
+                        YouTubeChannel.LogPublic("[YT] Adaptive: switching enabled from " + group.Name(Math.Min(group.Current, group.Ceiling))
                             + ", up to " + group.Name(group.Ceiling) + ".");
                     else if (!enabled && group.Enabled)
                         YouTubeChannel.LogPublic("[YT] Adaptive: switching disabled; staying at " + group.Name(group.Start) + ".");
@@ -728,7 +749,7 @@ namespace Emby.YouTubePlugin
 
             // The callers of the next four hold group.Sync.
             private static bool Unknown(AdaptiveGroup group, int index) =>
-                group.Aligned[index] == null && index <= group.Ceiling && group.FailedUntil[index] <= DateTime.UtcNow;
+                group.Aligned[index] == null && group.Readers.Values.Any(reader => index <= reader.Ceiling) && group.FailedUntil[index] <= DateTime.UtcNow;
 
             private static bool Usable(AdaptiveGroup group, Reader reader, int index) =>
                 index >= 0 && index <= reader.Ceiling && group.Aligned[index] == true && group.FailedUntil[index] <= DateTime.UtcNow;

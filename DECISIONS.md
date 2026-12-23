@@ -2,6 +2,87 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
+## 2026-12-23: Untertitel mit Grafikkarte: Den Text zeichnet immer die CPU (2.1.2.0)
+
+Problem: Rechnet Emby 4.11 ein Video auf der Grafikkarte um und sind Untertitel eingeschaltet, fehlen nach jedem Sprung die ersten Zeilen (im Nachbau 9 bis 18), und die Qualität wechselt während der Wiedergabe nicht mehr. Mit Embys Standard für AMD endet das Video außerdem zu früh. Kann der Treiber keine Bilder überlagern (Radeon 680M, auf Elias' Server am 29.11. auch mit Embys eigenem ffmpeg nachgestellt), bricht ffmpeg sofort ab, und der Start hängt. Auf Elias' Server schreibt ein Wrapper den Befehl um, dort startet das Video. Die übrigen Fehler zeigt auch eine Kopie dieses Wrappers, und die Qualitätsleiter des Servers läuft mit Untertiteln nicht.
+
+Ursache: Das Plugin lässt eigene Untertitel von libass auf der CPU einbrennen und vermerkt das in Embys Verarbeitungsplan (`WillDoInHardware`). Emby 4.10 fragt diesen Plan. Die Hardware-Pipelines von 4.11 fragen ihn nicht. Dort entscheidet die Einstellung der Grafikkarte für Text-Untertitel (`GpuConfig.TextSubtitlePattern`), ab Werk `HardwareOverlay` für AMD und `HardwareGraphicSubs` für NVIDIA und Intel. Der Text läuft dann als eigener Eingang durch `textsub2video` oder `text2graphicsub`. Beide lassen nach einem Sprung den Anfang aus, und Embys Overlay für AMD trägt `shortest=1`, endet also mit den Untertiteln.
+
+Entscheidung:
+- Ein Prefix auf `PipelineBuilderBase.SetupVideoPipeline` gibt der Pipeline eine Kopie ihrer Konfiguration mit `SoftwareClassic`, wenn der Befehl eine Untertiteldatei des Plugins einbrennt. Die Pipeline gehört zu genau einem Befehl, die Konfiguration teilen sich alle. Filme, andere Untertitel und die Einstellung des Nutzers bleiben, wie sie sind.
+- Entpackt und kodiert wird weiter auf der Grafikkarte. Dazwischen liegt das Bild im Hauptspeicher, und libass schreibt den Text hinein.
+- `YouTubeAdaptiveOutput` erkennt diese Form (`-hwaccel` ohne `-hwaccel_output_format`) und behandelt sie wie Entpacken auf der CPU: feste Größe am Anfang der Kette, `-reinit_filter 0`, höchstens 1080p. So wechselt die Qualität auch mit Untertiteln, auf AMD und bei H.264 auf NVIDIA. Intel über Quick Sync und VP9 auf NVIDIA bleiben auf der Startstufe, mit und ohne Untertitel (nächster Eintrag).
+- Fehlt die Einstellung (Emby 4.10) oder ist sie nicht eindeutig zu finden, setzt das Plugin diesen einen Hook nicht. Die Logzeile „Native subtitle rendering installed“ nennt auf 4.11 fünf Hooks, vorher waren es vier.
+
+Belege:
+- Emby 4.11.0.27 und 4.11.0.20 bekamen eine nachgeahmte Kartenerkennung für AMD und NVIDIA, 4.11.0.27 auch für Intel. Ein Testhook schrieb für dieselbe Wiedergabe den Befehl auf, den Emby für jede Karte baut, mit H.264 und VP9, vor und nach dem Fix (288 Befehle auf 4.11.0.27). Ohne Untertitel ändert der Fix keinen Befehl.
+- Dieselben Ketten liefen in Software mit dem ffmpeg beider Versionen, zehn Minuten Video, alle vier Sekunden eine Zeile. Vorher fehlten nach einem Sprung auf 1:00 oder 5:00 mit der AMD-Kette 12 bis 18 Zeilen, mit der von NVIDIA und Intel 9 oder 10, mit dem Overlay von NVIDIA 11 am Anfang und weitere im Verlauf. Standen Untertitel nur in den ersten 100 s, endete die AMD-Ausgabe nach 35 s. Reichten sie bis zum Ende, kamen 546 von 600 s. Nachher sind alle Zeilen da, das Video ist vollständig, und Bild und Ton liegen so nah beieinander wie vorher.
+- Die Kopie von Elias' Wrapper und Leiter liefert mit dem neuen Befehl drei Stufen, mit dem alten nur eine.
+- Der Text kostet wenig: 3840x2160 mit 60 Bildern je Sekunde läuft auf vier Kernen mit 2,1 GHz mit 732 Bildern je Sekunde durch diesen Teil.
+
+Offen: Eine echte Grafikkarte hat den neuen Befehl noch nicht ausgeführt. Für Intel und NVIDIA gibt es keine Hardware zum Testen.
+
+Verworfen:
+- Die Einstellung der Grafikkarte dauerhaft umstellen: Sie gehört dem Nutzer und gilt auch für seine Filme.
+- Die Hardware-Pipelines wie auf 4.10 über ihre überschriebene Methode packen: Sie lassen sich trotz verschleierter Namen an der Form erkennen und patchen (13 Hooks). Der Befehl blieb gleich, weil sie `WillDoInHardware` nicht lesen.
+- Nur `shortest=1` streichen: Dann stimmt das Ende. Die Zeilen nach dem Sprung fehlen weiter, und auf der Radeon fehlt das Overlay.
+- Nur AMD umstellen: Auch bei NVIDIA und Intel fehlt nach jedem Sprung der Anfang.
+- Mit Untertiteln über 1080p gehen: Nach einem Wechsel auf eine kleinere Stufe müsste die CPU jedes Bild auf 4K vergrößern, und jedes Bild geht in den Hauptspeicher und zurück. Eine Radeon 680M schafft 4K schon ohne Untertitel nur knapp in Echtzeit (15.12.: 1,2x).
+
+## 2026-12-23: Intel Quick Sync und NVIDIAs cuvid-Decoder: Die Qualität bleibt auf der Startstufe (2.1.2.0)
+
+Problem: Seit 2.1.1.0 wechselt das Plugin die Qualität auch auf Intel (QSV) und NVIDIA während der Wiedergabe. Beides entstand ohne echte Hardware. Nach ffmpegs Quelltext bricht auf Intel der erste Wechsel das Video ab (außer auf neuerer Hardware mit Emby 4.11), und bei VP9 auf NVIDIA kommt nach dem ersten Wechsel auf eine größere Stufe kein Bild mehr. In einem öffentlichen Release steckt das nicht, V2.1.0.9 hat noch keine Leiter.
+
+Ursache:
+- Ändert sich die Bildgröße, baut ffmpeg die Filterkette neu. Die Bilder kommen danach aus einem neuen Vorrat auf der Grafikkarte. Hat der Vorrat eine feste Größe, nimmt Intels Encoder nur Bilder aus dem, mit dem er geöffnet wurde (`ff_qsv_find_surface_idx`, sonst `AVERROR_BUG`). Im ffmpeg 5.1 von Emby 4.10 ist die Größe immer fest. Im ffmpeg 8.0 von Emby 4.11 ist sie nur mit einer Intel-Laufzeit ab 2.9 offen, und mit Untertiteln (`hwupload=extra_hw_frames=16`) auch dort fest.
+- VP9 entpackt Emby auf NVIDIA mit `vp9_cuvid`. Dieser Decoder behält den Vorrat der ersten Größe und lehnt jedes größere Bild ab (`cuvid_handle_video_sequence`: „AVHWFramesContext is already initialized with incompatible parameters“). H.264 entpackt Emby mit ffmpegs eigenem Decoder und `-hwaccel cuda`, der legt bei jeder Größe einen neuen Vorrat an.
+
+Entscheidung:
+- `YouTubeAdaptiveOutput.HardwareDecoded` passt nur noch Befehle mit `-hwaccel vaapi` und mit `-hwaccel cuda` ohne cuvid-Decoder an. Alle anderen bleiben, wie Emby sie baut, und die Qualität bleibt auf der Stufe der Startmessung. Das Log nennt den Grund, zum Beispiel „Adaptive output not fixable (qsv decoding, h264_qsv)“.
+- Entpackt die CPU und kodiert Intel, wechselt die Qualität weiter. Die Kette beginnt dort mit dem Software-`scale`, und `-reinit_filter 0` verhindert den Neubau.
+- Kodiert Intel über VAAPI (`h264_vaapi`), passt das Plugin den Befehl an, wenn auch VAAPI entpackt, wie auf AMD. Emby 4.11 entpackt dort ab Werk mit Quick Sync. Diese Befehle blieben schon vorher auf der Startstufe.
+
+Belege: der Quelltext von ffmpeg n5.1 und n8.0 (`qsv.c`, `qsvenc.c`, `qsvvpp.c`, `vf_scale_qsv.c`, `cuviddec.c`, `nvenc.c`). Auf Emby 4.11.0.27 mit nachgeahmten Karten ändern sich nur die Befehle mit QSV und mit `vp9_cuvid`, sie sind jetzt wieder die von Emby (plus `-frame_drop_threshold`). Eigene Hardware von Intel oder NVIDIA gibt es zum Testen nicht.
+
+Verworfen:
+- Als „untested“ eingeschaltet lassen: Eine feste Qualität stört weniger als ein Video, das nach jedem Neustart wieder abbricht.
+- Auf Intel nach dem Alter der Laufzeit entscheiden: Auf neuer Hardware kann der Wechsel gehen ([Bericht zu einer Flex 140](https://ffmpeg.org/pipermail/ffmpeg-user/2024-September/058655.html)), aber der Befehl nennt die Version nicht, und mit Untertiteln reicht auch eine neue nicht.
+- Auf Intel jedes Bild vor dem Encoder in den Hauptspeicher holen, auf NVIDIA `vp9_cuvid` durch `vp9` ersetzen: Beides kann gehen. Ohne Test auf einer echten Karte wäre damit auch die Wiedergabe in Gefahr, die heute funktioniert.
+
+## 2026-12-23: Die Größengrenze des Plugins überschreibt Embys Größe nicht mehr (2.1.2.0)
+
+Problem: Ein Client mit Bitratengrenze bekam YouTube auf Emby 4.10.3.0 und 4.11.0.20 in voller Größe, zum Beispiel 1080p mit 1,3 Mbit/s. Einen Film mit derselben Grenze liefert Emby in 720x404. Auf 4.11.0.27 passte auch YouTube. Der Fehler steckt seit V2.0.13.0 im Plugin, auch im Release V2.1.0.9.
+
+Ursache: Der Postfix auf `ApplyCodecResolutionLimits` trug immer eine Grenze ein, bei einer 1080p-Quelle also `MaxHeight=1080`. Emby rechnet die Größe für dieselbe Anfrage mehrmals aus. Beim nächsten Mal sieht `ResolutionNormalizer` eine Höhe, die nicht kleiner ist als die der Quelle. 4.10.3.0 und 4.11.0.20 verwerfen dann beide Grenzen, auch die Breite, die Emby gerade für die Bitrate gewählt hat. 4.11.0.27 verwirft nur die überflüssige.
+
+Entscheidung: `ApplyOutputLimit` rechnet aus, wie groß das Bild mit Embys eigenen Grenzen wird. Passt es unter die Grenze des Plugins, bleibt alles, wie Emby es gesetzt hat. Nur ein größeres Bild wird begrenzt, wie bisher.
+
+Belege: Dasselbe Video und ein Testfilm auf 4.11.0.20: mit 3 und 1,5 Mbit/s vorher 1080p, nachher 720p und 404p wie der Film. Auf 4.10.3.0 kommen mit 1,5 Mbit/s jetzt ebenfalls 404p. Von 135 Befehlen (CPU, AMD, NVIDIA) ändern sich dort nur die mit Bitratengrenze, auf 4.11.0.27 ändert sich von 225 keiner. Ein Nachbau von Embys Rechnung mit 4752 Kombinationen aus Quelle, Bitrate, Client- und Plugin-Grenze ergibt überall Embys Größe, solange sie unter der Grenze des Plugins liegt.
+
+Verworfen:
+- Nur `MaxWidth` setzen: Hochkant-Videos und 4:3 brauchen die Grenze der Höhe.
+- Die Grenze nur beim ersten Lauf setzen: Das Plugin müsste sich jede Anfrage merken.
+
+## 2026-12-23: Zwei Geräte, ein Video: Die Bitratengrenze des einen bremst das andere nicht mehr (2.1.2.0)
+
+Problem: Schauten zwei Geräte dasselbe Video und hatte eines eine Bitratengrenze (im Test 1,5 Mbit/s, also 404p), litt das andere. Startete es nach dem begrenzten, begann es in 480p und erreichte 1080p erst nach drei Segmenten. Dasselbe geschah, wenn ein Gerät selbst von 1,5 Mbit/s auf volle Qualität stellte. Starteten beide im selben Moment (denkbar bei einer Emby-Party), blieb das volle Gerät bis zum nächsten Sprung in 480p. Die Leiter gibt es seit 2.1.1.0, im Release V2.1.0.9 steckt der Fehler nicht.
+
+Ursache: Alle Zuschauer eines Videos teilen sich dessen Leiter. Zu jedem ffmpeg-Befehl setzt das Plugin die Obergrenze, also die günstigste Stufe, die die Ausgabe füllt. Der nächste ffmpeg-Lauf, der die Playlist liest, übernimmt sie. Dabei senkte die Obergrenze auch die gemerkte Stufe des Videos, mit der jeder neue Lauf beginnt. Und von zwei Befehlen im selben Moment galt für beide Läufe der letzte.
+
+Entscheidung:
+- Die gemerkte Stufe bleibt. Die Obergrenze gilt für den Lauf, der sie übernimmt (`Reader.Ceiling`).
+- Kommen innerhalb von drei Sekunden Befehle mehrerer Zuschauer für dasselbe Video, gelten für alle dieselben Werte: Gewechselt wird nur, wenn alle Befehle es vertragen, und es gilt die höchste Obergrenze, bei verschiedenen Grenzen höchstens 1080p. Damit ist egal, welcher ffmpeg zuerst liest. Das begrenzte Gerät holt in diesem Fall größere Bilder, als es ausgibt. Mehr als 1080p entpackt eine CPU nicht in Echtzeit, und welcher Lauf die CPU nimmt, ist offen.
+- Der nächste Befehl desselben Zuschauers ersetzt seinen letzten. Springt er oder baut Emby nach einem gescheiterten Start sofort einen Befehl ohne Grafikkarte, zählt nur der neue. Den Zuschauer erkennt das Plugin am Ausgabepfad, den Emby aus der Play-Session bildet.
+- Die Listen der Stufen werden verglichen, solange irgendein Zuschauer des Videos sie erreichen darf. Bisher zählte nur die Obergrenze des letzten Befehls.
+
+Belege: Auf 4.11.0.27 blieb das volle Gerät vorher bei 6 von 6 gemeinsamen Starts in 480p. Nachher kamen auf 4.11.0.27, 4.11.0.20 und 4.10.3.0 bei allen gemeinsamen Starts 1080p an, und die Ausgabe des begrenzten Geräts blieb 720x404. Die 17 Kombinationen aus einem bis drei Zuschauern, Reihenfolge und Abstand prüft ein Test direkt an der gebauten DLL. Eine echte Emby-Party habe ich nicht getestet.
+
+Offen: Die gemerkte Stufe gilt weiter für das Video. Fällt ein Zuschauer wegen einer langsamen Leitung auf 360p, beginnt auch der nächste Sprung eines anderen dort. Beide holen ihre Segmente über dieselbe Leitung.
+
+Verworfen:
+- Die Obergrenze in die Adresse schreiben, die ffmpeg liest: Der Befehl nennt nur das Manifest auf der Platte. Das Plugin bräuchte je Obergrenze ein eigenes.
+- Die Läufe der Reihe nach den Befehlen zuordnen: Zwei gleichzeitig gestartete Prozesse lesen nicht sicher in dieser Reihenfolge, und ein Lauf, der vor dem Lesen endet, verschiebt alle folgenden.
+
 ## 2026-12-23: Katalog: Eine fehlende Antwort ist keine leere Liste (2.1.1.9)
 
 Problem: Fiel die YouTube-API während eines Kanal-Scans aus, war das Kontingent aufgebraucht oder der API-Schlüssel ungültig, verschwanden Videos, Ordner, Gesehen-Marken und Fortsetzen-Stellen aus Emby. Nach dem Ausfall kamen die Videos als neue Einträge ohne Marken zurück. Im Nachbau verlor 2.1.1.7 so alle 213 Videos.
@@ -805,7 +886,7 @@ Problem: Mit dem gemeldeten Pixelformat entpackt Emby live auf der GPU. Der erst
 
 Ursache: Wenn nichts umzuwandeln ist, baut Emby den Befehl ohne `-filter_complex`. Es mappt `0:0` direkt in `h264_vaapi`. Der GPU-Zweig suchte nur eine vorhandene Kette, die mit `scale_vaapi` beginnt.
 
-Fix: Fehlt die Kette, setzt das Plugin `-filter_complex "[0:0]scale_vaapi@yt=w=W:h=H:format=nv12[yt_out0]"` ein, ersetzt `-map 0:0` durch `-map [yt_out0]` und gibt dem Encoder `-noautoscale`. Für QSV und CUDA geschieht dasselbe mit `scale_qsv` und `scale_cuda`, ohne Test auf echter Hardware. Weiter abgelehnt bleibt ein Befehl mit `-vf`/`-filter:v` oder mit mehreren `-map 0:0`.
+Fix: Fehlt die Kette, setzt das Plugin `-filter_complex "[0:0]scale_vaapi@yt=w=W:h=H:format=nv12[yt_out0]"` ein, ersetzt `-map 0:0` durch `-map [yt_out0]` und gibt dem Encoder `-noautoscale`. Für QSV und CUDA geschieht dasselbe mit `scale_qsv` und `scale_cuda`, ohne Test auf echter Hardware. (QSV und `vp9_cuvid` am 23.12. wieder abgeschaltet, 2.1.2.0.) Weiter abgelehnt bleibt ein Befehl mit `-vf`/`-filter:v` oder mit mehreren `-map 0:0`.
 
 Belege: Die Umformung wurde am echten Live-Befehl geprüft, per Reflection gegen die gebaute DLL. Den angepassten Befehl habe ich durch Elias' Wrapper und seine Leiter geschickt (AMD-GPU):
 - VP9 1080p60: 4.11.0.20 1,59x
@@ -866,7 +947,7 @@ Entscheidung:
 - **Neuer Leser:** Holt ffmpeg die Playlist neu (Start, Spulen, Emby-Neustart der Umrechnung), kommt das erste Segment aus der Startvariante, passend zum EXT-X-MAP der Playlist; erst danach wird gewechselt.
 - **Intel QSV und NVIDIA (ohne echte Hardware):**
   - Mit Software-Entpacken bekommen auch `h264/hevc_qsv` und `h264/hevc_nvenc` den Software-`scale` vor ihrem Upload, wie bei VAAPI.
-  - Mit GPU-Entpacken (`-hwaccel qsv|cuda` und gleichem Ausgabeformat) bekommt der erste `scale_qsv`/`vpp_qsv`/`scale_cuda` die Größe, dazu `-noautoscale`. Die Option `w/h` gibt es in Embys ffmpeg 5.1 und 8.0 für alle drei Filter (`ffmpeg -h filter=…`).
+  - Mit GPU-Entpacken (`-hwaccel qsv|cuda` und gleichem Ausgabeformat) bekommt der erste `scale_qsv`/`vpp_qsv`/`scale_cuda` die Größe, dazu `-noautoscale`. Die Option `w/h` gibt es in Embys ffmpeg 5.1 und 8.0 für alle drei Filter (`ffmpeg -h filter=…`). (Für QSV und `vp9_cuvid` abgelöst durch den Eintrag vom 23.12., 2.1.2.0: Dort bleibt die Startstufe.)
   - Das Log kennzeichnet diese Wege als „untested“. Andere Formen bleiben bei der Startstufe.
 - **Nach dem zweiten Opus-Review:**
   - Hat Embys erster GPU-Skalierer schon eine Zielgröße (Client- oder Bitratenlimit), bleibt sie, und die Leiter endet dort.
