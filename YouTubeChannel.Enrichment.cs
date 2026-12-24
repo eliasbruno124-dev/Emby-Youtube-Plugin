@@ -360,6 +360,9 @@ namespace Emby.YouTubePlugin
                                 batchItem.Name = $"▶ Short: {batchItem.Name}";
                             }
 
+                            if (string.IsNullOrEmpty(batchItem.SeriesName))
+                                SetChannel(batchItem, YouTubeApi.GetNestedString(detail, "snippet", "channelTitle"));
+
                             // Description and optional engagement stats.
                             var desc = YouTubeApi.GetNestedString(detail, "snippet", "description");
                             long? viewCount = null;

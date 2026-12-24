@@ -150,9 +150,9 @@ namespace Emby.YouTubePlugin
                         }
                         catch (Exception error) when (error is not OutOfMemoryException)
                         {
-                            // Emby 4.11.0.24: no LibraryManager method can be
-                            // patched. Guard the repository's WHERE builder from
-                            // a folder snapshot instead (see WherePrefix).
+                            // The library manager cannot be patched in this Emby
+                            // build. Guard the repository's WHERE builder from a
+                            // folder snapshot instead (see WherePrefix).
                             var where = WhereClauses(state.LibraryType.Assembly) ?? throw new InvalidOperationException("WHERE builder missing.");
                             EmbyPatchSafety.RequirePatchable(new[] { where });
                             Apply(where, nameof(WherePrefix), false);
@@ -505,9 +505,8 @@ namespace Emby.YouTubePlugin
             query.ExcludeParentIds = Join(query.ExcludeParentIds, query.ParentIds is { Length: > 0 } scope ? parents.Intersect(scope) : parents);
         }
 
-        // Emby 4.11.0.24 fallback. Harmony cannot copy any method of that
-        // build's LibraryManager (its obfuscated type name contains ',', '+'
-        // and '\\', which the patcher misreads), so the guard moves to the
+        // Fallback for an Emby build whose library manager cannot be patched.
+        // 4.11.0.24 was one until ObfuscatedNames. The guard then sits in the
         // repository's WHERE builder. That runs inside open database reads, and
         // reading there again deadlocked the server before (2.1.0.5). The prefix
         // therefore only uses a folder snapshot that a timer reads outside any
@@ -689,6 +688,14 @@ namespace Emby.YouTubePlugin
                 library.UpdateItem(video, video.GetParent(), ItemUpdateType.MetadataEdit);
                 cleared++;
             }
+            int removed = RemoveUnusedStudios(library, names, cancellation);
+            if (cleared > 0 || removed > 0)
+                YouTubeChannel.LogPublic("[YT] Personal studio names removed from " + cleared + " videos; " + removed + " unused studio entries deleted.");
+            return cleared;
+        }
+
+        internal static int RemoveUnusedStudios(ILibraryManager library, IEnumerable<string> names, CancellationToken cancellation)
+        {
             int removed = 0;
             foreach (var name in names)
             {
@@ -704,13 +711,14 @@ namespace Emby.YouTubePlugin
                         GroupByPresentationUniqueKey = false, EnableTotalRecordCount = false
                     }, cancellation);
                     if (users.Length > 0) continue;
-                    library.DeleteItem(studio, new DeleteOptions { DeleteFileLocation = false, DeleteFromExternalProvider = false }, false);
+                    // By id, so only the database entry goes. DeleteItem also
+                    // deletes the studio's metadata folder, and for a name of
+                    // dots or question marks that is the folder of all studios.
+                    library.DeleteItems(new[] { studio.InternalId });
                     removed++;
                 }
             }
-            if (cleared > 0 || removed > 0)
-                YouTubeChannel.LogPublic("[YT] Personal studio names removed from " + cleared + " videos; " + removed + " unused studio entries deleted.");
-            return cleared;
+            return removed;
         }
 
         private static readonly MethodInfo ShallowCopy = typeof(object).GetMethod("MemberwiseClone", BindingFlags.Instance | BindingFlags.NonPublic)!;

@@ -91,7 +91,7 @@
     },
     {
       "path": "DECISIONS.md",
-      "sha256": "f00dbc7141a21198a0546ed212fb1829a3fc693accef9b6b5d2ecec063eef3d3"
+      "sha256": "8a2069d836838d96baf36eefc7a534ef82d6bb217041ec53298e975577693f8f"
     },
     {
       "path": "DashboardYouTubePlayerInterceptor.cs",
@@ -99,7 +99,7 @@
     },
     {
       "path": "EmbeddedDependencyLoader.cs",
-      "sha256": "bfbdc261428cd86b4f209e228691d89806f501fe579d24964bd0cd019f8dad36"
+      "sha256": "073c332d25904d1d722f9516ba553c83e96652185034e0a5095c5b3ca9806200"
     },
     {
       "path": "Emby-Youtube-Plugin.sln",
@@ -107,7 +107,7 @@
     },
     {
       "path": "Emby.YouTubePlugin.csproj",
-      "sha256": "9f578123a74694624249e4d4dd6f8547c4d068534e4216e229765e9361be8b52"
+      "sha256": "f80ab8f88f0acc76daf898c7daa1ddc71391d5a9d14b17bc397ba84a90132f42"
     },
     {
       "path": "EmbyPatchSafety.cs",
@@ -123,7 +123,7 @@
     },
     {
       "path": "HarmonyNativeHelper.cs",
-      "sha256": "f0beb13c681e4ecf47d380418cbe0aa200dbbaddae47a12237217e99d65d6c08"
+      "sha256": "d120036b50099c27cae3ba27e7540f1bb9b3f35a15441b04a64b78f0f4748c57"
     },
     {
       "path": "LICENSE",
@@ -194,6 +194,10 @@
       "sha256": "c956cd439e66533d16f7d3c891346713abc916114f652e77d1b459c9c25f74e1"
     },
     {
+      "path": "ObfuscatedNames.cs",
+      "sha256": "33f65994fa7fffe5f4a2dfa797d29835ffe4257c439a6f75e44033b0df877ad2"
+    },
+    {
       "path": "PlaybackIntentInterceptor.cs",
       "sha256": "a795b235e62f2f612b5717711368935f8480f0c082c9c787453af587b0c11052"
     },
@@ -207,7 +211,7 @@
     },
     {
       "path": "PluginEntryPoint.cs",
-      "sha256": "5f65238becedb808028c787b0e8866b2c9e79952e8713bfb5f4ab55c8c1fea3f"
+      "sha256": "0f5757a9d6a0606f09b786143f6c5b0bbeeee054bfac19e5ba13cf6bb9305de2"
     },
     {
       "path": "PluginFileLog.cs",
@@ -267,7 +271,7 @@
     },
     {
       "path": "YouTubeChannel.Enrichment.cs",
-      "sha256": "2c400581d6c4583da7a148bb2a1df79e8eb4324bc485fc4220e7ff931da8015c"
+      "sha256": "ab86080c5560e259e337d0deecad05ffc7c33d8f003ac27db08f05a8f3ed6554"
     },
     {
       "path": "YouTubeChannel.Folders.cs",
@@ -279,11 +283,11 @@
     },
     {
       "path": "YouTubeChannel.Mapping.cs",
-      "sha256": "b8ef21e1d53a6a69a07ae527c742368a6e38bd2cc596ec271cc65129ad5def29"
+      "sha256": "332717152e24e10025853f2800a4796297a84fdf8af6e9ac3443eac6e8f228f3"
     },
     {
       "path": "YouTubeChannel.MediaFolders.cs",
-      "sha256": "4a9691f49b542e4c3a2d708c6fcc73bcb713449fb937d7982099eead89c52d7b"
+      "sha256": "bca575eeac771547b07353adb632de28467a1b55d4475202a85f7f3e31a86ab3"
     },
     {
       "path": "YouTubeChannel.Personal.cs",
@@ -299,7 +303,7 @@
     },
     {
       "path": "YouTubeChannel.cs",
-      "sha256": "6e086ce16a766d36ce9c8ee12044888f4d38cb8acea147de85dea7b070e1aa0c"
+      "sha256": "c77370b816fad614431d072c2f4166aab229093384bb825bc8e4e5351a61a4bc"
     },
     {
       "path": "YouTubeChannelDeleteGuard.cs",
@@ -371,7 +375,7 @@
     },
     {
       "path": "YouTubeFolderRead.cs",
-      "sha256": "42e570c1dca666e5d311cdfd4d59466241f8858ca5336af04df8a90cdd365e73"
+      "sha256": "06dbe829b918a376279cf90e9c30f41ece6efc680d82f23d5b5a462bae3823ff"
     },
     {
       "path": "YouTubeGoogleAuth.cs",
@@ -399,7 +403,7 @@
     },
     {
       "path": "YouTubeLazyImage.cs",
-      "sha256": "871a1be0ef182580c2883226a621044a2ba510364a3499456b6e1fd162579e95"
+      "sha256": "c5fbde0060a95c424590ae96b31977fd12adf1374dfd5393a3034e19fe4730f2"
     },
     {
       "path": "YouTubeManagedHttp.cs",
@@ -419,7 +423,7 @@
     },
     {
       "path": "YouTubeMusicGenres.cs",
-      "sha256": "9df3762c84eb8e6fff1ffd637f248c47679547a5d39b922c20aa9b15476083e4"
+      "sha256": "d0d2e99faaa52215951119918d38201c8f91b94a9cec5d7b4e1d04d49364bb24"
     },
     {
       "path": "YouTubePersonalProfiles.cs",
@@ -443,7 +447,7 @@
     },
     {
       "path": "YouTubePersonalVisibility.cs",
-      "sha256": "b16fa24070ed609a11aa4d5b07f9db7b573d76c59c670bbc94fe869a30c79232"
+      "sha256": "eac46d018402770c391904e1f672bc14588862e3ed2555ef7e67edd1e2464b50"
     },
     {
       "path": "YouTubePluginUpdater.cs",
@@ -471,7 +475,7 @@
     },
     {
       "path": "YouTubeSortNameRepairer.cs",
-      "sha256": "1628f92e45185f2ad04c5854bb4f516eea0c605d2b70551d4973bb7a1fedb93d"
+      "sha256": "7eb892fd8e9f36218f1c6a32dc81209131e968144abade1c45e086484ca99571"
     },
     {
       "path": "YouTubeSourceBudget.cs",
@@ -503,7 +507,7 @@
     },
     {
       "path": "docs/CODE_GUIDE.md",
-      "sha256": "b89c0d6fffff7ca9a7d9be3596cac443c43fbe7b34d728ee2b426d48214c34d4"
+      "sha256": "b3286871f4db5a37d6bb505a9f31148c13116c48346665936fd1725848c15e32"
     },
     {
       "path": "docs/CODE_MAP_MAINTENANCE.md",
@@ -519,7 +523,7 @@
     },
     {
       "path": "docs/code-map.flows.json",
-      "sha256": "2b786b3da5332d3d6f9ee8a342932d425dc03f323af37f5477c5dc475761c32e"
+      "sha256": "2eb5b2b4eda05f2f7d65f82c68d62e047ef681ca9f053a28391d93466b79370c"
     },
     {
       "path": "docs/screenshots/.gitkeep",
@@ -589,11 +593,11 @@
   "outputs": [
     {
       "path": "docs/CODE_MAP.md",
-      "sha256": "94776709340a852e052f9bf0cc9439d44627f0cea4e5e422e323bc7c4b3fc672"
+      "sha256": "aa8658ce78053d0dbb8bef91fd00f8d15ab4fd2b5221761962baa95d82a827ad"
     },
     {
       "path": "docs/code-map.json",
-      "sha256": "aacd71598f04546de458850e9832654913a7664c8e41befdcb3e86e33d95d34b"
+      "sha256": "5c2548d69f8e886a837e6f5ca99d5f2bf9905dcf4cff4bdd231a2be528f524c7"
     }
   ],
   "parsers": {

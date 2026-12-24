@@ -101,8 +101,10 @@ namespace Emby.YouTubePlugin
             // already gone, and a list built without them misses these folders.
             if (YouTubePersonalCatalog.Stopped) throw new OperationCanceledException("The YouTube plugin is stopping.");
             if (root && !read.RootIncomplete) YouTubeRootMigration.ObserveRoot(rootAttempt, result);
-            // About 6,000 YouTube Music folders whose names never change.
-            if (root || !YouTubeFolderRead.Plain(query.FolderId!).StartsWith("ytm", StringComparison.Ordinal))
+            // Not for the about 6,000 YouTube Music folders without a video, whose
+            // names never change.
+            if (root || !YouTubeFolderRead.Plain(query.FolderId!).StartsWith("ytm", StringComparison.Ordinal)
+                || result.Items?.Any(item => item.Type == ChannelItemType.Media) == true)
                 read.MarkChanged(result);
             YouTubeLazyImage.LogHandover(query.FolderId, result);
             // Thumbnails are fetched by the plugin (IPv4-first), not by Emby.

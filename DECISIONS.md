@@ -2,6 +2,77 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
+## 2026-12-24: Playlist-Videos nennen ihren Kanal, der Name des Playlist-Besitzers verschwindet (2.1.2.1)
+
+Problem: Ein Video aus einer Playlist trug als Kanal den Besitzer der Playlist. Bei einer eigenen Playlist ist das der Name des Google-Kontos, oft der volle Name. Er stand für jeden Nutzer beim Video, auf der Startseite, in der Suche und in der Studio-Liste.
+
+Ursache: In den Einträgen von `playlistItems` nennt `channelTitle` den Besitzer der Playlist. Der Kanal, der das Video hochgeladen hat, steht in `videoOwnerChannelTitle`. Dieses Feld hat das Plugin nie gelesen.
+
+Entscheidung:
+- `ExtractVideos` erkennt an der Form des Eintrags, ob er aus der Suche oder aus einer Playlist kommt, und liest das passende Feld. Fehlt der Name, kommt er aus den Videodetails.
+- `MarkChanged` vergleicht jetzt auch den Kanal und setzt bei einem Unterschied `DateModified`. Emby übernimmt den Seriennamen dann in den gespeicherten Eintrag, ohne etwas anderes zurückzusetzen. Damit folgen auch die vorhandenen Videos eines umbenannten Kanals.
+- Verglichen werden auch geöffnete Playlists von YouTube Music, und zwar mit jeder gespeicherten Kopie, denn dieselbe Playlist kann in zwei Abschnitten liegen.
+- Ein Video, dessen Details gerade fehlen, bleibt unberührt. Es hat keine Laufzeit, und Emby überschreibt die gespeicherte bei jeder Änderung, auch mit nichts.
+- Das Studio ändert Emby auf diesem Weg nie: Vor dem Speichern lädt es die gespeicherten Verknüpfungen nach (`EnsureTaggedItemsLoaded`) und überschreibt damit die neuen. Deshalb setzt es `YouTubeSortNameRepairer` nach dem Scan und löscht danach den alten Studio-Eintrag, wenn ihn nichts mehr benutzt. Er fasst nur Videos mit genau einem Studio an. Ein Video ohne Studio liegt in einem persönlichen Ordner, eines mit mehreren hat jemand bearbeitet. Gesperrte Videos und gesperrte Studio-Felder bleiben stehen.
+- Emby sucht ein Studio ohne Rücksicht auf Großschreibung und Akzente. Aus „Muller“ wird über das Studio also kein „Müller“, der Eintrag führt wieder zum alten. Der Vergleich im Plugin benutzt dieselbe Regel, und ein Video reiht sich durch seine eigene Reparatur nicht mehr neu ein. Die erste Fassung hatte beides nicht, speicherte so ein Video endlos und kam zu keinem anderen mehr (im Nachbau gefunden, nie veröffentlicht).
+- Ein Studio löscht das Plugin über seine ID (`ILibraryManager.DeleteItems`), das entfernt nur den Datenbankeintrag. `DeleteItem` löscht auch den Metadatenordner, und den bildet Emby aus dem Namen. Bei einem Kanal namens „...“ bleibt davon nichts übrig, der Ordner ist dann der aller Studios. In der ersten Fassung waren so die Bilder aller Studios weg (in der Durchsicht gefunden, im Nachbau bestätigt, nie veröffentlicht).
+
+Belege:
+- 4.11.0.28, Update von 2.1.2.0: 11 von 211 Videos nannten den Playlist-Besitzer, nach einem Scan und der Wartezeit keines mehr. Alle Marken wie vorher, sein Name steht nicht mehr unter `/Studios`, ein zweiter und dritter Scan schreiben nichts.
+- Auf 4.10.3.0, 4.11.0.20 und 4.11.0.28 bestanden: von Hand gesetzter Titel, Tag, Sperre und eigenes Studio; umbenannter Kanal; neuer Name, der sich nur in Akzent und Großschreibung unterscheidet; ein Kanal namens „...“; eine Antwort ohne Besitzerfeld.
+- 4.11.0.27, persönliche Ordner: 86 Videos, 8 mit falschem Kanal, nachher keines. Kein Video hat ein Studio, und der Administrator sieht keines. Geöffnete Playlist von YouTube Music: 2 falsch, nachher keines.
+- 4.11.0.20, Videos ohne Details: Laufzeiten bleiben, und der Kanal stimmt, sobald die Details wieder da sind.
+
+Verworfen:
+- `ForceUpdate` für den Kanal: Das setzt alles zurück, was ein Administrator bearbeitet hat, und das Studio bleibt trotzdem das alte.
+- Auf Embys eigenes Aufräumen warten: Es läuft erst nach einem Bibliotheksscan.
+- „ - Topic“ am Ende automatisch erzeugter Künstlerkanäle abschneiden: So heißt der Kanal bei YouTube.
+
+## 2026-12-24: Titel in sortierten Kanälen ohne HTML-Zeichen (2.1.2.1)
+
+Problem: In Kanälen, die nach Aufrufen, Bewertung oder Relevanz sortiert sind, standen Titel wie `Tom &amp; Jerry&#39;s`.
+
+Ursache: Diese Sortierungen gehen über `search.list`, und dort sind Texte HTML-kodiert. Seit dem 21.11. dekodierte `ExtractVideos` nur noch, was der Aufrufer als Suche angab, und für einen Kanal gab er immer „Playlist“ an.
+
+Entscheidung: Der Parameter entfällt. Bei einem Suchtreffer ist `id` ein Objekt, bei einem Playlist-Eintrag eine Zeichenkette. Danach richten sich Text und Kanal. Gespeicherte Titel zieht `MarkChanged` nach, wie jeden geänderten Titel.
+
+Belege: 4.10.3.0, 4.11.0.20 und 4.11.0.28: Ein Titel mit `&`, `'`, `"` und `<` steht in einem nach Aufrufen sortierten Kanal nach dem nächsten Scan richtig da, auch bei gespeicherten Videos.
+
+Verworfen: Immer dekodieren. Titel aus Playlists sind nicht kodiert, ein Video über `&amp;` hieße dann falsch.
+
+## 2026-12-24: Sortiernamen, Bilder, Studios: eine Warteschlange, die auf die Datenbank wartet (2.1.2.1)
+
+Problem: Hielt ein anderer Vorgang Embys Datenbank gerade gesperrt, ging der Sortiername eines neuen Videos bis zum nächsten Neustart verloren. Das Video stand so lange an der falschen Stelle.
+
+Ursache: Der zweite Versuch hing am Wort „locked“ in `Exception.Message`. Embys SQLite-Ausnahme schreibt dort immer nur „Exception of type … was thrown.“, den Grund nennt sie allein in `ToString()`. Der zweite Versuch lief also nie. Daneben fielen drei weitere Punkte auf: Die Warteschlange hob das Objekt aus dem Ereignis auf und schrieb es Minuten später zurück, mit allem, was inzwischen veraltet war. Verlorene Bilder reparierte ein eigener Weg an der Warteschlange vorbei, ebenfalls mit einer alten Kopie. Und beim Start lud das Plugin die ganze Bibliothek, um darin seine Videos zu finden.
+
+Entscheidung:
+- Die Warteschlange merkt sich nur IDs und liest jedes Video erst, wenn es an der Reihe ist. Gelöschte fallen weg. Sortiername, Bild und Studio gehen in einem Speichervorgang hinaus.
+- Meldet die Datenbank „is locked“, wartet der Schritt und beginnt alle zwei Sekunden neu, bis er durchgeht. Das Log nennt den Grund einmal je Sperre.
+- Beim Start fragt das Plugin nur die Einträge seines eigenen Kanals ab.
+
+Belege: Ein fremder Prozess sperrte die Datenbank dreimal für je 15 Sekunden: alle 11 Videos gespeichert, auf 4.10.3.0, 4.11.0.20 und 4.11.0.28. Ein gelöschtes Vorschaubild ist nach weniger als einer Sekunde wieder da. Videos, die während der Wartezeit verschwinden, führen zu keinem Fehler mehr (4.11.0.27).
+
+Verworfen: Nach fünf Versuchen aufgeben. Mit drei Sperren von je 15 Sekunden blieben im Nachbau zwei von elf Videos übrig.
+
+## 2026-12-24: Pluszeichen in Embys Klassennamen: Harmony findet die Klasse wieder (2.1.2.1)
+
+Problem: Auf der Beta 4.11.0.24 ließ sich keine Methode des `LibraryManager` patchen, und der Eintrag vom 09.12. gab `,`, `+` und `\` im Klassennamen die Schuld. Emby würfelt die Namen seiner internen Klassen für jede Version neu aus. Welche Klasse es trifft, ist Zufall, und es kann auch eine treffen, für die das Plugin keinen Ersatzweg hat.
+
+Ursache: Es ist allein das Pluszeichen. MonoMod (in Harmony) vergleicht beim Kopieren einer Methode die Klasse mit `FullName.Replace("+", "/")`. Das ist für verschachtelte Klassen gedacht, deren Namen .NET mit einem Plus schreibt. Eine Klasse mit einem Plus im eigenen Namen findet es so nie, und jede Methode, die ein Mitglied dieser Klasse benutzt, scheitert.
+
+Entscheidung:
+- Vor dem ersten Patch ergänzt `ObfuscatedNames` in MonoMod den fehlenden genauen Vergleich, nur für nicht verschachtelte Klassen mit einem Plus im Namen. Was vorher passte, passt weiter. Dieselbe Klasse steckt in Elias' anderen Plugins mit Harmony, die gemeinsame ID verhindert, dass sie doppelt greift.
+- Der Ersatzweg `WherePrefix` bleibt für Versionen, in denen sich der `LibraryManager` aus einem anderen Grund nicht patchen lässt.
+- `HarmonyNativeHelper` nimmt `CreateHelper` auch mit dem dritten Parameter aus Harmony 2.4.3. Hat ein anderes Plugin diese Fassung zuerst geladen, arbeitet unseres mit ihr.
+
+Belege:
+- Jede Methode der betroffenen Klassen wirklich gepatcht, ohne laufenden Server. 4.11.0.20: vorher scheiterten 184 von 1.114, 4.11.0.24: 647 von 1.230, 4.11.0.27: 257 von 1.091, 4.11.0.28: 347 von 1.184. Nachher keine, auf .27 und .28 je eine einzige, die Harmony aus einem anderen Grund nicht kopieren kann und die das Plugin nicht braucht. 4.10.3.0 verschleiert nichts, dort klappten vorher und nachher alle 907.
+- Laufendes 4.11.0.24: „Personal catalog visibility ready (4 bindings)“ statt des Ersatzwegs.
+- Laufendes 4.11.0.28 mit eingebettetem Harmony 2.4.3: dieselben Hooks wie mit 2.4.2, auch wenn `/tmp` keinen ausführbaren Code erlaubt.
+
+Verworfen: Auf Harmony 2.4.3 wechseln (Oktober 2026, die neueste stabile Fassung). Der Vergleich steht dort genauso. Für die übrigen Änderungen (Suche nach `libclrjit`, Speicher unter Windows, Aufräumen der Hilfsdatei) ist hier kein Fehler bekannt.
+
 ## 2026-12-24: Emby 4.11.0.28: Ein Ersatzweg fällt weg, kein Umbau (2.1.2.0)
 
 Anlass: Die Beta 4.11.0.28 erschien am 23.12., nach der Prüfung von 2.1.2.0. Im Nachbau verhält sich das Plugin dort wie auf 4.11.0.27. Eine Prüfung der Hook-Ziele ohne laufenden Server zeigte einen Unterschied: Der Erbauer der WHERE-Klausel gilt für `EmbyPatchSafety` jetzt als geschützt. Er ruft einen Helfer von 115 Byte auf, und dieser entschlüsselt Texte über zwei Funktionen auf Modulebene. Der JIT kann einen so kurzen Helfer in die gepatchte Kopie einbetten, dann hängt der Aufruf.
@@ -1054,7 +1125,7 @@ Problem: Im Test gegen die Beta 4.11.0.24 brach jede Wiedergabe mit HTTP 500 „
 
 Ursachen (belegt mit Reflexions-Sonde, Dekompilat .22 gegen .24 und Diagnosezeilen in Wegwerf-Containern):
 - Wiedergabe: 4.11.0.24 prüft bei `IsPlayback=true` ohne `CurrentPlaySessionId` neu `ValidateDevice` (Geräte-/Planfreigabe) und antwortet sonst mit `ErrorCode = PlanLimitExceeded` ohne Quelle. Das ist Embys eigenes Verhalten: Ein .24 ohne YouTube-Plugin liefert für einen lokalen Film dasselbe. Das Plugin fand dann seine Quelle nicht und warf 500 statt Embys Grund.
-- Persönliche Ordner: Harmony kann in .24 keine einzige Methode des verschleierten LibraryManager kopieren („Unexpected null … DMD<…>“, auch bei `GetItemList`, `GetStudios` usw.; der Typname enthält `,`, `+` und `\`). Auf .22 und 4.10 klappt der Patch auf `SetUserAndParents`. Repository, View- und DTO-Dienst lassen sich in .24 patchen.
+- Persönliche Ordner: Harmony kann in .24 keine einzige Methode des verschleierten LibraryManager kopieren („Unexpected null … DMD<…>“, auch bei `GetItemList`, `GetStudios` usw.; der Typname enthält `,`, `+` und `\`; Nachtrag 24.12.: Allein das Plus ist schuld, siehe „Pluszeichen in Embys Klassennamen“). Auf .22 und 4.10 klappt der Patch auf `SetUserAndParents`. Repository, View- und DTO-Dienst lassen sich in .24 patchen.
 - Trailer: 4.11 hat eine zweite Überladung `EncodingHelpers.TryVideoStreamCopy(state, ffmpegManager)`, und Emby ruft nur diese auf. Der Prefix aus 2.1.0.3 hing an der Ein-Argument-Form, lief nie, Emby kopierte das Video (`OutputVideoCodec = copy`), und der Sync-Guard brach ab.
 - `app.js`: Der Prefix auf `WebAppService.Get` liest den Web-Ordner über `DashboardUIPath`. Diesen Namen gibt es in 4.11 nicht mehr (in 4.10.3 schon), also wurde kein Web-Modul gepatcht.
 

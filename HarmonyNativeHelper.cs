@@ -66,7 +66,12 @@ namespace Emby.YouTubePlugin
             var ctor = tripleType.GetConstructor(any, null, new[] { archType, systemType, runtimeType }, null);
             var lazyCurrentLock = tripleType.GetField("lazyCurrentLock", any);
             var cache = linuxType.GetField("lazyNativeExceptionHelper", any);
-            var create = helperType.GetMethod("CreateHelper", any, null, new[] { archType, typeof(string) }, null);
+            // Harmony 2.4.3 added a third parameter (delete the file after loading).
+            // Another plugin can have loaded that version before this one.
+            var create = helperType.GetMethods(any).SingleOrDefault(method => method.Name == "CreateHelper"
+                && method.GetParameters() is { Length: 2 or 3 } parameters
+                && parameters[0].ParameterType == archType && parameters[1].ParameterType == typeof(string)
+                && (parameters.Length == 2 || parameters[2].ParameterType == typeof(bool)));
             if (current == null || lazyCurrent == null || systemProperty == null || archProperty == null || createSystem == null
                 || createArch == null || createRuntime == null || ctor == null || lazyCurrentLock?.GetValue(null) == null
                 || cache == null || create == null)
@@ -121,7 +126,7 @@ namespace Emby.YouTubePlugin
             }
             try
             {
-                cache.SetValue(system, Call(create, null, arch, file));
+                cache.SetValue(system, Call(create, null, new[] { arch, file, false }[..create.GetParameters().Length]));
             }
             finally
             {

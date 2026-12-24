@@ -1,6 +1,7 @@
 using MediaBrowser.Controller.Channels;
 using MediaBrowser.Controller.Dto;
 using MediaBrowser.Controller.Entities;
+using MediaBrowser.Controller.Entities.TV;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Channels;
 using MediaBrowser.Model.Entities;
@@ -162,7 +163,7 @@ internal sealed class YouTubeFolderRead : IDisposable
         // was not loaded looks like an empty one.
         DtoOptions = new DtoOptions(new[]
         {
-            ItemFields.Id, ItemFields.ExternalId, ItemFields.Name, ItemFields.RunTimeTicks,
+            ItemFields.Id, ItemFields.ExternalId, ItemFields.Name, ItemFields.SeriesName, ItemFields.RunTimeTicks,
             ItemFields.Settings, ItemFields.Tags, ItemFields.OfficialRating
         })
         { EnableImages = false, EnableUserData = false, AutoExcludeExternalId = false }
@@ -207,29 +208,39 @@ internal sealed class YouTubeFolderRead : IDisposable
     }
 
     // Emby updates a stored item only when the item in the list asks for it.
-    // DateModified changes the runtime and a folder's name and leaves the rest
-    // alone. A video's title needs ForceUpdate, which also resets everything an
-    // administrator edited, so it is limited to items without such a trace.
-    // Emby's editor locks each field that is edited there.
+    // DateModified changes the runtime, a video's channel and a folder's name
+    // and leaves the rest alone. A video's title needs ForceUpdate, which also
+    // resets everything an administrator edited, so it is limited to items
+    // without such a trace. Emby's editor locks each field that is edited there.
     internal void MarkChanged(ChannelItemResult result)
     {
         if (result.Items == null || Stored is not { Length: > 0 } stored) return;
-        var known = stored.GroupBy(item => item.ExternalId, StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(group => group.Key, group => group.First(), StringComparer.OrdinalIgnoreCase);
+        // A folder can be stored more than once (a music playlist in two
+        // sections), and nothing says which copy Emby reads now.
+        var known = stored.ToLookup(item => item.ExternalId, StringComparer.OrdinalIgnoreCase);
         foreach (var item in result.Items)
         {
-            if (item.Id == null || !known.TryGetValue(item.Id, out var old)) continue;
-            if (_unnamed.Contains(item)) item.Name = old.Name;
-            if (old.IsLocked) continue;
-            var locked = old.LockedFields ?? Array.Empty<MetadataFields>();
-            var renamed = !string.IsNullOrEmpty(item.Name) && item.Name != old.Name && !locked.Contains(MetadataFields.Name);
+            var copies = known[item.Id ?? string.Empty].ToArray();
+            if (copies.Length == 0) continue;
+            if (_unnamed.Contains(item))
+            {
+                // Without its details an item has no runtime either, and an
+                // update would clear the stored one.
+                item.Name = copies[0].Name;
+                continue;
+            }
+            if (copies.Any(old => old.IsLocked)) continue;
+            var renamed = !string.IsNullOrEmpty(item.Name)
+                && copies.Any(old => item.Name != old.Name && old.LockedFields?.Contains(MetadataFields.Name) != true);
             if (item.Type == ChannelItemType.Folder)
             {
                 if (renamed) item.DateModified = DateTimeOffset.UtcNow;
             }
-            else if (renamed && locked.Length == 0 && !(old.Tags?.Length > 0) && string.IsNullOrEmpty(old.OfficialRating))
+            else if (renamed && !copies.Any(old => old.LockedFields?.Length > 0 || old.Tags?.Length > 0
+                || !string.IsNullOrEmpty(old.OfficialRating)))
                 item.ForceUpdate = true;
-            else if (item.RunTimeTicks > 0 && !(old.RunTimeTicks > 0))
+            else if (item.RunTimeTicks > 0 && copies.Any(old => !(old.RunTimeTicks > 0))
+                || !string.IsNullOrEmpty(item.SeriesName) && copies.OfType<Episode>().Any(old => item.SeriesName != old.SeriesName))
                 item.DateModified = DateTimeOffset.UtcNow;
         }
     }

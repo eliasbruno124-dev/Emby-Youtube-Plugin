@@ -193,7 +193,7 @@ namespace Emby.YouTubePlugin
                     writer.WriteEndObject();
                     writer.WriteStartObject("snippet");
                     writer.WriteString("title", entry.Title);
-                    if (entry.Subtitle != null) writer.WriteString("channelTitle", entry.Subtitle);
+                    if (entry.Subtitle != null) writer.WriteString("videoOwnerChannelTitle", entry.Subtitle);
                     writer.WriteEndObject();
                     writer.WriteEndObject();
                 }

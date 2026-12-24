@@ -220,7 +220,7 @@ namespace Emby.YouTubePlugin
         }
 
         // Turns search/channel/playlist API responses into Emby items.
-        private static List<ChannelItemInfo> ExtractVideos(JsonDocument doc, bool isPlaylist = false)
+        private static List<ChannelItemInfo> ExtractVideos(JsonDocument doc)
         {
             var list = new List<ChannelItemInfo>();
             if (!doc.RootElement.TryGetProperty("items", out var items)
@@ -229,39 +229,30 @@ namespace Emby.YouTubePlugin
 
             foreach (var el in items.EnumerateArray())
             {
-                string? videoId = null;
-
-                if (isPlaylist)
-                {
-                    videoId = YouTubeApi.GetNestedString(el, "contentDetails", "videoId");
-
-                    // playlistItems puts the video ID under snippet.resourceId.
-                    if (string.IsNullOrEmpty(videoId)
-                        && el.TryGetProperty("snippet", out var snip)
-                        && snip.TryGetProperty("resourceId", out var rid))
-                    {
-                        videoId = YouTubeApi.GetString(rid, "videoId");
-                    }
-                }
-
-                // Fall back to search.list-style id when the playlist/uploads
-                // shape isn't there. Channel listings switch to search.list
-                // once the user picks a non-default sort order.
-                if (string.IsNullOrEmpty(videoId) && el.TryGetProperty("id", out var idProp))
-                {
-                    if (idProp.ValueKind == JsonValueKind.Object)
-                        videoId = YouTubeApi.GetString(idProp, "videoId");
-                    else if (idProp.ValueKind == JsonValueKind.String)
-                        videoId = idProp.GetString();
-                }
+                // search.list names a result by an object and returns
+                // HTML-escaped text ("&#39;", "&quot;"). A channel that is not
+                // sorted by date is such a list, too. Everything else is a
+                // playlist entry.
+                var found = el.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.Object;
+                var videoId = found
+                    ? YouTubeApi.GetString(id, "videoId")
+                    : YouTubeApi.GetNestedString(el, "contentDetails", "videoId");
+                if (!found && string.IsNullOrEmpty(videoId)
+                    && el.TryGetProperty("snippet", out var snippet)
+                    && snippet.TryGetProperty("resourceId", out var resource))
+                    videoId = YouTubeApi.GetString(resource, "videoId");
 
                 if (string.IsNullOrWhiteSpace(videoId)) continue;
 
-                // search.list returns HTML-escaped text ("&#39;", "&quot;");
-                // playlist items do not, so only search results are decoded.
-                string? Text(string field) { var v = YouTubeApi.GetNestedString(el, "snippet", field); return v == null || isPlaylist ? v : System.Net.WebUtility.HtmlDecode(v); }
+                string? Text(string field)
+                {
+                    var value = YouTubeApi.GetNestedString(el, "snippet", field);
+                    return found && value != null ? System.Net.WebUtility.HtmlDecode(value) : value;
+                }
                 var title = Text("title") ?? "Untitled";
-                var author = Text("channelTitle") ?? "Unknown";
+                // A playlist entry's channelTitle is the owner of the playlist,
+                // for a private person the name of the Google account.
+                var channel = Text(found ? "channelTitle" : "videoOwnerChannelTitle");
                 var desc = Text("description");
                 var pubStr = YouTubeApi.GetNestedString(el, "snippet", "publishedAt");
                 var premiere = YouTubeApi.ParsePublishedAt(pubStr);
@@ -281,8 +272,6 @@ namespace Emby.YouTubePlugin
                 var info = new ChannelItemInfo
                 {
                     Name = displayTitle,
-                    SeriesName = author,
-                    Studios = new List<string> { author },
                     Overview = overview,
                     ProductionYear = premiere?.Year,
                     DateCreated = premiere,
@@ -295,10 +284,18 @@ namespace Emby.YouTubePlugin
                     ProviderIds = new MediaBrowser.Model.Entities.ProviderIdDictionary { ["YouTube"] = videoId },
                     MediaSources = MakeMediaSources(videoId, isLive)
                 };
+                SetChannel(info, channel);
 
                 list.Add(info);
             }
             return list;
+        }
+
+        private static void SetChannel(ChannelItemInfo item, string? channel)
+        {
+            if (string.IsNullOrEmpty(channel)) return;
+            item.SeriesName = channel;
+            item.Studios = new List<string> { channel };
         }
 
         private static int ClampVideos(int val) => Math.Clamp(val, 1, 150);

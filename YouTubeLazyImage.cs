@@ -296,12 +296,7 @@ namespace Emby.YouTubePlugin
             int total = 0, local = 0, lazy = 0, plain = 0, none = 0, missingFile = 0;
             foreach (var channel in FindOwnChannels(library, token))
             {
-                foreach (var item in library.GetItemList(new InternalItemsQuery
-                {
-                    AncestorIds = new[] { channel.InternalId },
-                    Recursive = true,
-                    EnableTotalRecordCount = false
-                }, token))
+                foreach (var item in OwnItems(library, channel, token))
                 {
                     total++;
                     var image = item.GetImageInfo(ImageType.Primary, 0);
@@ -365,12 +360,7 @@ namespace Emby.YouTubePlugin
             var ids = new List<long>();
             foreach (var channel in channels)
             {
-                ids.AddRange(library.GetItemList(new InternalItemsQuery
-                {
-                    AncestorIds = new[] { channel.InternalId },
-                    Recursive = true,
-                    EnableTotalRecordCount = false
-                }, token).Where(NeedsMigration).Select(item => item.InternalId));
+                ids.AddRange(OwnItems(library, channel, token).Where(NeedsMigration).Select(item => item.InternalId));
             }
 
             int migrated = 0, failed = 0;
@@ -419,6 +409,14 @@ namespace Emby.YouTubePlugin
             var image = item.GetImageInfo(ImageType.Primary, 0);
             return image != null && !image.IsLocalFile && IsRemoteImageUrl(image.Path);
         }
+
+        internal static BaseItem[] OwnItems(ILibraryManager library, Channel channel, CancellationToken token) =>
+            library.GetItemList(new InternalItemsQuery
+            {
+                AncestorIds = new[] { channel.InternalId },
+                Recursive = true,
+                EnableTotalRecordCount = false
+            }, token);
 
         internal static Channel[] FindOwnChannels(ILibraryManager library, CancellationToken token)
         {

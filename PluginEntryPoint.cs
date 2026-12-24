@@ -25,7 +25,6 @@ namespace Emby.YouTubePlugin
     public class PluginEntryPoint : IServerEntryPoint
     {
         private readonly YouTubeSortNameRepairer _sortNameRepairer = new();
-        private readonly ConcurrentDictionary<long, byte> _imageRepairsInFlight = new();
         private readonly ConcurrentDictionary<string, DateTime> _resumeSeeksInFlight = new(StringComparer.Ordinal);
         private readonly ConcurrentDictionary<string, PendingResumeSeek> _pendingResumeSeeks = new(StringComparer.Ordinal);
         private readonly ConcurrentDictionary<string, ResumeSeekTerminal> _resumeSeekTerminals = new(StringComparer.Ordinal);
@@ -211,7 +210,8 @@ namespace Emby.YouTubePlugin
             YouTubeChannel.LoadShortsProbeCache();
             LoadResumeCheckpoints();
             LoadPlaylistFingerprints();
-            _sortNameRepairer.Start();
+            if (_libraryManager != null)
+                _sortNameRepairer.Start(_libraryManager);
             AttachImageRepairHook();
             QueueLazyThumbnailMigration();
             QueueExistingSortNameRepair("startup");
@@ -2307,7 +2307,7 @@ namespace Emby.YouTubePlugin
             {
                 if (_libraryManager == null)
                 {
-                    YouTubeChannel.LogPublic("[YTIMG] LibraryManager not available; post-refresh image repair disabled.");
+                    YouTubeChannel.LogPublic("[YT] LibraryManager not available; stored videos are not repaired.");
                     return;
                 }
 
@@ -2320,51 +2320,7 @@ namespace Emby.YouTubePlugin
             }
         }
 
-        private void OnItemUpdated(object? sender, ItemChangeEventArgs e)
-        {
-            var item = e.Item;
-            if (item == null)
-                return;
-
-            if (string.IsNullOrEmpty(YouTubeImageProvider.TryGetVideoId(item)))
-                return;
-
-            _sortNameRepairer.Enqueue(item);
-
-            var itemId = item.InternalId;
-            if (!_imageRepairsInFlight.TryAdd(itemId, 0))
-                return;
-
-            _ = Task.Run(async () =>
-            {
-                try
-                {
-                    await Task.Delay(TimeSpan.FromMilliseconds(250)).ConfigureAwait(false);
-
-                    if (item.HasImage(ImageType.Primary))
-                        return;
-
-                    if (!YouTubeImageProvider.EnsurePrimaryImage(item, "item updated"))
-                        return;
-
-                    // Don't write to library.db while a channel refresh is
-                    // persisting items; concurrent writers make SQLite fail with
-                    // "Busy: database is locked" on macOS Emby.
-                    while (ChannelRefreshInvoker.IsRefreshInProgress)
-                        await Task.Delay(TimeSpan.FromMilliseconds(500)).ConfigureAwait(false);
-
-                    item.UpdateToRepository(ItemUpdateType.ImageUpdate);
-                }
-                catch (Exception ex)
-                {
-                    YouTubeChannel.LogPublic($"[YTIMG] Post-refresh image repair failed for item {itemId}: {ex.Message}");
-                }
-                finally
-                {
-                    _imageRepairsInFlight.TryRemove(itemId, out _);
-                }
-            });
-        }
+        private void OnItemUpdated(object? sender, ItemChangeEventArgs e) => _sortNameRepairer.Enqueue(e.Item);
 
         // Items created before 2.0.14 hold plain thumbnail URLs that Emby
         // downloads itself (no IPv4 fallback). Hand them to the plugin's lazy
@@ -2410,8 +2366,8 @@ namespace Emby.YouTubePlugin
                 {
                     await Task.Delay(TimeSpan.FromSeconds(10)).ConfigureAwait(false);
 
-                    var items = libraryManager.GetItemList(new InternalItemsQuery());
-                    var queued = _sortNameRepairer.Enqueue(items);
+                    var queued = YouTubeLazyImage.FindOwnChannels(libraryManager, _lifetimeToken).Sum(channel =>
+                        _sortNameRepairer.Enqueue(YouTubeLazyImage.OwnItems(libraryManager, channel, _lifetimeToken)));
                     YouTubeChannel.LogPublic($"[YT] SortName repair queued {queued} existing YouTube items ({reason}).");
                 }
                 catch (Exception ex)

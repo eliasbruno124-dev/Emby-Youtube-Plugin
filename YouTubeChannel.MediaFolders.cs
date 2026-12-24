@@ -112,7 +112,7 @@ namespace Emby.YouTubePlugin
                     break;
                 }
 
-                var batch = ExtractVideos(doc, IsPlaylistDocument(type));
+                var batch = ExtractVideos(doc);
                 if (batch.Count == 0 && pageToken == null)
                     await DoubtEmptyListAsync(apiKey, type, term, TotalResults(doc), ct).ConfigureAwait(false);
                 if (IsPlaylistDocument(type) && !usesSearchEndpoint) DoubtGap(doc, pageToken, pageRequests);
