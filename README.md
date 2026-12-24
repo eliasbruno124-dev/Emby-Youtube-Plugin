@@ -171,7 +171,7 @@ the regular channel scan.
 - If YouTube does not answer or the quota is used up, the folders keep their videos and watched marks until the next successful refresh.
 - Resume and player cleanup depend on the Emby client. Bundled players may not use the server-side fixes.
 - Google sign-in is optional, read-only and off by default ([details](docs/GOOGLE_SIGNIN.md)). Watch Later and watch history are not available through YouTube's API. Personal API keys and channel lists are set under **My YouTube**.
-- Version 2.1.2.0 is tested with Emby Server 4.10.3, 4.11.0.20, 4.11.0.27 and 4.11.0.28 (beta) on Linux/Docker. Earlier versions also ran on 4.9.1 and 4.10.2.
+- Version 2.1.2.1 is tested with Emby Server 4.10.3, 4.11.0.20, 4.11.0.27 and 4.11.0.28 (beta) on Linux/Docker. Earlier versions also ran on 4.9.1 and 4.10.2.
 - Emby 4.11.0.26 and newer need plugin version 2.1.2.0 or newer. Older plugin versions lose their channel folders there, and personal folders are deleted. Update the plugin first, then Emby.
 - Emby 4.11.0.24 and newer check every device against your Emby plan when playback starts. If Emby refuses a device (`PlanLimitExceeded`), the plugin passes Emby's message on; this affects all media, not only YouTube.
 - The plugin measures the server's connection to YouTube when a video starts or after seeking, starts in the best quality that fits and changes it during playback when the connection gets slower or faster. With Intel Quick Sync, and for VP9 on NVIDIA, the quality stays at the value from the start. Every start writes a line with the measured speed and the chosen quality to the Emby log.
