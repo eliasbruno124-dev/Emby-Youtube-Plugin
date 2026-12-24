@@ -1,43 +1,54 @@
 using MediaBrowser.Controller.Entities;
+using MediaBrowser.Controller.Entities.TV;
 using MediaBrowser.Controller.Library;
+using MediaBrowser.Model.Entities;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
 namespace Emby.YouTubePlugin
 {
+    // Sets on a stored video what Emby leaves out: a sort name with the newest
+    // first, a lost thumbnail, and the studio when the video's channel has
+    // changed. Emby takes the new channel name over, but it reads the stored
+    // links while saving and so keeps the old studio, an entry every user finds
+    // in the search.
     internal sealed class YouTubeSortNameRepairer : IDisposable
     {
         private static readonly TimeSpan UpdateSpacing = TimeSpan.FromMilliseconds(200);
-        private static readonly TimeSpan RetryBaseDelay = TimeSpan.FromSeconds(2);
+        private static readonly TimeSpan LockedDelay = TimeSpan.FromSeconds(2);
         private static readonly TimeSpan RefreshPollDelay = TimeSpan.FromMilliseconds(500);
-        private const int MaxAttempts = 5;
         private const long SortDescendingFrom = 9_999_999_999L;
         private const int DayPrefixLength = 10;
         private const int TimePrefixLength = 12;
 
-        private readonly ConcurrentDictionary<long, BaseItem> _pending = new();
+        // Emby reports a save here as an update of the item, on the same thread.
+        // A repair that queued itself again could go on forever.
+        [ThreadStatic] private static bool _saving;
+
+        private readonly ConcurrentDictionary<long, byte> _pending = new();
         private readonly SemaphoreSlim _signal = new(0);
         private readonly CancellationTokenSource _cts = new();
         private Task? _worker;
 
-        public void Start()
+        public void Start(ILibraryManager library)
         {
-            _worker ??= Task.Run(ProcessLoop);
+            _worker ??= Task.Run(() => ProcessLoop(library));
         }
 
         public bool Enqueue(BaseItem? item)
         {
-            if (item == null)
+            if (item == null || _saving)
                 return false;
 
             if (string.IsNullOrEmpty(YouTubeImageProvider.TryGetVideoId(item)))
                 return false;
 
-            _pending[item.InternalId] = item;
+            _pending[item.InternalId] = 0;
             try { _signal.Release(); } catch { }
             return true;
         }
@@ -54,7 +65,7 @@ namespace Emby.YouTubePlugin
             return count;
         }
 
-        private async Task ProcessLoop()
+        private async Task ProcessLoop(ILibraryManager library)
         {
             var ct = _cts.Token;
 
@@ -63,94 +74,130 @@ namespace Emby.YouTubePlugin
                 try
                 {
                     await _signal.WaitAsync(ct).ConfigureAwait(false);
-                    var updated = 0;
+                    int updated = 0, failed = 0;
+                    string? failure = null;
+                    var studios = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
-                    while (!ct.IsCancellationRequested)
+                    while (TryTakeNext(out var id))
                     {
-                        // Never write to library.db while Emby is persisting a
-                        // channel refresh. Two concurrent writers make SQLite
-                        // fail with "Busy: database is locked" on macOS Emby, so
-                        // the queued items wait here and drain once it finishes.
-                        if (ChannelRefreshInvoker.IsRefreshInProgress)
+                        try
                         {
-                            await Task.Delay(RefreshPollDelay, ct).ConfigureAwait(false);
-                            continue;
-                        }
-
-                        if (!TryTakeNext(out var item))
-                            break;
-
-                        if (await RepairWithRetry(item, ct).ConfigureAwait(false))
-                        {
+                            if (!await WriteAsync(() => Repair(library, id, studios), ct).ConfigureAwait(false))
+                                continue;
                             updated++;
-                            await Task.Delay(UpdateSpacing, ct).ConfigureAwait(false);
                         }
+                        catch (Exception ex) when (!ct.IsCancellationRequested)
+                        {
+                            failed++;
+                            failure ??= $"item {id}: {Reason(ex)}";
+                        }
+                        await Task.Delay(UpdateSpacing, ct).ConfigureAwait(false);
                     }
 
                     // One line for the whole batch: a new channel brings hundreds of items.
                     if (updated > 0)
                         YouTubeChannel.LogPublic($"[YT] SortName repair updated {updated} item(s).");
+                    if (failed > 0)
+                        YouTubeChannel.LogPublic($"[YT] SortName repair failed for {failed} item(s), first {failure}.");
+                    if (studios.Count > 0)
+                    {
+                        var removed = await WriteAsync(() => YouTubePersonalVisibility.RemoveUnusedStudios(library, studios.Keys, ct), ct).ConfigureAwait(false);
+                        YouTubeChannel.LogPublic($"[YT] Channel changed on {studios.Values.Sum()} stored video(s); {removed} unused studio entries deleted.");
+                    }
                 }
-                catch (OperationCanceledException)
+                catch (OperationCanceledException) when (ct.IsCancellationRequested)
                 {
                     break;
                 }
                 catch (Exception ex)
                 {
-                    YouTubeChannel.LogPublic($"[YT] SortName repair loop failed: {ex.Message}");
+                    YouTubeChannel.LogPublic($"[YT] SortName repair loop failed: {Reason(ex)}");
                 }
             }
         }
 
-        private bool TryTakeNext(out BaseItem item)
+        // Never writes to library.db while Emby is persisting a channel refresh:
+        // two concurrent writers make SQLite fail with "Busy: database is locked"
+        // on macOS Emby. When something else holds the database, the step runs
+        // again until it goes through.
+        private static async Task<T> WriteAsync<T>(Func<T> step, CancellationToken ct)
+        {
+            for (var waiting = false; ; waiting = true)
+            {
+                ct.ThrowIfCancellationRequested();
+                while (ChannelRefreshInvoker.IsRefreshInProgress)
+                    await Task.Delay(RefreshPollDelay, ct).ConfigureAwait(false);
+                try
+                {
+                    return step();
+                }
+                catch (Exception ex) when (Reason(ex).Contains("is locked", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (!waiting)
+                        YouTubeChannel.LogPublic($"[YT] SortName repair waits: {Reason(ex)}.");
+                }
+                await Task.Delay(LockedDelay, ct).ConfigureAwait(false);
+            }
+        }
+
+        // Emby's SQLite exception names its reason only in ToString ("Busy:
+        // database is locked"). Its Message is always the same.
+        private static string Reason(Exception ex) => ex.GetBaseException().ToString().Split('\r', '\n')[0];
+
+        private bool TryTakeNext(out long id)
         {
             foreach (var key in _pending.Keys)
             {
-                if (_pending.TryRemove(key, out item!))
+                id = key;
+                if (_pending.TryRemove(key, out _))
                     return true;
             }
 
-            item = null!;
+            id = 0;
             return false;
         }
 
-        private static async Task<bool> RepairWithRetry(BaseItem item, CancellationToken ct)
+        private static bool Repair(ILibraryManager library, long id, Dictionary<string, int> studios)
         {
-            for (var attempt = 1; attempt <= MaxAttempts && !ct.IsCancellationRequested; attempt++)
-            {
-                try
-                {
-                    if (!TryApplySortName(item, out _))
-                        return false;
-
-                    item.UpdateToRepository(ItemUpdateType.MetadataEdit);
-                    return true;
-                }
-                catch (Exception ex)
-                {
-                    if (attempt >= MaxAttempts || !LooksLikeTransientDatabaseLock(ex))
-                    {
-                        YouTubeChannel.LogPublic($"[YT] SortName repair failed for item {item.InternalId}: {ex.Message}");
-                        return false;
-                    }
-
-                    var delay = TimeSpan.FromTicks(RetryBaseDelay.Ticks * attempt);
-                    YouTubeChannel.LogPublic($"[YT] SortName repair retry {attempt} for item {item.InternalId} after database lock.");
-                    await Task.Delay(delay, ct).ConfigureAwait(false);
-                }
-            }
-
-            return false;
-        }
-
-        private static bool TryApplySortName(BaseItem item, out string desiredSortName)
-        {
-            desiredSortName = string.Empty;
-
-            var videoId = YouTubeImageProvider.TryGetVideoId(item);
-            if (string.IsNullOrEmpty(videoId))
+            // Saving writes the whole row, and the queue can wait for minutes.
+            // Reading the item now keeps what a scan or an edit changed since
+            // and leaves a deleted video alone.
+            var item = library.GetItemById(id);
+            if (item == null)
                 return false;
 
+            var sorted = TryApplySortName(item);
+            var image = YouTubeImageProvider.EnsurePrimaryImage(item, "item updated");
+            var studio = TryApplyStudio(item);
+            if (!sorted && !image && studio == null)
+                return false;
+
+            _saving = true;
+            try { item.UpdateToRepository(ItemUpdateType.MetadataEdit); }
+            finally { _saving = false; }
+            if (studio != null)
+                studios[studio] = studios.GetValueOrDefault(studio) + 1;
+            return true;
+        }
+
+        // Returns the replaced studio. A video without one belongs to a private
+        // folder, and one with several was edited. Emby finds a studio by its
+        // name without regard to case and accents, so a new spelling of that
+        // kind leads to the stored one again.
+        private static string? TryApplyStudio(BaseItem item)
+        {
+            if (item is not Episode { SeriesName: { Length: > 0 } channel } || item.IsLocked
+                || item.LockedFields?.Contains(MetadataFields.Studios) == true
+                || item.Studios is not { Length: 1 } studios
+                || CultureInfo.InvariantCulture.CompareInfo.Compare(studios[0], channel,
+                    CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) == 0)
+                return null;
+            item.Studios = new[] { channel };
+            return studios[0];
+        }
+
+        private static bool TryApplySortName(BaseItem item)
+        {
             var date = item.PremiereDate ?? item.DateCreated;
             if (date <= DateTimeOffset.MinValue)
                 return false;
@@ -170,7 +217,7 @@ namespace Emby.YouTubePlugin
                 .ToString("D10", CultureInfo.InvariantCulture);
             var timePrefix = Math.Max(0, TimeSpan.TicksPerDay - 1 - utc.TimeOfDay.Ticks)
                 .ToString("D12", CultureInfo.InvariantCulture);
-            desiredSortName = dayPrefix + " " + timePrefix + " " + baseSortName;
+            var desiredSortName = dayPrefix + " " + timePrefix + " " + baseSortName;
 
             if (string.Equals(currentSortName, desiredSortName, StringComparison.Ordinal))
                 return false;
@@ -207,22 +254,6 @@ namespace Emby.YouTubePlugin
             }
 
             return true;
-        }
-
-        private static bool LooksLikeTransientDatabaseLock(Exception ex)
-        {
-            for (var current = ex; current != null; current = current.InnerException)
-            {
-                var message = current.Message ?? string.Empty;
-                if (message.IndexOf("database is locked", StringComparison.OrdinalIgnoreCase) >= 0
-                    || message.IndexOf("database is busy", StringComparison.OrdinalIgnoreCase) >= 0
-                    || message.IndexOf("Busy", StringComparison.OrdinalIgnoreCase) >= 0)
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
 
         public void Dispose()

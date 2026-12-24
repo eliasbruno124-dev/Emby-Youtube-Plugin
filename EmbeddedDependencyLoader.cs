@@ -41,6 +41,7 @@ namespace Emby.YouTubePlugin
             // Before the first patch: MonoMod's native helper cannot load from
             // a noexec /tmp (Synology DSM), see HarmonyNativeHelper.
             HarmonyNativeHelper.EnsureLoaded(harmony, Plugin.DataPath, YouTubeChannel.LogPublic);
+            ObfuscatedNames.Ensure(harmony, YouTubeChannel.LogPublic);
             return harmony;
         }
 
