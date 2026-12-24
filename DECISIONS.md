@@ -2,6 +2,22 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
+## 2026-12-24: Emby 4.11.0.28: Ein Ersatzweg fällt weg, kein Umbau (2.1.2.0)
+
+Anlass: Die Beta 4.11.0.28 erschien am 23.12., nach der Prüfung von 2.1.2.0. Im Nachbau verhält sich das Plugin dort wie auf 4.11.0.27. Eine Prüfung der Hook-Ziele ohne laufenden Server zeigte einen Unterschied: Der Erbauer der WHERE-Klausel gilt für `EmbyPatchSafety` jetzt als geschützt. Er ruft einen Helfer von 115 Byte auf, und dieser entschlüsselt Texte über zwei Funktionen auf Modulebene. Der JIT kann einen so kurzen Helfer in die gepatchte Kopie einbetten, dann hängt der Aufruf.
+
+Folge: Der Ersatzweg für persönliche Ordner mit dem Schnappschuss (`WherePrefix`) steht auf 4.11.0.28 nicht bereit. Er wird dort auch nicht gebraucht, weil sich die Abfrage im `LibraryManager` patchen lässt („Personal catalog visibility ready (4 bindings)“). Auf 4.11.0.24 war es umgekehrt. Welche Methoden Emby schützt, wechselt also von Build zu Build.
+
+Entscheidung: Nichts umbauen und nach jeder neuen Beta beide Ziele prüfen. Fallen einmal beide aus, bleiben vorhandene persönliche Ordner stehen und verborgen („Fehlt der Sichtbarkeits-Schutz teilweise, bleiben Ordner stehen“, 2.1.1.9).
+
+Belege:
+- 4.11.0.28 gegen 4.11.0.27: Wiedergabe mit Leiter, Untertiteln und Web-Client, zwölf Störfälle beim Kanalabgleich, persönliche Ordner in zwölf Fällen, Livestreams, Trailer, Startseitenzeilen, neue Uploads ohne Abgleich und die Einstellungsseite. Gleiche Ergebnisse, bis auf Zeiten.
+- Alle 526 Typen und 3.610 Member, auf die die DLL verweist, gibt es dort noch.
+- Emby-Update mit 2.1.2.0 von 4.11.0.20 und 4.10.3.0 auf 4.11.0.28: kein Video und keine Marke verloren.
+- 2.1.0.9 verliert auf 4.11.0.28 die Kanalordner wie auf 4.11.0.27. Der Update-Knopf dieser Version installiert 2.1.2.0 dort trotzdem.
+
+Verworfen: Den Helfer vom Einbetten ausnehmen, damit der Ersatzweg wieder geht. Auf 4.11.0.28 bringt das nichts, und ein Fehler an dieser Stelle hält den ganzen Server an.
+
 ## 2026-12-23: Abos aus Dritt-Apps können fehlen: Hinweis in Hilfe und Anleitung (2.1.2.0)
 
 Anlass: Am 16.12. zeigte youtube.com für ein Google-Konto 13 Abos, die Data API lieferte 7. Das Plugin hatte keins weggelassen. Die fehlenden sechs waren in der YouTube-App eines Drittanbieters abonniert worden. Nach dem erneuten Abonnieren auf youtube.com oder in der offiziellen App kamen alle 13 über die API. Warum YouTube solche Abos nur auf der Website führt, lässt sich von außen nicht belegen.

@@ -25,7 +25,7 @@ Google – the built-in setup guide walks you through it.
 - Add search folders for occasional YouTube searches.
 - Create Watch Later-style folders from playlist IDs.
 - Show Trending and category folders for a selected region.
-- Optional genre folders (Pop, Hip Hop, Rock, ...) in the Music category.
+- Optional music folders with the moods and genres of YouTube Music.
 - Split channels into Videos and Shorts when those folders have content.
 - Hide Shorts globally if you prefer a long-form-only view.
 - Hide empty playlists, categories, and Shorts folders.
@@ -33,7 +33,8 @@ Google – the built-in setup guide walks you through it.
 - New uploads of followed channels and public playlists show up within minutes: the plugin checks YouTube's RSS feeds (no API quota) and refreshes only the folder that has a new video.
 - Track estimated daily YouTube API quota usage.
 - **My YouTube:** each Emby user can have their own API key and channel list (optional, enabled by the admin).
-- Ad-free playback in Emby's own player (2.0.12+), up to 1080p. If you switch to the optional YouTube embed player, YouTube may show ads.
+- Ad-free playback in Emby's own player (2.0.12+), up to 1080p by default and up to 4K on Emby 4.11 with a server that decodes on the GPU. If you switch to the optional YouTube embed player, YouTube may show ads.
+- Adaptive quality (2.1.2+): while a video plays, its quality follows the speed of the server's connection to YouTube.
 - Optional (2.0.13+): movie and series trailers from your library metadata play in Emby's own player, also on TV apps without a YouTube player (for example LG webOS).
 
 
@@ -95,6 +96,7 @@ The **Saved Content** field accepts:
 - `@handle`, for example `@MrBeast`
 - Channel IDs starting with `UC...`
 - Playlist IDs starting with `PL...`
+- Links to a channel or playlist on youtube.com; the settings page turns them into a handle or ID
 - Plain search text
 
 Handles, channel IDs, and playlist IDs are the best options because they avoid the separate daily `search.list` limit. Plain search text works too, but each result page uses one Search Queries call.
@@ -125,6 +127,9 @@ fall back to the server key.
 These are plugin-managed subscriptions. Separately, an administrator can allow
 an optional, read-only **Google sign-in** that shows a user's own subscriptions,
 playlists and liked videos in a private folder; see [Google sign-in](docs/GOOGLE_SIGNIN.md).
+Channels you subscribed to in a third-party YouTube app can be missing there, because
+YouTube's Data API does not always report those subscriptions. Unsubscribing and
+subscribing again on youtube.com or in the official app brings them in.
 See [personal settings](docs/PERSONAL_YOUTUBE.md) for details and client limitations.
 
 ## Quota
@@ -137,7 +142,7 @@ Most browsing uses low-cost YouTube API endpoints:
 | Playlist videos | `playlistItems.list` | 1 unit |
 | Video details | `videos.list` | 1 unit per batch |
 | Categories | `videoCategories.list` | 1 unit |
-| Music genres (optional) | `search.list`, one per genre, cached for a day | 14 Search Queries calls a day |
+| Music playlists (optional) | `playlistItems.list`, when a playlist is opened | 1 unit |
 | Search folders | `search.list` | 1 Search Queries call |
 
 The plugin caches responses on disk. Search results are cached longer because
@@ -153,19 +158,23 @@ Every channel and public playlist with a folder in Emby is checked once a minute
 new video, only that channel's or playlist's folder is reloaded, which costs about
 1 to 2 units. A playlist feed shows its first 15 entries only, so videos added at
 the end of a long playlist still appear with the next channel scan. YouTube's
-feeds sometimes fail; the regular channel scan then picks the video up.
+feeds sometimes fail. When the feed server answers with errors, the plugin pauses the
+check for 5 to 30 minutes. The video then appears with the next successful check or
+the regular channel scan.
 
 ## Notes
 
-- Videos play in Emby's own player by default, up to 1080p (when Emby transcodes, the output is capped at 30 fps). To use the YouTube embed player in the browser instead, turn off **Use the Emby player** and reload the app. If Emby playback fails, the plugin does not switch to the embed player by itself.
+- Videos play in Emby's own player by default, up to 1080p. **Maximum quality** in the settings raises the limit to 4K; above 1080p this needs Emby 4.11 or newer and a server that decodes on the GPU. When Emby transcodes, the output is capped at 30 fps. Running livestreams do not play in the Emby player. To use the YouTube embed player in the browser instead, turn off **Use the Emby player** and reload the app. If Emby playback fails, the plugin does not switch to the embed player by itself.
 - **Play movie and series trailers in the Emby player** (off by default, independent of **Use the Emby player**): the YouTube trailer links in your movie and series metadata become local trailers. The first time a trailer is opened, the plugin adds up to five trailer entries to that title; they hold no files and use no API quota. A trailer file of your own takes precedence. Turning the option off removes these entries again. Trailers play without subtitles; cinema mode intros are not affected. The Emby Trailers channel plugin is not needed.
 - Video information comes from the official YouTube Data API v3.
-- Audio tracks, subtitles and chapters are available when the video has them; how you pick them depends on the Emby app.
+- Audio tracks, subtitles and chapters are available when the video has them; how you pick them depends on the Emby app. Videos with several audio languages start with the original one.
+- If YouTube does not answer or the quota is used up, the folders keep their videos and watched marks until the next successful refresh.
 - Resume and player cleanup depend on the Emby client. Bundled players may not use the server-side fixes.
 - Google sign-in is optional, read-only and off by default ([details](docs/GOOGLE_SIGNIN.md)). Watch Later and watch history are not available through YouTube's API. Personal API keys and channel lists are set under **My YouTube**.
-- Tested with Emby Server 4.9.1, 4.10.2, 4.10.3 and 4.11.0.24 (beta) on Linux/Docker.
-- Emby 4.11.0.24 checks every device against your Emby plan when playback starts. If Emby refuses a device (`PlanLimitExceeded`), the plugin passes Emby's message on; this affects all media, not only YouTube.
-- In automatic quality the plugin measures the server's connection to YouTube once when a video starts or after seeking, and picks the best quality that fits. Every start writes a line with the measured speed and the chosen quality to the Emby log.
+- Version 2.1.2.0 is tested with Emby Server 4.10.3, 4.11.0.20, 4.11.0.27 and 4.11.0.28 (beta) on Linux/Docker. Earlier versions also ran on 4.9.1 and 4.10.2.
+- Emby 4.11.0.26 and newer need plugin version 2.1.2.0 or newer. Older plugin versions lose their channel folders there, and personal folders are deleted. Update the plugin first, then Emby.
+- Emby 4.11.0.24 and newer check every device against your Emby plan when playback starts. If Emby refuses a device (`PlanLimitExceeded`), the plugin passes Emby's message on; this affects all media, not only YouTube.
+- The plugin measures the server's connection to YouTube when a video starts or after seeking, starts in the best quality that fits and changes it during playback when the connection gets slower or faster. With Intel Quick Sync, and for VP9 on NVIDIA, the quality stays at the value from the start. Every start writes a line with the measured speed and the chosen quality to the Emby log.
 - After updating, restart Emby. If the web app still looks outdated, clear its browser cache.
 
 ## License
