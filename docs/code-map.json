@@ -9523,10 +9523,10 @@
     },
     {
       "path": "DECISIONS.md",
-      "sha256": "6468a81bf8bbb3ff7acc01fe5b01d35b70e78df160cb290929a6a4559c16a7fd",
-      "bytes": 164405,
+      "sha256": "f00dbc7141a21198a0546ed212fb1829a3fc693accef9b6b5d2ecec063eef3d3",
+      "bytes": 166383,
       "anchor": "file-be5c3eb56c8a1eeb",
-      "lines": 1246,
+      "lines": 1262,
       "buildRole": "Documentation/resource",
       "symbols": [],
       "resources": []
@@ -41840,10 +41840,10 @@
     },
     {
       "path": "README.md",
-      "sha256": "ee67d77130094a3df8fb506ae45ff193342df0fb9160a9f65393a038b8620dcd",
-      "bytes": 10489,
+      "sha256": "b47fe590c3ca31974c3baf1058c8f26e41dba98b8e8bfd74781451b563e33bf0",
+      "bytes": 11926,
       "anchor": "file-b335630551682c19",
-      "lines": 183,
+      "lines": 192,
       "buildRole": "Documentation/resource",
       "symbols": [],
       "resources": []
@@ -172562,10 +172562,10 @@
     },
     {
       "path": "docs/CODE_GUIDE.md",
-      "sha256": "147274502c53c4424c08d1a8f3a336eec1b6cb408001959b0c40a9a6aa510990",
-      "bytes": 92593,
+      "sha256": "b89c0d6fffff7ca9a7d9be3596cac443c43fbe7b34d728ee2b426d48214c34d4",
+      "bytes": 92726,
       "anchor": "file-8a63fe1dcd96b301",
-      "lines": 426,
+      "lines": 428,
       "buildRole": "Documentation/resource",
       "symbols": [],
       "resources": []

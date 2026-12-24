@@ -122,6 +122,8 @@ bekannter Nutzer, die ein Timer alle 15 s außerhalb jeder Abfrage berechnet. Er
 bei jeder Abfrage aus, auch in anderen Bibliotheken, weil er den Ordner einer Abfrage nicht
 nachschlagen darf. Zwischen zwei Aufnahmen kann ein neuer oder
 entzogener Ordner im SQL-Filter fehlen; View- und DTO-Hooks prüfen weiter ungecacht.
+Auf 4.11.0.28 ist es umgekehrt: Der WHERE-Builder ist gesperrt, der LibraryManager lässt
+sich patchen, und der direkte Hook greift.
 Aufgelöst wird die ID beim Start und, solange der Kanal noch fehlt, durch einen
 Hintergrund-Poll; bis dahin bleiben Items mit Providerpräfix gesperrt. Unmarkierte verwaiste Raw-Items sind
 ohne Herkunftsnachweis nicht als YouTube-Inhalt klassifizierbar und passieren.
