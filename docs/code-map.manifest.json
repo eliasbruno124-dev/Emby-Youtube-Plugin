@@ -163,7 +163,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "42f8578e6254e3dd73c461abcf6b009ed83adaca8fa744c74988c449dba45788"
+      "sha256": "72f1ac3eb94af4ccbc1ed9663d3e060e1f1035934501d27dec55a1c6da5d2f04"
     },
     {
       "path": "YouTubeEmbed.html",
@@ -187,7 +187,7 @@
     },
     {
       "path": "docs/USER_GUIDE.md",
-      "sha256": "7e11f22444049d06181826849abc6c8671da1ca22968831e55deee2e3d3637bc"
+      "sha256": "6d0981eb7a5ce7858c9504fe7305a622cc81a0a2e7c226fef31f24506962a828"
     },
     {
       "path": "docs/code-map.flows.json",
@@ -204,6 +204,18 @@
     {
       "path": "docs/screenshots/channel folder.png",
       "sha256": "bb8d8884ddb411c4a0cbaa2fd769e747e6099b0da5f2c6e61b246e08ce53a7d0"
+    },
+    {
+      "path": "docs/screenshots/folder-options-v2.1.2.2.png",
+      "sha256": "ade201086f3f191d38b1a3a838936e3ed23371bc67e64f16076e32e11c1a464e"
+    },
+    {
+      "path": "docs/screenshots/personal-options-v2.1.2.2.png",
+      "sha256": "b1db6476e82977bd91b628c8fce3f5f65216155936030fc0d0cd9f1fb8d1dbd5"
+    },
+    {
+      "path": "docs/screenshots/saved-content-v2.1.2.2.png",
+      "sha256": "53ca7eca9cc2ae1099c6374f56d9e850a318704c414d2f71412a042d985dcee1"
     },
     {
       "path": "docs/screenshots/settings-v2.1.2.2.png",
@@ -609,11 +621,11 @@
   "outputs": [
     {
       "path": "docs/CODE_MAP.md",
-      "sha256": "fd7cd121dba874df35e22a56c80f5ff854e4b8d763aa9f270668c1c2d2fb9f1a"
+      "sha256": "208117529c4a90fea8b3281704aad71b2af007532be90545161bf4efe78ef282"
     },
     {
       "path": "docs/code-map.json",
-      "sha256": "48c737940cc7df1b4b1f64ec3352a0b6005ba91e9e41eabc589ac6ef2e80c55b"
+      "sha256": "97ebeffbcd266806643876c11ac793731057eafec3bbfcbed87f43bd299e15f3"
     }
   ],
   "parsers": {

@@ -12,13 +12,23 @@ Follow YouTube channels and playlists directly in Emby. The plugin brings saved 
 - Enable personal channel lists and API keys per Emby user, if needed.
 - Playback in Emby where supported, with optional browser embed and trailers. See the [client limitations](docs/USER_GUIDE.md#compatibility-and-playback-notes).
 
+## Screenshots
+
+**Saved content:** follow channels, playlists or search topics, and configure automatic playlist refreshes.
+
 <p align="center">
-  <img src="docs/screenshots/settings-v2.1.2.2.png" alt="YouTube plugin settings in Emby 4.11.0.20, showing the local API-use estimate and API key setup" width="900">
+  <img src="docs/screenshots/saved-content-v2.1.2.2.png" alt="Saved Content showing example search topics and playlist refresh options" width="900">
 </p>
 
-*Actual settings page from plugin 2.1.2.2 in an isolated Emby test installation (empty test configuration).*
+**My YouTube:** give each Emby user a private channel list and optional personal API key.
 
-[More setup and library screenshots](docs/USER_GUIDE.md#screenshots)
+<p align="center">
+  <img src="docs/screenshots/personal-options-v2.1.2.2.png" alt="The My YouTube user page showing private channel and API key controls" width="900">
+</p>
+
+Both images show the actual 2.1.2.2 plugin in an isolated Emby 4.11.0.20 test installation. The search topics are illustrative local entries; no live YouTube results or accounts were used.
+
+[See folder options, quota settings and earlier library screenshots](docs/USER_GUIDE.md#screenshots).
 
 ## Installation
 

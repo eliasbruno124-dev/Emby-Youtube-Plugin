@@ -4,7 +4,7 @@ Generated syntax inventory. Start with [the reviewed change guide](CODE_GUIDE.md
 
 Run `node tools/code-map.mjs check` before trusting this snapshot. A generated map is not a compiler-bound call graph or a runtime capability test.
 
-Scope: 151 files; 13760 syntax declarations/HTML anchors.
+Scope: 154 files; 13760 syntax declarations/HTML anchors.
 
 C# includes namespace/type/member/local/parameter declarations and anonymous functions. JavaScript includes functions, classes/methods, bindings and parameters. HTML records IDs, script/style blocks and resource references. Compiler-synthesized members and external Emby bundle code are not repository declarations.
 
@@ -63,6 +63,9 @@ C# constant JavaScript payload coordinates point to the owning constant; decoded
 | [docs/screenshots/.gitkeep](#file-51ccab4fa46b4e7f) | Documentation/resource | 0 |
 | [docs/screenshots/Root Folder.png](#file-73dd066abffa11bb) | Documentation/resource | 0 |
 | [docs/screenshots/channel folder.png](#file-5a6060bd29b474db) | Documentation/resource | 0 |
+| [docs/screenshots/folder-options-v2.1.2.2.png](#file-728b0177ceb1cec7) | Documentation/resource | 0 |
+| [docs/screenshots/personal-options-v2.1.2.2.png](#file-16425c1e4bb2e136) | Documentation/resource | 0 |
+| [docs/screenshots/saved-content-v2.1.2.2.png](#file-3d4a673fe83120db) | Documentation/resource | 0 |
 | [docs/screenshots/settings-v2.1.2.2.png](#file-a61a4f7a6b80bb8e) | Documentation/resource | 0 |
 | [docs/screenshots/setup 1.png](#file-51471e3d6d535ee4) | Documentation/resource | 0 |
 | [docs/screenshots/setup 2.png](#file-b31749773496f6d1) | Documentation/resource | 0 |
@@ -1594,7 +1597,7 @@ Plugin Compile source (SDK default); 3892 bytes; 111 lines.
 <a id="file-b335630551682c19"></a>
 ## [README.md](../README.md)
 
-Documentation/resource; 3151 bytes; 53 lines.
+Documentation/resource; 3636 bytes; 63 lines.
 
 <a id="file-39b78aa97731c824"></a>
 ## [YouTubeEmbed.html](../YouTubeEmbed.html)
@@ -1703,7 +1706,7 @@ Documentation/resource; 4374 bytes; 67 lines.
 <a id="file-c9e79bd9c348b385"></a>
 ## [docs/USER_GUIDE.md](../docs/USER_GUIDE.md)
 
-Documentation/resource; 11115 bytes; 182 lines.
+Documentation/resource; 12203 bytes; 206 lines.
 
 <a id="file-31e2cff7937d621c"></a>
 ## [docs/code-map.flows.json](../docs/code-map.flows.json)
@@ -1724,6 +1727,21 @@ Documentation/resource; 108066 bytes.
 ## [docs/screenshots/channel folder.png](../docs/screenshots/channel%20folder.png)
 
 Documentation/resource; 27128 bytes.
+
+<a id="file-728b0177ceb1cec7"></a>
+## [docs/screenshots/folder-options-v2.1.2.2.png](../docs/screenshots/folder-options-v2.1.2.2.png)
+
+Documentation/resource; 149263 bytes.
+
+<a id="file-16425c1e4bb2e136"></a>
+## [docs/screenshots/personal-options-v2.1.2.2.png](../docs/screenshots/personal-options-v2.1.2.2.png)
+
+Documentation/resource; 100840 bytes.
+
+<a id="file-3d4a673fe83120db"></a>
+## [docs/screenshots/saved-content-v2.1.2.2.png](../docs/screenshots/saved-content-v2.1.2.2.png)
+
+Documentation/resource; 123195 bytes.
 
 <a id="file-a61a4f7a6b80bb8e"></a>
 ## [docs/screenshots/settings-v2.1.2.2.png](../docs/screenshots/settings-v2.1.2.2.png)

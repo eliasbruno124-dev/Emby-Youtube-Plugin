@@ -2,7 +2,7 @@
 
 [Back to the project](../README.md)
 
-This guide contains the setup, settings and compatibility details. Screenshots are from existing project documentation; the current Emby interface can differ by version.
+This guide contains the setup, settings and compatibility details. Current and earlier release screenshots are identified separately; the Emby interface can differ by version.
 
 ## Features
 
@@ -24,6 +24,30 @@ This guide contains the setup, settings and compatibility details. Screenshots a
 
 
 ## Screenshots
+
+### Current plugin interface (2.1.2.2)
+
+Actual Emby 4.11.0.20 test installation, with no API key or live provider content. The saved search topics are local examples, not retrieved results.
+
+**Saved content and playlist refresh**
+
+<img width="900" alt="Saved content with two illustrative search topics and playlist refresh settings" src="screenshots/saved-content-v2.1.2.2.png" />
+
+**Folder and display options**
+
+<img width="900" alt="Home placement, Trending, Categories, Music, Shorts and sorting controls" src="screenshots/folder-options-v2.1.2.2.png" />
+
+**Personal channel and API key settings**
+
+<img width="900" alt="My YouTube user preferences for private channels and key" src="screenshots/personal-options-v2.1.2.2.png" />
+
+**API quota and setup**
+
+<img width="900" alt="Locally tracked API quota and key setup" src="screenshots/settings-v2.1.2.2.png" />
+
+### Earlier release screenshots
+
+The images below are retained from the original project documentation to illustrate the previous setup workflow and library views. They are not a current release or playback test.
 
 ### Setup Guide
 
