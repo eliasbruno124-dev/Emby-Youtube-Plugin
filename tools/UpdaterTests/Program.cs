@@ -9,6 +9,11 @@ const BindingFlags privateStatic = BindingFlags.Static | BindingFlags.NonPublic;
 var refresh = type.GetMethod("RefreshReleaseAsync", privateStatic)!;
 var install = type.GetMethod("InstallAsync", privateStatic, null, new [] {typeof(CancellationToken), typeof(HttpClient)}, null)!;
 var lastFailure = type.GetField("_lastFailureUtc", privateStatic)!;
+var buildStatus = type.GetMethod("BuildStatus", privateStatic)!;
+var buildRestartStatus = type.GetMethod("BuildRestartStatus", privateStatic)!;
+Emby.YouTubePlugin.YouTubePluginUpdateStatus Status(string? error = null) =>
+    (Emby.YouTubePlugin.YouTubePluginUpdateStatus)buildStatus.Invoke(null, new object?[]{ error })!;
+
 int passed=0, failed=0;
 void Test(string n, bool yes){Console.WriteLine($"{(yes ? "PASS" : "FAIL")} {n}"); if(yes)passed++;else failed++;}
 string Release(string tag, bool checksum=true) => "{\"tag_name\":\"" + tag + "\",\"assets\":[{\"name\":\"Emby.YouTubePlugin.dll\",\"browser_download_url\":\"https://example.invalid/synthetic.dll\",\"size\":10" + (checksum ? ",\"digest\":\"sha256:" + new string('a',64) + "\"" : "") + "}]}";
@@ -33,6 +38,9 @@ foreach(var test in new (string Name, Func<HttpResponseMessage> Failure,string E
  Test($"{test.Name}: explicit error, no asset request",error?.Contains(test.Error,StringComparison.OrdinalIgnoreCase)==true && handler.MetadataCalls==1 && handler.AssetCalls==0);
  var cached=await Check(false,http);
  Test($"{test.Name}: immediate status negative-cache",cached.Release==null && cached.Error?.Contains(test.Error,StringComparison.OrdinalIgnoreCase)==true && handler.MetadataCalls==1);
+ var status=Status();
+ Test($"{test.Name}: stale cached release is not installable in status",status.Error!=null && !status.CanInstall && status.InstallBlockedReason!=null);
+
 }
 using(var seedHandler=new MockHandler(()=>Response(HttpStatusCode.OK, Release("V99.0.0.0"))))
 using(var seed=new HttpClient(seedHandler)){
@@ -51,6 +59,9 @@ using(var recovery=new HttpClient(recoveryHandler)){
  var check=await Check(false,recovery);
  Test("fresh success resets negative-cache",check.Release!=null && check.Error==null && recoveryHandler.MetadataCalls==1);
 }
+var restartStatus=(Emby.YouTubePlugin.YouTubePluginRestartStatus)buildRestartStatus.Invoke(null,null)!;
+Test("missing session service is unknown, not zero", restartStatus.ActivePlaybacks==null && Status().ActivePlaybacks==null);
+Test("no pending update or host in fixture", restartStatus.PendingRestartVersion==null && !restartStatus.CanSelfRestart);
 Test("test plugin DLL never modified", originalHash==Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(asm.Location))) && !File.Exists(asm.Location+".download") && !File.Exists(asm.Location+".replaced"));
 Console.WriteLine($"{passed} passed; {failed} failed");return failed==0 ? 0 : 1;
 sealed class MockHandler(Func<HttpResponseMessage> metadata):HttpMessageHandler {

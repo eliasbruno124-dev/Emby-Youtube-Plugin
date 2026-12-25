@@ -26,7 +26,7 @@ Follow YouTube channels and playlists directly in Emby. The plugin brings saved 
   <img src="docs/screenshots/personal-options-v2.1.2.2.png" alt="The My YouTube user page showing private channel and API key controls" width="900">
 </p>
 
-Both images show the actual 2.1.2.2 plugin in an isolated Emby 4.11.0.20 test installation. The search topics are illustrative local entries; no live YouTube results or accounts were used.
+Both images show the prior 2.1.2.2 plugin in an isolated Emby 4.11.0.20 test installation. The search topics are illustrative local entries; no live YouTube results or accounts were used.
 
 [See folder options, quota settings and earlier library screenshots](docs/USER_GUIDE.md#screenshots).
 
@@ -35,9 +35,9 @@ Both images show the actual 2.1.2.2 plugin in an isolated Emby 4.11.0.20 test in
 1. Download [Emby.YouTubePlugin.dll](https://github.com/eliasbruno124-dev/Emby-Youtube-Plugin/releases/latest/download/Emby.YouTubePlugin.dll).
 2. Copy the file to Emby's `programdata/plugins` folder and restart Emby.
 3. Open the YouTube plugin settings. Use **Setup Guide** to create and restrict a YouTube Data API v3 key, then enter it under **Settings**.
-4. Add a channel, playlist or search under **Saved Content** and save.
+4. Add a channel, playlist or search under **Saved Content**. Changes save automatically; leave a text field or press Enter, and wait for the settings status.
 
-Upgrading? Check the [compatibility notes](docs/USER_GUIDE.md#compatibility-and-playback-notes) first and use **Install update** in the plugin settings when available. Restart Emby at a convenient time.
+Upgrading? Check the [compatibility notes](docs/USER_GUIDE.md#compatibility-and-playback-notes) first and use **Install update** in the plugin settings when available. Restart Emby only during a maintenance window, after checking active playback across the whole server.
 
 ## Configuration and help
 

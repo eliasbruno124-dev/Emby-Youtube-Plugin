@@ -28,6 +28,19 @@ namespace Emby.YouTubePlugin
     {
     }
 
+    [Route("/YouTubePlugin/Update/RestartStatus", "GET", Summary = "Returns a fresh server playback count without an update check.")]
+    [Authenticated(Roles = "Admin")]
+    public class GetYouTubePluginRestartStatus : IReturn<YouTubePluginRestartStatus>
+    {
+    }
+
+    public sealed class YouTubePluginRestartStatus
+    {
+        public string? PendingRestartVersion { get; set; }
+        public bool CanSelfRestart { get; set; }
+        public int? ActivePlaybacks { get; set; }
+    }
+
     public sealed class YouTubePluginUpdateStatus
     {
         public string InstalledVersion { get; set; } = string.Empty;
@@ -39,7 +52,7 @@ namespace Emby.YouTubePlugin
         public string? InstallBlockedReason { get; set; }
         public string? PendingRestartVersion { get; set; }
         public bool CanSelfRestart { get; set; }
-        public int ActivePlaybacks { get; set; }
+        public int? ActivePlaybacks { get; set; }
         public string? CheckedAt { get; set; }
         public string? Error { get; set; }
     }
@@ -50,6 +63,11 @@ namespace Emby.YouTubePlugin
         {
             await YouTubePluginUpdater.RefreshAsync(request.Refresh, CancellationToken.None).ConfigureAwait(false);
             return YouTubePluginUpdater.BuildStatus(null);
+        }
+
+        public object Get(GetYouTubePluginRestartStatus request)
+        {
+            return YouTubePluginUpdater.BuildRestartStatus();
         }
 
         public async Task<object> Post(InstallYouTubePluginUpdate request)
@@ -279,7 +297,9 @@ namespace Emby.YouTubePlugin
                 Error = error ?? _lastError
             };
 
-            status.InstallBlockedReason = InstallBlockedReason(latest, pending);
+            status.InstallBlockedReason = status.Error != null
+                ? "The update check did not succeed. Retry before installing."
+                : InstallBlockedReason(latest, pending);
             status.CanInstall = status.UpdateAvailable && status.InstallBlockedReason == null;
             return status;
         }
@@ -516,16 +536,23 @@ namespace Emby.YouTubePlugin
             }
         }
 
-        private static int CountActivePlaybacks()
+        internal static YouTubePluginRestartStatus BuildRestartStatus() => new()
+        {
+            PendingRestartVersion = _pendingRestartVersion?.ToString(4),
+            CanSelfRestart = SafeGet(() => Plugin.AppHost?.CanSelfRestart ?? false),
+            ActivePlaybacks = CountActivePlaybacks()
+        };
+
+        private static int? CountActivePlaybacks()
         {
             try
             {
                 var sessions = Plugin.ResolveService<ISessionManager>()?.Sessions;
-                return sessions?.Count(session => session.NowPlayingItem != null) ?? 0;
+                return sessions?.Count(session => session.NowPlayingItem != null);
             }
             catch
             {
-                return 0;
+                return null;
             }
         }
 

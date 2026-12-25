@@ -11,7 +11,7 @@ Die Karte beschreibt den Repository-Quellcode. Sie beweist weder, dass eine best
 | Plugin registrieren, Einstellungen speichern | [Plugin.cs](../src/Plugin.cs): `Plugin`, `GetPages`, `SaveConfiguration` | Konfiguration, Webressourcen, Cache und Refresh |
 | Früher Datenschutzschutz | [YouTubePersonalStartup.cs](../src/YouTubePersonalStartup.cs): `Run` | Native Guards vor Embys HTTP-Freigabe; keine Refresh-/Home-Jobs |
 | Start/Ende und Hintergrundarbeit | [PluginEntryPoint.cs](../src/PluginEntryPoint.cs): `Run`, `Dispose` | Emby-Dienste, Ereignisse, Polling, Resume, Reparaturen |
-| Update-Hinweis und Plugin-Update | [YouTubePluginUpdater.cs](../src/YouTubePluginUpdater.cs): `RefreshAsync`, `InstallAsync` | GitHub-Release, Aktivitätsprotokoll, Plugin-Datei, ausstehender Neustart |
+| Update-Hinweis und Plugin-Update | [YouTubePluginUpdater.cs](../src/YouTubePluginUpdater.cs): `RefreshAsync`, `InstallAsync` | GitHub-Release, sichtbarer Updatefehler mit Retry, Plugin-Datei, ausstehender Neustart; frische Playback-Abfrage zweimal vor bestätigtem Emby-Neustart (unbekannt blockiert) |
 | Ordner und Videos liefern | [YouTubeChannel.cs](../src/YouTubeChannel.cs): `GetChannelItems` | Partielle Dateien für Ordner, Metadaten und dynamische Wiedergabe |
 | YouTube-Daten abrufen | [YouTubeApi.cs](../src/YouTubeApi.cs): Endpoint-Methoden, `TryGetCachedJsonAsync`, `GetJsonAsync` | Cache, gemeinsame laufende Requests, Quota, Transport |
 | Wiedergabe vorbereiten | [PlaybackIntentInterceptor.cs](../src/PlaybackIntentInterceptor.cs): `Install`, `CapturePlaybackInfo`, `NormalizeYouTubeMediaSources` | GET/POST PlaybackInfo und explizite Startabsicht |

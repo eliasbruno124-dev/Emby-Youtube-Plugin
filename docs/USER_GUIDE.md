@@ -2,7 +2,7 @@
 
 [Back to the project](../README.md)
 
-This guide contains the setup, settings and compatibility details. Current and earlier release screenshots are identified separately; the Emby interface can differ by version.
+This guide contains the setup, settings and compatibility details. The 2.1.2.2 and earlier release screenshots are identified separately; the Emby interface can differ by version.
 
 ## Features
 
@@ -25,7 +25,7 @@ This guide contains the setup, settings and compatibility details. Current and e
 
 ## Screenshots
 
-### Current plugin interface (2.1.2.2)
+### Plugin interface from release 2.1.2.2
 
 Actual Emby 4.11.0.20 test installation, with no API key or live provider content. The saved search topics are local examples, not retrieved results.
 
@@ -90,9 +90,9 @@ For public content, restrict the API key to the YouTube Data API in Google Cloud
 4. Open the YouTube plugin settings.
 5. Use the **Setup Guide** tab to create a YouTube Data API v3 key.
 6. Paste the API key into the **Settings** tab.
-7. Add a channel, playlist or search entry under **Saved Content**, then save the settings.
+7. Add a channel, playlist or search entry under **Saved Content**. Changes save automatically; leave a text field or press Enter, and wait for the settings status.
 
-If you are updating from an older version, check the compatibility notes before updating Emby. The plugin also has an update notice in its settings; an installed update takes effect after a server restart.
+If you are updating from an older version, check the compatibility notes before updating Emby. The plugin also has an update notice in its settings; an installed update takes effect after a server restart. Check active playback across the whole server before restarting.
 
 Useful Google Cloud pages:
 

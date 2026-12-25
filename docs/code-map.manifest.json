@@ -19,11 +19,11 @@
     },
     {
       "path": "Configuration/YouTubeConfiguration.html",
-      "sha256": "10d5b8b548b83b9a503b9cde29bcac258f4ecfce9ae5475a9f0761466a619894"
+      "sha256": "6c836f6fa60eb4a5516d33c39b1bec0e39768fff52ff10a7eaf7161fd96020fa"
     },
     {
       "path": "Configuration/YouTubeConfiguration.js",
-      "sha256": "27b790823090b1b71aad872295ff771822f3fa06970933d9927d3b3f19f1ecb2"
+      "sha256": "0031a5f8fe14caef28c7abd4a70b450b95c7d288b82844633e5cb55f35829909"
     },
     {
       "path": "Configuration/YouTubePersonal.html",
@@ -95,7 +95,7 @@
     },
     {
       "path": "Emby.YouTubePlugin.csproj",
-      "sha256": "5902064a5721ed777cab4df6b24c7c6b1e150c518f9aad7429d0a6e911b6dda4"
+      "sha256": "73232d82bded33e50e4fda0d31b0b70931a963ba2640f077fe9876bc26aeb58d"
     },
     {
       "path": "LICENSE",
@@ -163,7 +163,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "72f1ac3eb94af4ccbc1ed9663d3e060e1f1035934501d27dec55a1c6da5d2f04"
+      "sha256": "7ac53da4c84e0aad320ab8851270d4741dfccb0497385a9958535c3993bae879"
     },
     {
       "path": "YouTubeEmbed.html",
@@ -171,7 +171,7 @@
     },
     {
       "path": "docs/CODE_GUIDE.md",
-      "sha256": "4f32c7174e7ae4ab4a1ee017faf690a2f7e84ff7047e50c8e4bf5b6b87d3abda"
+      "sha256": "ad423279f7f942b8327e3ed7d7e8c55250383a6109a8a9167fb2c608b879f2e3"
     },
     {
       "path": "docs/CODE_MAP_MAINTENANCE.md",
@@ -187,11 +187,11 @@
     },
     {
       "path": "docs/USER_GUIDE.md",
-      "sha256": "6d0981eb7a5ce7858c9504fe7305a622cc81a0a2e7c226fef31f24506962a828"
+      "sha256": "4b0b4115bfe293eca85209de5f4ae738c00859b53fadcfc02b2ae94494e132a1"
     },
     {
       "path": "docs/code-map.flows.json",
-      "sha256": "e866144088253c04fe5c160480069071e13b637e936a5166f0089d99bbf9f33c"
+      "sha256": "ec1e7d0644b19cfc8d57410b0a562d8af878caf15e1101bc71b1b2ae0e795f76"
     },
     {
       "path": "docs/screenshots/.gitkeep",
@@ -531,7 +531,7 @@
     },
     {
       "path": "src/YouTubePluginUpdater.cs",
-      "sha256": "936c09ac4df07efe71898dd7feea84dc9b2c2d7b13ad8e44b64f74166368ed63"
+      "sha256": "f7d7325faa4415cfb4ac7139b3808dce17398eec9114d0158986b5cbee0d6880"
     },
     {
       "path": "src/YouTubeRequestBackoff.cs",
@@ -599,11 +599,15 @@
     },
     {
       "path": "tools/UpdaterTests/Program.cs",
-      "sha256": "113de56dff49dc8f78810b6e301f7040d06e09cf16b43a38c99f76e188b81669"
+      "sha256": "9dcd65d3b0c4c97c76a9788b23ade7cdf3245571834bcb84037a05a264646af7"
     },
     {
       "path": "tools/UpdaterTests/UpdaterTests.csproj",
       "sha256": "46de1be8dcf3c6cf43703b2dc7f240e0472ed3eda5d222c577f94dd70da1e7b1"
+    },
+    {
+      "path": "tools/UpdaterTests/ui-status.test.cjs",
+      "sha256": "15f6d187de61d1594c3a4ee2f315cc9aa165a02cc883d0cfe2e28d1e0e2a0b91"
     },
     {
       "path": "tools/code-map.config.json",
@@ -621,11 +625,11 @@
   "outputs": [
     {
       "path": "docs/CODE_MAP.md",
-      "sha256": "208117529c4a90fea8b3281704aad71b2af007532be90545161bf4efe78ef282"
+      "sha256": "1a6ebdc94f5e727ddecaa47e246ea241cfdda1506f0e2157bfa69518e169cb82"
     },
     {
       "path": "docs/code-map.json",
-      "sha256": "97ebeffbcd266806643876c11ac793731057eafec3bbfcbed87f43bd299e15f3"
+      "sha256": "934f91e713e07c815a0e825d01dbfd7f49592938e85342e06c5e730b770535c4"
     }
   ],
   "parsers": {

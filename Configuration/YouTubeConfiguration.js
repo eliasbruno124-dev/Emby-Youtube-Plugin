@@ -494,6 +494,28 @@ define([
         });
     }
 
+    function requestRestartStatus(apiClient) {
+        return apiClient.ajax({
+            type: 'GET',
+            url: apiClient.getUrl('YouTubePlugin/Update/RestartStatus', { CheckAt: Date.now() }),
+            dataType: 'json'
+        });
+    }
+
+    function restartBlockReason(status, expectedVersion) {
+        if (!status || status.PendingRestartVersion !== expectedVersion || status.CanSelfRestart !== true) {
+            return 'The pending update or restart capability could not be verified. Reload the page before trying again.';
+        }
+        if (!Number.isInteger(status.ActivePlaybacks) || status.ActivePlaybacks < 0) {
+            return 'Active playback could not be checked. No restart was requested.';
+        }
+        if (status.ActivePlaybacks > 0) {
+            return status.ActivePlaybacks + (status.ActivePlaybacks === 1 ? ' playback is' : ' playbacks are')
+                + ' active. Wait for them to finish before restarting the Emby server.';
+        }
+        return '';
+    }
+
     function renderUpdateStatus(view, apiClient, status) {
         const card = view.querySelector('#ytUpdateCard');
         const title = view.querySelector('#ytUpdateTitle');
@@ -501,90 +523,115 @@ define([
         const message = view.querySelector('#ytUpdateMessage');
         const installButton = view.querySelector('#btnInstallUpdate');
         const restartButton = view.querySelector('#btnRestartServer');
+        const checkButton = view.querySelector('#btnCheckUpdate');
         const releaseLink = view.querySelector('#ytUpdateReleaseLink');
         const badgeEl = view.querySelector('#ytUpdateBadge');
         const versionEl = view.querySelector('#ytPluginVersion');
-        if (!card || !status) return;
+        if (!card || !status || !checkButton) return;
 
         if (versionEl && status.InstalledVersion) versionEl.textContent = status.InstalledVersion;
         if (releaseLink && status.ReleaseUrl) releaseLink.href = status.ReleaseUrl;
 
         const pending = status.PendingRestartVersion;
-        const playing = status.ActivePlaybacks || 0;
-        const playingNote = playing > 0
-            ? ' ' + playing + (playing === 1 ? ' stream is' : ' streams are') + ' playing right now; a restart stops them.'
-            : '';
+        const checkFailed = !!status.Error || !status.LatestVersion;
+        const checked = status.CheckedAt ? new Date(status.CheckedAt) : null;
+        const checkedNote = checked && !Number.isNaN(checked.getTime())
+            ? ' Last successful check: ' + checked.toLocaleString() + '.' : '';
+        let badgeText = '';
+        card.style.display = '';
+        installButton.style.display = 'none';
+        restartButton.style.display = 'none';
+        checkButton.style.display = '';
+        checkButton.querySelector('span').textContent = checkFailed ? 'Retry update check' : 'Check for updates';
+        if (message) message.textContent = status.Error || '';
 
         if (pending) {
             title.textContent = 'Restart Emby to finish the update';
-            text.textContent = 'Version ' + pending + ' is installed. Emby loads it after the next restart. Your settings are kept.' + playingNote;
-            installButton.style.display = 'none';
-            restartButton.style.display = status.CanSelfRestart ? '' : 'none';
-            if (!status.CanSelfRestart) text.textContent += ' Restart Emby Server the way you usually do.';
+            text.textContent = 'Version ' + pending + ' is installed. Emby loads it after the next restart. Your settings are kept. Restarting affects the entire server, not just YouTube.';
+            const playing = status.ActivePlaybacks;
+            if (!Number.isInteger(playing) || playing < 0) text.textContent += ' Active playback is unknown; it must be checked before restarting.';
+            else if (playing > 0) text.textContent += ' Active playback was reported; a fresh check is required.';
+            restartButton.style.display = status.CanSelfRestart === true ? '' : 'none';
+            if (status.CanSelfRestart !== true) text.textContent += ' Restart Emby Server manually when it is safe.';
+            badgeText = 'Restart needed';
+        } else if (checkFailed) {
+            title.textContent = 'Update status unavailable';
+            text.textContent = 'The latest release could not be verified. No update will be installed until a check succeeds.' + checkedNote;
+            badgeText = 'Update check failed';
         } else if (status.UpdateAvailable) {
             title.textContent = 'Update available: ' + status.LatestVersion;
             text.textContent = 'Installed: ' + status.InstalledVersion + '. '
-                + (status.CanInstall
+                + (status.CanInstall === true
                     ? 'Install downloads the new version from GitHub, checks it and replaces the plugin file. Emby needs a restart afterwards.'
-                    : (status.InstallBlockedReason || 'Update by hand.'));
-            installButton.style.display = status.CanInstall ? '' : 'none';
-            restartButton.style.display = 'none';
+                    : (status.InstallBlockedReason || 'Update by hand.')) + checkedNote;
+            installButton.style.display = status.CanInstall === true ? '' : 'none';
+            badgeText = 'Update available: ' + status.LatestVersion;
         } else {
-            card.style.display = 'none';
-            if (badgeEl) badgeEl.style.display = 'none';
-            return;
+            title.textContent = 'Plugin is up to date';
+            text.textContent = 'Installed: ' + status.InstalledVersion + '.' + checkedNote;
         }
 
-        card.style.display = '';
-        if (message) message.textContent = status.Error || '';
         if (badgeEl) {
-            badgeEl.textContent = pending ? 'Restart needed' : 'Update available: ' + status.LatestVersion;
-            badgeEl.style.display = 'inline-block';
+            badgeEl.textContent = badgeText;
+            badgeEl.style.display = badgeText ? 'inline-block' : 'none';
             badgeEl.onclick = e => { e.preventDefault(); card.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
         }
 
-        installButton.onclick = () => {
-            installButton.disabled = true;
-            if (message) message.textContent = 'Downloading and checking ' + status.LatestVersion + ' …';
-            loading.show();
-            apiClient.ajax({
-                type: 'POST',
-                url: apiClient.getUrl('YouTubePlugin/Update/Install'),
-                dataType: 'json'
-            }).then(result => {
-                loading.hide();
-                installButton.disabled = false;
-                renderUpdateStatus(view, apiClient, result);
-                if (result && result.Error && !result.PendingRestartVersion) {
-                    if (message) message.textContent = result.Error;
-                } else if (message) {
-                    message.textContent = '';
-                }
-            }, err => {
-                loading.hide();
-                installButton.disabled = false;
-                console.log('[YT] Update install failed', err);
-                if (message) message.textContent = 'The update could not be installed. Details are in the Emby server log.';
-            });
+        let busy = false;
+        const setBusy = value => {
+            busy = value;
+            [checkButton, installButton, restartButton].forEach(button => { button.disabled = value; });
+        };
+        checkButton.onclick = async () => {
+            if (busy) return;
+            setBusy(true);
+            if (message) message.textContent = 'Checking for updates…';
+            try {
+                const next = await requestUpdateStatus(apiClient, true);
+                renderUpdateStatus(view, apiClient, next || { InstalledVersion: status.InstalledVersion, Error: 'The server returned no update status.' });
+            } catch (err) {
+                renderUpdateStatus(view, apiClient, { InstalledVersion: status.InstalledVersion, Error: 'The update status could not be read. Try again.' });
+            } finally { setBusy(false); }
         };
 
-        restartButton.onclick = () => {
-            const question = playing > 0
-                ? playing + (playing === 1 ? ' stream is' : ' streams are') + ' playing right now and will stop. Restart Emby Server now?'
-                : 'Restart Emby Server now?';
-            askConfirmation(question, 'Restart Emby', 'Restart').then(ok => {
-                if (!ok) return;
+        installButton.onclick = async () => {
+            if (busy || pending || checkFailed || status.CanInstall !== true || !status.UpdateAvailable) return;
+            setBusy(true);
+            if (message) message.textContent = 'Downloading and checking ' + status.LatestVersion + ' …';
+            loading.show();
+            try {
+                const result = await apiClient.ajax({ type: 'POST', url: apiClient.getUrl('YouTubePlugin/Update/Install'), dataType: 'json' });
+                renderUpdateStatus(view, apiClient, result || { InstalledVersion: status.InstalledVersion, Error: 'No update result was returned. Check the current status before trying again.' });
+            } catch (err) {
+                renderUpdateStatus(view, apiClient, { InstalledVersion: status.InstalledVersion, Error: 'The update result could not be read. Check the current status before trying again.' });
+            } finally { loading.hide(); setBusy(false); }
+        };
+
+        restartButton.onclick = async () => {
+            if (busy || !pending || status.CanSelfRestart !== true) return;
+            setBusy(true);
+            let restarted = false;
+            try {
+                if (message) message.textContent = 'Checking active playback on the entire Emby server…';
+                const first = await requestRestartStatus(apiClient);
+                const reason = restartBlockReason(first, pending);
+                if (reason) { if (message) message.textContent = reason; return; }
+                const ok = await askConfirmation('No active playback was detected. Restart the entire Emby Server now? All connected clients and background tasks may be interrupted.', 'Restart Emby', 'Restart');
+                if (!ok) { if (message) message.textContent = 'Restart cancelled.'; return; }
+                // The user may leave the confirmation open; recheck immediately before the existing admin restart endpoint.
+                const final = await requestRestartStatus(apiClient);
+                const finalReason = restartBlockReason(final, pending);
+                if (finalReason) { if (message) message.textContent = finalReason; return; }
+                if (view.isConnected === false) return;
                 const restart = typeof apiClient.restartServer === 'function'
                     ? apiClient.restartServer()
                     : apiClient.ajax({ type: 'POST', url: apiClient.getUrl('System/Restart') });
-                Promise.resolve(restart).then(() => {
-                    if (message) message.textContent = 'Emby is restarting. Reload this page in a minute.';
-                    restartButton.disabled = true;
-                }, err => {
-                    console.log('[YT] Restart failed', err);
-                    if (message) message.textContent = 'Emby could not be restarted from here.';
-                });
-            });
+                await Promise.resolve(restart);
+                restarted = true;
+                if (message) message.textContent = 'Emby is restarting. Reload this page in a minute.';
+            } catch (err) {
+                if (message) message.textContent = 'Playback could not be verified or Emby could not be restarted. Check the server status before trying again.';
+            } finally { if (!restarted) setBusy(false); }
         };
     }
 
@@ -593,10 +640,10 @@ define([
         if (!versionEl || !apiClient || typeof apiClient.ajax !== 'function') return;
 
         requestUpdateStatus(apiClient, false).then(
-            status => renderUpdateStatus(view, apiClient, status),
-            err => {
-                console.log('[YT] Update status failed', err);
+            status => renderUpdateStatus(view, apiClient, status || { Error: 'The server returned no update status.' }),
+            () => {
                 if (versionEl.textContent === '…') versionEl.textContent = 'unknown';
+                renderUpdateStatus(view, apiClient, { Error: 'The update status could not be read. Try again.' });
             });
     }
 

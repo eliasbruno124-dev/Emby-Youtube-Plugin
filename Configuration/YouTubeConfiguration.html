@@ -370,17 +370,18 @@
 
             <div id="settingsPage" style="margin-top: 2em;">
                 <div id="ytUpdateCard" class="paper-card" style="display: none; border-left: 4px solid #43b545;">
-                    <h2 style="margin-top: 0;" id="ytUpdateTitle">Update available</h2>
+                    <h2 style="margin-top: 0;" id="ytUpdateTitle">Plugin updates</h2>
                     <p id="ytUpdateText" style="margin: 0 0 1em;"></p>
                     <div style="display: flex; gap: 1em; flex-wrap: wrap; align-items: center;">
                         <button is="emby-button" type="button" id="btnInstallUpdate" class="raised button-submit"
                             style="display: none; margin: 0;"><span>Install update</span></button>
+                        <button is="emby-button" type="button" id="btnCheckUpdate" class="raised" style="margin: 0;"><span>Check for updates</span></button>
                         <button is="emby-button" type="button" id="btnRestartServer" class="raised"
-                            style="display: none; margin: 0;"><span>Restart Emby now</span></button>
+                            style="display: none; margin: 0;"><span>Check playback and restart</span></button>
                         <a id="ytUpdateReleaseLink" href="https://github.com/eliasbruno124-dev/Emby-Youtube-Plugin/releases/latest"
                             target="_blank" rel="noopener noreferrer">What's new</a>
                     </div>
-                    <p id="ytUpdateMessage" class="fieldDescription" style="margin-bottom: 0;"></p>
+                    <p id="ytUpdateMessage" role="status" aria-live="polite" class="fieldDescription" style="margin-bottom: 0;"></p>
                 </div>
                 <form class="youtubeConfigurationForm" novalidate>
                     <div class="paper-card">
