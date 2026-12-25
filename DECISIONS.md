@@ -2,6 +2,16 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
+## 2026-12-25: Update-Installation nur nach eigener erfolgreicher Release-Abfrage
+
+Problem: Die zuvor erfolgreiche `_latest`-Antwort blieb erhalten, wenn der erzwungene GitHub-Abruf im Installer scheiterte. `InstallAsync` las trotzdem diese alte Version und konnte einen nicht mehr aktuellen Download beginnen. Auch normale Statusaufrufe wiederholten fehlgeschlagene Checks ohne Pause.
+
+Entscheidung: Die Abfrage liefert ihr eigenes unveränderliches Ergebnis (`ReleaseCheck`); Installer und periodische Meldung verwenden ausschließlich dieses Ergebnis. Bei Fehlern bleibt der letzte erfolgreiche Stand nur für die Anzeige erhalten, nicht als Installationsfreigabe. Normale Statusabfragen wiederholen einen Fehler maximal einmal je 30 Sekunden; erzwungene Checks bleiben sofort möglich. Prüfung von Dateigröße, SHA-256, Assembly-Name und Version bleibt unverändert. Kein automatischer Neustart.
+
+Verworfen: Nur `_lastError` nach dem Abruf lesen; ein parallel laufender Check kann diesen gemeinsamen Wert wieder ändern. `_latest` bei Fehlern vollständig löschen würde die letzte bekannte Version auch aus der Anzeige entfernen, ohne den ursprünglichen Check an die Installation zu binden.
+
+Beleg: 29 synthetische Assertions mit Fake-HTTP (503, 404, ungültige Antwort, Entwurf, HTTP-Fehler, Timeout, Cache-Ablauf, Wiederaufnahme); kein Asset-Aufruf bei Fehlern, DLL bleibt unverändert. Lokaler Build und Map-Prüfung; kein Emby-Laufzeittest oder Deployment.
+
 ## 2026-12-24: Playlist-Videos nennen ihren Kanal, der Name des Playlist-Besitzers verschwindet (2.1.2.1)
 
 Problem: Ein Video aus einer Playlist trug als Kanal den Besitzer der Playlist. Bei einer eigenen Playlist ist das der Name des Google-Kontos, oft der volle Name. Er stand für jeden Nutzer beim Video, auf der Startseite, in der Suche und in der Studio-Liste.

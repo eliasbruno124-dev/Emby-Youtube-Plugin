@@ -4,7 +4,7 @@ Generated syntax inventory. Start with [the reviewed change guide](CODE_GUIDE.md
 
 Run `node tools/code-map.mjs check` before trusting this snapshot. A generated map is not a compiler-bound call graph or a runtime capability test.
 
-Scope: 147 files; 13672 syntax declarations/HTML anchors.
+Scope: 149 files; 13760 syntax declarations/HTML anchors.
 
 C# includes namespace/type/member/local/parameter declarations and anonymous functions. JavaScript includes functions, classes/methods, bindings and parameters. HTML records IDs, script/style blocks and resource references. Compiler-synthesized members and external Emby bundle code are not repository declarations.
 
@@ -124,7 +124,7 @@ C# constant JavaScript payload coordinates point to the owning constant; decoded
 | [YouTubePersonalService.cs](#file-cdd49be2d7ae99e3) | Plugin Compile source (SDK default) | 122 |
 | [YouTubePersonalStartup.cs](#file-e29c28a293aed316) | Plugin Compile source (SDK default) | 40 |
 | [YouTubePersonalVisibility.cs](#file-3c3889e240a93fde) | Plugin Compile source (SDK default) | 381 |
-| [YouTubePluginUpdater.cs](#file-d77086c31931a5a2) | Plugin Compile source (SDK default) | 187 |
+| [YouTubePluginUpdater.cs](#file-d77086c31931a5a2) | Plugin Compile source (SDK default) | 204 |
 | [YouTubeRequestBackoff.cs](#file-7a9c7096d206cd40) | Plugin Compile source (SDK default) | 28 |
 | [YouTubeRootMaterialization.cs](#file-d83451aba3d200d0) | Plugin Compile source (SDK default) | 115 |
 | [YouTubeRootMigration.cs](#file-9330046d20e24a92) | Plugin Compile source (SDK default) | 87 |
@@ -156,6 +156,8 @@ C# constant JavaScript payload coordinates point to the owning constant; decoded
 | [thumb.png](#file-8c560e4ae292c462) | EmbeddedResource + Content | 0 |
 | [tools/CodeMap/CodeMap.csproj](#file-f877f7ea17f46f5d) | Build definition | 0 |
 | [tools/CodeMap/Program.cs](#file-bf979a122640e0a8) | C# source excluded from plugin Compile | 98 |
+| [tools/UpdaterTests/Program.cs](#file-a6daedcca44f7bf8) | C# source excluded from plugin Compile | 71 |
+| [tools/UpdaterTests/UpdaterTests.csproj](#file-1a7631decd8eb521) | Build definition | 0 |
 | [tools/code-map.config.json](#file-ed1a99afe3defdab) | Development tooling | 0 |
 | [tools/code-map.mjs](#file-f02e27bb31214f09) | Development tooling | 322 |
 | [tools/package.json](#file-fd2585028b28d5cf) | Development tooling | 0 |
@@ -168,7 +170,7 @@ Repository support; 90 bytes; 7 lines.
 <a id="file-618cd5b83d62060b"></a>
 ## [.gitattributes](../.gitattributes)
 
-Repository support; 66 bytes.
+Repository support; 73 bytes.
 
 <a id="file-bc37d034bad56458"></a>
 ## [.gitignore](../.gitignore)
@@ -1077,7 +1079,7 @@ EmbeddedResource; 87137 bytes.
 <a id="file-be5c3eb56c8a1eeb"></a>
 ## [DECISIONS.md](../DECISIONS.md)
 
-Documentation/resource; 175506 bytes; 1333 lines.
+Documentation/resource; 176977 bytes; 1343 lines.
 
 <a id="file-d1ed9d5e47f4e374"></a>
 ## [DashboardYouTubePlayerInterceptor.cs](../DashboardYouTubePlayerInterceptor.cs)
@@ -3936,7 +3938,7 @@ Plugin Compile source (SDK default); 15771 bytes; 423 lines.
 <a id="file-b335630551682c19"></a>
 ## [README.md](../README.md)
 
-Documentation/resource; 11926 bytes; 192 lines.
+Documentation/resource; 12021 bytes; 196 lines.
 
 <a id="file-49d7dbe3564103e6"></a>
 ## [YouTubeAdaptiveOutput.cs](../YouTubeAdaptiveOutput.cs)
@@ -12991,10 +12993,10 @@ Plugin Compile source (SDK default); 44312 bytes; 761 lines.
 <a id="file-d77086c31931a5a2"></a>
 ## [YouTubePluginUpdater.cs](../YouTubePluginUpdater.cs)
 
-Plugin Compile source (SDK default); 22344 bytes; 540 lines.
+Plugin Compile source (SDK default); 24294 bytes; 574 lines.
 
 <details>
-<summary>All 187 declarations / anchors</summary>
+<summary>All 204 declarations / anchors</summary>
 
 | Kind | Owner / name | Source |
 |---|---|---|
@@ -13056,135 +13058,152 @@ Plugin Compile source (SDK default); 22344 bytes; 540 lines.
 | field | Emby.YouTubePlugin.YouTubePluginUpdater.ReplacedSuffix | [74:30](../YouTubePluginUpdater.cs#L74) |
 | field | Emby.YouTubePlugin.YouTubePluginUpdater.MaxAssetBytes | [75:28](../YouTubePluginUpdater.cs#L75) |
 | field | Emby.YouTubePlugin.YouTubePluginUpdater.CacheLifetime | [77:42](../YouTubePluginUpdater.cs#L77) |
-| field | Emby.YouTubePlugin.YouTubePluginUpdater.FirstCheckDelay | [78:42](../YouTubePluginUpdater.cs#L78) |
-| field | Emby.YouTubePlugin.YouTubePluginUpdater.CheckInterval | [79:42](../YouTubePluginUpdater.cs#L79) |
-| field | Emby.YouTubePlugin.YouTubePluginUpdater.InstalledVersion | [81:41](../YouTubePluginUpdater.cs#L81) |
-| field | Emby.YouTubePlugin.YouTubePluginUpdater.Http | [84:44](../YouTubePluginUpdater.cs#L84) |
-| field | Emby.YouTubePlugin.YouTubePluginUpdater.CheckGate | [85:47](../YouTubePluginUpdater.cs#L85) |
-| field | Emby.YouTubePlugin.YouTubePluginUpdater.InstallGate | [86:47](../YouTubePluginUpdater.cs#L86) |
-| field | Emby.YouTubePlugin.YouTubePluginUpdater._latest | [88:33](../YouTubePluginUpdater.cs#L88) |
-| field | Emby.YouTubePlugin.YouTubePluginUpdater._checkedUtc | [89:33](../YouTubePluginUpdater.cs#L89) |
-| field | Emby.YouTubePlugin.YouTubePluginUpdater._lastError | [90:32](../YouTubePluginUpdater.cs#L90) |
-| field | Emby.YouTubePlugin.YouTubePluginUpdater._pendingRestartVersion | [91:33](../YouTubePluginUpdater.cs#L91) |
-| field | Emby.YouTubePlugin.YouTubePluginUpdater._timer | [92:31](../YouTubePluginUpdater.cs#L92) |
-| type | Emby.YouTubePlugin.YouTubePluginUpdater.Release | [94:9](../YouTubePluginUpdater.cs#L94) |
-| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.Release.Version | [95:13](../YouTubePluginUpdater.cs#L95) |
-| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.Release.Tag | [96:13](../YouTubePluginUpdater.cs#L96) |
-| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.Release.HtmlUrl | [97:13](../YouTubePluginUpdater.cs#L97) |
-| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.Release.PublishedAt | [98:13](../YouTubePluginUpdater.cs#L98) |
-| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.Release.AssetUrl | [99:13](../YouTubePluginUpdater.cs#L99) |
-| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.Release.AssetSize | [100:13](../YouTubePluginUpdater.cs#L100) |
-| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.Release.AssetSha256 | [101:13](../YouTubePluginUpdater.cs#L101) |
-| method | Emby.YouTubePlugin.YouTubePluginUpdater.CreateClient | [103:9](../YouTubePluginUpdater.cs#L103) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.CreateClient.client | [105:17](../YouTubePluginUpdater.cs#L105) |
-| method | Emby.YouTubePlugin.YouTubePluginUpdater.Start | [115:9](../YouTubePluginUpdater.cs#L115) |
-| anonymous-function | Emby.YouTubePlugin.YouTubePluginUpdater.Start.anonymous@4940 | [119:32](../YouTubePluginUpdater.cs#L119) |
-| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.Start.anonymous@4940._ | [119:32](../YouTubePluginUpdater.cs#L119) |
-| method | Emby.YouTubePlugin.YouTubePluginUpdater.Stop | [122:9](../YouTubePluginUpdater.cs#L122) |
-| method | Emby.YouTubePlugin.YouTubePluginUpdater.PeriodicCheckAsync | [128:9](../YouTubePluginUpdater.cs#L128) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.PeriodicCheckAsync.timeout | [132:27](../YouTubePluginUpdater.cs#L132) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.PeriodicCheckAsync.latest | [134:21](../YouTubePluginUpdater.cs#L134) |
-| catch-variable | Emby.YouTubePlugin.YouTubePluginUpdater.PeriodicCheckAsync.ex | [138:19](../YouTubePluginUpdater.cs#L138) |
-| method | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshAsync | [144:9](../YouTubePluginUpdater.cs#L144) |
-| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshAsync.force | [144:49](../YouTubePluginUpdater.cs#L144) |
-| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshAsync.cancellationToken | [144:61](../YouTubePluginUpdater.cs#L144) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshAsync.request | [155:27](../YouTubePluginUpdater.cs#L155) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshAsync.response | [159:27](../YouTubePluginUpdater.cs#L159) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshAsync.body | [167:33](../YouTubePluginUpdater.cs#L167) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshAsync.doc | [168:27](../YouTubePluginUpdater.cs#L168) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshAsync.release | [169:21](../YouTubePluginUpdater.cs#L169) |
-| catch-variable | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshAsync.ex | [181:19](../YouTubePluginUpdater.cs#L181) |
-| method | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease | [193:9](../YouTubePluginUpdater.cs#L193) |
-| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.root | [193:46](../YouTubePluginUpdater.cs#L193) |
-| pattern-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.draft | [195:54](../YouTubePluginUpdater.cs#L195) |
-| pattern-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.pre | [197:59](../YouTubePluginUpdater.cs#L197) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.tag | [200:17](../YouTubePluginUpdater.cs#L200) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.version | [201:17](../YouTubePluginUpdater.cs#L201) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.assetUrl | [205:21](../YouTubePluginUpdater.cs#L205) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.sha256 | [206:21](../YouTubePluginUpdater.cs#L206) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.size | [207:18](../YouTubePluginUpdater.cs#L207) |
-| pattern-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.assets | [208:55](../YouTubePluginUpdater.cs#L208) |
-| iteration-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.asset | [210:17](../YouTubePluginUpdater.cs#L210) |
-| pattern-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.asset.s | [215:62](../YouTubePluginUpdater.cs#L215) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.asset.digest | [217:25](../YouTubePluginUpdater.cs#L217) |
-| method | Emby.YouTubePlugin.YouTubePluginUpdater.BuildStatus | [234:9](../YouTubePluginUpdater.cs#L234) |
-| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.BuildStatus.error | [234:63](../YouTubePluginUpdater.cs#L234) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.BuildStatus.latest | [236:17](../YouTubePluginUpdater.cs#L236) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.BuildStatus.pending | [237:17](../YouTubePluginUpdater.cs#L237) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.BuildStatus.host | [238:17](../YouTubePluginUpdater.cs#L238) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.BuildStatus.status | [239:17](../YouTubePluginUpdater.cs#L239) |
-| anonymous-function | Emby.YouTubePlugin.YouTubePluginUpdater.BuildStatus.status.anonymous@10424 | [247:42](../YouTubePluginUpdater.cs#L247) |
-| method | Emby.YouTubePlugin.YouTubePluginUpdater.InstallBlockedReason | [258:9](../YouTubePluginUpdater.cs#L258) |
-| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.InstallBlockedReason.latest | [258:53](../YouTubePluginUpdater.cs#L258) |
-| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.InstallBlockedReason.pending | [258:70](../YouTubePluginUpdater.cs#L258) |
-| method | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync | [275:9](../YouTubePluginUpdater.cs#L275) |
-| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.cancellationToken | [275:58](../YouTubePluginUpdater.cs#L275) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.tempPath | [280:21](../YouTubePluginUpdater.cs#L280) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.latest | [284:21](../YouTubePluginUpdater.cs#L284) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.blocked | [289:21](../YouTubePluginUpdater.cs#L289) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.targetPath | [293:21](../YouTubePluginUpdater.cs#L293) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.response | [297:28](../YouTubePluginUpdater.cs#L297) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.source | [302:37](../YouTubePluginUpdater.cs#L302) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.target | [303:37](../YouTubePluginUpdater.cs#L303) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.buffer | [304:25](../YouTubePluginUpdater.cs#L304) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.total | [305:26](../YouTubePluginUpdater.cs#L305) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.read | [306:25](../YouTubePluginUpdater.cs#L306) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.check | [316:21](../YouTubePluginUpdater.cs#L316) |
-| catch-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.ex | [329:23](../YouTubePluginUpdater.cs#L329) |
-| catch-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.ex | [341:19](../YouTubePluginUpdater.cs#L341) |
-| method | Emby.YouTubePlugin.YouTubePluginUpdater.VerifyDownload | [354:9](../YouTubePluginUpdater.cs#L354) |
-| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.VerifyDownload.path | [354:47](../YouTubePluginUpdater.cs#L354) |
-| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.VerifyDownload.release | [354:60](../YouTubePluginUpdater.cs#L354) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.VerifyDownload.info | [356:17](../YouTubePluginUpdater.cs#L356) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.VerifyDownload.actual | [360:20](../YouTubePluginUpdater.cs#L360) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.VerifyDownload.stream | [361:24](../YouTubePluginUpdater.cs#L361) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.VerifyDownload.sha | [362:24](../YouTubePluginUpdater.cs#L362) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.VerifyDownload.name | [367:26](../YouTubePluginUpdater.cs#L367) |
-| catch-variable | Emby.YouTubePlugin.YouTubePluginUpdater.VerifyDownload.ex | [369:19](../YouTubePluginUpdater.cs#L369) |
-| method | Emby.YouTubePlugin.YouTubePluginUpdater.ReplaceFile | [384:9](../YouTubePluginUpdater.cs#L384) |
-| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.ReplaceFile.source | [384:41](../YouTubePluginUpdater.cs#L384) |
-| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.ReplaceFile.target | [384:56](../YouTubePluginUpdater.cs#L384) |
-| catch-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ReplaceFile.ex | [391:19](../YouTubePluginUpdater.cs#L391) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ReplaceFile.aside | [396:17](../YouTubePluginUpdater.cs#L396) |
-| method | Emby.YouTubePlugin.YouTubePluginUpdater.ResolveTargetPath | [410:9](../YouTubePluginUpdater.cs#L410) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ResolveTargetPath.path | [412:17](../YouTubePluginUpdater.cs#L412) |
-| anonymous-function | Emby.YouTubePlugin.YouTubePluginUpdater.ResolveTargetPath.path.anonymous@17876 | [412:32](../YouTubePluginUpdater.cs#L412) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ResolveTargetPath.pluginsPath | [420:17](../YouTubePluginUpdater.cs#L420) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ResolveTargetPath.candidate | [423:21](../YouTubePluginUpdater.cs#L423) |
-| method | Emby.YouTubePlugin.YouTubePluginUpdater.RemoveLeftovers | [430:9](../YouTubePluginUpdater.cs#L430) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.RemoveLeftovers.target | [432:17](../YouTubePluginUpdater.cs#L432) |
-| method | Emby.YouTubePlugin.YouTubePluginUpdater.AnnounceOnce | [439:9](../YouTubePluginUpdater.cs#L439) |
-| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.AnnounceOnce.latest | [439:42](../YouTubePluginUpdater.cs#L439) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.AnnounceOnce.markerPath | [444:17](../YouTubePluginUpdater.cs#L444) |
-| catch-variable | Emby.YouTubePlugin.YouTubePluginUpdater.AnnounceOnce.ex | [461:19](../YouTubePluginUpdater.cs#L461) |
-| method | Emby.YouTubePlugin.YouTubePluginUpdater.CreateActivity | [464:9](../YouTubePluginUpdater.cs#L464) |
-| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.CreateActivity.name | [464:44](../YouTubePluginUpdater.cs#L464) |
-| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.CreateActivity.overview | [464:57](../YouTubePluginUpdater.cs#L464) |
-| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.CreateActivity.type | [464:74](../YouTubePluginUpdater.cs#L464) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.CreateActivity.manager | [468:21](../YouTubePluginUpdater.cs#L468) |
-| catch-variable | Emby.YouTubePlugin.YouTubePluginUpdater.CreateActivity.ex | [479:19](../YouTubePluginUpdater.cs#L479) |
-| method | Emby.YouTubePlugin.YouTubePluginUpdater.CountActivePlaybacks | [485:9](../YouTubePluginUpdater.cs#L485) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.CountActivePlaybacks.sessions | [489:21](../YouTubePluginUpdater.cs#L489) |
-| anonymous-function | Emby.YouTubePlugin.YouTubePluginUpdater.CountActivePlaybacks.anonymous@20785 | [490:40](../YouTubePluginUpdater.cs#L490) |
-| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.CountActivePlaybacks.anonymous@20785.session | [490:40](../YouTubePluginUpdater.cs#L490) |
-| method | Emby.YouTubePlugin.YouTubePluginUpdater.ParseVersion | [498:9](../YouTubePluginUpdater.cs#L498) |
-| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.ParseVersion.tag | [498:46](../YouTubePluginUpdater.cs#L498) |
-| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseVersion.text | [502:17](../YouTubePluginUpdater.cs#L502) |
-| pattern-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseVersion.version | [503:51](../YouTubePluginUpdater.cs#L503) |
-| method | Emby.YouTubePlugin.YouTubePluginUpdater.Normalize | [506:9](../YouTubePluginUpdater.cs#L506) |
-| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.Normalize.version | [506:43](../YouTubePluginUpdater.cs#L506) |
-| method | Emby.YouTubePlugin.YouTubePluginUpdater.GetString | [517:9](../YouTubePluginUpdater.cs#L517) |
-| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.GetString.element | [517:42](../YouTubePluginUpdater.cs#L517) |
-| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.GetString.property | [517:63](../YouTubePluginUpdater.cs#L517) |
-| pattern-variable | Emby.YouTubePlugin.YouTubePluginUpdater.GetString.value | [518:54](../YouTubePluginUpdater.cs#L518) |
-| method | Emby.YouTubePlugin.YouTubePluginUpdater.SafeGet | [522:9](../YouTubePluginUpdater.cs#L522) |
-| type-parameter | Emby.YouTubePlugin.YouTubePluginUpdater.SafeGet.T | [522:34](../YouTubePluginUpdater.cs#L522) |
-| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.SafeGet.read | [522:37](../YouTubePluginUpdater.cs#L522) |
-| method | Emby.YouTubePlugin.YouTubePluginUpdater.TryDelete | [528:9](../YouTubePluginUpdater.cs#L528) |
-| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.TryDelete.path | [528:39](../YouTubePluginUpdater.cs#L528) |
-| catch-variable | Emby.YouTubePlugin.YouTubePluginUpdater.TryDelete.ex | [535:19](../YouTubePluginUpdater.cs#L535) |
-| method | Emby.YouTubePlugin.YouTubePluginUpdater.Log | [538:9](../YouTubePluginUpdater.cs#L538) |
-| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.Log.message | [538:33](../YouTubePluginUpdater.cs#L538) |
+| field | Emby.YouTubePlugin.YouTubePluginUpdater.FailureCacheLifetime | [78:42](../YouTubePluginUpdater.cs#L78) |
+| field | Emby.YouTubePlugin.YouTubePluginUpdater.FirstCheckDelay | [79:42](../YouTubePluginUpdater.cs#L79) |
+| field | Emby.YouTubePlugin.YouTubePluginUpdater.CheckInterval | [80:42](../YouTubePluginUpdater.cs#L80) |
+| field | Emby.YouTubePlugin.YouTubePluginUpdater.InstalledVersion | [82:41](../YouTubePluginUpdater.cs#L82) |
+| field | Emby.YouTubePlugin.YouTubePluginUpdater.Http | [85:44](../YouTubePluginUpdater.cs#L85) |
+| field | Emby.YouTubePlugin.YouTubePluginUpdater.CheckGate | [86:47](../YouTubePluginUpdater.cs#L86) |
+| field | Emby.YouTubePlugin.YouTubePluginUpdater.InstallGate | [87:47](../YouTubePluginUpdater.cs#L87) |
+| field | Emby.YouTubePlugin.YouTubePluginUpdater._latest | [89:33](../YouTubePluginUpdater.cs#L89) |
+| field | Emby.YouTubePlugin.YouTubePluginUpdater._checkedUtc | [90:33](../YouTubePluginUpdater.cs#L90) |
+| field | Emby.YouTubePlugin.YouTubePluginUpdater._lastError | [91:32](../YouTubePluginUpdater.cs#L91) |
+| field | Emby.YouTubePlugin.YouTubePluginUpdater._lastFailureUtc | [92:33](../YouTubePluginUpdater.cs#L92) |
+| field | Emby.YouTubePlugin.YouTubePluginUpdater._pendingRestartVersion | [93:33](../YouTubePluginUpdater.cs#L93) |
+| field | Emby.YouTubePlugin.YouTubePluginUpdater._timer | [94:31](../YouTubePluginUpdater.cs#L94) |
+| type | Emby.YouTubePlugin.YouTubePluginUpdater.ReleaseCheck | [96:9](../YouTubePluginUpdater.cs#L96) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.ReleaseCheck.Release | [96:44](../YouTubePluginUpdater.cs#L96) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.ReleaseCheck.Error | [96:62](../YouTubePluginUpdater.cs#L96) |
+| type | Emby.YouTubePlugin.YouTubePluginUpdater.Release | [98:9](../YouTubePluginUpdater.cs#L98) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.Release.Version | [99:13](../YouTubePluginUpdater.cs#L99) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.Release.Tag | [100:13](../YouTubePluginUpdater.cs#L100) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.Release.HtmlUrl | [101:13](../YouTubePluginUpdater.cs#L101) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.Release.PublishedAt | [102:13](../YouTubePluginUpdater.cs#L102) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.Release.AssetUrl | [103:13](../YouTubePluginUpdater.cs#L103) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.Release.AssetSize | [104:13](../YouTubePluginUpdater.cs#L104) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.Release.AssetSha256 | [105:13](../YouTubePluginUpdater.cs#L105) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.CreateClient | [107:9](../YouTubePluginUpdater.cs#L107) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.CreateClient.client | [109:17](../YouTubePluginUpdater.cs#L109) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.Start | [119:9](../YouTubePluginUpdater.cs#L119) |
+| anonymous-function | Emby.YouTubePlugin.YouTubePluginUpdater.Start.anonymous@5177 | [123:32](../YouTubePluginUpdater.cs#L123) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.Start.anonymous@5177._ | [123:32](../YouTubePluginUpdater.cs#L123) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.Stop | [126:9](../YouTubePluginUpdater.cs#L126) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.PeriodicCheckAsync | [132:9](../YouTubePluginUpdater.cs#L132) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.PeriodicCheckAsync.timeout | [136:27](../YouTubePluginUpdater.cs#L136) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.PeriodicCheckAsync.check | [137:21](../YouTubePluginUpdater.cs#L137) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.PeriodicCheckAsync.latest | [138:21](../YouTubePluginUpdater.cs#L138) |
+| catch-variable | Emby.YouTubePlugin.YouTubePluginUpdater.PeriodicCheckAsync.ex | [142:19](../YouTubePluginUpdater.cs#L142) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshAsync | [148:9](../YouTubePluginUpdater.cs#L148) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshAsync.force | [148:49](../YouTubePluginUpdater.cs#L148) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshAsync.cancellationToken | [148:61](../YouTubePluginUpdater.cs#L148) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshReleaseAsync | [156:9](../YouTubePluginUpdater.cs#L156) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshReleaseAsync.force | [156:69](../YouTubePluginUpdater.cs#L156) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshReleaseAsync.cancellationToken | [156:81](../YouTubePluginUpdater.cs#L156) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshReleaseAsync.http | [156:118](../YouTubePluginUpdater.cs#L156) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshReleaseAsync.now | [163:25](../YouTubePluginUpdater.cs#L163) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshReleaseAsync.request | [175:27](../YouTubePluginUpdater.cs#L175) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshReleaseAsync.response | [179:27](../YouTubePluginUpdater.cs#L179) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshReleaseAsync.body | [186:33](../YouTubePluginUpdater.cs#L186) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshReleaseAsync.doc | [187:27](../YouTubePluginUpdater.cs#L187) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshReleaseAsync.release | [188:21](../YouTubePluginUpdater.cs#L188) |
+| catch-variable | Emby.YouTubePlugin.YouTubePluginUpdater.RefreshReleaseAsync.ex | [199:19](../YouTubePluginUpdater.cs#L199) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.FailedCheck | [211:9](../YouTubePluginUpdater.cs#L211) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.FailedCheck.error | [211:49](../YouTubePluginUpdater.cs#L211) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease | [219:9](../YouTubePluginUpdater.cs#L219) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.root | [219:46](../YouTubePluginUpdater.cs#L219) |
+| pattern-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.draft | [223:54](../YouTubePluginUpdater.cs#L223) |
+| pattern-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.pre | [225:59](../YouTubePluginUpdater.cs#L225) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.tag | [228:17](../YouTubePluginUpdater.cs#L228) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.version | [229:17](../YouTubePluginUpdater.cs#L229) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.assetUrl | [233:21](../YouTubePluginUpdater.cs#L233) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.sha256 | [234:21](../YouTubePluginUpdater.cs#L234) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.size | [235:18](../YouTubePluginUpdater.cs#L235) |
+| pattern-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.assets | [236:55](../YouTubePluginUpdater.cs#L236) |
+| iteration-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.asset | [238:17](../YouTubePluginUpdater.cs#L238) |
+| pattern-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.asset.s | [244:62](../YouTubePluginUpdater.cs#L244) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseRelease.asset.digest | [246:25](../YouTubePluginUpdater.cs#L246) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.BuildStatus | [263:9](../YouTubePluginUpdater.cs#L263) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.BuildStatus.error | [263:63](../YouTubePluginUpdater.cs#L263) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.BuildStatus.latest | [265:17](../YouTubePluginUpdater.cs#L265) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.BuildStatus.pending | [266:17](../YouTubePluginUpdater.cs#L266) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.BuildStatus.host | [267:17](../YouTubePluginUpdater.cs#L267) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.BuildStatus.status | [268:17](../YouTubePluginUpdater.cs#L268) |
+| anonymous-function | Emby.YouTubePlugin.YouTubePluginUpdater.BuildStatus.status.anonymous@12012 | [276:42](../YouTubePluginUpdater.cs#L276) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.InstallBlockedReason | [287:9](../YouTubePluginUpdater.cs#L287) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.InstallBlockedReason.latest | [287:53](../YouTubePluginUpdater.cs#L287) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.InstallBlockedReason.pending | [287:70](../YouTubePluginUpdater.cs#L287) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync | [304:9](../YouTubePluginUpdater.cs#L304) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.cancellationToken | [304:52](../YouTubePluginUpdater.cs#L304) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync | [309:9](../YouTubePluginUpdater.cs#L309) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.cancellationToken | [309:57](../YouTubePluginUpdater.cs#L309) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.http | [309:94](../YouTubePluginUpdater.cs#L309) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.tempPath | [314:21](../YouTubePluginUpdater.cs#L314) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.releaseCheck | [317:21](../YouTubePluginUpdater.cs#L317) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.latest | [318:21](../YouTubePluginUpdater.cs#L318) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.blocked | [323:21](../YouTubePluginUpdater.cs#L323) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.targetPath | [327:21](../YouTubePluginUpdater.cs#L327) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.response | [331:28](../YouTubePluginUpdater.cs#L331) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.source | [336:37](../YouTubePluginUpdater.cs#L336) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.target | [337:37](../YouTubePluginUpdater.cs#L337) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.buffer | [338:25](../YouTubePluginUpdater.cs#L338) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.total | [339:26](../YouTubePluginUpdater.cs#L339) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.read | [340:25](../YouTubePluginUpdater.cs#L340) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.check | [350:21](../YouTubePluginUpdater.cs#L350) |
+| catch-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.ex | [363:23](../YouTubePluginUpdater.cs#L363) |
+| catch-variable | Emby.YouTubePlugin.YouTubePluginUpdater.InstallAsync.ex | [375:19](../YouTubePluginUpdater.cs#L375) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.VerifyDownload | [388:9](../YouTubePluginUpdater.cs#L388) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.VerifyDownload.path | [388:47](../YouTubePluginUpdater.cs#L388) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.VerifyDownload.release | [388:60](../YouTubePluginUpdater.cs#L388) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.VerifyDownload.info | [390:17](../YouTubePluginUpdater.cs#L390) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.VerifyDownload.actual | [394:20](../YouTubePluginUpdater.cs#L394) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.VerifyDownload.stream | [395:24](../YouTubePluginUpdater.cs#L395) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.VerifyDownload.sha | [396:24](../YouTubePluginUpdater.cs#L396) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.VerifyDownload.name | [401:26](../YouTubePluginUpdater.cs#L401) |
+| catch-variable | Emby.YouTubePlugin.YouTubePluginUpdater.VerifyDownload.ex | [403:19](../YouTubePluginUpdater.cs#L403) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.ReplaceFile | [418:9](../YouTubePluginUpdater.cs#L418) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.ReplaceFile.source | [418:41](../YouTubePluginUpdater.cs#L418) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.ReplaceFile.target | [418:56](../YouTubePluginUpdater.cs#L418) |
+| catch-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ReplaceFile.ex | [425:19](../YouTubePluginUpdater.cs#L425) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ReplaceFile.aside | [430:17](../YouTubePluginUpdater.cs#L430) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.ResolveTargetPath | [444:9](../YouTubePluginUpdater.cs#L444) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ResolveTargetPath.path | [446:17](../YouTubePluginUpdater.cs#L446) |
+| anonymous-function | Emby.YouTubePlugin.YouTubePluginUpdater.ResolveTargetPath.path.anonymous@19826 | [446:32](../YouTubePluginUpdater.cs#L446) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ResolveTargetPath.pluginsPath | [454:17](../YouTubePluginUpdater.cs#L454) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ResolveTargetPath.candidate | [457:21](../YouTubePluginUpdater.cs#L457) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.RemoveLeftovers | [464:9](../YouTubePluginUpdater.cs#L464) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.RemoveLeftovers.target | [466:17](../YouTubePluginUpdater.cs#L466) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.AnnounceOnce | [473:9](../YouTubePluginUpdater.cs#L473) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.AnnounceOnce.latest | [473:42](../YouTubePluginUpdater.cs#L473) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.AnnounceOnce.markerPath | [478:17](../YouTubePluginUpdater.cs#L478) |
+| catch-variable | Emby.YouTubePlugin.YouTubePluginUpdater.AnnounceOnce.ex | [495:19](../YouTubePluginUpdater.cs#L495) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.CreateActivity | [498:9](../YouTubePluginUpdater.cs#L498) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.CreateActivity.name | [498:44](../YouTubePluginUpdater.cs#L498) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.CreateActivity.overview | [498:57](../YouTubePluginUpdater.cs#L498) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.CreateActivity.type | [498:74](../YouTubePluginUpdater.cs#L498) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.CreateActivity.manager | [502:21](../YouTubePluginUpdater.cs#L502) |
+| catch-variable | Emby.YouTubePlugin.YouTubePluginUpdater.CreateActivity.ex | [513:19](../YouTubePluginUpdater.cs#L513) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.CountActivePlaybacks | [519:9](../YouTubePluginUpdater.cs#L519) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.CountActivePlaybacks.sessions | [523:21](../YouTubePluginUpdater.cs#L523) |
+| anonymous-function | Emby.YouTubePlugin.YouTubePluginUpdater.CountActivePlaybacks.anonymous@22735 | [524:40](../YouTubePluginUpdater.cs#L524) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.CountActivePlaybacks.anonymous@22735.session | [524:40](../YouTubePluginUpdater.cs#L524) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.ParseVersion | [532:9](../YouTubePluginUpdater.cs#L532) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.ParseVersion.tag | [532:46](../YouTubePluginUpdater.cs#L532) |
+| local-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseVersion.text | [536:17](../YouTubePluginUpdater.cs#L536) |
+| pattern-variable | Emby.YouTubePlugin.YouTubePluginUpdater.ParseVersion.version | [537:51](../YouTubePluginUpdater.cs#L537) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.Normalize | [540:9](../YouTubePluginUpdater.cs#L540) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.Normalize.version | [540:43](../YouTubePluginUpdater.cs#L540) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.GetString | [551:9](../YouTubePluginUpdater.cs#L551) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.GetString.element | [551:42](../YouTubePluginUpdater.cs#L551) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.GetString.property | [551:63](../YouTubePluginUpdater.cs#L551) |
+| pattern-variable | Emby.YouTubePlugin.YouTubePluginUpdater.GetString.value | [552:54](../YouTubePluginUpdater.cs#L552) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.SafeGet | [556:9](../YouTubePluginUpdater.cs#L556) |
+| type-parameter | Emby.YouTubePlugin.YouTubePluginUpdater.SafeGet.T | [556:34](../YouTubePluginUpdater.cs#L556) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.SafeGet.read | [556:37](../YouTubePluginUpdater.cs#L556) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.TryDelete | [562:9](../YouTubePluginUpdater.cs#L562) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.TryDelete.path | [562:39](../YouTubePluginUpdater.cs#L562) |
+| catch-variable | Emby.YouTubePlugin.YouTubePluginUpdater.TryDelete.ex | [569:19](../YouTubePluginUpdater.cs#L569) |
+| method | Emby.YouTubePlugin.YouTubePluginUpdater.Log | [572:9](../YouTubePluginUpdater.cs#L572) |
+| parameter | Emby.YouTubePlugin.YouTubePluginUpdater.Log.message | [572:33](../YouTubePluginUpdater.cs#L572) |
 
 </details>
 
@@ -14890,7 +14909,7 @@ Plugin Compile source (SDK default); 5148 bytes; 98 lines.
 <a id="file-8a63fe1dcd96b301"></a>
 ## [docs/CODE_GUIDE.md](../docs/CODE_GUIDE.md)
 
-Documentation/resource; 94219 bytes; 428 lines.
+Documentation/resource; 94681 bytes; 428 lines.
 
 <a id="file-24c05485c45ad84d"></a>
 ## [docs/CODE_MAP_MAINTENANCE.md](../docs/CODE_MAP_MAINTENANCE.md)
@@ -14910,7 +14929,7 @@ Documentation/resource; 4374 bytes; 67 lines.
 <a id="file-31e2cff7937d621c"></a>
 ## [docs/code-map.flows.json](../docs/code-map.flows.json)
 
-Documentation/resource; 22892 bytes; 261 lines.
+Documentation/resource; 23101 bytes; 261 lines.
 
 <a id="file-51ccab4fa46b4e7f"></a>
 ## [docs/screenshots/.gitkeep](../docs/screenshots/.gitkeep)
@@ -15082,6 +15101,95 @@ C# source excluded from plugin Compile; 10553 bytes; 179 lines.
 | pattern-variable | ConstantString.parenthesized | [177:35](../tools/CodeMap/Program.cs#L177) |
 
 </details>
+
+<a id="file-a6daedcca44f7bf8"></a>
+## [tools/UpdaterTests/Program.cs](../tools/UpdaterTests/Program.cs)
+
+C# source excluded from plugin Compile; 5394 bytes; 62 lines.
+
+<details>
+<summary>All 71 declarations / anchors</summary>
+
+| Kind | Owner / name | Source |
+|---|---|---|
+| local-variable | asm | [6:5](../tools/UpdaterTests/Program.cs#L6) |
+| local-variable | type | [7:5](../tools/UpdaterTests/Program.cs#L7) |
+| local-variable | privateStatic | [8:20](../tools/UpdaterTests/Program.cs#L8) |
+| local-variable | refresh | [9:5](../tools/UpdaterTests/Program.cs#L9) |
+| local-variable | install | [10:5](../tools/UpdaterTests/Program.cs#L10) |
+| local-variable | lastFailure | [11:5](../tools/UpdaterTests/Program.cs#L11) |
+| local-variable | passed | [12:5](../tools/UpdaterTests/Program.cs#L12) |
+| local-variable | failed | [12:15](../tools/UpdaterTests/Program.cs#L12) |
+| local-function | Test | [13:1](../tools/UpdaterTests/Program.cs#L13) |
+| parameter | Test.n | [13:11](../tools/UpdaterTests/Program.cs#L13) |
+| parameter | Test.yes | [13:21](../tools/UpdaterTests/Program.cs#L13) |
+| local-function | Release | [14:1](../tools/UpdaterTests/Program.cs#L14) |
+| parameter | Release.tag | [14:16](../tools/UpdaterTests/Program.cs#L14) |
+| parameter | Release.checksum | [14:28](../tools/UpdaterTests/Program.cs#L14) |
+| local-function | Response | [15:1](../tools/UpdaterTests/Program.cs#L15) |
+| parameter | Response.code | [15:30](../tools/UpdaterTests/Program.cs#L15) |
+| parameter | Response.content | [15:51](../tools/UpdaterTests/Program.cs#L15) |
+| local-function | Check | [16:1](../tools/UpdaterTests/Program.cs#L16) |
+| tuple-element | Check.Release | [16:13](../tools/UpdaterTests/Program.cs#L16) |
+| tuple-element | Check.Error | [16:29](../tools/UpdaterTests/Program.cs#L16) |
+| parameter | Check.force | [16:51](../tools/UpdaterTests/Program.cs#L16) |
+| parameter | Check.http | [16:63](../tools/UpdaterTests/Program.cs#L16) |
+| local-variable | Check.t | [16:84](../tools/UpdaterTests/Program.cs#L16) |
+| local-variable | Check.result | [16:176](../tools/UpdaterTests/Program.cs#L16) |
+| local-function | Install | [17:1](../tools/UpdaterTests/Program.cs#L17) |
+| parameter | Install.http | [17:29](../tools/UpdaterTests/Program.cs#L17) |
+| local-variable | originalHash | [18:5](../tools/UpdaterTests/Program.cs#L18) |
+| iteration-variable | test | [19:1](../tools/UpdaterTests/Program.cs#L19) |
+| tuple-element | test.Name | [19:26](../tools/UpdaterTests/Program.cs#L19) |
+| tuple-element | test.Failure | [19:39](../tools/UpdaterTests/Program.cs#L19) |
+| tuple-element | test.Error | [19:73](../tools/UpdaterTests/Program.cs#L19) |
+| anonymous-function | test.anonymous@1841 | [20:9](../tools/UpdaterTests/Program.cs#L20) |
+| anonymous-function | test.anonymous@1905 | [21:9](../tools/UpdaterTests/Program.cs#L21) |
+| anonymous-function | test.anonymous@1970 | [22:20](../tools/UpdaterTests/Program.cs#L22) |
+| anonymous-function | test.anonymous@2051 | [23:21](../tools/UpdaterTests/Program.cs#L23) |
+| anonymous-function | test.anonymous@2140 | [24:29](../tools/UpdaterTests/Program.cs#L24) |
+| anonymous-function | test.anonymous@2234 | [25:11](../tools/UpdaterTests/Program.cs#L25) |
+| anonymous-function | test.anonymous@2355 | [26:20](../tools/UpdaterTests/Program.cs#L26) |
+| anonymous-function | test.anonymous@2440 | [27:13](../tools/UpdaterTests/Program.cs#L27) |
+| local-variable | test.seedHandler | [28:12](../tools/UpdaterTests/Program.cs#L28) |
+| anonymous-function | test.seedHandler.anonymous@2555 | [28:40](../tools/UpdaterTests/Program.cs#L28) |
+| local-variable | test.seed | [29:12](../tools/UpdaterTests/Program.cs#L29) |
+| local-variable | test.initial | [29:50](../tools/UpdaterTests/Program.cs#L29) |
+| local-variable | test.handler | [31:12](../tools/UpdaterTests/Program.cs#L31) |
+| local-variable | test.http | [31:61](../tools/UpdaterTests/Program.cs#L31) |
+| local-variable | test.error | [32:6](../tools/UpdaterTests/Program.cs#L32) |
+| local-variable | test.cached | [34:6](../tools/UpdaterTests/Program.cs#L34) |
+| local-variable | seedHandler | [37:11](../tools/UpdaterTests/Program.cs#L37) |
+| anonymous-function | seedHandler.anonymous@3371 | [37:39](../tools/UpdaterTests/Program.cs#L37) |
+| local-variable | seed | [38:11](../tools/UpdaterTests/Program.cs#L38) |
+| local-variable | one | [39:6](../tools/UpdaterTests/Program.cs#L39) |
+| local-variable | two | [39:38](../tools/UpdaterTests/Program.cs#L39) |
+| local-variable | failHandler | [42:11](../tools/UpdaterTests/Program.cs#L42) |
+| anonymous-function | failHandler.anonymous@3680 | [42:39](../tools/UpdaterTests/Program.cs#L42) |
+| local-variable | http | [43:11](../tools/UpdaterTests/Program.cs#L43) |
+| local-variable | recoveryHandler | [47:11](../tools/UpdaterTests/Program.cs#L47) |
+| anonymous-function | recoveryHandler.anonymous@4008 | [47:43](../tools/UpdaterTests/Program.cs#L47) |
+| local-variable | recovery | [48:11](../tools/UpdaterTests/Program.cs#L48) |
+| local-variable | e | [49:6](../tools/UpdaterTests/Program.cs#L49) |
+| local-variable | check | [51:6](../tools/UpdaterTests/Program.cs#L51) |
+| type | MockHandler | [56:1](../tools/UpdaterTests/Program.cs#L56) |
+| parameter | MockHandler.metadata | [56:26](../tools/UpdaterTests/Program.cs#L56) |
+| property | MockHandler.MetadataCalls | [57:2](../tools/UpdaterTests/Program.cs#L57) |
+| accessor | MockHandler.MetadataCalls.get | [57:28](../tools/UpdaterTests/Program.cs#L57) |
+| accessor | MockHandler.MetadataCalls.set | [57:32](../tools/UpdaterTests/Program.cs#L57) |
+| property | MockHandler.AssetCalls | [57:46](../tools/UpdaterTests/Program.cs#L57) |
+| accessor | MockHandler.AssetCalls.get | [57:69](../tools/UpdaterTests/Program.cs#L57) |
+| accessor | MockHandler.AssetCalls.set | [57:73](../tools/UpdaterTests/Program.cs#L57) |
+| method | MockHandler.SendAsync | [58:2](../tools/UpdaterTests/Program.cs#L58) |
+| parameter | MockHandler.SendAsync.req | [58:57](../tools/UpdaterTests/Program.cs#L58) |
+| parameter | MockHandler.SendAsync.token | [58:80](../tools/UpdaterTests/Program.cs#L58) |
+
+</details>
+
+<a id="file-1a7631decd8eb521"></a>
+## [tools/UpdaterTests/UpdaterTests.csproj](../tools/UpdaterTests/UpdaterTests.csproj)
+
+Build definition; 295 bytes; 1 lines.
 
 <a id="file-ed1a99afe3defdab"></a>
 ## [tools/code-map.config.json](../tools/code-map.config.json)

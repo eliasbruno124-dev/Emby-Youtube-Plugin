@@ -75,6 +75,7 @@ namespace Emby.YouTubePlugin
         private const long MaxAssetBytes = 64L * 1024 * 1024;
 
         private static readonly TimeSpan CacheLifetime = TimeSpan.FromHours(1);
+        private static readonly TimeSpan FailureCacheLifetime = TimeSpan.FromSeconds(30);
         private static readonly TimeSpan FirstCheckDelay = TimeSpan.FromMinutes(2);
         private static readonly TimeSpan CheckInterval = TimeSpan.FromHours(24);
 
@@ -88,8 +89,11 @@ namespace Emby.YouTubePlugin
         private static Release? _latest;
         private static DateTime _checkedUtc = DateTime.MinValue;
         private static string? _lastError;
+        private static DateTime _lastFailureUtc = DateTime.MinValue;
         private static Version? _pendingRestartVersion;
         private static Timer? _timer;
+
+        private sealed record ReleaseCheck(Release? Release, string? Error);
 
         private sealed record Release(
             Version Version,
@@ -130,8 +134,8 @@ namespace Emby.YouTubePlugin
             try
             {
                 using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(1));
-                await RefreshAsync(force: true, timeout.Token).ConfigureAwait(false);
-                var latest = _latest;
+                var check = await RefreshReleaseAsync(force: true, timeout.Token, Http).ConfigureAwait(false);
+                var latest = check.Release;
                 if (latest != null && latest.Version > InstalledVersion)
                     AnnounceOnce(latest);
             }
@@ -143,46 +147,60 @@ namespace Emby.YouTubePlugin
 
         internal static async Task RefreshAsync(bool force, CancellationToken cancellationToken)
         {
-            if (!force && _latest != null && DateTime.UtcNow - _checkedUtc < CacheLifetime)
-                return;
+            await RefreshReleaseAsync(force, cancellationToken, Http).ConfigureAwait(false);
+        }
 
+        // The returned result belongs to this check, not to the last successful
+        // cache entry. In particular, installation must never fall back to that
+        // entry when its own forced refresh fails or another caller refreshes.
+        private static async Task<ReleaseCheck> RefreshReleaseAsync(bool force, CancellationToken cancellationToken, HttpClient http)
+        {
             await CheckGate.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
-                if (!force && _latest != null && DateTime.UtcNow - _checkedUtc < CacheLifetime)
-                    return;
+                if (!force)
+                {
+                    var now = DateTime.UtcNow;
+                    if (_lastError != null)
+                    {
+                        if (now >= _lastFailureUtc && now - _lastFailureUtc < FailureCacheLifetime)
+                            return new ReleaseCheck(null, _lastError);
+                    }
+                    else if (_latest != null && now >= _checkedUtc && now - _checkedUtc < CacheLifetime)
+                    {
+                        return new ReleaseCheck(_latest, null);
+                    }
+                }
 
                 using var request = new HttpRequestMessage(
                     HttpMethod.Get,
                     $"https://api.github.com/repos/{Repository}/releases/latest");
                 request.Headers.Accept.ParseAdd("application/vnd.github+json");
-                using var response = await Http.SendAsync(request, cancellationToken).ConfigureAwait(false);
+                using var response = await http.SendAsync(request, cancellationToken).ConfigureAwait(false);
                 if (!response.IsSuccessStatusCode)
                 {
-                    _lastError = $"GitHub answered {(int)response.StatusCode}.";
                     Log($"[YT] Update check: GitHub answered {(int)response.StatusCode}");
-                    return;
+                    return FailedCheck($"GitHub answered {(int)response.StatusCode}.");
                 }
 
                 await using var body = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
                 using var doc = await JsonDocument.ParseAsync(body, cancellationToken: cancellationToken).ConfigureAwait(false);
                 var release = ParseRelease(doc.RootElement);
                 if (release == null)
-                {
-                    _lastError = "The latest GitHub release has no readable version.";
-                    return;
-                }
+                    return FailedCheck("The latest GitHub release has no readable version.");
 
                 _latest = release;
                 _checkedUtc = DateTime.UtcNow;
                 _lastError = null;
+                _lastFailureUtc = DateTime.MinValue;
                 Log($"[YT] Update check: installed {InstalledVersion}, latest {release.Version}");
+                return new ReleaseCheck(release, null);
             }
             catch (Exception ex) when (ex is HttpRequestException or JsonException or IOException
-                                           or TaskCanceledException)
+                                           or OperationCanceledException)
             {
-                _lastError = "GitHub could not be reached.";
                 Log($"[YT] Update check failed: {ex.Message}");
+                return FailedCheck("GitHub could not be reached.");
             }
             finally
             {
@@ -190,8 +208,18 @@ namespace Emby.YouTubePlugin
             }
         }
 
+        private static ReleaseCheck FailedCheck(string error)
+        {
+            _lastError = error;
+            _lastFailureUtc = DateTime.UtcNow;
+            // Keep the last successful version for the status display only.
+            return new ReleaseCheck(null, error);
+        }
+
         private static Release? ParseRelease(JsonElement root)
         {
+            if (root.ValueKind != JsonValueKind.Object)
+                return null;
             if (root.TryGetProperty("draft", out var draft) && draft.ValueKind == JsonValueKind.True)
                 return null;
             if (root.TryGetProperty("prerelease", out var pre) && pre.ValueKind == JsonValueKind.True)
@@ -209,11 +237,12 @@ namespace Emby.YouTubePlugin
             {
                 foreach (var asset in assets.EnumerateArray())
                 {
-                    if (!string.Equals(GetString(asset, "name"), AssetName, StringComparison.OrdinalIgnoreCase))
+                    if (asset.ValueKind != JsonValueKind.Object
+                        || !string.Equals(GetString(asset, "name"), AssetName, StringComparison.OrdinalIgnoreCase))
                         continue;
                     assetUrl = GetString(asset, "browser_download_url");
                     if (asset.TryGetProperty("size", out var s) && s.ValueKind == JsonValueKind.Number)
-                        size = s.GetInt64();
+                        s.TryGetInt64(out size);
                     var digest = GetString(asset, "digest");
                     if (digest != null && digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase))
                         sha256 = digest.Substring("sha256:".Length).Trim().ToLowerInvariant();
@@ -272,7 +301,12 @@ namespace Emby.YouTubePlugin
             return null;
         }
 
-        internal static async Task<string?> InstallAsync(CancellationToken cancellationToken)
+        internal static Task<string?> InstallAsync(CancellationToken cancellationToken) =>
+            InstallAsync(cancellationToken, Http);
+
+        // Explicit transport keeps the forced-check/installation path testable
+        // without contacting GitHub or writing any real plugin file.
+        private static async Task<string?> InstallAsync(CancellationToken cancellationToken, HttpClient http)
         {
             if (!await InstallGate.WaitAsync(0, cancellationToken).ConfigureAwait(false))
                 return "An update is already being installed.";
@@ -280,10 +314,10 @@ namespace Emby.YouTubePlugin
             string? tempPath = null;
             try
             {
-                await RefreshAsync(force: true, cancellationToken).ConfigureAwait(false);
-                var latest = _latest;
+                var releaseCheck = await RefreshReleaseAsync(force: true, cancellationToken, http).ConfigureAwait(false);
+                var latest = releaseCheck.Release;
                 if (latest == null)
-                    return _lastError ?? "The latest release could not be read.";
+                    return releaseCheck.Error ?? "The latest release could not be read.";
                 if (latest.Version <= InstalledVersion)
                     return "This version is already up to date.";
                 var blocked = InstallBlockedReason(latest, _pendingRestartVersion);
@@ -294,7 +328,7 @@ namespace Emby.YouTubePlugin
                 tempPath = targetPath + DownloadSuffix;
                 Log($"[YT] Update: downloading {latest.Tag} to {tempPath}");
 
-                using (var response = await Http.GetAsync(latest.AssetUrl, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false))
+                using (var response = await http.GetAsync(latest.AssetUrl, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false))
                 {
                     if (!response.IsSuccessStatusCode)
                         return $"Download failed: GitHub answered {(int)response.StatusCode}.";

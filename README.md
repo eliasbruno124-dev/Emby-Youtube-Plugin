@@ -10,15 +10,15 @@
 
 # Emby YouTube Plugin
 
-**YouTube, right inside Emby.** Add the YouTube channels and playlists you like
-once, and they appear in Emby as folders next to your movies and shows. Trending,
-categories and Shorts are there too, and videos play in Emby's own player without
-YouTube ads.
+Browse YouTube channels, playlists, searches and trending videos in Emby, next
+to the rest of your library. The plugin also supports Shorts, optional music
+folders and personal channel lists.
 
-The plugin uses the official YouTube Data API v3. You need a free API key from
-Google – the built-in setup guide walks you through it.
+Browsing and video information use the YouTube Data API v3. Create an API key
+in Google Cloud with the help of the setup guide. Playback can vary by Emby
+client and server version; see the notes below.
 
-## Highlights
+## Features
 
 - Add YouTube channels by `@handle` or channel ID.
 - Add playlists as their own Emby folders.
@@ -30,12 +30,11 @@ Google – the built-in setup guide walks you through it.
 - Hide Shorts globally if you prefer a long-form-only view.
 - Hide empty playlists, categories, and Shorts folders.
 - Optionally show the YouTube folders at the top level and, on Emby 4.10+, add a "latest videos" row on the home screen for each saved channel (replaces Emby's combined YouTube row; can be switched back).
-- New uploads of followed channels and public playlists show up within minutes: the plugin checks YouTube's RSS feeds (no API quota) and refreshes only the folder that has a new video.
+- Followed channels and public playlists are checked for new uploads through RSS (no API quota). The plugin refreshes just the affected folders when a feed reports a new video.
 - Track estimated daily YouTube API quota usage.
 - **My YouTube:** each Emby user can have their own API key and channel list (optional, enabled by the admin).
-- Ad-free playback in Emby's own player (2.0.12+), up to 1080p by default and up to 4K on Emby 4.11 with a server that decodes on the GPU. If you switch to the optional YouTube embed player, YouTube may show ads.
-- Adaptive quality (2.1.2+): while a video plays, its quality follows the speed of the server's connection to YouTube.
-- Optional (2.0.13+): movie and series trailers from your library metadata play in Emby's own player, also on TV apps without a YouTube player (for example LG webOS).
+- Playback in Emby's own player, with quality and client limitations described below. An optional YouTube embed player is available in the browser.
+- Optional playback of movie and series trailers from library metadata.
 
 
 ## Screenshots
@@ -66,11 +65,11 @@ Google – the built-in setup guide walks you through it.
 
 ## Requirements
 
-- An Emby Server.
+- Emby Server (see the tested versions below).
 - A YouTube Data API v3 key from Google Cloud. The built-in Setup Guide walks you through creating one.
-- .NET 8 SDK, only if you want to build the plugin from source.
+- .NET 8 SDK or newer, only for building from source. The plugin targets .NET 6.
 
-The API key only needs access to public YouTube data. After installation, open the plugin settings and use the built-in **Setup Guide** to create and restrict the key.
+For public content, restrict the API key to the YouTube Data API in Google Cloud. Optional Google sign-in requires separate OAuth setup.
 
 ## Installation
 
@@ -81,8 +80,9 @@ The API key only needs access to public YouTube data. After installation, open t
 4. Open the YouTube plugin settings.
 5. Use the **Setup Guide** tab to create a YouTube Data API v3 key.
 6. Paste the API key into the **Settings** tab.
-7. Add at least one channel, playlist, or search entry.
-8. Save the settings.
+7. Add a channel, playlist or search entry under **Saved Content**, then save the settings.
+
+If you are updating from an older version, check the compatibility notes before updating Emby. The plugin also has an update notice in its settings; an installed update takes effect after a server restart.
 
 Useful Google Cloud pages:
 
@@ -110,8 +110,8 @@ Administrators can enable **Allow personal API keys** and **Allow personal chann
 independently in the plugin settings. Both are off by default. In Emby Web,
 open your avatar menu, choose **App settings**, then **My YouTube** under your
 personal settings to save your own key or follow channels by `@handle` or `UC...`
-channel ID. Version 2.0.12.1 fixes the missing settings entry in 2.0.12.0.
-The resulting folders can also be browsed in native Emby clients; personal settings are managed through Emby Web.
+channel ID.
+Personal settings are managed in Emby Web. Supported native clients can browse the resulting folders.
 
 The administrator chooses **Only the owner** to show each user's channels directly
 in their YouTube root beside the common channels, without a **My YouTube**
@@ -153,8 +153,8 @@ estimates requests using the shared server key; personal-key requests are kept
 separate.
 
 New uploads are found through YouTube's public RSS feeds, which use no API quota.
-Every channel and public playlist with a folder in Emby is checked once a minute
-(with more than 30 feeds, at most one feed every 2 seconds). When a feed lists a
+The plugin aims to check each channel and public playlist once a minute.
+Larger libraries take longer. When a feed lists a
 new video, only that channel's or playlist's folder is reloaded, which costs about
 1 to 2 units. A playlist feed shows its first 15 entries only, so videos added at
 the end of a long playlist still appear with the next channel scan. YouTube's
@@ -162,7 +162,7 @@ feeds sometimes fail. When the feed server answers with errors, the plugin pause
 check for 5 to 30 minutes. The video then appears with the next successful check or
 the regular channel scan.
 
-## Notes
+## Compatibility and playback notes
 
 - Videos play in Emby's own player by default, up to 1080p. **Maximum quality** in the settings raises the limit to 4K; above 1080p this needs Emby 4.11 or newer and a server that decodes on the GPU. When Emby transcodes, the output is capped at 30 fps. Running livestreams do not play in the Emby player. To use the YouTube embed player in the browser instead, turn off **Use the Emby player** and reload the app. If Emby playback fails, the plugin does not switch to the embed player by itself.
 - **Play movie and series trailers in the Emby player** (off by default, independent of **Use the Emby player**): the YouTube trailer links in your movie and series metadata become local trailers. The first time a trailer is opened, the plugin adds up to five trailer entries to that title; they hold no files and use no API quota. A trailer file of your own takes precedence. Turning the option off removes these entries again. Trailers play without subtitles; cinema mode intros are not affected. The Emby Trailers channel plugin is not needed.
@@ -181,9 +181,13 @@ the regular channel scan.
 
 This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
 
-## Support the Developer
+## Reporting a problem
 
-This plugin is free and open-source, maintained with a lot of love in my spare time. If it brings value to your Emby setup, a small donation would mean the world to me.
+Open a [GitHub issue](https://github.com/eliasbruno124-dev/Emby-Youtube-Plugin/issues) with your plugin version, Emby Server version, platform, client and steps to reproduce the problem. Include a relevant log excerpt if possible, with API keys, tokens and personal details removed.
+
+## Support
+
+I maintain this plugin in my spare time. If it is useful to you, you can support development with a donation.
 
 <p align="center">
   <a href="https://paypal.me/eliasbruno123">

@@ -7,7 +7,7 @@
     },
     {
       "path": ".gitattributes",
-      "sha256": "1a1dbe176bc233b499d35a57db7513f2941c99ab9759f177830c9149be99005b"
+      "sha256": "4de518e6dfe403f632645ef94d81ad80c6f66c5f9556ef5bc605fc2e511f829d"
     },
     {
       "path": ".gitignore",
@@ -91,7 +91,7 @@
     },
     {
       "path": "DECISIONS.md",
-      "sha256": "8a2069d836838d96baf36eefc7a534ef82d6bb217041ec53298e975577693f8f"
+      "sha256": "3911da2aeba0208cb71e2642b299ba35543c69ac86ce9c9f4a73d4b304bcc065"
     },
     {
       "path": "DashboardYouTubePlayerInterceptor.cs",
@@ -223,7 +223,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "59f23d04dccb197bdf585820533f2cf948f81c50bcd7dd172147d1e71ec86549"
+      "sha256": "a367cadcec7aa44985ab3e0ae4ba56d62af33d78c74f0df1801298d70e29297f"
     },
     {
       "path": "YouTubeAdaptiveOutput.cs",
@@ -451,7 +451,7 @@
     },
     {
       "path": "YouTubePluginUpdater.cs",
-      "sha256": "69e1af7c6110571b459585b265b6adcbfb76c003792648cf79dabb88f1a40392"
+      "sha256": "936c09ac4df07efe71898dd7feea84dc9b2c2d7b13ad8e44b64f74166368ed63"
     },
     {
       "path": "YouTubeRequestBackoff.cs",
@@ -507,7 +507,7 @@
     },
     {
       "path": "docs/CODE_GUIDE.md",
-      "sha256": "b3286871f4db5a37d6bb505a9f31148c13116c48346665936fd1725848c15e32"
+      "sha256": "9e0c9f047349b779bf971c609b1653355ddc5f268436cf89d7aad070e3d6d031"
     },
     {
       "path": "docs/CODE_MAP_MAINTENANCE.md",
@@ -523,7 +523,7 @@
     },
     {
       "path": "docs/code-map.flows.json",
-      "sha256": "2eb5b2b4eda05f2f7d65f82c68d62e047ef681ca9f053a28391d93466b79370c"
+      "sha256": "2f49a2c2ca1f6a4e03eec8ba8444aefd51bbcb1d1eb2845a5cdc1f2af566c7e2"
     },
     {
       "path": "docs/screenshots/.gitkeep",
@@ -578,6 +578,14 @@
       "sha256": "c077a9a138324b37c6494e72f6c139a1432864ca91eca8e04d194026bc1789a8"
     },
     {
+      "path": "tools/UpdaterTests/Program.cs",
+      "sha256": "113de56dff49dc8f78810b6e301f7040d06e09cf16b43a38c99f76e188b81669"
+    },
+    {
+      "path": "tools/UpdaterTests/UpdaterTests.csproj",
+      "sha256": "46de1be8dcf3c6cf43703b2dc7f240e0472ed3eda5d222c577f94dd70da1e7b1"
+    },
+    {
       "path": "tools/code-map.config.json",
       "sha256": "2d9adccc83e8165f05b27035c134ed203e5a9587e6dc288eb1b42114da742525"
     },
@@ -593,11 +601,11 @@
   "outputs": [
     {
       "path": "docs/CODE_MAP.md",
-      "sha256": "aa8658ce78053d0dbb8bef91fd00f8d15ab4fd2b5221761962baa95d82a827ad"
+      "sha256": "f3d2859666a640397b4a5668fdad6e490ec5ba6be72dd92509ce459032f7de19"
     },
     {
       "path": "docs/code-map.json",
-      "sha256": "eb384be0f8ff61ea99d877de8a0b8d9bd5f4e8030e911289ae7ccc7c108c893e"
+      "sha256": "0153eb7bdc359878eece85fe4ebe2d06297d88962957fde7890daf4a1bccc160"
     }
   ],
   "parsers": {
@@ -608,7 +616,7 @@
     },
     "javascript": {
       "engine": "Acorn",
-      "version": "8.17.0"
+      "version": "8.8.1"
     },
     "html": "Quoted-tag/comment/rawtext scanner; not a DOM validator"
   }
