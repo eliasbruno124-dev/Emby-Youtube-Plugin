@@ -2,6 +2,10 @@
 
 Neueste oben. Jeder Eintrag nennt die Begründung und die verworfenen Alternativen.
 
+## 2026-12-25: Quellcode unter src/ und kompakter Einstieg
+
+Die 84 C#-Dateien aus dem Root nach src/ verschoben; Projekt-, Ressourcen- und Paketstruktur bleiben unverändert. Die expliziten Compile-Ausschlußsse folgen den Dateien. Das reduziert das Root-Verzeichnis von 94 auf 10 Dateien, ohne Laufzeitlogik zu ändern. Die ausführliche README-Dokumentation bleibt in docs/USER_GUIDE.md erhalten. Verworfen: gleichzeitiges Verschieben der Projektdatei/Ressourcen, weil damit die Paket- und Ressourcenpfade unnötig geändert würden.
+
 ## 2026-12-25: Update-Installation nur nach eigener erfolgreicher Release-Abfrage
 
 Problem: Die zuvor erfolgreiche `_latest`-Antwort blieb erhalten, wenn der erzwungene GitHub-Abruf im Installer scheiterte. `InstallAsync` las trotzdem diese alte Version und konnte einen nicht mehr aktuellen Download beginnen. Auch normale Statusaufrufe wiederholten fehlgeschlagene Checks ohne Pause.

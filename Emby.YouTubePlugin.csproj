@@ -19,8 +19,8 @@
 
   <ItemGroup>
     <!-- Legacy iframe metadata is excluded. Direct playback uses native VTT tracks. -->
-    <Compile Remove="YouTubeCaptionMetadata.cs" />
-    <Compile Remove="YouTubeRuntimeUpdater.cs;YouTubeRuntimePlatform.cs;YouTubeResolverProcess.cs" />
+    <Compile Remove="src/YouTubeCaptionMetadata.cs" />
+    <Compile Remove="YouTubeRuntimeUpdater.cs;YouTubeRuntimePlatform.cs;YouTubeResolverProcess.cs;src/YouTubeRuntimeUpdater.cs;src/YouTubeRuntimePlatform.cs;src/YouTubeResolverProcess.cs" />
     <Compile Remove="tools/**/*.cs;.unlazy/**/*.cs" />
     <EmbeddedResource Include="Configuration\*.html" />
     <EmbeddedResource Include="Configuration\*.js" />
