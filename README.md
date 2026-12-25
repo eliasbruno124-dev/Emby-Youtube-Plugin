@@ -32,9 +32,13 @@ Upgrading? Check the [compatibility notes](docs/USER_GUIDE.md#compatibility-and-
 
 The published v2.1.2.2 was tested in an isolated Emby 4.11.0.20 Linux/Docker installation for plugin loading, settings and update-error handling. Playback varies by client; physical-device support is not guaranteed by this test. Building from source needs the .NET 8 SDK; the plugin targets .NET 6.
 
-## License and support
+## License and reporting a problem
 
 [MIT License](LICENSE). For a [bug report](https://github.com/eliasbruno124-dev/Emby-Youtube-Plugin/issues), include plugin and server versions, the client and steps to reproduce it. Remove API keys and tokens from logs.
+
+## Support
+
+I maintain this plugin in my spare time. If it is useful to you, you can support development with a donation.
 
 <p align="center">
   <a href="https://paypal.me/eliasbruno123">
