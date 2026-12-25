@@ -1593,7 +1593,7 @@ Plugin Compile source (SDK default); 3892 bytes; 111 lines.
 <a id="file-b335630551682c19"></a>
 ## [README.md](../README.md)
 
-Documentation/resource; 2551 bytes; 39 lines.
+Documentation/resource; 2718 bytes; 43 lines.
 
 <a id="file-39b78aa97731c824"></a>
 ## [YouTubeEmbed.html](../YouTubeEmbed.html)

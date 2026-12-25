@@ -163,7 +163,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "5c3736f705b8fe01c100d0048cca8481d68e5ac01bd863848fd567ea0aa1e975"
+      "sha256": "501384d046c9fe291ae92c63be4d6d5318392e80f9b7967cdafd63df6bc0d3d0"
     },
     {
       "path": "YouTubeEmbed.html",
@@ -605,11 +605,11 @@
   "outputs": [
     {
       "path": "docs/CODE_MAP.md",
-      "sha256": "a3d338f9b9b534acc5029275016833f38127b064d150f8f1f523ec687ad020e5"
+      "sha256": "52a99fb69837899ab13af65a81a66b23109769c72dcae1cc2a768155e37b4d67"
     },
     {
       "path": "docs/code-map.json",
-      "sha256": "a53688eaef1fb94ca47926348e5d54995121b32d86173996a84dc32ba3bbb1e1"
+      "sha256": "de19ee197b7e0e361de16ec5d8a7220d776c210688b6683ed1a9882a7976cbd0"
     }
   ],
   "parsers": {

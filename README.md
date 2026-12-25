@@ -36,4 +36,8 @@ The published v2.1.2.2 was tested in an isolated Emby 4.11.0.20 Linux/Docker ins
 
 [MIT License](LICENSE). For a [bug report](https://github.com/eliasbruno124-dev/Emby-Youtube-Plugin/issues), include plugin and server versions, the client and steps to reproduce it. Remove API keys and tokens from logs.
 
-[Support development](https://paypal.me/eliasbruno123)
+<p align="center">
+  <a href="https://paypal.me/eliasbruno123">
+    <img src="https://img.shields.io/badge/Donate%20with-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white" alt="Donate with PayPal">
+  </a>
+</p>
