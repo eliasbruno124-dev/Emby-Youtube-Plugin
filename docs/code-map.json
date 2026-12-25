@@ -13783,7 +13783,7 @@
     },
     {
       "path": "Emby.YouTubePlugin.csproj",
-      "sha256": "f80ab8f88f0acc76daf898c7daa1ddc71391d5a9d14b17bc397ba84a90132f42",
+      "sha256": "81934fbbf48eb1d701b18de1941f4c435b5dd4067fde6201b27f59346327ea4d",
       "bytes": 2337,
       "anchor": "file-8c9377fd54ef39d4",
       "lines": 45,
@@ -42268,8 +42268,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "a367cadcec7aa44985ab3e0ae4ba56d62af33d78c74f0df1801298d70e29297f",
-      "bytes": 12021,
+      "sha256": "83b2a94bbe90225251c60c00ca505d48ffe6e287994cf88c78c7db7a732db503",
+      "bytes": 12022,
       "anchor": "file-b335630551682c19",
       "lines": 196,
       "buildRole": "Documentation/resource",

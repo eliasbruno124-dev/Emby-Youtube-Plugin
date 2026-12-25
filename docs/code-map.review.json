@@ -6,7 +6,7 @@
       "definitionHash": "b6322872c0695945cb10da303a9c240e2b57ee4dbefe63a8b4fa62fed7629c18",
       "sourceHashes": {
         "EmbeddedDependencyLoader.cs": "073c332d25904d1d722f9516ba553c83e96652185034e0a5095c5b3ca9806200",
-        "Emby.YouTubePlugin.csproj": "f80ab8f88f0acc76daf898c7daa1ddc71391d5a9d14b17bc397ba84a90132f42",
+        "Emby.YouTubePlugin.csproj": "81934fbbf48eb1d701b18de1941f4c435b5dd4067fde6201b27f59346327ea4d",
         "EmbyPatchSafety.cs": "d490c3193f5179de39a3d97dba332b5787186e34db6e2d42cbf079f2c23b3f40",
         "HarmonyNativeHelper.cs": "d120036b50099c27cae3ba27e7540f1bb9b3f35a15441b04a64b78f0f4748c57",
         "ManagedResolver/License.txt": "0be76f79072fad21b789198003de6d29f04af9f7c96ef9185d407508ad5d167f",
@@ -211,7 +211,7 @@
       "definitionHash": "62028f13455423ec4a99958f7802cac21e74e9176f1ff86e0d756ec71b6b23b0",
       "sourceHashes": {
         "DashboardYouTubePlayerInterceptor.cs": "b27502909b8fbb3c324e0492c3e14f6b7cd83863cecb66604ef762b18013ff19",
-        "Emby.YouTubePlugin.csproj": "f80ab8f88f0acc76daf898c7daa1ddc71391d5a9d14b17bc397ba84a90132f42",
+        "Emby.YouTubePlugin.csproj": "81934fbbf48eb1d701b18de1941f4c435b5dd4067fde6201b27f59346327ea4d",
         "PlaybackIntentInterceptor.cs": "a795b235e62f2f612b5717711368935f8480f0c082c9c787453af587b0c11052",
         "YouTubeCaptionMetadata.cs": "167109494ab3b9b3c33cb280340874463f57c11557fcc164b3787969ba96ebe7",
         "YouTubeCaptionOffGuard.cs": "0bce63452eb78f021fac66f81c110edfdf16fa5762e582e05a9ac215c3d37eda",

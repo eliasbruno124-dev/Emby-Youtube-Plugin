@@ -3938,7 +3938,7 @@ Plugin Compile source (SDK default); 15771 bytes; 423 lines.
 <a id="file-b335630551682c19"></a>
 ## [README.md](../README.md)
 
-Documentation/resource; 12021 bytes; 196 lines.
+Documentation/resource; 12022 bytes; 196 lines.
 
 <a id="file-49d7dbe3564103e6"></a>
 ## [YouTubeAdaptiveOutput.cs](../YouTubeAdaptiveOutput.cs)
