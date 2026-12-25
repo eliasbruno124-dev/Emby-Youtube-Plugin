@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "flows": {
     "startup": {
-      "inputSetHash": "2d353fd929a83e8a51f0164f6851bae21abff227f420cfbd7720d69e75308041",
+      "inputSetHash": "d841d01962455d857689949ba973f97da0e9434efd2db786dd28afb879b4b892",
       "definitionHash": "05eeb6b241d4cf07ef8eff4da4e50a7d79fe6b28c58146a5fadd33be2793c0bc",
       "sourceHashes": {
         "Emby.YouTubePlugin.csproj": "5902064a5721ed777cab4df6b24c7c6b1e150c518f9aad7429d0a6e911b6dda4",
@@ -24,7 +24,7 @@
       }
     },
     "configuration": {
-      "inputSetHash": "2d353fd929a83e8a51f0164f6851bae21abff227f420cfbd7720d69e75308041",
+      "inputSetHash": "d841d01962455d857689949ba973f97da0e9434efd2db786dd28afb879b4b892",
       "definitionHash": "64fbc967625f01cebb6b9418dddfedd4df73cb65af9d7d94ae8aa6482a4b5822",
       "sourceHashes": {
         "Configuration/YouTubeConfiguration.html": "10d5b8b548b83b9a503b9cde29bcac258f4ecfce9ae5475a9f0761466a619894",
@@ -40,7 +40,7 @@
       }
     },
     "browsing": {
-      "inputSetHash": "2d353fd929a83e8a51f0164f6851bae21abff227f420cfbd7720d69e75308041",
+      "inputSetHash": "d841d01962455d857689949ba973f97da0e9434efd2db786dd28afb879b4b892",
       "definitionHash": "20fa6b6b15da7adf9678404aed3d7a829bafadaa847b7cebb4829a0dafb6e884",
       "sourceHashes": {
         "src/ChannelContentFlags.cs": "ebf0e9116d30c60fbefbe455a35b3764881a291965ef8a04d58e36fb1925aef0",
@@ -65,7 +65,7 @@
       }
     },
     "direct-playback": {
-      "inputSetHash": "2d353fd929a83e8a51f0164f6851bae21abff227f420cfbd7720d69e75308041",
+      "inputSetHash": "d841d01962455d857689949ba973f97da0e9434efd2db786dd28afb879b4b892",
       "definitionHash": "d4ad7eab7237e295d877ba5b958958df1f8dc72c4ad83aea5d3ab311f005a4d4",
       "sourceHashes": {
         "ManagedResolver/Compatibility.cs": "b51561b057c5890f6568b633a53f91bd2d9c67ce3b77192c0c8fdd4e070d9891",
@@ -109,7 +109,7 @@
       }
     },
     "direct-av-output": {
-      "inputSetHash": "2d353fd929a83e8a51f0164f6851bae21abff227f420cfbd7720d69e75308041",
+      "inputSetHash": "d841d01962455d857689949ba973f97da0e9434efd2db786dd28afb879b4b892",
       "definitionHash": "12c96b28676c0606bd7e7cd45a6630c2ef85c663686593232658046fb98a3b9c",
       "sourceHashes": {
         "src/PlaybackIntentInterceptor.cs": "a795b235e62f2f612b5717711368935f8480f0c082c9c787453af587b0c11052",
@@ -118,7 +118,7 @@
       }
     },
     "managed-source": {
-      "inputSetHash": "2d353fd929a83e8a51f0164f6851bae21abff227f420cfbd7720d69e75308041",
+      "inputSetHash": "d841d01962455d857689949ba973f97da0e9434efd2db786dd28afb879b4b892",
       "definitionHash": "a52f5a93755e76bebcd5d1759af39fbb5d1b83fa51aca2c96726b197d2390c81",
       "sourceHashes": {
         "ManagedResolver/Compatibility.cs": "b51561b057c5890f6568b633a53f91bd2d9c67ce3b77192c0c8fdd4e070d9891",
@@ -140,7 +140,7 @@
       }
     },
     "personal-settings": {
-      "inputSetHash": "2d353fd929a83e8a51f0164f6851bae21abff227f420cfbd7720d69e75308041",
+      "inputSetHash": "d841d01962455d857689949ba973f97da0e9434efd2db786dd28afb879b4b892",
       "definitionHash": "d7c67ccd37e8b390023d37fb174b81d84e188ec02b9675b1f3d6c5cf658cec91",
       "sourceHashes": {
         "Configuration/YouTubeConfiguration.html": "10d5b8b548b83b9a503b9cde29bcac258f4ecfce9ae5475a9f0761466a619894",
@@ -172,7 +172,7 @@
       }
     },
     "api-cache": {
-      "inputSetHash": "2d353fd929a83e8a51f0164f6851bae21abff227f420cfbd7720d69e75308041",
+      "inputSetHash": "d841d01962455d857689949ba973f97da0e9434efd2db786dd28afb879b4b892",
       "definitionHash": "8ac48ae5e1f4a61bd2dad809941f49c531f5c7d197388922a76494068faeb1de",
       "sourceHashes": {
         "src/Plugin.cs": "7132429b3cfc7251a18fc9c553d4ab156541717058912bc96bd9e1703c13a0da",
@@ -183,7 +183,7 @@
       }
     },
     "polling": {
-      "inputSetHash": "2d353fd929a83e8a51f0164f6851bae21abff227f420cfbd7720d69e75308041",
+      "inputSetHash": "d841d01962455d857689949ba973f97da0e9434efd2db786dd28afb879b4b892",
       "definitionHash": "7718f6cfb9df47f19bceb82ee178dbc834f875edc3d5f510eb412b26cc8e7139",
       "sourceHashes": {
         "src/PluginConfiguration.cs": "3437c47592754a254464d229f470baa43684833073e09705b8bc09f1199f3749",
@@ -196,7 +196,7 @@
       }
     },
     "playback": {
-      "inputSetHash": "2d353fd929a83e8a51f0164f6851bae21abff227f420cfbd7720d69e75308041",
+      "inputSetHash": "d841d01962455d857689949ba973f97da0e9434efd2db786dd28afb879b4b892",
       "definitionHash": "c8e8d2bc89c062f68615dbb5a1e5f9b4586d59da45e30b14468b779fe16a64fb",
       "sourceHashes": {
         "src/PlaybackIntentInterceptor.cs": "a795b235e62f2f612b5717711368935f8480f0c082c9c787453af587b0c11052",
@@ -207,7 +207,7 @@
       }
     },
     "web-and-captions": {
-      "inputSetHash": "2d353fd929a83e8a51f0164f6851bae21abff227f420cfbd7720d69e75308041",
+      "inputSetHash": "d841d01962455d857689949ba973f97da0e9434efd2db786dd28afb879b4b892",
       "definitionHash": "d4b90c3fc29f79f96a37b0c518e3ccf15810fdb9bec7c516a1e8586cf17a6853",
       "sourceHashes": {
         "Emby.YouTubePlugin.csproj": "5902064a5721ed777cab4df6b24c7c6b1e150c518f9aad7429d0a6e911b6dda4",
@@ -220,7 +220,7 @@
       }
     },
     "home-sections": {
-      "inputSetHash": "2d353fd929a83e8a51f0164f6851bae21abff227f420cfbd7720d69e75308041",
+      "inputSetHash": "d841d01962455d857689949ba973f97da0e9434efd2db786dd28afb879b4b892",
       "definitionHash": "1d024667d9fda1c088867f942c734e5c32a5e34926f6175d6bd6db5a09dc5457",
       "sourceHashes": {
         "src/PluginConfiguration.cs": "3437c47592754a254464d229f470baa43684833073e09705b8bc09f1199f3749",
@@ -231,7 +231,7 @@
       }
     },
     "repairs-and-logs": {
-      "inputSetHash": "2d353fd929a83e8a51f0164f6851bae21abff227f420cfbd7720d69e75308041",
+      "inputSetHash": "d841d01962455d857689949ba973f97da0e9434efd2db786dd28afb879b4b892",
       "definitionHash": "e363f489da3d433940033cb2f17e18e53a13a9743234cb678a3093f3ab4a6051",
       "sourceHashes": {
         "src/PluginEntryPoint.cs": "0f5757a9d6a0606f09b786143f6c5b0bbeeee054bfac19e5ba13cf6bb9305de2",

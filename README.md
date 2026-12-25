@@ -12,7 +12,13 @@ Follow YouTube channels and playlists directly in Emby. The plugin brings saved 
 - Enable personal channel lists and API keys per Emby user, if needed.
 - Playback in Emby where supported, with optional browser embed and trailers. See the [client limitations](docs/USER_GUIDE.md#compatibility-and-playback-notes).
 
-[Existing setup and library screenshots](docs/USER_GUIDE.md#screenshots)
+<p align="center">
+  <img src="docs/screenshots/settings-v2.1.2.2.png" alt="YouTube plugin settings in Emby 4.11.0.20, showing the local API-use estimate and API key setup" width="900">
+</p>
+
+*Actual settings page from plugin 2.1.2.2 in an isolated Emby test installation (empty test configuration).*
+
+[More setup and library screenshots](docs/USER_GUIDE.md#screenshots)
 
 ## Installation
 
